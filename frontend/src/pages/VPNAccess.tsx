@@ -23,6 +23,7 @@ const VPNAccess = ({ user, logout }) => {
   const [regenerating, setRegenerating] = useState(false);
   const [testingConnection, setTestingConnection] = useState(false);
   const [connectionTestResult, setConnectionTestResult] = useState<'success' | 'failed' | null>(null);
+  const [handshakeAgeSeconds, setHandshakeAgeSeconds] = useState<number | null>(null);
   const [showFAQ, setShowFAQ] = useState<number | null>(null);
   const [showQR, setShowQR] = useState(false);
   const [qrDataUrl, setQrDataUrl] = useState<string | null>(null);
@@ -40,6 +41,8 @@ const VPNAccess = ({ user, logout }) => {
       setVpnStatus(response.data);
       if (response.data?.has_vpn) {
         setConnectionTestResult(response.data.connected ? 'success' : null);
+        const age = response.data.handshake_age_seconds;
+        setHandshakeAgeSeconds(typeof age === 'number' && age >= 0 ? age : null);
       }
     } catch (error: any) {
       if (error.response?.status === 404) {
@@ -69,9 +72,17 @@ const VPNAccess = ({ user, logout }) => {
       });
 
       if (response.data.active) {
+        const age = response.data.handshake_age_seconds;
+        const validAge = typeof age === 'number' && age >= 0 ? age : null;
+        setHandshakeAgeSeconds(validAge);
         setConnectionTestResult('success');
-        toast.success('VPN Connection active!');
+        toast.success(
+          validAge !== null
+            ? `Recent handshake ${validAge}s ago (3m WireGuard window)`
+            : 'Recent handshake (<3m ago)'
+        );
       } else {
+        setHandshakeAgeSeconds(null);
         setConnectionTestResult('failed');
       }
     } catch (error) {
@@ -348,8 +359,12 @@ const VPNAccess = ({ user, logout }) => {
                             <div className="w-12 h-12 bg-emerald-100 dark:bg-emerald-950/30 rounded-full flex items-center justify-center mb-3">
                               <Wifi className="w-6 h-6 text-emerald-600 dark:text-emerald-400" />
                             </div>
-                            <Badge variant="default" className="bg-emerald-500 text-white border-0 font-bold mb-1">HANDSHAKE ACTIVE</Badge>
-                            <p className="text-[10px] text-emerald-600 dark:text-emerald-400 font-bold">TUNNEL ESTABLISHED</p>
+                            <Badge variant="default" className="bg-emerald-500 text-white border-0 font-bold mb-1">RECENT HANDSHAKE</Badge>
+                            <p className="text-[10px] text-emerald-600 dark:text-emerald-400 font-bold">
+                              {handshakeAgeSeconds !== null
+                                ? `${handshakeAgeSeconds}s ago (3m window)`
+                                : 'SEEN WITHIN 3M WINDOW'}
+                            </p>
                           </motion.div>
                         ) : connectionTestResult === 'failed' ? (
                           <motion.div

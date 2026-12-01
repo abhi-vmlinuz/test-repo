@@ -8591,6 +8591,8 @@ async def vpn_test_connection_proxy(current_user: dict = Depends(get_current_use
                 "active": bool(data.get("connected", False)),
                 "has_vpn": bool(data.get("has_vpn", False)),
                 "vpn_ip": data.get("vpn_ip"),
+                "last_handshake_unix": data.get("last_handshake_unix", 0),
+                "handshake_age_seconds": data.get("handshake_age_seconds", -1),
             }
         except httpx.RequestError:
             return {"active": False, "has_vpn": False, "error": "Nexus Engine unreachable"}
