@@ -34,6 +34,15 @@ const AdminNexus = () => {
     const [showVpnConnections, setShowVpnConnections] = useState(false);
     const [showClusterNodes, setShowClusterNodes] = useState(false);
     const [loadingDetails, setLoadingDetails] = useState<string | null>(null);
+    const [savingConfig, setSavingConfig] = useState(false);
+    const [nexusConfig, setNexusConfig] = useState({
+        max_global_sessions: 250,
+        default_ttl_minutes: 60,
+        max_sessions_per_user: 3,
+        default_cpu_limit: '500m',
+        default_memory_limit: '512Mi',
+        spawns_paused: false,
+    });
 
     useEffect(() => {
         fetchData();
@@ -42,22 +51,45 @@ const AdminNexus = () => {
     const fetchData = async () => {
         setLoading(true);
         try {
-            const [statsRes, sessionsRes, historyRes, vpnRes, clusterRes] = await Promise.all([
+            const [statsRes, sessionsRes, historyRes, vpnRes, clusterRes, configRes] = await Promise.all([
                 axios.get(`${API}/admin/nexus/stats`).catch(() => ({ data: { active_sessions: 0, total_pods: 0, total_sessions_today: 0, estimated_cost_today: 0 } })),
                 axios.get(`${API}/admin/nexus/sessions`).catch(() => ({ data: { sessions: [] } })),
                 axios.get(`${API}/admin/nexus/history`).catch(() => ({ data: { sessions: [], summary: {}, daily_breakdown: [] } })),
                 axios.get(`${API}/admin/nexus/vpn/status`).catch(() => ({ data: { total_users: 0, active_connections: 0, server_ip: '10.8.0.1' } })),
-                axios.get(`${API}/admin/nexus/cluster/health`).catch(() => ({ data: { status: 'unknown', nodes_ready: 0, nodes_total: 0, pod_capacity: 0 } }))
+                axios.get(`${API}/admin/nexus/cluster/health`).catch(() => ({ data: { status: 'unknown', nodes_ready: 0, nodes_total: 0, pod_capacity: 0 } })),
+                axios.get(`${API}/admin/nexus/config`).catch(() => ({ data: null }))
             ]);
             setStats(statsRes.data);
             setSessions(sessionsRes.data.sessions || []);
             setHistory(historyRes.data);
             setVpnStatus(vpnRes.data);
             setClusterHealth(clusterRes.data);
+            if (configRes.data?.session) {
+                setNexusConfig({
+                    max_global_sessions: configRes.data.session.max_global_sessions ?? 250,
+                    default_ttl_minutes: configRes.data.session.default_ttl_minutes ?? 60,
+                    max_sessions_per_user: configRes.data.session.max_sessions_per_user ?? 3,
+                    default_cpu_limit: configRes.data.challenge?.default_cpu_limit ?? '500m',
+                    default_memory_limit: configRes.data.challenge?.default_memory_limit ?? '512Mi',
+                    spawns_paused: Boolean(configRes.data.session.spawns_paused),
+                });
+            }
         } catch (error) {
             console.error('Failed to fetch Nexus data:', error);
         } finally {
             setLoading(false);
+        }
+    };
+
+    const handleSaveConfig = async () => {
+        setSavingConfig(true);
+        try {
+            await axios.put(`${API}/admin/nexus/config`, nexusConfig);
+            toast.success('Runtime limits saved');
+        } catch (error: any) {
+            toast.error(error.response?.data?.detail || 'Failed to save runtime limits');
+        } finally {
+            setSavingConfig(false);
         }
     };
 
@@ -1226,23 +1258,55 @@ const AdminNexus = () => {
                         </CardHeader>
                         <CardContent className="space-y-4">
                             <div>
-                                <label className="text-sm font-medium text-gray-700 mb-2 block">Max Concurrent Pods</label>
-                                <Input type="number" defaultValue={100} className="bg-gray-50 border-gray-200" />
+                                <label className="text-sm font-medium text-gray-700 mb-2 block">Max Concurrent Sessions</label>
+                                <Input
+                                    type="number"
+                                    value={nexusConfig.max_global_sessions}
+                                    onChange={(e) => setNexusConfig({ ...nexusConfig, max_global_sessions: Number(e.target.value) || 0 })}
+                                    className="bg-gray-50 border-gray-200"
+                                />
                             </div>
                             <div>
                                 <label className="text-sm font-medium text-gray-700 mb-2 block">Default TTL (minutes)</label>
-                                <Input type="number" defaultValue={60} className="bg-gray-50 border-gray-200" />
+                                <Input
+                                    type="number"
+                                    value={nexusConfig.default_ttl_minutes}
+                                    onChange={(e) => setNexusConfig({ ...nexusConfig, default_ttl_minutes: Number(e.target.value) || 60 })}
+                                    className="bg-gray-50 border-gray-200"
+                                />
                             </div>
                             <div>
-                                <label className="text-sm font-medium text-gray-700 mb-2 block">CPU per Pod (cores)</label>
-                                <Input type="number" defaultValue={0.25} step={0.1} className="bg-gray-50 border-gray-200" />
+                                <label className="text-sm font-medium text-gray-700 mb-2 block">Max Sessions per User</label>
+                                <Input
+                                    type="number"
+                                    value={nexusConfig.max_sessions_per_user}
+                                    onChange={(e) => setNexusConfig({ ...nexusConfig, max_sessions_per_user: Number(e.target.value) || 1 })}
+                                    className="bg-gray-50 border-gray-200"
+                                />
                             </div>
                             <div>
-                                <label className="text-sm font-medium text-gray-700 mb-2 block">Memory per Pod (GB)</label>
-                                <Input type="number" defaultValue={0.5} step={0.1} className="bg-gray-50 border-gray-200" />
+                                <label className="text-sm font-medium text-gray-700 mb-2 block">Default CPU / Memory Limit</label>
+                                <div className="grid grid-cols-2 gap-2">
+                                    <Input
+                                        type="text"
+                                        value={nexusConfig.default_cpu_limit}
+                                        onChange={(e) => setNexusConfig({ ...nexusConfig, default_cpu_limit: e.target.value })}
+                                        className="bg-gray-50 border-gray-200"
+                                    />
+                                    <Input
+                                        type="text"
+                                        value={nexusConfig.default_memory_limit}
+                                        onChange={(e) => setNexusConfig({ ...nexusConfig, default_memory_limit: e.target.value })}
+                                        className="bg-gray-50 border-gray-200"
+                                    />
+                                </div>
                             </div>
-                            <Button className="w-full bg-zinc-900 hover:bg-black text-white">
-                                Save Settings
+                            <Button
+                                onClick={handleSaveConfig}
+                                disabled={savingConfig}
+                                className="w-full bg-zinc-900 hover:bg-black text-white"
+                            >
+                                {savingConfig ? 'Saving...' : 'Save Settings'}
                             </Button>
                         </CardContent>
                     </Card>
