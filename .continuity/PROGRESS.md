@@ -4,31 +4,27 @@ _Rewrite this file each session. Don't let it grow forever._
 
 ## Last known state
 
-2026-11-28:
-- **PR `#6`** (`fix/attackbox-terminal-proxy` -> `main`) is **MERGED** (`b461bc1` on `origin/main`).
-- **PR `#7`** (`feat/terminal-dark-theme-and-vpn-ux` -> `main`, `3247630`, open): Dark terminal theme (`#09090b`, ASCII prefixes, no emojis) in `TerminalComponent.tsx`, `qrcode` QR panel + `HANDSHAKE ACTIVE` badge in `VPNAccess.tsx`, and `GET /api/vpn/test-connection` in `backend/server.py`.
-- **PR `#8`** (`feat/fresh-install-deploy` -> `main`, `bcc22e1`, open): Created `deploy/schema.sql` (pure DDL, 0 data rows), `deploy/.env.example`, and `deploy/e2e-verify.sh`; parameterized `docker-compose.yml` (`${VAR:-default}`) and updated `backend/server.py:6590` fallback to `127.0.0.1:8081`.
-- Priorities confirmed: Browser AttackBox and Coding Arena (Judge0) are primary; WireGuard VPN is fallback; `Nexus Janitor` in `backend/server.py` stays.
+2026-12-01:
+- `main` is at `3816892` with **PR `#6`**, **PR `#7`**, **PR `#8`**, **PR `#9`**, and **PR `#10`** all **MERGED**:
+  - **PR `#7`**: dark AttackBox terminal (`#09090b`, ASCII prefixes, no emojis) + WireGuard QR panel + `/api/vpn/test-connection`.
+  - **PR `#8`**: `deploy/schema.sql` (pure DDL), `deploy/.env.example`, `deploy/e2e-verify.sh`, parameterized `docker-compose.yml`, `127.0.0.1:8081` fallback.
+  - **PR `#9`**: `VPNAccess.tsx` + `/api/vpn/test-connection` show exact `handshake_age_seconds` (`RECENT HANDSHAKE`, `Xs ago (3m window)`).
+  - **PR `#10`**: app-plane admin APIs (`/admin/users`, `suspend`/`unsuspend` with Nexus session+VPN cascade, `role`, `reset-password`, challenge `visibility` & Nexus `sync`, `/admin/event/freeze`, `/admin/judge0/health`, `/admin/audit-logs`), thin `/api/admin/nexus/*` BFF proxies, and wired `AdminNexus.tsx` `Settings -> Resource Limits` (`Save Settings` -> `PUT /api/admin/nexus/config`).
+- Local Fedora host has gitignored `.env` pointing `NEXUS_ENGINE_URL` and `VITE_NEXUS_URL` at `http://192.168.122.125:8081` (`nexus-vm`).
+- Live verified earlier: AttackBox dark terminal + `ping 10.42.0.7`, WireGuard `.conf` download + QR code + `Regenerate` + `wg-quick up` + `ping 10.42.0.7`.
 
 ## Current task
 
-- Goal: complete backend/deploy hardening and E2E verification readiness before heavy UI/theme rewrite, 3x load test, and final runbook.
-- In scope (files/dirs): `deploy/`, `docker-compose.yml`, `backend/server.py`, `frontend/`, `.continuity/`.
-- Out of scope: heavy event-theme UI rewrite, Judge0 placement change.
-- Done when: `PR #7` and `PR #8` are merged, fresh-install E2E (`deploy/e2e-verify.sh`) is verified, and backend/engine are ready for UI rewrite + 3x load test.
-
-## Last session
-
-- Merged **PR `#6`** (`b461bc1`): verified live browser AttackBox PTY + `/artifacts/readme.txt` + `wget 10.42.0.9:8080` + `X` teardown + `GET /api/artifacts/download/...` -> `200`, `14 passed` in `rlabz-ctf-backend:latest`, `23/23` `tests/live_judge0_check.py`.
-- Built and pushed **PR `#7`** (`3247630`): `npm run build` (`11.75s`), `py_compile backend/server.py`, `14 passed` in `rlabz-ctf-backend:latest`.
-- Built and pushed **PR `#8`** (`bcc22e1`): `docker compose config -q`, `py_compile backend/server.py`, `git diff --check`.
+- Goal: rebuild containers from `3816892`, run E2E + admin API verification, then move to the Euphoria UI/theme rewrite, 3x load test, and final runbook.
+- In scope (files/dirs): `.continuity/PROGRESS.md`, `deploy/e2e-verify.sh`, `frontend/` (upcoming UI rewrite).
+- Out of scope: in-app React/FastAPI BI analytics dashboard (deferred post-event per Neon review; use offline Python + DuckDB).
+- Done when: `3816892` containers pass `deploy/e2e-verify.sh` + admin API checks, UI rewrite is complete, 3x load test passes, and runbook + post-event report script are ready.
 
 ## Next up
 
-1. Review and merge **PR `#7`** and **PR `#8`** into `main`.
-2. Finish `nexus-framework` `deploy/setup.sh` hardening + merge `nexus-framework` **MR `!9`**.
-3. Run fresh-install E2E test (`deploy/e2e-verify.sh`) once all backend/infra PRs are merged.
-4. Heavy UI/theme rewrite for the event, 3x peak load test (once event host specs are known), and final event runbook.
+1. Rebuild `rlabz-ctf` `backend` & `frontend` from `3816892` and run `deploy/e2e-verify.sh` + smoke-test the new admin APIs and `AdminNexus.tsx` Settings.
+2. Event-theme UI/UX rewrite for Euphoria (`frontend/`), including fixing `10.8.0.0/22` topology display in `VPNAccess.tsx`.
+3. 3x peak load test (once real event host specs are known) and final event runbook + offline DuckDB/Python report script.
 
 ## Open questions / blockers
 
