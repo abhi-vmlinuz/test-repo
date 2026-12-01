@@ -1073,8 +1073,8 @@ async def get_current_user(
 
             if not user:
                 raise HTTPException(status_code=401, detail="User not found")
-            if user["is_banned"] and user["role_type"] != "SUPERADMIN":
-                raise HTTPException(status_code=403, detail="Account is banned")
+            if (user["is_banned"] or not user["isActive"]) and user["role_type"] != "SUPERADMIN":
+                raise HTTPException(status_code=403, detail="Account is suspended or banned")
 
             # Parse social_links JSON if it's a string
             social_links = {}
@@ -2040,6 +2040,8 @@ async def submit_flag(
     """Submit a flag for a public CTF challenge"""
     pool = await Database.get_pool()
     async with pool.acquire() as conn:
+        if await _is_event_frozen(conn):
+            raise HTTPException(status_code=403, detail="Event is frozen; submissions are closed")
         # Get challenge (slug support)
         challenge = await conn.fetchrow(
             """
@@ -2139,6 +2141,8 @@ async def submit_question(
     """Submit a question answer for multi-question challenge"""
     pool = await Database.get_pool()
     async with pool.acquire() as conn:
+        if await _is_event_frozen(conn):
+            raise HTTPException(status_code=403, detail="Event is frozen; submissions are closed")
         # Get challenge (slug support)
         challenge = await conn.fetchrow(
             """
@@ -2483,6 +2487,8 @@ async def coding_run(
     user_id = str(current_user["id"])
     pool = await Database.get_pool()
     async with pool.acquire() as conn:
+        if await _is_event_frozen(conn):
+            raise HTTPException(status_code=403, detail="Event is frozen; submissions are closed")
         challenge = await conn.fetchrow(
             """
             SELECT id, title, slug, "dockerImage" as docker_image, language, "testCases" as test_cases
@@ -2555,6 +2561,8 @@ async def coding_submit(
     user_id = str(current_user["id"])
     pool = await Database.get_pool()
     async with pool.acquire() as conn:
+        if await _is_event_frozen(conn):
+            raise HTTPException(status_code=403, detail="Event is frozen; submissions are closed")
         challenge = await conn.fetchrow(
             """
             SELECT id, title, slug, points, flag, language, "testCases" as test_cases,
@@ -2833,6 +2841,8 @@ async def unlock_hint(
     """Unlock a hint for a public challenge"""
     pool = await Database.get_pool()
     async with pool.acquire() as conn:
+        if await _is_event_frozen(conn):
+            raise HTTPException(status_code=403, detail="Event is frozen; submissions are closed")
         # Get challenge (slug support)
         challenge = await conn.fetchrow(
             """
@@ -8622,6 +8632,475 @@ async def vpn_regenerate_proxy(current_user: dict = Depends(get_current_user)):
             )
         except httpx.RequestError as e:
             raise HTTPException(status_code=503, detail=f"Nexus Engine unreachable: {e}")
+
+
+async def _is_event_frozen(conn) -> bool:
+    val = await conn.fetchval(
+        "SELECT value FROM admin_settings WHERE key = 'event_frozen' LIMIT 1"
+    )
+    return str(val).lower() == "true"
+
+
+async def _record_admin_audit(
+    conn,
+    actor_id: str,
+    action: str,
+    entity_type: str,
+    entity_id: Optional[str] = None,
+    changes: Optional[dict] = None,
+):
+    await conn.execute(
+        """
+        INSERT INTO audit_logs (id, "userId", action, "entityType", "entityId", changes, "createdAt")
+        VALUES ($1, $2, $3, $4, $5, $6::jsonb, NOW())
+        """,
+        str(uuid.uuid4()),
+        actor_id,
+        action,
+        entity_type,
+        entity_id,
+        json.dumps(changes or {}),
+    )
+
+
+async def _proxy_nexus_admin(
+    method: str,
+    path: str,
+    json_body: Optional[dict] = None,
+    params: Optional[dict] = None,
+    extra_headers: Optional[dict] = None,
+    raw_response: bool = False,
+):
+    url = f"{NEXUS_ENGINE_URL}{path}"
+    headers = {"X-API-Key": NEXUS_API_KEY} if NEXUS_API_KEY else {}
+    if extra_headers:
+        headers.update(extra_headers)
+    async with _nexus_client() as client:
+        try:
+            resp = await client.request(
+                method, url, json=json_body, params=params, headers=headers, timeout=15.0
+            )
+        except httpx.RequestError as e:
+            raise HTTPException(status_code=503, detail=f"Nexus Engine unreachable: {e}")
+    if resp.status_code >= 400:
+        detail = resp.text
+        try:
+            detail = resp.json().get("error", detail)
+        except Exception:
+            pass
+        raise HTTPException(status_code=resp.status_code, detail=detail)
+    if raw_response:
+        from fastapi.responses import Response
+        return Response(
+            content=resp.content,
+            media_type=resp.headers.get("content-type", "application/octet-stream"),
+        )
+    return resp.json()
+
+
+# ── Admin BFF Proxies → Nexus Engine ──────────────────────────────────────────
+
+@api_router.post("/admin/nexus/sessions/{session_id}/extend")
+async def admin_nexus_extend_session(
+    session_id: str, body: dict = Body(default={}), admin: dict = Depends(require_admin)
+):
+    res = await _proxy_nexus_admin("POST", f"/api/v1/sessions/{session_id}/extend", json_body=body)
+    pool = await Database.get_pool()
+    async with pool.acquire() as conn:
+        await _record_admin_audit(conn, admin["id"], "nexus.session.extend", "session", session_id, body)
+    return res
+
+
+@api_router.delete("/admin/nexus/sessions/by-user/{user_id}")
+async def admin_nexus_kill_user_sessions(user_id: str, admin: dict = Depends(require_admin)):
+    res = await _proxy_nexus_admin("DELETE", f"/api/v1/admin/sessions/by-user/{user_id}")
+    pool = await Database.get_pool()
+    async with pool.acquire() as conn:
+        await _record_admin_audit(conn, admin["id"], "nexus.session.kill_by_user", "user", user_id, res)
+    return res
+
+
+@api_router.delete("/admin/nexus/sessions/by-challenge/{challenge_id}")
+async def admin_nexus_kill_challenge_sessions(challenge_id: str, admin: dict = Depends(require_admin)):
+    res = await _proxy_nexus_admin("DELETE", f"/api/v1/admin/sessions/by-challenge/{challenge_id}")
+    pool = await Database.get_pool()
+    async with pool.acquire() as conn:
+        await _record_admin_audit(conn, admin["id"], "nexus.session.kill_by_challenge", "challenge", challenge_id, res)
+    return res
+
+
+@api_router.post("/admin/nexus/sessions/purge-all")
+async def admin_nexus_purge_all_sessions(body: dict = Body(...), admin: dict = Depends(require_admin)):
+    res = await _proxy_nexus_admin("POST", "/api/v1/admin/sessions/purge-all", json_body=body)
+    pool = await Database.get_pool()
+    async with pool.acquire() as conn:
+        await _record_admin_audit(conn, admin["id"], "nexus.session.purge_all", "cluster", "all", res)
+    return res
+
+
+@api_router.get("/admin/nexus/cluster/pods")
+async def admin_nexus_cluster_pods(admin: dict = Depends(require_admin)):
+    return await _proxy_nexus_admin("GET", "/api/v1/admin/cluster/pods")
+
+
+@api_router.get("/admin/nexus/cluster/pods/{pod_name}/logs")
+async def admin_nexus_pod_logs(pod_name: str, tail: int = 100, admin: dict = Depends(require_admin)):
+    return await _proxy_nexus_admin("GET", f"/api/v1/admin/cluster/pods/{pod_name}/logs", params={"tail": tail})
+
+
+@api_router.delete("/admin/nexus/cluster/pods/{pod_name}")
+async def admin_nexus_delete_orphan_pod(pod_name: str, admin: dict = Depends(require_admin)):
+    res = await _proxy_nexus_admin("DELETE", f"/api/v1/admin/cluster/pods/{pod_name}")
+    pool = await Database.get_pool()
+    async with pool.acquire() as conn:
+        await _record_admin_audit(conn, admin["id"], "nexus.pod.delete", "pod", pod_name)
+    return res
+
+
+@api_router.get("/admin/nexus/cluster/network-policies")
+async def admin_nexus_network_policies(admin: dict = Depends(require_admin)):
+    return await _proxy_nexus_admin("GET", "/api/v1/admin/cluster/network-policies")
+
+
+@api_router.post("/admin/nexus/reconcile")
+async def admin_nexus_reconcile(admin: dict = Depends(require_admin)):
+    res = await _proxy_nexus_admin("POST", "/api/v1/admin/reconcile")
+    pool = await Database.get_pool()
+    async with pool.acquire() as conn:
+        await _record_admin_audit(conn, admin["id"], "nexus.reconcile", "cluster", "all")
+    return res
+
+
+@api_router.post("/admin/nexus/vpn/{user_id}/regenerate")
+async def admin_nexus_vpn_regenerate(user_id: str, admin: dict = Depends(require_admin)):
+    res = await _proxy_nexus_admin(
+        "POST", "/api/v1/vpn/regenerate", extra_headers={"X-User-ID": user_id}, raw_response=True
+    )
+    pool = await Database.get_pool()
+    async with pool.acquire() as conn:
+        await _record_admin_audit(conn, admin["id"], "nexus.vpn.regenerate", "user", user_id)
+    return res
+
+
+@api_router.delete("/admin/nexus/vpn/{user_id}")
+async def admin_nexus_vpn_revoke(user_id: str, admin: dict = Depends(require_admin)):
+    res = await _proxy_nexus_admin("DELETE", f"/api/v1/admin/vpn/{user_id}")
+    pool = await Database.get_pool()
+    async with pool.acquire() as conn:
+        await _record_admin_audit(conn, admin["id"], "nexus.vpn.revoke", "user", user_id, res)
+    return res
+
+
+@api_router.post("/admin/nexus/vpn/{user_id}/resync")
+async def admin_nexus_vpn_resync(user_id: str, admin: dict = Depends(require_admin)):
+    return await _proxy_nexus_admin("POST", f"/api/v1/admin/vpn/{user_id}/resync")
+
+
+@api_router.post("/admin/nexus/vpn/reconcile")
+async def admin_nexus_vpn_reconcile(admin: dict = Depends(require_admin)):
+    return await _proxy_nexus_admin("POST", "/api/v1/admin/vpn/reconcile")
+
+
+@api_router.get("/admin/nexus/registry/images")
+async def admin_nexus_registry_images(admin: dict = Depends(require_admin)):
+    return await _proxy_nexus_admin("GET", "/api/v1/admin/registry/images")
+
+
+@api_router.get("/admin/nexus/registry/stats")
+async def admin_nexus_registry_stats(admin: dict = Depends(require_admin)):
+    return await _proxy_nexus_admin("GET", "/api/v1/admin/registry/stats")
+
+
+@api_router.put("/admin/nexus/config")
+async def admin_nexus_update_config(body: dict = Body(...), admin: dict = Depends(require_admin)):
+    res = await _proxy_nexus_admin("PUT", "/api/v1/admin/config", json_body=body)
+    pool = await Database.get_pool()
+    async with pool.acquire() as conn:
+        await _record_admin_audit(conn, admin["id"], "nexus.config.update", "config", "engine", body)
+    return res
+
+
+@api_router.get("/admin/nexus/telemetry/export")
+async def admin_nexus_telemetry_export(format: str = "json", admin: dict = Depends(require_admin)):
+    return await _proxy_nexus_admin("GET", "/api/v1/admin/telemetry/export", params={"format": format}, raw_response=True)
+
+
+# ── App-Plane Admin: Users, Visibility, Sync, Event Freeze, Judge0, Audit ─────
+
+@api_router.get("/admin/users")
+async def admin_list_users(
+    q: str = "", role: str = "", status: str = "", limit: int = 100, admin: dict = Depends(require_admin)
+):
+    pool = await Database.get_pool()
+    async with pool.acquire() as conn:
+        rows = await conn.fetch(
+            """
+            SELECT u.id, u.name, u.email, u."isActive" as is_active, u."isLocked" as is_locked,
+                   u."lockReason" as lock_reason, u."ctfScore" as score, u."createdAt" as created_at,
+                   r.type::text as role_type
+            FROM users u
+            JOIN "Role" r ON u."roleId" = r.id
+            WHERE ($1 = '' OR u.name ILIKE '%' || $1 || '%' OR u.email ILIKE '%' || $1 || '%')
+              AND ($2 = '' OR LOWER(r.type::text) = LOWER($2))
+              AND ($3 = '' OR ($3 = 'suspended' AND (u."isLocked" = true OR u."isActive" = false))
+                          OR ($3 = 'active' AND u."isLocked" = false AND u."isActive" = true))
+            ORDER BY u."createdAt" DESC
+            LIMIT $4
+            """,
+            q.strip(),
+            role.strip(),
+            status.strip().lower(),
+            min(max(limit, 1), 500),
+        )
+        return {"users": [dict(r) for r in rows], "count": len(rows)}
+
+
+@api_router.get("/admin/users/{user_id}/activity")
+async def admin_user_activity(user_id: str, admin: dict = Depends(require_admin)):
+    pool = await Database.get_pool()
+    async with pool.acquire() as conn:
+        user = await conn.fetchrow(
+            """
+            SELECT u.id, u.name, u.email, u."isActive" as is_active, u."isLocked" as is_locked,
+                   u."lockReason" as lock_reason, u."ctfScore" as score, r.type::text as role_type
+            FROM users u JOIN "Role" r ON u."roleId" = r.id
+            WHERE u.id = $1
+            """,
+            user_id,
+        )
+        if not user:
+            raise HTTPException(status_code=404, detail="User not found")
+        usage = await conn.fetch(
+            """
+            SELECT id, challenge_id, session_id, status, started_at, stopped_at
+            FROM nexus_usage WHERE user_id = $1 ORDER BY started_at DESC LIMIT 25
+            """,
+            user_id,
+        )
+        coding = await conn.fetch(
+            """
+            SELECT id, challenge_id, language, status, passed_count, total_count, created_at
+            FROM coding_submissions WHERE user_id = $1 ORDER BY created_at DESC LIMIT 25
+            """,
+            user_id,
+        )
+        return {
+            "user": dict(user),
+            "nexus_usage": [dict(r) for r in usage],
+            "coding_submissions": [dict(r) for r in coding],
+        }
+
+
+@api_router.post("/admin/users/{user_id}/suspend")
+async def admin_suspend_user(
+    user_id: str, body: dict = Body(default={}), admin: dict = Depends(require_admin)
+):
+    reason = str(body.get("reason", "Suspended by admin")).strip() or "Suspended by admin"
+    pool = await Database.get_pool()
+    async with pool.acquire() as conn:
+        updated = await conn.fetchrow(
+            """
+            UPDATE users
+            SET "isActive" = false, "isLocked" = true, "lockReason" = $2, "lockedAt" = NOW(), "updatedAt" = NOW()
+            WHERE id = $1
+            RETURNING id, email
+            """,
+            user_id,
+            reason,
+        )
+        if not updated:
+            raise HTTPException(status_code=404, detail="User not found")
+        await _record_admin_audit(conn, admin["id"], "user.suspend", "user", user_id, {"reason": reason})
+
+    # Cascade teardown in Nexus execution plane (best-effort so DB suspension always sticks).
+    cascade = {}
+    for key, method, path in [
+        ("sessions", "DELETE", f"/api/v1/admin/sessions/by-user/{user_id}"),
+        ("vpn", "DELETE", f"/api/v1/admin/vpn/{user_id}"),
+    ]:
+        try:
+            cascade[key] = await _proxy_nexus_admin(method, path)
+        except Exception as e:
+            cascade[key] = {"error": str(e)}
+    return {"user_id": user_id, "suspended": True, "reason": reason, "cascade": cascade}
+
+
+@api_router.post("/admin/users/{user_id}/unsuspend")
+async def admin_unsuspend_user(user_id: str, admin: dict = Depends(require_admin)):
+    pool = await Database.get_pool()
+    async with pool.acquire() as conn:
+        updated = await conn.fetchrow(
+            """
+            UPDATE users
+            SET "isActive" = true, "isLocked" = false, "lockReason" = NULL, "lockedAt" = NULL, "updatedAt" = NOW()
+            WHERE id = $1
+            RETURNING id
+            """,
+            user_id,
+        )
+        if not updated:
+            raise HTTPException(status_code=404, detail="User not found")
+        await _record_admin_audit(conn, admin["id"], "user.unsuspend", "user", user_id)
+    return {"user_id": user_id, "suspended": False}
+
+
+@api_router.patch("/admin/users/{user_id}/role")
+async def admin_update_user_role(
+    user_id: str, body: dict = Body(...), admin: dict = Depends(require_admin)
+):
+    target_role = str(body.get("role", "")).strip().upper()
+    if target_role not in {"STUDENT", "ADMIN", "INSTRUCTOR", "CTF_USER"}:
+        raise HTTPException(status_code=400, detail="role must be STUDENT, ADMIN, INSTRUCTOR, or CTF_USER")
+    pool = await Database.get_pool()
+    async with pool.acquire() as conn:
+        role_row = await conn.fetchrow('SELECT id FROM "Role" WHERE type::text = $1 LIMIT 1', target_role)
+        if not role_row:
+            raise HTTPException(status_code=404, detail=f"Role {target_role} not found")
+        updated = await conn.fetchrow(
+            'UPDATE users SET "roleId" = $2, "updatedAt" = NOW() WHERE id = $1 RETURNING id',
+            user_id,
+            role_row["id"],
+        )
+        if not updated:
+            raise HTTPException(status_code=404, detail="User not found")
+        await _record_admin_audit(conn, admin["id"], "user.role.update", "user", user_id, {"role": target_role})
+    return {"user_id": user_id, "role": target_role}
+
+
+@api_router.post("/admin/users/{user_id}/reset-password")
+async def admin_reset_user_password(user_id: str, admin: dict = Depends(require_admin)):
+    import secrets
+    temp_password = secrets.token_urlsafe(9)
+    hashed = hash_password(temp_password)
+    pool = await Database.get_pool()
+    async with pool.acquire() as conn:
+        updated = await conn.fetchrow(
+            'UPDATE users SET password = $2, "updatedAt" = NOW() WHERE id = $1 RETURNING id, email',
+            user_id,
+            hashed,
+        )
+        if not updated:
+            raise HTTPException(status_code=404, detail="User not found")
+        await _record_admin_audit(conn, admin["id"], "user.password.reset", "user", user_id)
+    return {"user_id": user_id, "email": updated["email"], "temp_password": temp_password}
+
+
+@api_router.patch("/admin/challenges/{challenge_id}/visibility")
+async def admin_toggle_challenge_visibility(
+    challenge_id: str, body: dict = Body(...), admin: dict = Depends(require_admin)
+):
+    published = bool(body.get("is_published", True))
+    pool = await Database.get_pool()
+    async with pool.acquire() as conn:
+        updated = await conn.fetchrow(
+            'UPDATE ctf_public_challenges SET "isPublished" = $2, "updatedAt" = NOW() WHERE id::text = $1 RETURNING id, title',
+            challenge_id,
+            published,
+        )
+        if not updated:
+            raise HTTPException(status_code=404, detail="Challenge not found")
+        await _record_admin_audit(
+            conn, admin["id"], "challenge.visibility", "challenge", str(updated["id"]), {"is_published": published}
+        )
+    return {"challenge_id": str(updated["id"]), "is_published": published}
+
+
+@api_router.post("/admin/nexus/challenges/sync")
+async def admin_sync_challenges_to_nexus(admin: dict = Depends(require_admin)):
+    """Re-register all published Docker/Nexus challenges in nexus-engine Redis."""
+    pool = await Database.get_pool()
+    async with pool.acquire() as conn:
+        rows = await conn.fetch(
+            """
+            SELECT id, title, "dockerImage" as docker_image
+            FROM ctf_public_challenges
+            WHERE "isPublished" = true AND "dockerImage" IS NOT NULL AND "dockerImage" <> ''
+            """
+        )
+    synced, failed = [], []
+    for r in rows:
+        try:
+            await _proxy_nexus_admin(
+                "POST",
+                "/api/v1/challenges",
+                json_body={
+                    "id": str(r["id"]),
+                    "name": r["title"],
+                    "image": r["docker_image"],
+                },
+            )
+            synced.append(str(r["id"]))
+        except Exception as e:
+            failed.append({"id": str(r["id"]), "error": str(e)})
+    async with pool.acquire() as conn:
+        await _record_admin_audit(conn, admin["id"], "nexus.challenges.sync", "cluster", "all", {"synced": len(synced), "failed": len(failed)})
+    return {"synced": len(synced), "failed": failed}
+
+
+@api_router.get("/admin/event/freeze")
+async def admin_get_event_freeze(admin: dict = Depends(require_admin)):
+    pool = await Database.get_pool()
+    async with pool.acquire() as conn:
+        return {"frozen": await _is_event_frozen(conn)}
+
+
+@api_router.post("/admin/event/freeze")
+async def admin_set_event_freeze(body: dict = Body(...), admin: dict = Depends(require_admin)):
+    frozen = bool(body.get("frozen", True))
+    pool = await Database.get_pool()
+    async with pool.acquire() as conn:
+        existing = await conn.fetchrow("SELECT id FROM admin_settings WHERE key = 'event_frozen'")
+        if existing:
+            await conn.execute(
+                "UPDATE admin_settings SET value = $1, updated_at = NOW() WHERE key = 'event_frozen'",
+                "true" if frozen else "false",
+            )
+        else:
+            await conn.execute(
+                "INSERT INTO admin_settings (id, key, value) VALUES ($1, 'event_frozen', $2)",
+                str(uuid.uuid4()),
+                "true" if frozen else "false",
+            )
+        await _record_admin_audit(conn, admin["id"], "event.freeze", "event", "global", {"frozen": frozen})
+    try:
+        await _proxy_nexus_admin("PUT", "/api/v1/admin/config", json_body={"spawns_paused": frozen})
+    except Exception as e:
+        logger.warning(f"Failed to toggle Nexus spawns_paused={frozen}: {e}")
+    return {"frozen": frozen}
+
+
+@api_router.get("/admin/judge0/health")
+async def admin_judge0_health(admin: dict = Depends(require_admin)):
+    judge0_url = os.environ.get("JUDGE0_URL", "http://127.0.0.1:2358")
+    try:
+        async with httpx.AsyncClient() as client:
+            resp = await client.get(f"{judge0_url}/about", timeout=5.0)
+            return {"healthy": resp.status_code == 200, "url": judge0_url, "about": resp.json() if resp.status_code == 200 else {}}
+    except Exception as e:
+        return {"healthy": False, "url": judge0_url, "error": str(e)}
+
+
+@api_router.get("/admin/audit-logs")
+async def admin_get_audit_logs(
+    action: str = "", limit: int = 100, admin: dict = Depends(require_admin)
+):
+    pool = await Database.get_pool()
+    async with pool.acquire() as conn:
+        rows = await conn.fetch(
+            """
+            SELECT a.id, a."userId" as actor_id, u.email as actor_email, a.action,
+                   a."entityType" as entity_type, a."entityId" as entity_id,
+                   a.changes, a."createdAt" as created_at
+            FROM audit_logs a
+            LEFT JOIN users u ON a."userId" = u.id
+            WHERE ($1 = '' OR a.action ILIKE '%' || $1 || '%')
+            ORDER BY a."createdAt" DESC
+            LIMIT $2
+            """,
+            action.strip(),
+            min(max(limit, 1), 500),
+        )
+        return {"logs": [dict(r) for r in rows], "count": len(rows)}
 
 
 # Include router and middleware
