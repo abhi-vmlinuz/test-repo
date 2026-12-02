@@ -528,6 +528,26 @@ const AdminChallenges = () => {
         const isCoding = Boolean(formData.is_coding_challenge);
         const preset = CODING_LANGUAGE_PRESETS[formData.language] || CODING_LANGUAGE_PRESETS.c;
 
+        // A coding challenge is only as good as its test cases. Hidden ones
+        // are what stops "print the expected output" solutions, so refuse to
+        // save without them instead of discovering it during the event.
+        if (isCoding) {
+            const cases = formData.test_cases || [];
+            if (cases.length === 0) {
+                toast.error('Add at least one test case before saving a coding challenge');
+                setSaving(false);
+                return;
+            }
+            if (!cases.some((tc) => tc.is_hidden)) {
+                toast.error('Add at least one hidden test case: with only visible cases, students can hardcode the expected outputs');
+                setSaving(false);
+                return;
+            }
+            if (!cases.some((tc) => !tc.is_hidden)) {
+                toast.warning('No visible sample case: students will not see any example input/output');
+            }
+        }
+
         // Prepare data - only include docker fields if has_docker is true
         // Only include flag if has_main_flag is true and not a coding challenge
         const submitData = {

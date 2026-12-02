@@ -39,7 +39,9 @@ interface TestCase {
 interface TestResult {
     id: number;
     status: string;
+    passed?: boolean;
     points: number;
+    earned_points?: number;
     is_hidden: boolean;
     runtime_ms?: number;
     memory_kb?: number;
@@ -426,6 +428,22 @@ export default function CodingArenaView({ challenge, user, onRefreshChallenge }:
                 logs.push(`Score: ${result.score} / ${result.max_score} points`);
                 if (result.total_runtime_ms) logs.push(`Total Runtime: ${result.total_runtime_ms} ms`);
 
+                // LeetCode-style per-case verdicts. Hidden cases show only
+                // pass/fail: their input, expected output and stdout are
+                // masked by the backend, and showing any of it would turn the
+                // problem into trial and error.
+                if (result.test_cases?.length) {
+                    logs.push('');
+                    logs.push('Per-case results:');
+                    result.test_cases.forEach((tc, i) => {
+                        const verdict = tc.passed ? 'PASSED' : 'FAILED';
+                        const label = tc.is_hidden ? `Test ${i + 1} (hidden)` : `Test ${i + 1}`;
+                        logs.push(
+                            `  ${verdict}  ${label}  ${tc.runtime_ms ?? 0} ms  ${tc.memory_kb ?? 0} KB`
+                        );
+                    });
+                }
+
                 if (result.all_passed) {
                     logs.push('🎉 All test cases passed! Full score awarded.');
                     if (result.flag) logs.push(`FLAG: ${result.flag}`);
@@ -461,14 +479,22 @@ export default function CodingArenaView({ challenge, user, onRefreshChallenge }:
 
     const visibleTestCases = testCases.filter((t) => !t.is_hidden);
 
-    // Merge evaluation results with visible test cases
+    // Merge evaluation results with visible test cases BY ID, not by index.
+    // Judge0 evaluates every case, hidden ones included, so the result array
+    // is longer than the visible list and index i means different things in
+    // each. Matching by id is the only correct join.
+    const evalById = new Map<number, TestResult>();
+    (evaluationResult?.test_cases || []).forEach((tc, i) => {
+        evalById.set(tc.id ?? i + 1, tc);
+    });
+
     const mergedTestCases = visibleTestCases.map((tc, idx) => {
-        const evalTc = evaluationResult?.test_cases?.[idx];
+        const evalTc = evalById.get(tc.id ?? idx + 1);
         return {
             ...tc,
             status: evalTc ? evalTc.status : undefined,
             userOutput: evalTc ? evalTc.stdout : undefined,
-            passed: evalTc ? evalTc.status === 'Passed' : undefined,
+            passed: evalTc ? evalTc.passed : undefined,
         };
     });
 
