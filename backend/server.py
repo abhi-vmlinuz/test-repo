@@ -16,6 +16,7 @@ from fastapi import (
     HTTPException,
     Depends,
     Query,
+    Body,
     WebSocket,
     WebSocketDisconnect,
     status,
@@ -8760,6 +8761,41 @@ async def admin_nexus_delete_orphan_pod(pod_name: str, admin: dict = Depends(req
 @api_router.get("/admin/nexus/cluster/network-policies")
 async def admin_nexus_network_policies(admin: dict = Depends(require_admin)):
     return await _proxy_nexus_admin("GET", "/api/v1/admin/cluster/network-policies")
+
+
+@api_router.get("/admin/nexus/cluster/quotas")
+async def admin_nexus_cluster_quotas(admin: dict = Depends(require_admin)):
+    return await _proxy_nexus_admin("GET", "/api/v1/admin/cluster/quotas")
+
+
+@api_router.put("/admin/nexus/cluster/quotas/{name}")
+async def admin_nexus_update_quota(
+    name: str, body: dict = Body(...), admin: dict = Depends(require_admin)
+):
+    res = await _proxy_nexus_admin(
+        "PUT", f"/api/v1/admin/cluster/quotas/{name}", json_body=body
+    )
+    pool = await Database.get_pool()
+    async with pool.acquire() as conn:
+        await _record_admin_audit(
+            conn, admin["id"], "nexus.quota.update", "resourcequota", name
+        )
+    return res
+
+
+@api_router.put("/admin/nexus/cluster/limitrange/{name}")
+async def admin_nexus_update_limitrange(
+    name: str, body: dict = Body(...), admin: dict = Depends(require_admin)
+):
+    res = await _proxy_nexus_admin(
+        "PUT", f"/api/v1/admin/cluster/limitrange/{name}", json_body=body
+    )
+    pool = await Database.get_pool()
+    async with pool.acquire() as conn:
+        await _record_admin_audit(
+            conn, admin["id"], "nexus.limitrange.update", "limitrange", name
+        )
+    return res
 
 
 @api_router.post("/admin/nexus/reconcile")
