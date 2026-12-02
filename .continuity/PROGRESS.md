@@ -4,6 +4,10 @@ _Rewrite this file each session. Don't let it grow forever._
 
 ## Last known state
 
+2026-12-02: `fix/coding-arena-results` (PR #13, unmerged) fixes the result
+join (by id, not index) and the always-failed sample cards, adds per-case
+verdicts on submit, hardens the admin coding form, and documents authoring.
+
 2026-12-02: `fix/admin-capacity-and-body-import` (PR #12, unmerged) fixes a
 startup breakage on main (`Body` used but never imported, so the backend could
 not import at all) and adds BFF proxies for the nexus capacity APIs. Backend
