@@ -43,14 +43,21 @@ scores full marks.
 
 ## How a student's code is judged
 
-Two different paths, and only one of them is trusted:
+Two paths, one judge:
 
-1. **Run Code** – executes inside the student's own pod, against *visible*
-   cases only (or custom stdin). Fast, interactive, and untrusted by design:
-   the student owns that pod.
-2. **Submit** – sends the code to Judge0. This is the authoritative verdict and
-   the only one that writes a submission or awards the flag. Judge0 compiles
-   and runs each case in isolation; the platform only reads its verdicts.
+1. **Run Code** – sends the code to Judge0 against *visible* cases only (or
+   custom stdin). Interactive and cached for 60 s, one run in flight per user.
+   It never touches the student's pod: a coding challenge does not need a lab
+   environment, and running samples in two different executors produced two
+   different behaviours for the same button.
+2. **Submit** – sends the code to Judge0 against *all* cases. This is the
+   authoritative verdict and the only one that writes a submission or awards
+   the flag.
+
+A lab environment (AttackBox/terminal) is optional for coding challenges: turn
+on `has_docker` only for hybrid challenges that need a shell, artefacts or
+debugging tools. Judge0 compiles and runs every case in isolation; the platform
+only reads its verdicts.
 
 Consequences for authoring:
 

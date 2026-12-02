@@ -48,6 +48,8 @@ import jwt
 import asyncpg
 import zipfile
 import shutil
+import hashlib
+import time
 import tempfile
 import httpx
 import smtplib
@@ -68,6 +70,63 @@ def get_judge_semaphore() -> asyncio.Semaphore:
     if _judge_semaphore is None:
         _judge_semaphore = asyncio.Semaphore(JUDGE_CONCURRENCY)
     return _judge_semaphore
+
+
+# ─── Coding "Run" guards ──────────────────────────────────────────────────────
+# Run is interactive and cheap to repeat: editors re-run unchanged code, and
+# students hammer it while a submission is queued. Submit is authoritative. So
+# Run gets one in-flight slot per user and a short result cache, and Submit
+# keeps the judge workers it needs.
+RUN_CACHE_TTL_SECONDS = int(os.environ.get("RUN_CACHE_TTL_SECONDS", "60"))
+RUN_CACHE_MAX_ENTRIES = int(os.environ.get("RUN_CACHE_MAX_ENTRIES", "500"))
+
+_run_inflight: set = set()  # user_ids with a run in progress
+_run_cache: Dict[str, tuple] = {}  # key -> (expires_at_monotonic, payload)
+
+
+def _run_cache_key(
+    source_code: str,
+    language: str,
+    stdin: Optional[str],
+    tests: List[Dict[str, Any]],
+    time_limit_ms: int,
+) -> str:
+    payload = json.dumps(
+        {
+            "source": source_code,
+            "language": language,
+            "stdin": stdin,
+            # Only the fields that change the program's behaviour. Admin-only
+            # fields (points, is_hidden) are irrelevant for a run.
+            "tests": [
+                {"id": t.get("id"), "input": t.get("input"), "expected": t.get("expected")}
+                for t in tests
+            ],
+            "time_limit_ms": time_limit_ms,
+        },
+        sort_keys=True,
+    )
+    return hashlib.sha256(payload.encode()).hexdigest()
+
+
+def _run_cache_get(key: str) -> Optional[Dict[str, Any]]:
+    entry = _run_cache.get(key)
+    if not entry:
+        return None
+    expires_at, payload = entry
+    if expires_at <= time.monotonic():
+        _run_cache.pop(key, None)
+        return None
+    return payload
+
+
+def _run_cache_put(key: str, payload: Dict[str, Any]) -> None:
+    if len(_run_cache) >= RUN_CACHE_MAX_ENTRIES:
+        # Bounded and short-lived; dropping everything is cheaper than an LRU
+        # and never wrong.
+        _run_cache.clear()
+    _run_cache[key] = (time.monotonic() + RUN_CACHE_TTL_SECONDS, payload)
+
 
 # Optional Docker support
 try:
@@ -2313,169 +2372,6 @@ async def get_or_recover_session(user_id: str, challenge_id: str, challenge_slug
     return None
 
 
-async def evaluate_in_nexus_pod(
-    session_id: str,
-    source_code: str,
-    language: str,
-    test_cases: List[Dict[str, Any]],
-    time_limit_ms: int = 2000,
-) -> Dict[str, Any]:
-    """Compile and evaluate code directly in student's Nexus pod"""
-    lang = language.lower()
-    if "py" in lang:
-        filename = "solution.py"
-        compile_cmd = "python3 -m py_compile solution.py"
-        run_prefix = "python3 solution.py"
-    elif "cpp" in lang or "c++" in lang:
-        filename = "main.cpp"
-        compile_cmd = "g++ -O2 main.cpp -o /tmp/solution"
-        run_prefix = "/tmp/solution"
-    elif "java" in lang:
-        filename = "Solution.java"
-        compile_cmd = "javac Solution.java"
-        run_prefix = "java Solution"
-    elif "javascript" in lang or "js" in lang or "node" in lang:
-        filename = "solution.js"
-        compile_cmd = "node -c solution.js"
-        run_prefix = "node solution.js"
-    elif "go" in lang or "golang" in lang:
-        filename = "main.go"
-        compile_cmd = "go build -o /tmp/solution main.go"
-        run_prefix = "/tmp/solution"
-    elif "rust" in lang or "rs" in lang:
-        filename = "main.rs"
-        compile_cmd = "rustc -O main.rs -o /tmp/solution"
-        run_prefix = "/tmp/solution"
-    else:
-        filename = "main.c"
-        compile_cmd = "gcc -O2 main.c -o /tmp/solution"
-        run_prefix = "/tmp/solution"
-
-    timeout_s = max(2, int(time_limit_ms / 1000) + 1)
-
-    async with _nexus_client() as client:
-        # 1. Sync code into pod
-        await client.put(
-            f"{NEXUS_ENGINE_URL}/api/v1/sessions/{session_id}/files",
-            json={"filename": filename, "content": source_code},
-            headers=_get_nexus_headers(),
-            timeout=5.0,
-        )
-
-        # 2. Compile
-        comp_res = await client.post(
-            f"{NEXUS_ENGINE_URL}/api/v1/sessions/{session_id}/exec",
-            json={"command": compile_cmd, "timeout_seconds": 10},
-            headers=_get_nexus_headers(),
-            timeout=12.0,
-        )
-        comp_data = comp_res.json() if comp_res.status_code == 200 else {}
-        if not comp_data.get("success", False) or comp_data.get("error"):
-            err_msg = comp_data.get("stderr") or comp_data.get("error") or "Compilation failed"
-            return {
-                "status": "Compile Error",
-                "compile_error": err_msg,
-                "score": 0,
-                "max_score": sum(int(tc.get("points", 10)) for tc in test_cases),
-                "all_passed": False,
-                "test_cases": [
-                    {
-                        "id": tc.get("id", i + 1),
-                        "status": "Compile Error",
-                        "passed": False,
-                        "points": int(tc.get("points", 10)),
-                        "earned_points": 0,
-                        # Masked for hidden cases. A compile error says nothing
-                        # about the test data, so there is no reason to hand the
-                        # student a free oracle by echoing the inputs back.
-                        "input": "[Hidden Test Case]" if tc.get("is_hidden") else tc.get("input", ""),
-                        "expected": "[Hidden]" if tc.get("is_hidden") else tc.get("expected", ""),
-                        "stdout": "",
-                        "stderr": err_msg,
-                    }
-                    for i, tc in enumerate(test_cases)
-                ],
-            }
-
-        # 3. Run each test case
-        results = []
-        total_score = 0
-        max_score = 0
-        all_passed = True
-        total_runtime_ms = 0
-
-        for i, tc in enumerate(test_cases):
-            pts = int(tc.get("points", 10))
-            max_score += pts
-            is_hidden = bool(tc.get("is_hidden", False))
-            tc_input = tc.get("input", "")
-            tc_expected = tc.get("expected", "").strip()
-
-            import base64
-            import time
-            b64_in = base64.b64encode(tc_input.encode()).decode()
-            exec_cmd = f"printf '%s' '{b64_in}' | base64 -d | {run_prefix}"
-
-            t0 = time.time()
-            tc_res = await client.post(
-                f"{NEXUS_ENGINE_URL}/api/v1/sessions/{session_id}/exec",
-                json={"command": exec_cmd, "timeout_seconds": timeout_s},
-                headers=_get_nexus_headers(),
-                timeout=float(timeout_s + 3),
-            )
-            runtime_ms = int((time.time() - t0) * 1000)
-            total_runtime_ms += runtime_ms
-
-            tc_data = tc_res.json() if tc_res.status_code == 200 else {}
-            stdout = tc_data.get("stdout", "")
-            stderr = tc_data.get("stderr", "")
-            timed_out = "timed out" in tc_data.get("error", "").lower()
-
-            if timed_out:
-                status_desc = "Time Limit Exceeded"
-                passed = False
-            elif not tc_data.get("success", False) and stderr:
-                status_desc = "Runtime Error"
-                passed = False
-            elif stdout.strip() == tc_expected:
-                status_desc = "Accepted"
-                passed = True
-            else:
-                status_desc = "Wrong Answer"
-                passed = False
-
-            if passed:
-                total_score += pts
-            else:
-                all_passed = False
-
-            test_report = {
-                "id": tc.get("id", i + 1),
-                "is_hidden": is_hidden,
-                "passed": passed,
-                "status": status_desc,
-                "points": pts,
-                "earned_points": pts if passed else 0,
-                "runtime_ms": runtime_ms,
-                "memory_kb": 1024,
-                "stdout": "[Hidden]" if is_hidden else stdout,
-                "stderr": "" if is_hidden else stderr,
-                # Pod exec is sample-run only, so hidden cases should never get
-                # here. Mask anyway rather than trusting the caller.
-                "input": "[Hidden Test Case]" if is_hidden else tc_input,
-                "expected": "[Hidden]" if is_hidden else tc_expected,
-            }
-            results.append(test_report)
-
-        return {
-            "status": "Accepted" if all_passed else "Wrong Answer",
-            "score": total_score,
-            "max_score": max_score,
-            "all_passed": all_passed,
-            "total_runtime_ms": total_runtime_ms,
-            "test_cases": results,
-            "mode": "pod_exec",
-        }
 
 
 @api_router.post("/challenges/{challenge_id}/coding-run")
@@ -2484,8 +2380,25 @@ async def coding_run(
     req: CodingRunRequest,
     current_user: dict = Depends(get_current_user),
 ):
-    """Run code locally inside the student's ephemeral pod or dry run against sample inputs"""
+    """Run code against the visible sample cases.
+
+    Judge0 only. This used to exec in the student's pod when one was warm, but
+    that made Run a second, differently-behaving executor: same samples, two
+    verdict sources, and a pod is not something a coding challenge needs. The
+    pod stays available as a terminal/workspace for hybrid challenges; it is
+    not part of the Run path.
+    """
     user_id = str(current_user["id"])
+
+    # Run is interactive and easy to repeat (editors re-run unchanged code),
+    # while Submit is authoritative. One in-flight run per user keeps a spammy
+    # client from starving the judge workers that Submit needs.
+    if user_id in _run_inflight:
+        raise HTTPException(
+            status_code=429,
+            detail="A run is already in progress. Wait for it to finish.",
+        )
+
     pool = await Database.get_pool()
     async with pool.acquire() as conn:
         if await _is_event_frozen(conn):
@@ -2501,40 +2414,24 @@ async def coding_run(
         if not challenge:
             raise HTTPException(status_code=404, detail="Challenge not found")
 
-        real_challenge_id = str(challenge["id"])
-        test_cases_data = challenge.get("test_cases") or []
-        if isinstance(test_cases_data, str):
-            test_cases_data = json.loads(test_cases_data)
+    test_cases_data = challenge.get("test_cases") or []
+    if isinstance(test_cases_data, str):
+        test_cases_data = json.loads(test_cases_data)
 
-        visible_tests = [t for t in test_cases_data if not t.get("is_hidden", False)]
-        if not visible_tests and req.stdin is not None:
-            visible_tests = [{"id": 1, "input": req.stdin, "expected": "", "points": 10, "is_hidden": False}]
+    visible_tests = [t for t in test_cases_data if not t.get("is_hidden", False)]
+    if not visible_tests and req.stdin is not None:
+        visible_tests = [{"id": 1, "input": req.stdin, "expected": "", "points": 10, "is_hidden": False}]
 
-        time_limit = challenge.get("time_limit_ms") or 2000
-        lang = (req.language or challenge.get("language") or "c").lower()
+    time_limit = challenge.get("time_limit_ms") or 2000
+    lang = (req.language or challenge.get("language") or "c").lower()
 
-        # Check for active Nexus pod session
-        session_id = await get_or_recover_session(
-            user_id, real_challenge_id, challenge_slug=challenge.get("slug") or ""
-        )
+    cache_key = _run_cache_key(req.source_code, lang, req.stdin, visible_tests, time_limit)
+    cached = _run_cache_get(cache_key)
+    if cached is not None:
+        return {**cached, "cached": True}
 
-        if session_id:
-            eval_result = await evaluate_in_nexus_pod(
-                session_id=session_id,
-                source_code=req.source_code,
-                language=lang,
-                test_cases=visible_tests,
-                time_limit_ms=time_limit,
-            )
-            return {
-                "stdout": eval_result["test_cases"][0]["stdout"] if eval_result.get("test_cases") else "",
-                "stderr": eval_result.get("compile_error") or "",
-                "success": eval_result.get("all_passed", False),
-                "mode": "pod_exec",
-                "results": eval_result,
-            }
-
-        # Fallback to JudgeService evaluation if no pod session
+    _run_inflight.add(user_id)
+    try:
         async with get_judge_semaphore():
             res = await JudgeService.evaluate_submission(
                 source_code=req.source_code,
@@ -2542,7 +2439,7 @@ async def coding_run(
                 test_cases=visible_tests,
                 time_limit_ms=time_limit,
             )
-        return {
+        payload = {
             "stdout": res["test_cases"][0]["stdout"] if res.get("test_cases") else "",
             "stderr": res.get("compile_error") or "",
             "success": res.get("all_passed", False),
@@ -2550,6 +2447,13 @@ async def coding_run(
             "mode": "judge_run",
             "results": res,
         }
+        # Do not cache a pending result: the judge was down or slow, and the
+        # next attempt should actually reach it.
+        if not res.get("pending"):
+            _run_cache_put(cache_key, payload)
+        return payload
+    finally:
+        _run_inflight.discard(user_id)
 
 
 @api_router.post("/challenges/{challenge_id}/coding-submit")

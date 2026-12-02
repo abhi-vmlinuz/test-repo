@@ -380,7 +380,7 @@ const AdminChallenges = () => {
             points: challenge.points,
             has_main_flag: isCoding ? false : !!(challenge.flag && challenge.flag.trim()),
             flag: challenge.flag || '',
-            has_docker: isCoding ? true : (challenge.has_docker || !!(challenge.docker_image) || !!(challenge.challenge_pack_id)),
+            has_docker: challenge.has_docker || !!(challenge.docker_image) || !!(challenge.challenge_pack_id),
             docker_image: challenge.docker_image || (isCoding ? preset.dockerImage : ''),
             docker_source: dockerSource,
             docker_port: challenge.docker_port || null,
@@ -558,9 +558,12 @@ const AdminChallenges = () => {
             docker_image: isCoding
                 ? (formData.docker_image || preset.dockerImage)
                 : (formData.has_docker && formData.docker_source !== 'pack' ? formData.docker_image : null),
-            has_docker: isCoding ? true : formData.has_docker,
+            // A coding challenge does not need a lab environment: Judge0 runs
+            // the samples and the real cases. The pod stays opt-in for hybrid
+            // challenges that want a terminal/workspace.
+            has_docker: formData.has_docker,
             docker_port: formData.has_docker ? formData.docker_port : null,
-            ports: isCoding ? (formData.ports.length > 0 ? formData.ports : [22, 8080]) : (formData.has_docker ? formData.ports : []),
+            ports: formData.has_docker ? formData.ports : [],
             github_repo: formData.has_docker && formData.docker_source === 'github' ? formData.github_repo : null,
             github_path: formData.has_docker && formData.docker_source === 'github' ? formData.github_path : null,
             // Include pack data if selecting a pack
