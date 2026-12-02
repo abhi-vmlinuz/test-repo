@@ -4,6 +4,11 @@ _Rewrite this file each session. Don't let it grow forever._
 
 ## Last known state
 
+2026-12-02: `fix/admin-capacity-and-body-import` (PR #12, unmerged) fixes a
+startup breakage on main (`Body` used but never imported, so the backend could
+not import at all) and adds BFF proxies for the nexus capacity APIs. Backend
+suite: 14 passed.
+
 2026-12-01:
 - `main` is at `3816892` with **PR `#6`**, **PR `#7`**, **PR `#8`**, **PR `#9`**, and **PR `#10`** all **MERGED**:
   - **PR `#7`**: dark AttackBox terminal (`#09090b`, ASCII prefixes, no emojis) + WireGuard QR panel + `/api/vpn/test-connection`.
