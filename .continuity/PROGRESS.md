@@ -7,6 +7,10 @@ _Rewrite this file each session. Don't let it grow forever._
 2026-12-02: `fix/coding-arena-results` (PR #13, unmerged) fixes the result
 join (by id, not index) and the always-failed sample cards, adds per-case
 verdicts on submit, hardens the admin coding form, and documents authoring.
+Run is now Judge0-only (pod path and evaluate_in_nexus_pod removed), with a
+per-user in-flight guard and a 60s result cache; coding challenges no longer
+get a lab environment unless the author enables one. Measured ~11 cases/sec
+on this host with COUNT=4.
 
 2026-12-02: `fix/admin-capacity-and-body-import` (PR #12, unmerged) fixes a
 startup breakage on main (`Body` used but never imported, so the backend could
