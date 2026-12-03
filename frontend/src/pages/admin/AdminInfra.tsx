@@ -249,14 +249,15 @@ const AdminInfra = () => {
     const saveLimitRange = async (name: string) => {
         const draft = limitDrafts[name];
         if (!draft) return;
+        // Empty fields are omitted: the engine parses any value it receives as
+        // a quantity and rejects "".
+        const payload: Record<string, string> = {};
+        for (const field of ['default_cpu', 'default_memory', 'default_request_cpu', 'default_request_memory'] as const) {
+            if (draft[field]) payload[field] = draft[field];
+        }
         setSaving(`limit:${name}`);
         try {
-            await axios.put(`${API}/admin/nexus/cluster/limitrange/${name}`, {
-                default_cpu: draft.default_cpu,
-                default_memory: draft.default_memory,
-                default_request_cpu: draft.default_request_cpu,
-                default_request_memory: draft.default_request_memory,
-            });
+            await axios.put(`${API}/admin/nexus/cluster/limitrange/${name}`, payload);
             toast.success(`Limit range ${name} updated`);
         } catch (error) {
             toast.error(errorText(error));
