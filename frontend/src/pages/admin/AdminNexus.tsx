@@ -68,8 +68,8 @@ const AdminNexus = () => {
                 const report = historyRes.data || {};
                 const rows = (report.sessions || []).map((r: any) => ({
                     session_id: r.session_id,
-                    username: r.user_id || 'Unknown',
-                    email: r.session_type || '',
+                    username: r.username || r.user_id || 'Unknown',
+                    email: r.email || r.session_type || '',
                     challenge_id: null,
                     started_at: r.started_at,
                     ended_at: r.last_event_at,

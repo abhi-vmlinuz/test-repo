@@ -45,3 +45,16 @@ def test_sessions_are_separate_and_typed():
 def test_events_without_session_are_ignored():
     rows = server._aggregate_session_events([{"ts": "2026-12-03T10:00:00Z", "type": "session_created"}])
     assert rows == []
+
+
+def test_attach_users_resolves_names_and_falls_back():
+    rows = server._aggregate_session_events([
+        _ev("session_created", "2026-12-03T10:00:00Z", sid="a", user="u-1"),
+        _ev("session_created", "2026-12-03T11:00:00Z", sid="b", user="u-missing"),
+    ])
+    users = [{"id": "u-1", "name": "Asha", "email": "asha@example.edu"}]
+    server._attach_users(rows, users)
+    by_id = {r["session_id"]: r for r in rows}
+    assert by_id["a"]["username"] == "Asha"
+    assert by_id["a"]["email"] == "asha@example.edu"
+    assert by_id["b"]["username"] is None

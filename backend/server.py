@@ -8133,12 +8133,32 @@ def _aggregate_session_events(events: List[Dict[str, Any]]) -> List[Dict[str, An
     return out
 
 
+def _attach_users(rows: List[Dict[str, Any]], users: List[Dict[str, Any]]) -> List[Dict[str, Any]]:
+    """Resolve the telemetry user_id UUIDs to names from the users table."""
+    by_id = {str(u["id"]): u for u in users}
+    for r in rows:
+        u = by_id.get(str(r.get("user_id") or ""))
+        r["username"] = u["name"] if u else None
+        r["email"] = u["email"] if u else None
+    return rows
+
+
 @api_router.get("/admin/nexus/session-report")
 async def admin_nexus_session_report(admin: dict = Depends(require_admin)):
     """Per-session report derived from the engine's telemetry."""
     data = await _proxy_nexus_admin("GET", "/api/v1/admin/telemetry/export", params={"format": "json"})
     events = data.get("events", []) if isinstance(data, dict) else []
     rows = _aggregate_session_events(events)
+
+    # The engine only knows UUIDs; the web app owns identity.
+    try:
+        pool = await Database.get_pool()
+        async with pool.acquire() as conn:
+            users = await conn.fetch('SELECT id, name, email FROM users')
+        rows = _attach_users(rows, [dict(u) for u in users])
+    except Exception as e:
+        logger.warning(f"[SESSION-REPORT] could not resolve user names: {e}")
+
     return {
         "sessions": rows,
         "summary": {
