@@ -6,7 +6,9 @@ _Rewrite this file each session. Don't let it grow forever._
 
 2026-12-03: AttackBox TTL is visible in the terminal view (bar + countdown,
 red under 5 min), with a one-time warning and an Extend +30m action backed by
-`POST /api/attackbox/sessions/{id}/extend`. Verified against a live engine.
+`POST /api/attackbox/sessions/{id}/extend`. Extend is gated server-side to the
+last 20 minutes and capped at 240 minutes total; `_parse_ts` handles the
+engine's nanosecond timestamps. Verified against a live engine.
 
 2026-12-03: AttackBox session persistence on `fix/coding-arena-results`:
 `/api/attackbox/sessions/current` returns status/expires_at/pod_ip, and
