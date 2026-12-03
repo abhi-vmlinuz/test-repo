@@ -6810,6 +6810,51 @@ async def stop_attackbox(
     return {"success": True, "session_id": session_id}
 
 
+class AttackboxExtendRequest(BaseModel):
+    duration_minutes: int = 30
+
+
+@api_router.post("/attackbox/sessions/{session_id}/extend")
+async def extend_attackbox(
+    session_id: str,
+    request: Optional[AttackboxExtendRequest] = None,
+    current_user: dict = Depends(get_current_user),
+):
+    """Add time to the AttackBox TTL, owner-checked like stop.
+
+    The engine owns the TTL; this only forwards the extension and returns the
+    new expiry so the UI timer is accurate immediately.
+    """
+    user_id = str(current_user["id"])
+    minutes = max(1, min((request.duration_minutes if request else 30), 240))
+
+    try:
+        async with _nexus_client() as client:
+            res = await client.get(f"{NEXUS_ENGINE_URL}/api/v1/sessions/{session_id}", timeout=15.0)
+            if res.status_code != 200:
+                raise HTTPException(status_code=404, detail="attackbox not found")
+            if res.json().get("user_id") != user_id:
+                raise HTTPException(status_code=404, detail="attackbox not found")
+            ext = await client.post(
+                f"{NEXUS_ENGINE_URL}/api/v1/sessions/{session_id}/extend",
+                json={"duration_minutes": minutes},
+                timeout=15.0,
+            )
+    except httpx.HTTPError as e:
+        raise HTTPException(status_code=503, detail=f"Failed to extend the attackbox: {e}")
+
+    if ext.status_code != 200:
+        raise HTTPException(status_code=502, detail=f"Nexus error: {ext.text}")
+
+    data = ext.json()
+    return {
+        "success": True,
+        "session_id": session_id,
+        "extended_minutes": minutes,
+        "expires_at": data.get("new_expires_at"),
+    }
+
+
 @api_router.get("/attackbox/sessions/current")
 async def get_current_attackbox(current_user: dict = Depends(get_current_user)):
     """The current user's running AttackBox session, for the UI.

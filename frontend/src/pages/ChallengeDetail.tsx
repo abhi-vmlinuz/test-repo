@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import axios from 'axios';
 import { API, toast } from '../App';
 import { useParams, useNavigate } from 'react-router-dom';
@@ -78,6 +78,21 @@ const ChallengeDetail = ({ user, logout }) => {
     return () => clearInterval(interval);
   }, [id]);
 
+  // Warn once when the AttackBox is about to expire: the pod dies silently
+  // otherwise and the work in it is gone.
+  const expiryWarned = useRef(false);
+  useEffect(() => {
+    if (!attackboxSession?.expires_at) {
+      expiryWarned.current = false;
+      return;
+    }
+    const left = new Date(attackboxSession.expires_at).getTime() - Date.now();
+    if (left > 0 && left <= 5 * 60 * 1000 && !expiryWarned.current) {
+      expiryWarned.current = true;
+      toast.warning('AttackBox expires in under 5 minutes. Extend it if you are still working.');
+    }
+  }, [attackboxRemaining.mins, attackboxSession?.expires_at]);
+
   // Countdown for the AttackBox, same as the lab instance timer.
   useEffect(() => {
     if (!attackboxSession?.expires_at) return;
@@ -135,6 +150,24 @@ const ChallengeDetail = ({ user, logout }) => {
   // remote session; only the explicit Stop button destroys it.
   const handleDetachTerminal = () => {
     setTerminalVmId(null);
+  };
+
+  const handleExtendAttackbox = async () => {
+    const sessionId = attackboxSession?.session_id || terminalVmId;
+    if (!sessionId) return;
+    try {
+      const res = await axios.post(`${API}/attackbox/sessions/${sessionId}/extend`, {
+        duration_minutes: 30,
+      });
+      if (res.data?.expires_at) {
+        setAttackboxSession((prev: any) => ({ ...prev, expires_at: res.data.expires_at }));
+        expiryWarned.current = false;
+      }
+      toast.success('AttackBox extended by 30 minutes');
+    } catch (e) {
+      console.error(e);
+      toast.error('Failed to extend the attackbox');
+    }
   };
 
   const handleStopAttackbox = async () => {
@@ -1026,11 +1059,30 @@ const ChallengeDetail = ({ user, logout }) => {
 
         {/* Terminal Column */}
         {terminalVmId && (
-          <div className="h-[calc(100vh-6rem)] sticky top-20">
-            <TerminalComponent
-              vmId={terminalVmId}
-              onClose={handleDetachTerminal}
-            />
+          <div className="h-[calc(100vh-6rem)] sticky top-20 flex flex-col gap-2">
+            {attackboxSession?.expires_at && (
+              <div className={`flex items-center justify-between rounded-lg border px-3 py-1.5 text-xs ${
+                attackboxRemaining.mins < 5
+                  ? 'border-red-300 bg-red-50 text-red-700'
+                  : 'border-zinc-200 bg-white text-zinc-600'
+              }`}>
+                <span className="font-medium">
+                  AttackBox · {attackboxRemaining.mins}m {String(attackboxRemaining.secs).padStart(2, '0')}s left
+                </span>
+                <button
+                  onClick={handleExtendAttackbox}
+                  className="font-semibold text-emerald-700 hover:text-emerald-900 underline"
+                >
+                  Extend +30m
+                </button>
+              </div>
+            )}
+            <div className="flex-1 min-h-0">
+              <TerminalComponent
+                vmId={terminalVmId}
+                onClose={handleDetachTerminal}
+              />
+            </div>
           </div>
         )}
 
@@ -1079,6 +1131,13 @@ const ChallengeDetail = ({ user, logout }) => {
                       >
                         <Terminal className="w-4 h-4 mr-2" />
                         {terminalVmId ? 'Terminal Open' : 'Reconnect'}
+                      </Button>
+                      <Button
+                        onClick={handleExtendAttackbox}
+                        variant="outline"
+                        className="bg-transparent border-emerald-500/40 text-emerald-400 hover:bg-emerald-500/10 hover:text-emerald-300"
+                      >
+                        +30m
                       </Button>
                       <Button
                         onClick={handleStopAttackbox}
