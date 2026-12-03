@@ -8041,6 +8041,117 @@ async def admin_nexus_history(
         raise HTTPException(status_code=500, detail="Failed to fetch history")
 
 
+@api_router.get("/admin/nexus/telemetry")
+async def admin_nexus_telemetry(
+    format: str = "json",
+    type: Optional[str] = None,
+    from_ts: Optional[str] = None,
+    to_ts: Optional[str] = None,
+    admin: dict = Depends(require_admin),
+):
+    """Raw engine telemetry (events.jsonl) as JSON or CSV.
+
+    This is the accurate record: the engine writes it, the web app only reads
+    it. `nexus_usage` is legacy and misses sessions the web app did not start.
+    """
+    params = {"format": format if format in ("json", "csv") else "json"}
+    if type:
+        params["type"] = type
+    if from_ts:
+        params["from"] = from_ts
+    if to_ts:
+        params["to"] = to_ts
+    return await _proxy_nexus_admin("GET", "/api/v1/admin/telemetry/export", params=params)
+
+
+def _aggregate_session_events(events: List[Dict[str, Any]]) -> List[Dict[str, Any]]:
+    """Fold telemetry events into one accurate row per session.
+
+    Pure, so it is testable without an engine. Durations come from event
+    timestamps, never from "now minus start": a session that expired while
+    nobody was watching must not grow every time the report is opened.
+    """
+    sessions: Dict[str, Dict[str, Any]] = {}
+
+    def row(sid: str) -> Dict[str, Any]:
+        if sid not in sessions:
+            sessions[sid] = {
+                "session_id": sid,
+                "user_id": None,
+                "session_type": None,
+                "started_at": None,
+                "last_event_at": None,
+                "status": "unknown",
+                "duration_mins": None,
+                "terminal_seconds": 0,
+                "rx_bytes": 0,
+                "tx_bytes": 0,
+                "events": 0,
+            }
+        return sessions[sid]
+
+    for ev in events:
+        sid = ev.get("session_id")
+        if not sid:
+            continue
+        r = row(sid)
+        ts = ev.get("ts")
+        r["events"] += 1
+        # First non-empty wins: later events may omit the field, and a
+        # default must never overwrite what the session actually is.
+        if ev.get("user_id") and not r["user_id"]:
+            r["user_id"] = ev["user_id"]
+        if ev.get("session_type") and not r["session_type"]:
+            r["session_type"] = ev["session_type"]
+        if ts:
+            if r["started_at"] is None or ts < r["started_at"]:
+                r["started_at"] = ts
+            if r["last_event_at"] is None or ts > r["last_event_at"]:
+                r["last_event_at"] = ts
+        etype = ev.get("type")
+        if etype == "session_failed":
+            r["status"] = "failed"
+        elif etype == "session_expired":
+            r["status"] = "ended"
+        elif etype in ("session_created", "session_ready") and r["status"] == "unknown":
+            r["status"] = "running"
+        elif etype == "terminal_disconnected":
+            r["terminal_seconds"] += int(ev.get("duration_ms") or 0) // 1000
+            r["rx_bytes"] += int(ev.get("rx_bytes") or 0)
+            r["tx_bytes"] += int(ev.get("tx_bytes") or 0)
+
+    out = list(sessions.values())
+    for r in out:
+        if r["started_at"] and r["last_event_at"]:
+            try:
+                start = _parse_ts(r["started_at"])
+                end = _parse_ts(r["last_event_at"])
+                r["duration_mins"] = int((end - start).total_seconds() // 60)
+            except Exception:
+                r["duration_mins"] = None
+    out.sort(key=lambda r: r["started_at"] or "", reverse=True)
+    return out
+
+
+@api_router.get("/admin/nexus/session-report")
+async def admin_nexus_session_report(admin: dict = Depends(require_admin)):
+    """Per-session report derived from the engine's telemetry."""
+    data = await _proxy_nexus_admin("GET", "/api/v1/admin/telemetry/export", params={"format": "json"})
+    events = data.get("events", []) if isinstance(data, dict) else []
+    rows = _aggregate_session_events(events)
+    return {
+        "sessions": rows,
+        "summary": {
+            "total_sessions": len(rows),
+            "env_sessions": sum(1 for r in rows if r["session_type"] == "env"),
+            "challenge_sessions": sum(1 for r in rows if r["session_type"] == "challenge"),
+            "terminal_seconds": sum(r["terminal_seconds"] for r in rows),
+            "unique_users": len({r["user_id"] for r in rows if r["user_id"]}),
+            "source": "engine telemetry",
+        },
+    }
+
+
 @api_router.get("/admin/nexus/pricing")
 async def admin_nexus_pricing(
     hours: float = 1.0,
