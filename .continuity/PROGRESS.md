@@ -9,7 +9,8 @@ join (by id, not index) and the always-failed sample cards, adds per-case
 verdicts on submit, hardens the admin coding form, and documents authoring.
 Run is now Judge0-only (pod path and evaluate_in_nexus_pod removed), with a
 per-user in-flight guard and a 60s result cache; coding challenges no longer
-get a lab environment unless the author enables one. Measured ~11 cases/sec
+get a lab environment unless the author enables one, and the arena console no
+longer mounts a pod terminal. Measured ~11 cases/sec
 on this host with COUNT=4. D-008: no debugger in coding envs; host specs to be
 recommended after a full-stack load test, not guessed.
 
