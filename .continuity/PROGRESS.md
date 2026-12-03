@@ -4,6 +4,11 @@ _Rewrite this file each session. Don't let it grow forever._
 
 ## Last known state
 
+2026-12-03: admin session report now comes from engine telemetry
+(`/admin/nexus/session-report`, `/admin/nexus/telemetry`) instead of the
+legacy `nexus_usage` table; the History tab is wired to it and no longer
+shows invented costs or "now minus start" durations.
+
 2026-12-03: AttackBox TTL is visible in the terminal view (bar + countdown,
 red under 5 min), with a one-time warning and an Extend +30m action backed by
 `POST /api/attackbox/sessions/{id}/extend`. Extend is gated server-side to the
