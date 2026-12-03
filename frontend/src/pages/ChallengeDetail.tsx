@@ -16,6 +16,8 @@ import BetaFeature from '@/components/BetaFeature';
 import CodingArenaView from '@/components/CodingArenaView';
 
 const TERMINAL_SESSION_STATUSES = new Set(['none', 'expired', 'stopped', 'terminated']);
+// Extension only opens near the end of a session; mirrors the backend rule.
+const EXTEND_WINDOW_MINUTES = 20;
 
 const ChallengeDetail = ({ user, logout }) => {
   const { id } = useParams();
@@ -163,10 +165,10 @@ const ChallengeDetail = ({ user, logout }) => {
         setAttackboxSession((prev: any) => ({ ...prev, expires_at: res.data.expires_at }));
         expiryWarned.current = false;
       }
-      toast.success('AttackBox extended by 30 minutes');
+      toast.success(`AttackBox extended by ${res.data?.extended_minutes ?? 30} minutes`);
     } catch (e) {
       console.error(e);
-      toast.error('Failed to extend the attackbox');
+      toast.error(e?.response?.data?.detail || 'Failed to extend the attackbox');
     }
   };
 
@@ -1069,12 +1071,18 @@ const ChallengeDetail = ({ user, logout }) => {
                 <span className="font-medium">
                   AttackBox · {attackboxRemaining.mins}m {String(attackboxRemaining.secs).padStart(2, '0')}s left
                 </span>
-                <button
-                  onClick={handleExtendAttackbox}
-                  className="font-semibold text-emerald-700 hover:text-emerald-900 underline"
-                >
-                  Extend +30m
-                </button>
+                {attackboxRemaining.mins < EXTEND_WINDOW_MINUTES ? (
+                  <button
+                    onClick={handleExtendAttackbox}
+                    className="font-semibold text-emerald-700 hover:text-emerald-900 underline"
+                  >
+                    Extend +30m
+                  </button>
+                ) : (
+                  <span className="text-zinc-400" title={`Extend opens in the last ${EXTEND_WINDOW_MINUTES} minutes`}>
+                    Extend opens in {attackboxRemaining.mins - EXTEND_WINDOW_MINUTES}m
+                  </span>
+                )}
               </div>
             )}
             <div className="flex-1 min-h-0">
@@ -1132,13 +1140,15 @@ const ChallengeDetail = ({ user, logout }) => {
                         <Terminal className="w-4 h-4 mr-2" />
                         {terminalVmId ? 'Terminal Open' : 'Reconnect'}
                       </Button>
-                      <Button
-                        onClick={handleExtendAttackbox}
-                        variant="outline"
-                        className="bg-transparent border-emerald-500/40 text-emerald-400 hover:bg-emerald-500/10 hover:text-emerald-300"
-                      >
-                        +30m
-                      </Button>
+                      {attackboxRemaining.mins < EXTEND_WINDOW_MINUTES && (
+                        <Button
+                          onClick={handleExtendAttackbox}
+                          variant="outline"
+                          className="bg-transparent border-emerald-500/40 text-emerald-400 hover:bg-emerald-500/10 hover:text-emerald-300"
+                        >
+                          +30m
+                        </Button>
+                      )}
                       <Button
                         onClick={handleStopAttackbox}
                         variant="outline"

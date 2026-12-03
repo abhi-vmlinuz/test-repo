@@ -6814,6 +6814,29 @@ class AttackboxExtendRequest(BaseModel):
     duration_minutes: int = 30
 
 
+# Extension rules for an AttackBox. Extending is for "I am still working and
+# about to be cut off", not for keeping a pod alive indefinitely, so it only
+# opens in the last 20 minutes and never past the engine's 240-minute cap.
+ATTACKBOX_EXTEND_WINDOW_MINUTES = 20
+ATTACKBOX_MAX_LIFETIME_MINUTES = 240
+
+
+def _parse_ts(value: Optional[str]) -> Optional[datetime]:
+    """Parse the engine's RFC3339 timestamps, including nanosecond fractions."""
+    if not value:
+        return None
+    v = value.replace("Z", "+00:00")
+    # fromisoformat accepts at most 6 fractional digits. Count the fraction
+    # only up to the first non-digit: the timezone offset also contains digits.
+    if "." in v:
+        head, rest = v.split(".", 1)
+        i = 0
+        while i < len(rest) and rest[i].isdigit():
+            i += 1
+        v = f"{head}.{rest[:i][:6]}{rest[i:]}"
+    return datetime.fromisoformat(v)
+
+
 @api_router.post("/attackbox/sessions/{session_id}/extend")
 async def extend_attackbox(
     session_id: str,
@@ -6823,18 +6846,46 @@ async def extend_attackbox(
     """Add time to the AttackBox TTL, owner-checked like stop.
 
     The engine owns the TTL; this only forwards the extension and returns the
-    new expiry so the UI timer is accurate immediately.
+    new expiry so the UI timer is accurate immediately. The window and the cap
+    are enforced here because the UI alone is bypassable.
     """
     user_id = str(current_user["id"])
-    minutes = max(1, min((request.duration_minutes if request else 30), 240))
+    requested = max(1, min((request.duration_minutes if request else 30), 60))
 
     try:
         async with _nexus_client() as client:
             res = await client.get(f"{NEXUS_ENGINE_URL}/api/v1/sessions/{session_id}", timeout=15.0)
             if res.status_code != 200:
                 raise HTTPException(status_code=404, detail="attackbox not found")
-            if res.json().get("user_id") != user_id:
+            sess = res.json()
+            if sess.get("user_id") != user_id:
                 raise HTTPException(status_code=404, detail="attackbox not found")
+
+            expires_at = _parse_ts(sess.get("expires_at"))
+            created_at = _parse_ts(sess.get("created_at"))
+            now = datetime.now(timezone.utc)
+            if not expires_at or not created_at:
+                raise HTTPException(status_code=502, detail="attackbox session has no timestamps")
+
+            remaining = (expires_at - now).total_seconds() / 60
+            if remaining > ATTACKBOX_EXTEND_WINDOW_MINUTES:
+                raise HTTPException(
+                    status_code=409,
+                    detail=(
+                        "Extend opens in the last "
+                        f"{ATTACKBOX_EXTEND_WINDOW_MINUTES} minutes of the session"
+                    ),
+                )
+
+            hard_cap = created_at + timedelta(minutes=ATTACKBOX_MAX_LIFETIME_MINUTES)
+            allowed = int((hard_cap - now).total_seconds() // 60)
+            if allowed <= 0:
+                raise HTTPException(
+                    status_code=409,
+                    detail=f"AttackBox reached its {ATTACKBOX_MAX_LIFETIME_MINUTES}-minute maximum lifetime",
+                )
+            minutes = min(requested, allowed)
+
             ext = await client.post(
                 f"{NEXUS_ENGINE_URL}/api/v1/sessions/{session_id}/extend",
                 json={"duration_minutes": minutes},
