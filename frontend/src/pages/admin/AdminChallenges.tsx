@@ -45,35 +45,35 @@ export const CODING_LANGUAGE_PRESETS: Record<string, {
         memoryLimitMb: 128,
     },
     python: {
-        name: 'Python (3.11)',
+        name: 'Python (3.8.1)',
         dockerImage: 'python:3.11-slim',
         starterCode: 'import sys\n\ndef solve():\n    # Read input from sys.stdin\n    pass\n\nif __name__ == "__main__":\n    solve()\n',
         timeLimitMs: 4000,
         memoryLimitMb: 256,
     },
     java: {
-        name: 'Java (OpenJDK 17)',
+        name: 'Java (OpenJDK 13)',
         dockerImage: 'eclipse-temurin:17-jdk',
         starterCode: 'import java.util.*;\nimport java.io.*;\n\npublic class Solution {\n    public static void main(String[] args) throws IOException {\n        Scanner scanner = new Scanner(System.in);\n        // Write solution here\n    }\n}',
         timeLimitMs: 4000,
         memoryLimitMb: 256,
     },
     javascript: {
-        name: 'JavaScript (Node.js 18)',
+        name: 'JavaScript (Node.js 12)',
         dockerImage: 'node:18-slim',
         starterCode: 'const fs = require(\'fs\');\n\nfunction main() {\n    const input = fs.readFileSync(0, \'utf-8\');\n    // Write solution here\n}\n\nmain();\n',
         timeLimitMs: 3000,
         memoryLimitMb: 256,
     },
     go: {
-        name: 'Go (1.22)',
+        name: 'Go (1.13.5)',
         dockerImage: 'golang:1.22',
         starterCode: 'package main\n\nimport (\n\t"bufio"\n\t"fmt"\n\t"os"\n)\n\nfunc main() {\n\t// Write your solution here\n}\n',
         timeLimitMs: 2500,
         memoryLimitMb: 128,
     },
     rust: {
-        name: 'Rust (2021 Edition)',
+        name: 'Rust (1.40.0)',
         dockerImage: 'rust:latest',
         starterCode: 'use std::io::{self, BufRead};\n\nfn main() {\n    // Write your solution here\n}\n',
         timeLimitMs: 2000,
@@ -546,6 +546,13 @@ const AdminChallenges = () => {
             if (!cases.some((tc) => !tc.is_hidden)) {
                 toast.warning('No visible sample case: students will not see any example input/output');
             }
+            const casePoints = cases.reduce((sum, tc) => sum + (Number(tc.points) || 0), 0);
+            if (casePoints !== Number(formData.points)) {
+                toast.warning(
+                    `Test cases total ${casePoints} pts but the challenge awards ${formData.points}. ` +
+                    'The arena shows the case total; the leaderboard awards the challenge points.'
+                );
+            }
         }
 
         // Prepare data - only include docker fields if has_docker is true
@@ -690,7 +697,7 @@ const AdminChallenges = () => {
             test_cases: [
                 ...prev.test_cases,
                 {
-                    id: prev.test_cases.length + 1,
+                    id: prev.test_cases.length === 0 ? 1 : Math.max(...prev.test_cases.map(tc => tc.id || 0)) + 1,
                     input: '',
                     expected: '',
                     is_hidden: prev.test_cases.length > 0,

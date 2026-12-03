@@ -84,6 +84,20 @@ _run_inflight: set = set()  # user_ids with a run in progress
 _run_cache: Dict[str, tuple] = {}  # key -> (expires_at_monotonic, payload)
 
 
+
+def _validate_coding_language(lang: str) -> str:
+    """Normalize and reject a language Judge0 cannot run.
+
+    Unknown languages used to be silently graded as C, which turns a correct
+    solution into a wrong answer that looks like the student's fault.
+    """
+    norm = (lang or "c").lower().strip()
+    try:
+        JudgeService.get_language_id(norm)
+    except ValueError:
+        raise HTTPException(status_code=400, detail=f"Unsupported language: {lang}")
+    return norm
+
 def _run_cache_key(
     source_code: str,
     language: str,
@@ -2423,7 +2437,7 @@ async def coding_run(
         visible_tests = [{"id": 1, "input": req.stdin, "expected": "", "points": 10, "is_hidden": False}]
 
     time_limit = challenge.get("time_limit_ms") or 2000
-    lang = (req.language or challenge.get("language") or "c").lower()
+    lang = _validate_coding_language(req.language or challenge.get("language") or "c")
 
     cache_key = _run_cache_key(req.source_code, lang, req.stdin, visible_tests, time_limit)
     cached = _run_cache_get(cache_key)
@@ -2487,7 +2501,7 @@ async def coding_submit(
 
         time_limit = challenge.get("time_limit_ms") or 2000
         mem_limit = challenge.get("memory_limit_mb") or 128
-        lang = (req.language or challenge.get("language") or "c").lower()
+        lang = _validate_coding_language(req.language or challenge.get("language") or "c")
 
         # 1. Authoritative evaluation. Judge0 only.
         #

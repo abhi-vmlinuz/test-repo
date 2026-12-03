@@ -61,7 +61,11 @@ class JudgeService:
     @staticmethod
     def get_language_id(lang_name: str) -> int:
         norm = lang_name.lower().strip()
-        return LANGUAGE_MAP.get(norm, 50)
+        if norm not in LANGUAGE_MAP:
+            # Never fall back to C: grading Python as C turns a correct
+            # solution into a wrong answer that looks like the student's fault.
+            raise ValueError(f"unsupported language: {lang_name!r}")
+        return LANGUAGE_MAP[norm]
 
     @classmethod
     async def evaluate_submission(
@@ -78,7 +82,12 @@ class JudgeService:
         Returns `pending=True` (never a failed verdict) if Judge0 is unreachable
         or the batch does not finish in time.
         """
-        lang_id = cls.get_language_id(language)
+        try:
+            lang_id = cls.get_language_id(language)
+        except ValueError:
+            # A configuration error, not a submission verdict: never record it
+            # as a failed answer.
+            return cls._unavailable_result(test_cases, error=f"unsupported language {language!r}")
         cpu_time_limit = max(0.5, float(time_limit_ms) / 1000.0)
         memory_limit_kb = memory_limit_mb * 1024
 

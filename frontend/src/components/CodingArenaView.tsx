@@ -78,6 +78,28 @@ interface CodingArenaViewProps {
     onRefreshChallenge?: () => void;
 }
 
+// Judge0 is the only executor for both Run and Submit, so these are the
+// versions that actually run the code. They are NOT the docker image versions.
+const JUDGE0_RUNTIME_LABEL: Record<string, string> = {
+    c: 'C (GCC 9.2)',
+    cpp: 'C++ (GCC 9.2)',
+    python: 'Python 3.8',
+    java: 'Java 13',
+    javascript: 'Node.js 12',
+    go: 'Go 1.13',
+    rust: 'Rust 1.40',
+};
+
+const MONACO_LANGUAGE: Record<string, string> = {
+    c: 'c',
+    cpp: 'cpp',
+    python: 'python',
+    java: 'java',
+    javascript: 'javascript',
+    go: 'go',
+    rust: 'rust',
+};
+
 const DEFAULT_STARTER_CODE: Record<string, string> = {
     c: `#include <stdio.h>
 #include <stdlib.h>
@@ -137,14 +159,66 @@ def solve():
 
 if __name__ == "__main__":
     solve()
+`,
+    java: `import java.util.*;
+import java.io.*;
+
+public class Main {
+    public static void main(String[] args) throws IOException {
+        Scanner sc = new Scanner(System.in);
+        // Implement your solution here
+    }
+}
+`,
+    javascript: `const fs = require('fs');
+
+function main() {
+    const input = fs.readFileSync(0, 'utf-8');
+    // Implement your solution here
+}
+
+main();
+`,
+    go: `package main
+
+import (
+	"bufio"
+	"fmt"
+	"os"
+)
+
+func main() {
+	scanner := bufio.NewScanner(os.Stdin)
+	for scanner.Scan() {
+			// Implement your solution here
+	}
+	fmt.Println()
+}
+`,
+    rust: `use std::io::{self, Read};
+
+fn main() {
+    let mut input = String::new();
+    io::stdin().read_to_string(&mut input).unwrap();
+    // Implement your solution here
+}
 `
 };
 
 export default function CodingArenaView({ challenge, user, onRefreshChallenge }: CodingArenaViewProps) {
     const challengeLanguage = (challenge.language || 'c').toLowerCase();
-    const [selectedLanguage, setSelectedLanguage] = useState<string>(
-        challengeLanguage.includes('py') ? 'python' : challengeLanguage.includes('cpp') ? 'cpp' : 'c'
-    );
+    const detectLanguage = (raw: string): string => {
+        const l = (raw || 'c').toLowerCase();
+        if (l.includes('py')) return 'python';
+        if (l.includes('cpp') || l.includes('c++')) return 'cpp';
+        if (l.includes('java') && !l.includes('javascript')) return 'java';
+        if (l.includes('javascript') || l.includes('node') || l === 'js') return 'javascript';
+        if (l.includes('go') || l.includes('golang')) return 'go';
+        if (l.includes('rust')) return 'rust';
+        if (l === 'c' || l.includes('gcc')) return 'c';
+        return 'c';
+    };
+    const [selectedLanguage, setSelectedLanguage] = useState<string>(detectLanguage(challengeLanguage));
 
     const initialCode = challenge.starter_code || challenge.starterCode || DEFAULT_STARTER_CODE[selectedLanguage] || DEFAULT_STARTER_CODE.c;
     const [sourceCode, setSourceCode] = useState<string>(initialCode);
@@ -291,9 +365,15 @@ export default function CodingArenaView({ challenge, user, onRefreshChallenge }:
     };
 
     const getFilename = () => {
-        if (selectedLanguage === 'python') return 'solution.py';
-        if (selectedLanguage === 'cpp') return 'main.cpp';
-        return 'main.c';
+        switch (selectedLanguage) {
+            case 'python': return 'solution.py';
+            case 'cpp': return 'main.cpp';
+            case 'java': return 'Main.java';
+            case 'javascript': return 'solution.js';
+            case 'go': return 'main.go';
+            case 'rust': return 'main.rs';
+            default: return 'main.c';
+        }
     };
 
     // Run Code against sample test cases or custom input
@@ -657,7 +737,7 @@ export default function CodingArenaView({ challenge, user, onRefreshChallenge }:
                         <div className="flex items-center gap-2">
                             {/* Challenge Language Badge */}
                             <span className="px-2.5 py-1 text-xs font-mono font-medium bg-zinc-100 text-zinc-700 border border-zinc-200 rounded">
-                                {selectedLanguage === 'python' ? 'Python 3.12' : selectedLanguage === 'cpp' ? 'C++ (G++ 13)' : 'C (GCC 13)'}
+                                {JUDGE0_RUNTIME_LABEL[selectedLanguage] || JUDGE0_RUNTIME_LABEL.c}
                             </span>
 
                             {/* Settings Icon & Popover */}
@@ -734,7 +814,7 @@ export default function CodingArenaView({ challenge, user, onRefreshChallenge }:
                     <div className="flex-1 min-h-[260px] relative bg-white">
                         <Editor
                             height="100%"
-                            language={selectedLanguage === 'cpp' ? 'cpp' : selectedLanguage}
+                            language={MONACO_LANGUAGE[selectedLanguage] || 'c'}
                             theme="vs"
                             value={sourceCode}
                             onChange={(val) => setSourceCode(val || '')}
