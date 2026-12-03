@@ -1,12 +1,13 @@
 # Auto state (machine-written; do not edit)
 - host: fedora
-- time: 2026-12-03T04:50:18Z
+- time: 2026-12-03T05:24:27Z
 - branch: fix/coding-arena-results
-- head: 2a7df4a feat(attackbox): persist the session across pages, reloads and logins
+- head: dd483b7 docs(continuity): attackbox session persistence
 ## Changed files (staged or unstaged)
-M  .continuity/PROGRESS.md
+M  frontend/src/pages/ChallengeDetail.tsx
 ?? inspire/
 ## Recent commits
+dd483b7 docs(continuity): attackbox session persistence
 2a7df4a feat(attackbox): persist the session across pages, reloads and logins
 248ed3b refactor(coding-arena): remove the pod terminal, without duplicating the column
 7fa43e1 docs(continuity): terminal removed from the coding arena
@@ -14,4 +15,3 @@ M  .continuity/PROGRESS.md
 f8b681d docs(continuity): mark PR #12 merged and record the sizing decision
 5bb76ab docs(continuity): no debugger in coding env, specs after load test
 e131696 docs(continuity): coding Run guards
-3fcde59 feat(coding): Judge0-only Run with a per-user guard and result cache

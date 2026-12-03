@@ -1064,9 +1064,13 @@ const ChallengeDetail = ({ user, logout }) => {
                         <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse" />
                         Running
                       </span>
-                      <span className="font-mono text-zinc-300">
-                        {attackboxRemaining.mins}m {String(attackboxRemaining.secs).padStart(2, '0')}s left
-                      </span>
+                      {attackboxSession.expires_at ? (
+                        <span className="font-mono text-zinc-300">
+                          {attackboxRemaining.mins}m {String(attackboxRemaining.secs).padStart(2, '0')}s left
+                        </span>
+                      ) : (
+                        <span className="font-mono text-zinc-500">TTL from the engine</span>
+                      )}
                     </div>
                     <div className="flex gap-2">
                       <Button
