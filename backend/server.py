@@ -9024,6 +9024,33 @@ async def admin_nexus_telemetry_export(format: str = "json", admin: dict = Depen
 
 # ── App-Plane Admin: Users, Visibility, Sync, Event Freeze, Judge0, Audit ─────
 
+def _user_public_row(r) -> dict:
+    """One user in the shape the admin UI consumes (no secrets, ever)."""
+    role = (r["role_type"] or "STUDENT").lower()
+    return {
+        "id": r["id"],
+        "username": r["name"],
+        "name": r["name"],
+        "email": r["email"],
+        "role": role,
+        "is_banned": bool(r["is_locked"]) or not bool(r["is_active"]),
+        "is_active": bool(r["is_active"]),
+        "is_locked": bool(r["is_locked"]),
+        "lock_reason": r["lock_reason"],
+        "score": r["score"],
+        "created_at": r["created_at"].isoformat() if r["created_at"] else None,
+        "last_login_at": r["last_login_at"].isoformat() if r["last_login_at"] else None,
+    }
+
+
+_USER_SELECT = """
+    SELECT u.id, u.name, u.email, u."isActive" as is_active, u."isLocked" as is_locked,
+           u."lockReason" as lock_reason, u."ctfScore" as score, u."createdAt" as created_at,
+           u."lastLoginAt" as last_login_at, r.type::text as role_type
+    FROM users u LEFT JOIN "Role" r ON u."roleId" = r.id
+"""
+
+
 @api_router.get("/admin/users")
 async def admin_list_users(
     q: str = "", role: str = "", status: str = "", limit: int = 100, admin: dict = Depends(require_admin)
@@ -9031,12 +9058,8 @@ async def admin_list_users(
     pool = await Database.get_pool()
     async with pool.acquire() as conn:
         rows = await conn.fetch(
-            """
-            SELECT u.id, u.name, u.email, u."isActive" as is_active, u."isLocked" as is_locked,
-                   u."lockReason" as lock_reason, u."ctfScore" as score, u."createdAt" as created_at,
-                   r.type::text as role_type
-            FROM users u
-            JOIN "Role" r ON u."roleId" = r.id
+            _USER_SELECT
+            + """
             WHERE ($1 = '' OR u.name ILIKE '%' || $1 || '%' OR u.email ILIKE '%' || $1 || '%')
               AND ($2 = '' OR LOWER(r.type::text) = LOWER($2))
               AND ($3 = '' OR ($3 = 'suspended' AND (u."isLocked" = true OR u."isActive" = false))
@@ -9044,12 +9067,156 @@ async def admin_list_users(
             ORDER BY u."createdAt" DESC
             LIMIT $4
             """,
-            q.strip(),
-            role.strip(),
-            status.strip().lower(),
-            min(max(limit, 1), 500),
+            q.strip(), role.strip(), status.strip().lower(), min(max(limit, 1), 500),
         )
-        return {"users": [dict(r) for r in rows], "count": len(rows)}
+        # The admin UI expects a plain array; keep the count available via headers.
+        return [_user_public_row(r) for r in rows]
+
+
+@api_router.get("/admin/users/search")
+async def admin_search_users(q: str = "", admin: dict = Depends(require_admin)):
+    """Typeahead for admin pickers (notifications, bulk actions)."""
+    if not q.strip():
+        return []
+    pool = await Database.get_pool()
+    async with pool.acquire() as conn:
+        rows = await conn.fetch(
+            _USER_SELECT
+            + """WHERE u.name ILIKE '%' || $1 || '%' OR u.email ILIKE '%' || $1 || '%'
+               ORDER BY u.name LIMIT 20""",
+            q.strip(),
+        )
+        return [_user_public_row(r) for r in rows]
+
+
+@api_router.get("/admin/users/{user_id}")
+async def admin_get_user(user_id: str, admin: dict = Depends(require_admin)):
+    pool = await Database.get_pool()
+    async with pool.acquire() as conn:
+        row = await conn.fetchrow(_USER_SELECT + "WHERE u.id = $1", user_id)
+        if not row:
+            raise HTTPException(status_code=404, detail="User not found")
+        user = _user_public_row(row)
+        user["solved_challenges"] = await conn.fetchval(
+            'SELECT COUNT(*) FROM ctf_public_progress WHERE "userId" = $1 AND solved = true', user_id
+        )
+        user["coding_submissions"] = await conn.fetchval(
+            "SELECT COUNT(*) FROM coding_submissions WHERE user_id = $1", user_id
+        )
+        return user
+
+
+class AdminUserUpdate(BaseModel):
+    is_banned: Optional[bool] = None
+    role: Optional[str] = None
+    reason: Optional[str] = None
+
+
+@api_router.put("/admin/users/{user_id}")
+async def admin_update_user(
+    user_id: str, body: AdminUserUpdate, admin: dict = Depends(require_admin)
+):
+    """Ban/unban and role changes from the admin UI.
+
+    Ban is the suspend semantics (isLocked + isActive) so the login path
+    rejects it; the Nexus cascade happens on ban like /suspend.
+    """
+    if body.is_banned is None and body.role is None:
+        raise HTTPException(status_code=400, detail="Nothing to update: send is_banned or role")
+
+    pool = await Database.get_pool()
+    async with pool.acquire() as conn:
+        if body.is_banned is not None:
+            if body.is_banned:
+                reason = (body.reason or "Banned by admin").strip()
+                row = await conn.fetchrow(
+                    """UPDATE users SET "isActive"=false, "isLocked"=true, "lockReason"=$2,
+                       "lockedAt"=NOW(), "updatedAt"=NOW() WHERE id=$1 RETURNING id""",
+                    user_id, reason,
+                )
+            else:
+                row = await conn.fetchrow(
+                    """UPDATE users SET "isActive"=true, "isLocked"=false, "lockReason"=NULL,
+                       "lockedAt"=NULL, "lockedUntil"=NULL, "failedLoginAttempts"=0, "updatedAt"=NOW()
+                       WHERE id=$1 RETURNING id""",
+                    user_id,
+                )
+            if not row:
+                raise HTTPException(status_code=404, detail="User not found")
+            await _record_admin_audit(
+                conn, admin["id"], "user.ban" if body.is_banned else "user.unban", "user", user_id
+            )
+
+        if body.role is not None:
+            target_role = body.role.strip().upper()
+            role_row = await conn.fetchrow('SELECT id, type::text FROM "Role" WHERE type::text = $1 LIMIT 1', target_role)
+            if not role_row:
+                raise HTTPException(status_code=400, detail=f"Unknown role: {body.role}")
+            row = await conn.fetchrow(
+                'UPDATE users SET "roleId"=$2, "updatedAt"=NOW() WHERE id=$1 RETURNING id',
+                user_id, role_row["id"],
+            )
+            if not row:
+                raise HTTPException(status_code=404, detail="User not found")
+            await _record_admin_audit(conn, admin["id"], "user.role.update", "user", user_id, {"role": target_role})
+
+    if body.is_banned:
+        for key, method, path in [
+            ("sessions", "DELETE", f"/api/v1/admin/sessions/by-user/{user_id}"),
+            ("vpn", "DELETE", f"/api/v1/admin/vpn/{user_id}"),
+        ]:
+            try:
+                await _proxy_nexus_admin(method, path)
+            except Exception as e:
+                logger.warning(f"[ADMIN] cascade {key} failed for {user_id}: {e}")
+
+    return {"user_id": user_id, "updated": True}
+
+
+@api_router.delete("/admin/users/{user_id}")
+async def admin_delete_user(user_id: str, admin: dict = Depends(require_admin)):
+    """Hard delete, but only for a user with no activity.
+
+    Deleting history to "make the delete work" would silently corrupt event
+    reports, so a user with submissions or progress gets a 409: ban them, or
+    reset their progress first.
+    """
+    if str(admin.get("id")) == user_id:
+        raise HTTPException(status_code=400, detail="You cannot delete your own account")
+    pool = await Database.get_pool()
+    async with pool.acquire() as conn:
+        has_progress = await conn.fetchval(
+            'SELECT EXISTS(SELECT 1 FROM ctf_public_progress WHERE "userId"=$1) OR EXISTS(SELECT 1 FROM coding_submissions WHERE user_id=$1)',
+            user_id,
+        )
+        if has_progress:
+            raise HTTPException(
+                status_code=409,
+                detail="User has progress or submissions. Suspend the account, or reset progress first.",
+            )
+        deleted = await conn.fetchrow("DELETE FROM users WHERE id=$1 RETURNING id", user_id)
+        if not deleted:
+            raise HTTPException(status_code=404, detail="User not found")
+        await _record_admin_audit(conn, admin["id"], "user.delete", "user", user_id)
+    return {"user_id": user_id, "deleted": True}
+
+
+@api_router.post("/admin/users/{user_id}/reset-progress")
+async def admin_reset_user_progress(user_id: str, admin: dict = Depends(require_admin)):
+    """Wipe the user's CTF and coding progress and their score."""
+    pool = await Database.get_pool()
+    async with pool.acquire() as conn:
+        async with conn.transaction():
+            user = await conn.fetchrow('SELECT id FROM users WHERE id=$1', user_id)
+            if not user:
+                raise HTTPException(status_code=404, detail="User not found")
+            await conn.execute('DELETE FROM ctf_public_progress WHERE "userId"=$1', user_id)
+            await conn.execute("DELETE FROM coding_submissions WHERE user_id=$1", user_id)
+            await conn.execute(
+                'UPDATE users SET "ctfScore"=0, "totalPoints"=0, "updatedAt"=NOW() WHERE id=$1', user_id
+            )
+            await _record_admin_audit(conn, admin["id"], "user.progress.reset", "user", user_id)
+    return {"user_id": user_id, "progress_reset": True}
 
 
 @api_router.get("/admin/users/{user_id}/activity")
