@@ -54,6 +54,14 @@ APIs. Backend suite: 14 passed.
 
 ## Next up
 
+0. Admin infra page (requested 2026-12-04, not started): a plain page that
+   drives the nexus admin APIs already proxied by the web backend:
+   GET /api/admin/nexus/config + PUT (limits, spawns_paused, max sessions),
+   GET /api/admin/nexus/cluster/quotas + PUT quotas/{name} and
+   limitrange/{name}, POST /api/admin/nexus/reconcile,
+   GET /api/admin/nexus/cluster/{pods,nodes,network-policies}.
+   Route + menu entry needed in AdminLayout. Verify against nexus-vm only
+   after its engine runs a build with the quota endpoints (needs sudo).
 1. Rebuild `rlabz-ctf` `backend` & `frontend` from `3816892` and run `deploy/e2e-verify.sh` + smoke-test the new admin APIs and `AdminNexus.tsx` Settings.
 2. Event-theme UI/UX rewrite for Euphoria (`frontend/`), including fixing `10.8.0.0/22` topology display in `VPNAccess.tsx`.
 3. 3x peak load test (once real event host specs are known) and final event runbook + offline DuckDB/Python report script.
