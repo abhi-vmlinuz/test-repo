@@ -4,6 +4,29 @@ _Rewrite this file each session. Don't let it grow forever._
 
 ## Last known state
 
+## Handoff 2026-12-04 (read this first)
+
+- Branch: `fix/coding-arena-results`, PR #13 (open, unmerged). Everything this
+  session is committed and pushed there.
+- Done this session: coding arena result join + per-case verdicts; Judge0-only
+  Run with in-flight guard and cache; language set/labels matched to Judge0;
+  AttackBox session persistence, TTL bar, extend (last 20 min, 240 cap);
+  telemetry-backed admin session report (user names); users API rewritten to
+  the admin UI contract; registry inventory API lives in nexus-framework
+  (MR !17, separate repo).
+- Next task (user's request): a plain admin infra page that drives
+  `/api/admin/nexus/config`, `/cluster/quotas`, `/cluster/limitrange/{name}`,
+  `/reconcile`, `/cluster/{pods,nodes,network-policies}`. Needs a route and a
+  menu entry in `AdminLayout.tsx`. Verify against `nexus-vm` only after its
+  engine runs a build from current `main` (needs sudo), or run a scratch
+  engine as the unprivileged user (see `nexus-framework/.continuity/PROGRESS.md`).
+- `nexus-vm` may be down; `ssh nexus-vm` works when up. Local stack:
+  `docker compose up -d` in this repo; backend container must be rebuilt after
+  server.py changes (`docker compose build backend && docker compose up -d backend`).
+- Known UI-only issues left for the redesign: `Alert` typing errors in
+  ChallengeDetail (tsc), detail modal treats `solved_challenges` as a list
+  while the API returns a count, lower-case role comparisons in AdminUsers.
+
 2026-12-03: admin session report now comes from engine telemetry
 (`/admin/nexus/session-report`, `/admin/nexus/telemetry`) instead of the
 legacy `nexus_usage` table; the History tab is wired to it and no longer
