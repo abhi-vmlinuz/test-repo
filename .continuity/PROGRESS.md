@@ -14,18 +14,23 @@ _Rewrite this file each session. Don't let it grow forever._
   telemetry-backed admin session report (user names); users API rewritten to
   the admin UI contract; registry inventory API lives in nexus-framework
   (MR !17, separate repo).
-- Next task (user's request): a plain admin infra page that drives
-  `/api/admin/nexus/config`, `/cluster/quotas`, `/cluster/limitrange/{name}`,
-  `/reconcile`, `/cluster/{pods,nodes,network-policies}`. Needs a route and a
-  menu entry in `AdminLayout.tsx`. Verify against `nexus-vm` only after its
-  engine runs a build from current `main` (needs sudo), or run a scratch
-  engine as the unprivileged user (see `nexus-framework/.continuity/PROGRESS.md`).
+- Next task: the admin infra page is built on this branch
+  (`frontend/src/pages/admin/AdminInfra.tsx`, route `/admin/infra`, menu entry
+  in `AdminLayout.tsx`). Live verification is still pending: `nexus-vm` runs
+  an older engine without the quota endpoints, so deploy current
+  `nexus-framework` there first (needs sudo) or run a scratch engine.
 - `nexus-vm` may be down; `ssh nexus-vm` works when up. Local stack:
   `docker compose up -d` in this repo; backend container must be rebuilt after
   server.py changes (`docker compose build backend && docker compose up -d backend`).
 - Known UI-only issues left for the redesign: `Alert` typing errors in
   ChallengeDetail (tsc), detail modal treats `solved_challenges` as a list
   while the API returns a count, lower-case role comparisons in AdminUsers.
+
+2026-12-04: admin infra page (`/admin/infra`) added: runtime config editor
+(only changed fields are PUT), ResourceQuota hard-limit editing, LimitRange
+container defaults, reconcile trigger, and read-only pods/nodes/network
+policies. Frontend `tsc` is clean for the new files and `vite build` passes;
+live checks wait for a nexus engine build that has the capacity endpoints.
 
 2026-12-03: admin session report now comes from engine telemetry
 (`/admin/nexus/session-report`, `/admin/nexus/telemetry`) instead of the

@@ -1,0 +1,664 @@
+import { useCallback, useEffect, useState } from 'react';
+import type { ReactNode } from 'react';
+import axios from 'axios';
+import { API, toast } from '../../App';
+import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
+import { Button } from '@/components/ui/button';
+import { Input } from '@/components/ui/input';
+import { Badge } from '@/components/ui/badge';
+import {
+    ServerCog, Gauge, Boxes, Network, HardDrive, ShieldCheck,
+    RefreshCw, Save, Play, AlertTriangle, Pause,
+} from 'lucide-react';
+
+// Shapes match the nexus-engine admin API
+// (nexus-engine/internal/api/{admin,cluster}.go).
+
+type EngineConfig = {
+    mode: string;
+    k3s_namespace: string;
+    reconciler: { reconcile_interval: string; max_workers: number };
+    session: {
+        default_ttl_minutes: number;
+        max_sessions_per_user: number;
+        max_global_sessions: number;
+        spawns_paused: boolean;
+    };
+    challenge: { default_cpu_limit: string; default_memory_limit: string };
+    env: { image: string; ttl_minutes: number; artifact_root: string };
+};
+
+type ConfigDraft = {
+    max_global_sessions: number;
+    max_sessions_per_user: number;
+    default_ttl_minutes: number;
+    default_cpu_limit: string;
+    default_memory_limit: string;
+    spawns_paused: boolean;
+    env_ttl_minutes: number;
+    env_image: string;
+};
+
+type Quota = { name: string; hard: Record<string, string>; used: Record<string, string> };
+type LimitRange = {
+    name: string;
+    default_cpu: string;
+    default_memory: string;
+    default_request_cpu: string;
+    default_request_memory: string;
+};
+type ClusterPod = {
+    name: string;
+    status: string;
+    ready: string;
+    restarts: number;
+    cpu_usage: string;
+    memory_usage: string;
+    age_seconds: number;
+    error: string;
+};
+type ClusterNode = {
+    name: string;
+    status: string;
+    cpu_percent: number;
+    memory_percent: number;
+    pods_ready: number;
+    pods_max: number;
+};
+type NetworkPolicy = { name: string; namespace: string; status: string };
+
+const formatAge = (seconds: number) => {
+    if (seconds < 60) return `${seconds}s`;
+    const minutes = Math.floor(seconds / 60);
+    if (minutes < 60) return `${minutes}m`;
+    const hours = Math.floor(minutes / 60);
+    if (hours < 24) return `${hours}h ${minutes % 60}m`;
+    return `${Math.floor(hours / 24)}d ${hours % 24}h`;
+};
+
+const errorText = (error: any) =>
+    error?.response?.data?.detail || error?.response?.data?.error || error?.message || 'request failed';
+
+const SectionHeader = ({ icon: Icon, title, description, actions }: {
+    icon: any;
+    title: string;
+    description?: string;
+    actions?: ReactNode;
+}) => (
+    <CardHeader className="flex flex-row items-start justify-between gap-4 space-y-0">
+        <div>
+            <CardTitle className="flex items-center gap-2 text-lg">
+                <Icon className="w-5 h-5 text-gray-500" />
+                {title}
+            </CardTitle>
+            {description && <CardDescription className="mt-1">{description}</CardDescription>}
+        </div>
+        {actions}
+    </CardHeader>
+);
+
+const EmptyRow = ({ colSpan, message }: { colSpan: number; message: string }) => (
+    <tr>
+        <td colSpan={colSpan} className="py-8 text-center text-sm text-gray-400">{message}</td>
+    </tr>
+);
+
+const AdminInfra = () => {
+    const [loading, setLoading] = useState(true);
+    const [saving, setSaving] = useState<string | null>(null);
+
+    const [config, setConfig] = useState<EngineConfig | null>(null);
+    const [configDraft, setConfigDraft] = useState<ConfigDraft | null>(null);
+
+    const [namespace, setNamespace] = useState('');
+    const [quotas, setQuotas] = useState<Quota[]>([]);
+    const [quotaDrafts, setQuotaDrafts] = useState<Record<string, Record<string, string>>>({});
+    const [limitRanges, setLimitRanges] = useState<LimitRange[]>([]);
+    const [limitDrafts, setLimitDrafts] = useState<Record<string, LimitRange>>({});
+
+    const [pods, setPods] = useState<ClusterPod[]>([]);
+    const [nodes, setNodes] = useState<ClusterNode[]>([]);
+    const [policies, setPolicies] = useState<NetworkPolicy[]>([]);
+
+    const [reconcileResult, setReconcileResult] = useState<string | null>(null);
+
+    const applyConfig = (data: EngineConfig) => {
+        setConfig(data);
+        setConfigDraft({
+            max_global_sessions: data.session.max_global_sessions,
+            max_sessions_per_user: data.session.max_sessions_per_user,
+            default_ttl_minutes: data.session.default_ttl_minutes,
+            default_cpu_limit: data.challenge.default_cpu_limit,
+            default_memory_limit: data.challenge.default_memory_limit,
+            spawns_paused: Boolean(data.session.spawns_paused),
+            env_ttl_minutes: data.env.ttl_minutes,
+            env_image: data.env.image,
+        });
+    };
+
+    const fetchAll = useCallback(async () => {
+        setLoading(true);
+        const [configRes, quotaRes, podRes, nodeRes, policyRes] = await Promise.allSettled([
+            axios.get(`${API}/admin/nexus/config`),
+            axios.get(`${API}/admin/nexus/cluster/quotas`),
+            axios.get(`${API}/admin/nexus/cluster/pods`),
+            axios.get(`${API}/admin/nexus/cluster/nodes`),
+            axios.get(`${API}/admin/nexus/cluster/network-policies`),
+        ]);
+
+        if (configRes.status === 'fulfilled') {
+            applyConfig(configRes.value.data);
+        } else {
+            toast.error(`Config: ${errorText(configRes.reason)}`);
+        }
+
+        if (quotaRes.status === 'fulfilled') {
+            const data = quotaRes.value.data || {};
+            const nextQuotas: Quota[] = data.quotas || [];
+            const nextLimits: LimitRange[] = data.limit_ranges || [];
+            setNamespace(data.namespace || '');
+            setQuotas(nextQuotas);
+            setQuotaDrafts(Object.fromEntries(nextQuotas.map((q) => [q.name, { ...q.hard }])));
+            setLimitRanges(nextLimits);
+            setLimitDrafts(Object.fromEntries(nextLimits.map((l) => [l.name, { ...l }])));
+        } else {
+            toast.error(`Capacity: ${errorText(quotaRes.reason)}`);
+        }
+
+        if (podRes.status === 'fulfilled') {
+            setPods(podRes.value.data?.pods || []);
+        } else {
+            toast.error(`Pods: ${errorText(podRes.reason)}`);
+        }
+        if (nodeRes.status === 'fulfilled') {
+            setNodes(nodeRes.value.data?.nodes || []);
+        } else {
+            toast.error(`Nodes: ${errorText(nodeRes.reason)}`);
+        }
+        if (policyRes.status === 'fulfilled') {
+            setPolicies(policyRes.value.data?.policies || []);
+        } else {
+            toast.error(`Network policies: ${errorText(policyRes.reason)}`);
+        }
+
+        setLoading(false);
+    }, []);
+
+    useEffect(() => {
+        fetchAll();
+    }, [fetchAll]);
+
+    const patchDraft = (patch: Partial<ConfigDraft>) => {
+        setConfigDraft((draft) => (draft ? { ...draft, ...patch } : draft));
+    };
+
+    const saveConfig = async () => {
+        if (!config || !configDraft) return;
+        const payload: Record<string, unknown> = {};
+        if (configDraft.max_global_sessions !== config.session.max_global_sessions)
+            payload.max_global_sessions = configDraft.max_global_sessions;
+        if (configDraft.max_sessions_per_user !== config.session.max_sessions_per_user)
+            payload.max_sessions_per_user = configDraft.max_sessions_per_user;
+        if (configDraft.default_ttl_minutes !== config.session.default_ttl_minutes)
+            payload.default_ttl_minutes = configDraft.default_ttl_minutes;
+        if (configDraft.default_cpu_limit !== config.challenge.default_cpu_limit)
+            payload.default_cpu_limit = configDraft.default_cpu_limit;
+        if (configDraft.default_memory_limit !== config.challenge.default_memory_limit)
+            payload.default_memory_limit = configDraft.default_memory_limit;
+        if (configDraft.spawns_paused !== Boolean(config.session.spawns_paused))
+            payload.spawns_paused = configDraft.spawns_paused;
+        if (configDraft.env_ttl_minutes !== config.env.ttl_minutes)
+            payload.env_ttl_minutes = configDraft.env_ttl_minutes;
+        if (configDraft.env_image !== config.env.image)
+            payload.env_image = configDraft.env_image;
+
+        if (Object.keys(payload).length === 0) {
+            toast.message('Nothing changed');
+            return;
+        }
+
+        setSaving('config');
+        try {
+            await axios.put(`${API}/admin/nexus/config`, payload);
+            toast.success('Runtime config saved');
+            const res = await axios.get(`${API}/admin/nexus/config`);
+            applyConfig(res.data);
+        } catch (error) {
+            toast.error(errorText(error));
+        } finally {
+            setSaving(null);
+        }
+    };
+
+    const saveQuota = async (name: string) => {
+        setSaving(`quota:${name}`);
+        try {
+            await axios.put(`${API}/admin/nexus/cluster/quotas/${name}`, { hard: quotaDrafts[name] || {} });
+            toast.success(`Quota ${name} updated`);
+            const res = await axios.get(`${API}/admin/nexus/cluster/quotas`);
+            const nextQuotas: Quota[] = res.data?.quotas || [];
+            setQuotas(nextQuotas);
+            setQuotaDrafts(Object.fromEntries(nextQuotas.map((q) => [q.name, { ...q.hard }])));
+        } catch (error) {
+            toast.error(errorText(error));
+        } finally {
+            setSaving(null);
+        }
+    };
+
+    const saveLimitRange = async (name: string) => {
+        const draft = limitDrafts[name];
+        if (!draft) return;
+        setSaving(`limit:${name}`);
+        try {
+            await axios.put(`${API}/admin/nexus/cluster/limitrange/${name}`, {
+                default_cpu: draft.default_cpu,
+                default_memory: draft.default_memory,
+                default_request_cpu: draft.default_request_cpu,
+                default_request_memory: draft.default_request_memory,
+            });
+            toast.success(`Limit range ${name} updated`);
+        } catch (error) {
+            toast.error(errorText(error));
+        } finally {
+            setSaving(null);
+        }
+    };
+
+    const reconcile = async () => {
+        setSaving('reconcile');
+        setReconcileResult(null);
+        try {
+            const res = await axios.post(`${API}/admin/nexus/reconcile`);
+            const message = `Reconcile triggered for ${res.data?.sessions ?? 0} session(s) at ${res.data?.timestamp || 'now'}`;
+            setReconcileResult(message);
+            toast.success(message);
+        } catch (error) {
+            toast.error(errorText(error));
+        } finally {
+            setSaving(null);
+        }
+    };
+
+    const spawnsPaused = Boolean(configDraft?.spawns_paused);
+
+    return (
+        <div className="space-y-8">
+            <div className="flex items-center justify-between">
+                <div>
+                    <h1 className="text-3xl font-bold text-zinc-900 flex items-center gap-3">
+                        <ServerCog className="w-8 h-8 text-blue-500" />
+                        Infrastructure
+                    </h1>
+                    <p className="text-gray-500 mt-1">
+                        Engine runtime limits, cluster capacity and live workloads
+                        {config ? ` · ${config.mode} mode` : ''}
+                    </p>
+                </div>
+                <Button onClick={fetchAll} disabled={loading} variant="outline" size="sm">
+                    <RefreshCw className={`w-4 h-4 mr-2 ${loading ? 'animate-spin' : ''}`} />
+                    Refresh
+                </Button>
+            </div>
+
+            {spawnsPaused && (
+                <div className="flex items-center gap-3 rounded-lg border border-amber-200 bg-amber-50 px-4 py-3 text-amber-800">
+                    <Pause className="w-5 h-5" />
+                    <p className="text-sm font-medium">Spawns are paused: no new challenge or environment sessions will start.</p>
+                </div>
+            )}
+
+            {/* Runtime config */}
+            <Card className="border border-gray-200 bg-white">
+                <SectionHeader
+                    icon={Gauge}
+                    title="Runtime Config"
+                    description="Live engine limits. Only changed fields are sent on save."
+                />
+                <CardContent className="space-y-6">
+                    {configDraft ? (
+                        <>
+                            <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+                                <label className="space-y-1.5 text-sm">
+                                    <span className="font-medium text-gray-700">Max concurrent sessions</span>
+                                    <Input
+                                        type="number"
+                                        min={0}
+                                        value={configDraft.max_global_sessions}
+                                        onChange={(e) => patchDraft({ max_global_sessions: Number(e.target.value) || 0 })}
+                                    />
+                                </label>
+                                <label className="space-y-1.5 text-sm">
+                                    <span className="font-medium text-gray-700">Max sessions per user</span>
+                                    <Input
+                                        type="number"
+                                        min={1}
+                                        value={configDraft.max_sessions_per_user}
+                                        onChange={(e) => patchDraft({ max_sessions_per_user: Number(e.target.value) || 1 })}
+                                    />
+                                </label>
+                                <label className="space-y-1.5 text-sm">
+                                    <span className="font-medium text-gray-700">Default TTL (minutes)</span>
+                                    <Input
+                                        type="number"
+                                        min={1}
+                                        value={configDraft.default_ttl_minutes}
+                                        onChange={(e) => patchDraft({ default_ttl_minutes: Number(e.target.value) || 1 })}
+                                    />
+                                </label>
+                                <label className="space-y-1.5 text-sm">
+                                    <span className="font-medium text-gray-700">Default CPU limit</span>
+                                    <Input
+                                        value={configDraft.default_cpu_limit}
+                                        onChange={(e) => patchDraft({ default_cpu_limit: e.target.value })}
+                                    />
+                                </label>
+                                <label className="space-y-1.5 text-sm">
+                                    <span className="font-medium text-gray-700">Default memory limit</span>
+                                    <Input
+                                        value={configDraft.default_memory_limit}
+                                        onChange={(e) => patchDraft({ default_memory_limit: e.target.value })}
+                                    />
+                                </label>
+                                <label className="space-y-1.5 text-sm">
+                                    <span className="font-medium text-gray-700">Environment TTL (minutes)</span>
+                                    <Input
+                                        type="number"
+                                        min={1}
+                                        value={configDraft.env_ttl_minutes}
+                                        onChange={(e) => patchDraft({ env_ttl_minutes: Number(e.target.value) || 1 })}
+                                    />
+                                </label>
+                                <label className="space-y-1.5 text-sm md:col-span-2">
+                                    <span className="font-medium text-gray-700">Environment image</span>
+                                    <Input
+                                        value={configDraft.env_image}
+                                        onChange={(e) => patchDraft({ env_image: e.target.value })}
+                                    />
+                                </label>
+                                <div className="flex items-center justify-between rounded-lg border border-gray-200 px-4 py-3">
+                                    <div>
+                                        <p className="text-sm font-medium text-gray-700">Pause spawns</p>
+                                        <p className="text-xs text-gray-400">Stops new sessions immediately</p>
+                                    </div>
+                                    <button
+                                        type="button"
+                                        role="switch"
+                                        aria-checked={spawnsPaused}
+                                        aria-label="Pause spawns"
+                                        onClick={() => patchDraft({ spawns_paused: !spawnsPaused })}
+                                        className={`relative inline-flex h-5 w-9 shrink-0 items-center rounded-full border-2 border-transparent transition-colors ${spawnsPaused ? 'bg-amber-500' : 'bg-gray-200'}`}
+                                    >
+                                        <span className={`pointer-events-none block h-4 w-4 rounded-full bg-white shadow transition-transform ${spawnsPaused ? 'translate-x-4' : 'translate-x-0'}`} />
+                                    </button>
+                                </div>
+                            </div>
+                            <div className="flex items-center justify-between gap-4 pt-2 border-t border-gray-100">
+                                <p className="text-xs text-gray-400">
+                                    Reconciler: every {config?.reconciler.reconcile_interval} · {config?.reconciler.max_workers} workers
+                                    {config ? ` · namespace ${config.k3s_namespace}` : ''}
+                                </p>
+                                <Button
+                                    onClick={saveConfig}
+                                    disabled={saving === 'config'}
+                                    className="bg-zinc-900 hover:bg-black text-white"
+                                >
+                                    <Save className="w-4 h-4 mr-2" />
+                                    {saving === 'config' ? 'Saving...' : 'Save Config'}
+                                </Button>
+                            </div>
+                        </>
+                    ) : (
+                        <p className="py-8 text-center text-sm text-gray-400">Config unavailable</p>
+                    )}
+                </CardContent>
+            </Card>
+
+            {/* Capacity: quotas + limit ranges */}
+            <Card className="border border-gray-200 bg-white">
+                <SectionHeader
+                    icon={HardDrive}
+                    title="Cluster Capacity"
+                    description={namespace ? `ResourceQuota and LimitRange in namespace ${namespace}` : 'ResourceQuota and LimitRange'}
+                    actions={
+                        <Button variant="outline" size="sm" onClick={reconcile} disabled={saving === 'reconcile'}>
+                            <Play className="w-4 h-4 mr-2" />
+                            {saving === 'reconcile' ? 'Triggering...' : 'Reconcile'}
+                        </Button>
+                    }
+                />
+                <CardContent className="space-y-8">
+                    {reconcileResult && (
+                        <p className="rounded-lg bg-emerald-50 border border-emerald-200 px-4 py-2 text-sm text-emerald-700">
+                            {reconcileResult}
+                        </p>
+                    )}
+
+                    <div>
+                        <h3 className="text-sm font-semibold text-gray-700 uppercase tracking-wide mb-3">Resource Quotas</h3>
+                        {quotas.length === 0 ? (
+                            <p className="py-6 text-center text-sm text-gray-400">No quotas in this namespace</p>
+                        ) : (
+                            <div className="space-y-6">
+                                {quotas.map((quota) => (
+                                    <div key={quota.name} className="rounded-lg border border-gray-200">
+                                        <div className="flex items-center justify-between px-4 py-3 border-b border-gray-100 bg-gray-50 rounded-t-lg">
+                                            <div className="flex items-center gap-2">
+                                                <Badge variant="outline" className="font-mono">{quota.name}</Badge>
+                                                <span className="text-xs text-gray-400">blank removes a key</span>
+                                            </div>
+                                            <Button
+                                                size="sm"
+                                                variant="outline"
+                                                onClick={() => saveQuota(quota.name)}
+                                                disabled={saving === `quota:${quota.name}`}
+                                            >
+                                                <Save className="w-3.5 h-3.5 mr-1.5" />
+                                                {saving === `quota:${quota.name}` ? 'Saving...' : 'Save'}
+                                            </Button>
+                                        </div>
+                                        <table className="w-full text-sm">
+                                            <thead>
+                                                <tr className="border-b border-gray-100 text-left text-gray-500">
+                                                    <th className="py-2 px-4 font-medium">Resource</th>
+                                                    <th className="py-2 px-4 font-medium">Hard limit</th>
+                                                    <th className="py-2 px-4 font-medium">Used</th>
+                                                </tr>
+                                            </thead>
+                                            <tbody>
+                                                {Object.keys({ ...quota.hard, ...quota.used }).sort().map((key) => (
+                                                    <tr key={key} className="border-b border-gray-50 last:border-0">
+                                                        <td className="py-2 px-4 font-mono text-xs text-gray-600">{key}</td>
+                                                        <td className="py-2 px-4">
+                                                            <Input
+                                                                className="h-8 max-w-[160px] font-mono text-xs"
+                                                                value={quotaDrafts[quota.name]?.[key] ?? ''}
+                                                                placeholder="(not set)"
+                                                                onChange={(e) => setQuotaDrafts((drafts) => ({
+                                                                    ...drafts,
+                                                                    [quota.name]: { ...(drafts[quota.name] || {}), [key]: e.target.value },
+                                                                }))}
+                                                            />
+                                                        </td>
+                                                        <td className="py-2 px-4 font-mono text-xs text-gray-600">{quota.used[key] ?? '-'}</td>
+                                                    </tr>
+                                                ))}
+                                            </tbody>
+                                        </table>
+                                    </div>
+                                ))}
+                            </div>
+                        )}
+                    </div>
+
+                    <div>
+                        <h3 className="text-sm font-semibold text-gray-700 uppercase tracking-wide mb-3">Limit Ranges</h3>
+                        {limitRanges.length === 0 ? (
+                            <p className="py-6 text-center text-sm text-gray-400">No limit ranges in this namespace</p>
+                        ) : (
+                            <div className="space-y-6">
+                                {limitRanges.map((limit) => {
+                                    const draft = limitDrafts[limit.name] || limit;
+                                    return (
+                                        <div key={limit.name} className="rounded-lg border border-gray-200">
+                                            <div className="flex items-center justify-between px-4 py-3 border-b border-gray-100 bg-gray-50 rounded-t-lg">
+                                                <Badge variant="outline" className="font-mono">{limit.name}</Badge>
+                                                <Button
+                                                    size="sm"
+                                                    variant="outline"
+                                                    onClick={() => saveLimitRange(limit.name)}
+                                                    disabled={saving === `limit:${limit.name}`}
+                                                >
+                                                    <Save className="w-3.5 h-3.5 mr-1.5" />
+                                                    {saving === `limit:${limit.name}` ? 'Saving...' : 'Save'}
+                                                </Button>
+                                            </div>
+                                            <div className="grid grid-cols-2 md:grid-cols-4 gap-4 p-4">
+                                                {([
+                                                    ['default_cpu', 'Default CPU'],
+                                                    ['default_memory', 'Default memory'],
+                                                    ['default_request_cpu', 'Request CPU'],
+                                                    ['default_request_memory', 'Request memory'],
+                                                ] as const).map(([field, label]) => (
+                                                    <label key={field} className="space-y-1.5 text-sm">
+                                                        <span className="text-xs font-medium text-gray-500">{label}</span>
+                                                        <Input
+                                                            className="font-mono text-xs"
+                                                            value={draft[field] ?? ''}
+                                                            onChange={(e) => setLimitDrafts((drafts) => ({
+                                                                ...drafts,
+                                                                [limit.name]: { ...(drafts[limit.name] || limit), [field]: e.target.value },
+                                                            }))}
+                                                        />
+                                                    </label>
+                                                ))}
+                                            </div>
+                                        </div>
+                                    );
+                                })}
+                            </div>
+                        )}
+                    </div>
+                </CardContent>
+            </Card>
+
+            {/* Cluster workloads */}
+            <div className="grid grid-cols-1 xl:grid-cols-2 gap-6">
+                <Card className="border border-gray-200 bg-white">
+                    <SectionHeader icon={Boxes} title={`Pods (${pods.length})`} description="Workloads in the nexus namespace" />
+                    <CardContent>
+                        <div className="overflow-x-auto max-h-[420px] overflow-y-auto">
+                            <table className="w-full text-sm">
+                                <thead className="sticky top-0 bg-white">
+                                    <tr className="border-b border-gray-200 text-left text-gray-500">
+                                        <th className="py-2 px-3 font-medium">Pod</th>
+                                        <th className="py-2 px-3 font-medium">Status</th>
+                                        <th className="py-2 px-3 font-medium">Ready</th>
+                                        <th className="py-2 px-3 font-medium">Restarts</th>
+                                        <th className="py-2 px-3 font-medium">Age</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    {pods.length === 0 && <EmptyRow colSpan={5} message="No pods" />}
+                                    {pods.map((pod) => (
+                                        <tr key={pod.name} className="border-b border-gray-50 last:border-0">
+                                            <td className="py-2 px-3">
+                                                <p className="font-mono text-xs text-gray-800 truncate max-w-[220px]" title={pod.name}>{pod.name}</p>
+                                                {pod.error && <p className="text-[11px] text-red-500">{pod.error}</p>}
+                                            </td>
+                                            <td className="py-2 px-3">
+                                                <Badge
+                                                    variant="outline"
+                                                    className={
+                                                        pod.status === 'Running' ? 'border-green-200 text-green-700 bg-green-50' :
+                                                        pod.status === 'Succeeded' ? 'border-blue-200 text-blue-700 bg-blue-50' :
+                                                        pod.status === 'Pending' ? 'border-amber-200 text-amber-700 bg-amber-50' :
+                                                        'border-red-200 text-red-700 bg-red-50'
+                                                    }
+                                                >
+                                                    {pod.status}
+                                                </Badge>
+                                            </td>
+                                            <td className="py-2 px-3 font-mono text-xs">{pod.ready}</td>
+                                            <td className="py-2 px-3">
+                                                <span className={pod.restarts > 0 ? 'text-amber-600 font-medium' : 'text-gray-500'}>{pod.restarts}</span>
+                                            </td>
+                                            <td className="py-2 px-3 text-xs text-gray-500">{formatAge(pod.age_seconds)}</td>
+                                        </tr>
+                                    ))}
+                                </tbody>
+                            </table>
+                        </div>
+                    </CardContent>
+                </Card>
+
+                <div className="space-y-6">
+                    <Card className="border border-gray-200 bg-white">
+                        <SectionHeader icon={ServerCog} title={`Nodes (${nodes.length})`} description="K3s control plane and workers" />
+                        <CardContent>
+                            <table className="w-full text-sm">
+                                <thead>
+                                    <tr className="border-b border-gray-200 text-left text-gray-500">
+                                        <th className="py-2 px-3 font-medium">Node</th>
+                                        <th className="py-2 px-3 font-medium">Status</th>
+                                        <th className="py-2 px-3 font-medium">Pods</th>
+                                        <th className="py-2 px-3 font-medium">CPU</th>
+                                        <th className="py-2 px-3 font-medium">Memory</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    {nodes.length === 0 && <EmptyRow colSpan={5} message="No nodes" />}
+                                    {nodes.map((node) => (
+                                        <tr key={node.name} className="border-b border-gray-50 last:border-0">
+                                            <td className="py-2 px-3 font-mono text-xs text-gray-800">{node.name}</td>
+                                            <td className="py-2 px-3">
+                                                <Badge
+                                                    variant="outline"
+                                                    className={node.status === 'Ready'
+                                                        ? 'border-green-200 text-green-700 bg-green-50'
+                                                        : 'border-red-200 text-red-700 bg-red-50'}
+                                                >
+                                                    {node.status}
+                                                </Badge>
+                                            </td>
+                                            <td className="py-2 px-3 font-mono text-xs">{node.pods_ready}/{node.pods_max}</td>
+                                            <td className="py-2 px-3 text-xs text-gray-500">{node.cpu_percent}%</td>
+                                            <td className="py-2 px-3 text-xs text-gray-500">{node.memory_percent}%</td>
+                                        </tr>
+                                    ))}
+                                </tbody>
+                            </table>
+                        </CardContent>
+                    </Card>
+
+                    <Card className="border border-gray-200 bg-white">
+                        <SectionHeader icon={Network} title={`Network Policies (${policies.length})`} description="Isolation rules for the nexus namespace" />
+                        <CardContent>
+                            {policies.length === 0 ? (
+                                <div className="py-6 text-center">
+                                    <AlertTriangle className="w-8 h-8 mx-auto mb-2 text-amber-400" />
+                                    <p className="text-sm text-gray-400">No network policies found</p>
+                                </div>
+                            ) : (
+                                <div className="space-y-2">
+                                    {policies.map((policy) => (
+                                        <div key={`${policy.namespace}/${policy.name}`} className="flex items-center justify-between rounded-lg border border-gray-100 px-3 py-2">
+                                            <div className="flex items-center gap-2">
+                                                <ShieldCheck className="w-4 h-4 text-emerald-500" />
+                                                <span className="font-mono text-xs text-gray-700">{policy.name}</span>
+                                                <span className="text-xs text-gray-400">{policy.namespace}</span>
+                                            </div>
+                                            <Badge variant="outline" className="border-emerald-200 text-emerald-700 bg-emerald-50">{policy.status}</Badge>
+                                        </div>
+                                    ))}
+                                </div>
+                            )}
+                        </CardContent>
+                    </Card>
+                </div>
+            </div>
+        </div>
+    );
+};
+
+export default AdminInfra;
