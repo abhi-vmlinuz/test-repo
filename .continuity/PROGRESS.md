@@ -4,6 +4,12 @@ _Rewrite this file each session. Don't let it grow forever._
 
 ## Last known state
 
+2026-12-03: AttackBox session persistence on `fix/coding-arena-results`:
+`/api/attackbox/sessions/current` returns status/expires_at/pod_ip, and
+ChallengeDetail restores and reattaches the session on mount (survives reload,
+tab close, logout/login), polls it, counts down, and detaches instead of
+destroying on terminal close. Verified against a live engine on nexus-vm.
+
 2026-12-02: `fix/coding-arena-results` (PR #13, unmerged) fixes the result
 join (by id, not index) and the always-failed sample cards, adds per-case
 verdicts on submit, hardens the admin coding form, and documents authoring.
