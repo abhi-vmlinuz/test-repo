@@ -6731,6 +6731,7 @@ async def start_attackbox(
             "success": True,
             "session_id": existing["session_id"],
             "status": existing.get("status"),
+            "expires_at": existing.get("expires_at"),
             "already_running": True,
         }
 
@@ -6762,6 +6763,7 @@ async def start_attackbox(
         "success": True,
         "session_id": data["session_id"],
         "status": data.get("status"),
+        "expires_at": data.get("expires_at"),
         "artifacts_mounted": data.get("artifacts_mounted", False),
     }
 
@@ -6796,10 +6798,24 @@ async def stop_attackbox(
 
 @api_router.get("/attackbox/sessions/current")
 async def get_current_attackbox(current_user: dict = Depends(get_current_user)):
-    """The current user's running env session, for the UI."""
+    """The current user's running AttackBox session, for the UI.
+
+    The engine is the source of truth and the web app keeps no session state,
+    so this is what makes the AttackBox survive a page reload, a tab close or
+    a logout/login: the next page load asks again and reattaches.
+    """
     user_id = str(current_user["id"])
     sess = await _active_attackbox_session(user_id)
-    return {"success": True, "session_id": sess["session_id"] if sess else None}
+    if not sess:
+        return {"success": True, "session_id": None, "status": "none"}
+    return {
+        "success": True,
+        "session_id": sess.get("session_id"),
+        "status": sess.get("status", "running"),
+        "expires_at": sess.get("expires_at"),
+        "created_at": sess.get("created_at"),
+        "pod_ip": sess.get("pod_ip"),
+    }
 
 
 @api_router.post("/docker/start/{challenge_id}")

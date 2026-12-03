@@ -49,11 +49,56 @@ const ChallengeDetail = ({ user, logout }) => {
   const [terminalVmId, setTerminalVmId] = useState<string | null>(null);
   const [startingTerminal, setStartingTerminal] = useState(false);
   const [showOsModal, setShowOsModal] = useState(false);
+  // The AttackBox session as the engine sees it. Kept separate from the
+  // terminal being open: the pod can be running while the terminal is closed.
+  const [attackboxSession, setAttackboxSession] = useState<any>(null);
+  const [attackboxRemaining, setAttackboxRemaining] = useState({ mins: 0, secs: 0 });
+
+  const refreshAttackboxSession = async () => {
+    try {
+      const res = await axios.get(`${API}/attackbox/sessions/current`);
+      if (res.data?.session_id) {
+        setAttackboxSession(res.data);
+        // Reattach the terminal: after a reload, tab close or logout/login
+        // this is what makes the AttackBox come back instead of showing
+        // "Start" while the pod is already running.
+        setTerminalVmId((prev) => prev ?? res.data.session_id);
+      } else {
+        setAttackboxSession(null);
+      }
+    } catch (e) {
+      console.error('Failed to load attackbox session', e);
+    }
+  };
+
+  // Restore on mount, then keep it honest with the engine.
+  useEffect(() => {
+    refreshAttackboxSession();
+    const interval = setInterval(refreshAttackboxSession, 30000);
+    return () => clearInterval(interval);
+  }, [id]);
+
+  // Countdown for the AttackBox, same as the lab instance timer.
+  useEffect(() => {
+    if (!attackboxSession?.expires_at) return;
+    const tick = () => {
+      const diff = new Date(attackboxSession.expires_at).getTime() - Date.now();
+      const total = Math.max(0, Math.floor(diff / 1000));
+      setAttackboxRemaining({ mins: Math.floor(total / 60), secs: total % 60 });
+      if (diff <= 0) {
+        setAttackboxSession(null);
+        setTerminalVmId(null);
+      }
+    };
+    tick();
+    const interval = setInterval(tick, 1000);
+    return () => clearInterval(interval);
+  }, [attackboxSession?.expires_at]);
 
   const handleOpenTerminalModal = () => {
-    if (terminalVmId) {
-      // Already running: just connect.
-      setShowOsModal(false);
+    if (attackboxSession?.session_id) {
+      // Running: just reattach, never spawn a second pod.
+      setTerminalVmId(attackboxSession.session_id);
       return;
     }
     setShowOsModal(true);
@@ -70,6 +115,11 @@ const ChallengeDetail = ({ user, logout }) => {
 
       if (res.data.success) {
         setTerminalVmId(res.data.session_id);
+        setAttackboxSession({
+          session_id: res.data.session_id,
+          status: res.data.status,
+          expires_at: res.data.expires_at,
+        });
         setShowOsModal(false);
         toast.success("Browser attackbox started");
       }
@@ -81,14 +131,23 @@ const ChallengeDetail = ({ user, logout }) => {
     }
   };
 
-  const handleStopTerminal = async () => {
-    if (!terminalVmId) return;
+  // Closing the terminal detaches it. The pod keeps running, like any normal
+  // remote session; only the explicit Stop button destroys it.
+  const handleDetachTerminal = () => {
+    setTerminalVmId(null);
+  };
+
+  const handleStopAttackbox = async () => {
+    const sessionId = attackboxSession?.session_id || terminalVmId;
+    if (!sessionId) return;
     try {
-      await axios.delete(`${API}/attackbox/sessions/${terminalVmId}`);
+      await axios.delete(`${API}/attackbox/sessions/${sessionId}`);
+      setAttackboxSession(null);
       setTerminalVmId(null);
-      toast.info("Terminal session ended");
+      toast.info("AttackBox stopped");
     } catch (e) {
       console.error(e);
+      toast.error("Failed to stop the attackbox");
     }
   };
   useEffect(() => {
@@ -970,7 +1029,7 @@ const ChallengeDetail = ({ user, logout }) => {
           <div className="h-[calc(100vh-6rem)] sticky top-20">
             <TerminalComponent
               vmId={terminalVmId}
-              onClose={handleStopTerminal}
+              onClose={handleDetachTerminal}
             />
           </div>
         )}
@@ -998,13 +1057,43 @@ const ChallengeDetail = ({ user, logout }) => {
                   Launch a pro-grade Kali Linux environment directly in your browser. No VPN required.
                 </p>
 
-                <Button
-                  onClick={handleOpenTerminalModal}
-                  className="w-full bg-emerald-600 hover:bg-emerald-500 text-white font-bold border-0 shadow-lg shadow-emerald-900/20"
-                >
-                  <Play className="w-4 h-4 mr-2 fill-current" />
-                  Launch Terminal
-                </Button>
+                {attackboxSession?.session_id ? (
+                  <div className="space-y-3">
+                    <div className="flex items-center justify-between text-xs">
+                      <span className="flex items-center gap-1.5 text-emerald-400 font-semibold">
+                        <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse" />
+                        Running
+                      </span>
+                      <span className="font-mono text-zinc-300">
+                        {attackboxRemaining.mins}m {String(attackboxRemaining.secs).padStart(2, '0')}s left
+                      </span>
+                    </div>
+                    <div className="flex gap-2">
+                      <Button
+                        onClick={handleOpenTerminalModal}
+                        className="flex-1 bg-emerald-600 hover:bg-emerald-500 text-white font-bold border-0"
+                      >
+                        <Terminal className="w-4 h-4 mr-2" />
+                        {terminalVmId ? 'Terminal Open' : 'Reconnect'}
+                      </Button>
+                      <Button
+                        onClick={handleStopAttackbox}
+                        variant="outline"
+                        className="bg-transparent border-red-500/40 text-red-400 hover:bg-red-500/10 hover:text-red-300"
+                      >
+                        Stop
+                      </Button>
+                    </div>
+                  </div>
+                ) : (
+                  <Button
+                    onClick={handleOpenTerminalModal}
+                    className="w-full bg-emerald-600 hover:bg-emerald-500 text-white font-bold border-0 shadow-lg shadow-emerald-900/20"
+                  >
+                    <Play className="w-4 h-4 mr-2 fill-current" />
+                    Launch Terminal
+                  </Button>
+                )}
               </div>
             </div>
 
