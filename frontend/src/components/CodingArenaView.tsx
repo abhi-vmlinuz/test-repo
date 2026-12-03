@@ -4,7 +4,6 @@ import { marked } from 'marked';
 import DOMPurify from 'dompurify';
 import Editor from '@monaco-editor/react';
 import { API, toast } from '../App';
-import TerminalComponent from '@/components/TerminalComponent';
 import {
     Play,
     Cloud,
@@ -20,10 +19,8 @@ import {
     Maximize2,
     Minimize2,
     Trash2,
-    Terminal,
     FileCode,
     Plus,
-    Square,
     AlertCircle,
     RefreshCw
 } from 'lucide-react';
@@ -155,8 +152,9 @@ export default function CodingArenaView({ challenge, user, onRefreshChallenge }:
     // Left Column Sub-tabs: 'description' | 'examples' | 'constraints' | 'notes'
     const [leftTab, setLeftTab] = useState<'description' | 'examples' | 'constraints' | 'notes'>('description');
 
-    // Middle Column Console Sub-tabs: 'output' | 'terminal'
-    const [consoleTab, setConsoleTab] = useState<'output' | 'terminal'>('output');
+    // Middle Column Console: output only. A coding challenge has no pod to
+    // attach a terminal to; Judge0 is the executor for both Run and Submit.
+    const [consoleTab, setConsoleTab] = useState<'output'>('output');
     const [isConsoleCollapsed, setIsConsoleCollapsed] = useState(false);
     const [consoleLogs, setConsoleLogs] = useState<string[]>([
         'Ready. Click "Run Code" to test visible cases, or "Submit Solution" for official evaluation.'
@@ -175,12 +173,6 @@ export default function CodingArenaView({ challenge, user, onRefreshChallenge }:
     const [isRunning, setIsRunning] = useState(false);
     const [isSubmitting, setIsSubmitting] = useState(false);
     const [evaluationResult, setEvaluationResult] = useState<EvaluationResult | null>(null);
-
-    // Ephemeral container session
-    const [dockerSession, setDockerSession] = useState<any>(null);
-    const [startingDocker, setStartingDocker] = useState(false);
-    const [stoppingDocker, setStoppingDocker] = useState(false);
-    const [terminalKey, setTerminalKey] = useState(0);
 
     // Submissions
     const [submissions, setSubmissions] = useState<CodingSubmission[]>([]);
@@ -271,22 +263,8 @@ export default function CodingArenaView({ challenge, user, onRefreshChallenge }:
     }, []);
 
     useEffect(() => {
-        checkSession();
         fetchSubmissions();
     }, [challenge.id]);
-
-    const checkSession = async () => {
-        try {
-            const res = await axios.get(`${API}/docker/challenge-session/${challenge.id}`);
-            if (res.data && res.data.status === 'running') {
-                setDockerSession(res.data);
-            } else {
-                setDockerSession(null);
-            }
-        } catch {
-            setDockerSession(null);
-        }
-    };
 
     const fetchSubmissions = async () => {
         setLoadingSubmissions(true);
@@ -299,41 +277,6 @@ export default function CodingArenaView({ challenge, user, onRefreshChallenge }:
             console.error('Failed to load coding submissions:', e);
         } finally {
             setLoadingSubmissions(false);
-        }
-    };
-
-    const handleStartDocker = async () => {
-        setStartingDocker(true);
-        try {
-            const res = await axios.post(`${API}/docker/start/${challenge.id}`);
-            if (res.data?.status === 'running') {
-                setDockerSession(res.data);
-                toast.success('Ephemeral Linux pod is ready at $HOME');
-                setConsoleTab('terminal');
-                setIsConsoleCollapsed(false);
-            } else {
-                toast.info('Starting pod environment...');
-                setTimeout(checkSession, 3000);
-            }
-        } catch (err: any) {
-            toast.error(err.response?.data?.detail || 'Failed to start container pod');
-        } finally {
-            setStartingDocker(false);
-        }
-    };
-
-    const handleStopDocker = async () => {
-        const sessId = dockerSession?.session_id;
-        if (!sessId) return;
-        setDockerSession(null);
-        setStoppingDocker(true);
-        try {
-            await axios.delete(`${API}/docker/stop/${sessId}`);
-            toast.info('Terminal pod destroyed');
-        } catch {
-            // Already destroyed or 404
-        } finally {
-            setStoppingDocker(false);
         }
     };
 
@@ -842,48 +785,9 @@ export default function CodingArenaView({ challenge, user, onRefreshChallenge }:
                                 >
                                     Output
                                 </button>
-                                <button
-                                    onClick={() => {
-                                        setConsoleTab('terminal');
-                                        setIsConsoleCollapsed(false);
-                                    }}
-                                    className={`px-3 py-1.5 text-xs font-medium border-b-2 transition-colors flex items-center gap-1.5 ${
-                                        consoleTab === 'terminal' && !isConsoleCollapsed
-                                            ? 'border-blue-600 text-blue-600 font-semibold'
-                                            : 'border-transparent text-zinc-500 hover:text-zinc-800'
-                                    }`}
-                                >
-                                    <Terminal className="w-3.5 h-3.5" />
-                                    <span>Terminal</span>
-                                    {dockerSession && (
-                                        <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse" />
-                                    )}
-                                </button>
                             </div>
 
                             <div className="flex items-center gap-2">
-                                {consoleTab === 'terminal' && dockerSession && (
-                                    <>
-                                        <button
-                                            onClick={() => setTerminalKey((prev) => prev + 1)}
-                                            className="flex items-center gap-1.5 px-2 py-0.5 text-[11px] font-medium text-emerald-700 hover:text-emerald-800 bg-emerald-50 hover:bg-emerald-100 border border-emerald-300 rounded transition-colors"
-                                            title="Reconnect terminal shell without stopping pod"
-                                        >
-                                            <RefreshCw className="w-2.5 h-2.5" />
-                                            <span>Reconnect</span>
-                                        </button>
-                                        <button
-                                            onClick={handleStopDocker}
-                                            disabled={stoppingDocker}
-                                            className="flex items-center gap-1.5 px-2.5 py-0.5 text-[11px] font-medium text-red-700 hover:text-red-800 bg-red-50 hover:bg-red-100 border border-red-300 rounded transition-colors"
-                                            title="End session and destroy pod"
-                                        >
-                                            <Square className="w-2.5 h-2.5 fill-current" />
-                                            <span>{stoppingDocker ? 'Destroying...' : 'Stop Pod'}</span>
-                                        </button>
-                                    </>
-                                )}
-
                                 {consoleTab === 'output' && (
                                     <button
                                         onClick={() => setConsoleLogs(['Cleared.'])}
@@ -936,34 +840,639 @@ export default function CodingArenaView({ challenge, user, onRefreshChallenge }:
                                     </div>
                                 </div>
 
-                                {/* Interactive Terminal inside Console */}
-                                <div
-                                    className={`h-full w-full p-0 overflow-hidden bg-white ${
-                                        consoleTab === 'terminal' ? 'block' : 'hidden'
+                            </div>
+                        )}
+                    </div>
+                </div>
+
+                {/* ======================================================== */}
+                {/* COLUMN 2: CODE EDITOR & OUTPUT/TERMINAL (~44% width) */}
+                {/* ======================================================== */}
+                <div className="lg:w-[44%] flex flex-col min-h-0 bg-white">
+                    {/* Editor Header Bar */}
+                    <div className="flex items-center justify-between px-3 py-2 bg-zinc-50 border-b border-zinc-200">
+                        <div className="flex items-center gap-1.5">
+                            {/* Active Tab */}
+                            <div className="flex items-center gap-2 px-3 py-1 bg-white border border-zinc-200 rounded text-xs font-mono text-zinc-800 shadow-xs">
+                                <FileCode className="w-3.5 h-3.5 text-zinc-500" />
+                                <span>{getFilename()}</span>
+                            </div>
+                            <button
+                                className="p-1 text-zinc-400 hover:text-zinc-700 rounded hover:bg-zinc-200 transition-colors"
+                                title="New file"
+                            >
+                                <Plus className="w-3.5 h-3.5" />
+                            </button>
+                        </div>
+
+                        <div className="flex items-center gap-2">
+                            {/* Challenge Language Badge */}
+                            <span className="px-2.5 py-1 text-xs font-mono font-medium bg-zinc-100 text-zinc-700 border border-zinc-200 rounded">
+                                {selectedLanguage === 'python' ? 'Python 3.12' : selectedLanguage === 'cpp' ? 'C++ (G++ 13)' : 'C (GCC 13)'}
+                            </span>
+
+                            {/* Settings Icon & Popover */}
+                            <div className="relative" ref={settingsRef}>
+                                <button
+                                    onClick={() => setIsSettingsOpen(!isSettingsOpen)}
+                                    className={`p-1.5 rounded transition-colors ${
+                                        isSettingsOpen
+                                            ? 'bg-zinc-200 text-zinc-900'
+                                            : 'text-zinc-500 hover:text-zinc-900 hover:bg-zinc-200'
+                                    }`}
+                                    title="Editor Settings"
+                                >
+                                    <Settings className="w-3.5 h-3.5" />
+                                </button>
+
+                                {isSettingsOpen && (
+                                    <div className="absolute right-0 mt-2 w-56 bg-white border border-zinc-200 rounded-lg shadow-lg z-50 p-3 space-y-3 text-xs">
+                                        <div className="font-semibold text-zinc-900 pb-1 border-b border-zinc-100">
+                                            Editor Settings
+                                        </div>
+                                        <div>
+                                            <label className="text-zinc-500 block mb-1.5 font-medium">Font Size</label>
+                                            <div className="grid grid-cols-4 gap-1">
+                                                {[12, 13, 14, 16].map((sz) => (
+                                                    <button
+                                                        key={sz}
+                                                        onClick={() => setFontSize(sz)}
+                                                        className={`py-1 text-center font-mono rounded border transition-colors ${
+                                                            fontSize === sz
+                                                                ? 'bg-blue-50 border-blue-500 text-blue-700 font-semibold'
+                                                                : 'bg-zinc-50 border-zinc-200 text-zinc-700 hover:bg-zinc-100'
+                                                        }`}
+                                                    >
+                                                        {sz}px
+                                                    </button>
+                                                ))}
+                                            </div>
+                                        </div>
+                                        <div>
+                                            <label className="text-zinc-500 block mb-1.5 font-medium">Word Wrap</label>
+                                            <div className="grid grid-cols-2 gap-1">
+                                                {(['off', 'on'] as const).map((mode) => (
+                                                    <button
+                                                        key={mode}
+                                                        onClick={() => setWordWrap(mode)}
+                                                        className={`py-1 text-center capitalize rounded border transition-colors ${
+                                                            wordWrap === mode
+                                                                ? 'bg-blue-50 border-blue-500 text-blue-700 font-semibold'
+                                                                : 'bg-zinc-50 border-zinc-200 text-zinc-700 hover:bg-zinc-100'
+                                                        }`}
+                                                    >
+                                                        {mode}
+                                                    </button>
+                                                ))}
+                                            </div>
+                                        </div>
+                                    </div>
+                                )}
+                            </div>
+
+                            {/* Fullscreen Toggle */}
+                            <button
+                                onClick={toggleFullscreen}
+                                className="p-1.5 text-zinc-500 hover:text-zinc-900 rounded hover:bg-zinc-200 transition-colors"
+                                title={isEditorFullscreen ? 'Exit Fullscreen' : 'Fullscreen'}
+                            >
+                                {isEditorFullscreen ? <Minimize2 className="w-3.5 h-3.5" /> : <Maximize2 className="w-3.5 h-3.5" />}
+                            </button>
+                        </div>
+                    </div>
+
+                    {/* Monaco Editor Pane */}
+                    <div className="flex-1 min-h-[260px] relative bg-white">
+                        <Editor
+                            height="100%"
+                            language={selectedLanguage === 'cpp' ? 'cpp' : selectedLanguage}
+                            theme="vs"
+                            value={sourceCode}
+                            onChange={(val) => setSourceCode(val || '')}
+                            options={{
+                                fontSize,
+                                wordWrap,
+                                fontFamily: 'JetBrains Mono, Menlo, Monaco, "Courier New", monospace',
+                                minimap: { enabled: false },
+                                scrollBeyondLastLine: false,
+                                lineNumbers: 'on',
+                                renderLineHighlight: 'all',
+                                bracketPairColorization: { enabled: true },
+                                tabSize: 4,
+                                automaticLayout: true,
+                            }}
+                        />
+                    </div>
+
+                    {/* Resizable Divider Handle */}
+                    <div
+                        onMouseDown={handleConsoleMouseDown}
+                        className={`h-2.5 bg-zinc-100 hover:bg-blue-500/20 cursor-row-resize transition-colors flex items-center justify-center border-t border-b border-zinc-200 select-none group ${
+                            isDraggingConsole ? 'bg-blue-500/30' : ''
+                        }`}
+                        title="Drag upwards/downwards to resize terminal"
+                    >
+                        <div className="w-10 h-1 rounded-full bg-zinc-300 group-hover:bg-blue-600 transition-colors" />
+                    </div>
+
+                    {/* Bottom Console Panel: Output | Terminal ($HOME) */}
+                    <div
+                        style={{ height: isConsoleCollapsed ? '36px' : `${consoleHeight}px` }}
+                        className="flex flex-col bg-white transition-[height] duration-75 min-h-[36px]"
+                    >
+                        {/* Console Header */}
+                        <div className="flex items-center justify-between px-3 bg-zinc-50 border-b border-zinc-200 h-9 shrink-0">
+                            <div className="flex items-center gap-2">
+                                <button
+                                    onClick={() => {
+                                        setConsoleTab('output');
+                                        setIsConsoleCollapsed(false);
+                                    }}
+                                    className={`px-3 py-1.5 text-xs font-medium border-b-2 transition-colors ${
+                                        consoleTab === 'output' && !isConsoleCollapsed
+                                            ? 'border-blue-600 text-blue-600 font-semibold'
+                                            : 'border-transparent text-zinc-500 hover:text-zinc-800'
                                     }`}
                                 >
-                                    {dockerSession?.session_id ? (
-                                        <TerminalComponent
-                                            key={terminalKey}
-                                            sessionId={dockerSession.session_id}
-                                            hideHeader
-                                            isActive={consoleTab === 'terminal' && !isConsoleCollapsed}
-                                        />
-                                    ) : (
-                                        <div className="h-full flex flex-col items-center justify-center text-center space-y-2 p-4">
-                                            <p className="text-zinc-500 text-xs">
-                                                Ephemeral Linux Pod is not currently running.
-                                            </p>
-                                            <button
-                                                onClick={handleStartDocker}
-                                                disabled={startingDocker}
-                                                className="px-3 py-1.5 bg-zinc-900 hover:bg-zinc-800 text-white rounded text-xs font-medium transition-colors shadow-xs"
-                                            >
-                                                {startingDocker ? 'Starting Pod...' : 'Start Linux Terminal at $HOME'}
-                                            </button>
-                                        </div>
-                                    )}
+                                    Output
+                                </button>
+                            </div>
+
+                            <div className="flex items-center gap-2">
+                                {consoleTab === 'output' && (
+                                    <button
+                                        onClick={() => setConsoleLogs(['Cleared.'])}
+                                        className="flex items-center gap-1 px-2 py-0.5 text-[11px] text-zinc-500 hover:text-zinc-800 hover:bg-zinc-200 rounded transition-colors"
+                                        title="Clear Output"
+                                    >
+                                        <Trash2 className="w-3 h-3" />
+                                        <span>Clear</span>
+                                    </button>
+                                )}
+
+                                <button
+                                    onClick={() => setIsConsoleCollapsed(!isConsoleCollapsed)}
+                                    className="p-1 text-zinc-500 hover:text-zinc-800 rounded hover:bg-zinc-200 transition-colors"
+                                    title={isConsoleCollapsed ? 'Expand Console' : 'Collapse Console'}
+                                >
+                                    {isConsoleCollapsed ? <ChevronUp className="w-3.5 h-3.5" /> : <ChevronDown className="w-3.5 h-3.5" />}
+                                </button>
+                            </div>
+                        </div>
+
+                        {/* Console Body */}
+                        {!isConsoleCollapsed && (
+                            <div className="flex-1 min-h-0 relative bg-white">
+                                {/* Output Tab */}
+                                <div
+                                    className={`h-full w-full overflow-y-auto p-3 font-mono text-xs ${
+                                        consoleTab === 'output' ? 'block' : 'hidden'
+                                    }`}
+                                >
+                                    <div className="space-y-1">
+                                        {consoleLogs.map((log, i) => {
+                                            const isSuccess = log.includes('passed') || log.includes('successfully') || log.includes('Passed');
+                                            const isError = log.includes('Error') || log.includes('Failed') || log.includes('STDERR');
+                                            return (
+                                                <p
+                                                    key={i}
+                                                    className={`${
+                                                        isSuccess
+                                                            ? 'text-emerald-600 font-medium'
+                                                            : isError
+                                                            ? 'text-red-600 font-medium'
+                                                            : 'text-zinc-800'
+                                                    }`}
+                                                >
+                                                    {log}
+                                                </p>
+                                            );
+                                        })}
+                                    </div>
                                 </div>
+
+                            </div>
+                        )}
+                    </div>
+                </div>
+
+                {/* ======================================================== */}
+                {/* COLUMN 2: CODE EDITOR & OUTPUT/TERMINAL (~44% width) */}
+                {/* ======================================================== */}
+                <div className="lg:w-[44%] flex flex-col min-h-0 bg-white">
+                    {/* Editor Header Bar */}
+                    <div className="flex items-center justify-between px-3 py-2 bg-zinc-50 border-b border-zinc-200">
+                        <div className="flex items-center gap-1.5">
+                            {/* Active Tab */}
+                            <div className="flex items-center gap-2 px-3 py-1 bg-white border border-zinc-200 rounded text-xs font-mono text-zinc-800 shadow-xs">
+                                <FileCode className="w-3.5 h-3.5 text-zinc-500" />
+                                <span>{getFilename()}</span>
+                            </div>
+                            <button
+                                className="p-1 text-zinc-400 hover:text-zinc-700 rounded hover:bg-zinc-200 transition-colors"
+                                title="New file"
+                            >
+                                <Plus className="w-3.5 h-3.5" />
+                            </button>
+                        </div>
+
+                        <div className="flex items-center gap-2">
+                            {/* Challenge Language Badge */}
+                            <span className="px-2.5 py-1 text-xs font-mono font-medium bg-zinc-100 text-zinc-700 border border-zinc-200 rounded">
+                                {selectedLanguage === 'python' ? 'Python 3.12' : selectedLanguage === 'cpp' ? 'C++ (G++ 13)' : 'C (GCC 13)'}
+                            </span>
+
+                            {/* Settings Icon & Popover */}
+                            <div className="relative" ref={settingsRef}>
+                                <button
+                                    onClick={() => setIsSettingsOpen(!isSettingsOpen)}
+                                    className={`p-1.5 rounded transition-colors ${
+                                        isSettingsOpen
+                                            ? 'bg-zinc-200 text-zinc-900'
+                                            : 'text-zinc-500 hover:text-zinc-900 hover:bg-zinc-200'
+                                    }`}
+                                    title="Editor Settings"
+                                >
+                                    <Settings className="w-3.5 h-3.5" />
+                                </button>
+
+                                {isSettingsOpen && (
+                                    <div className="absolute right-0 mt-2 w-56 bg-white border border-zinc-200 rounded-lg shadow-lg z-50 p-3 space-y-3 text-xs">
+                                        <div className="font-semibold text-zinc-900 pb-1 border-b border-zinc-100">
+                                            Editor Settings
+                                        </div>
+                                        <div>
+                                            <label className="text-zinc-500 block mb-1.5 font-medium">Font Size</label>
+                                            <div className="grid grid-cols-4 gap-1">
+                                                {[12, 13, 14, 16].map((sz) => (
+                                                    <button
+                                                        key={sz}
+                                                        onClick={() => setFontSize(sz)}
+                                                        className={`py-1 text-center font-mono rounded border transition-colors ${
+                                                            fontSize === sz
+                                                                ? 'bg-blue-50 border-blue-500 text-blue-700 font-semibold'
+                                                                : 'bg-zinc-50 border-zinc-200 text-zinc-700 hover:bg-zinc-100'
+                                                        }`}
+                                                    >
+                                                        {sz}px
+                                                    </button>
+                                                ))}
+                                            </div>
+                                        </div>
+                                        <div>
+                                            <label className="text-zinc-500 block mb-1.5 font-medium">Word Wrap</label>
+                                            <div className="grid grid-cols-2 gap-1">
+                                                {(['off', 'on'] as const).map((mode) => (
+                                                    <button
+                                                        key={mode}
+                                                        onClick={() => setWordWrap(mode)}
+                                                        className={`py-1 text-center capitalize rounded border transition-colors ${
+                                                            wordWrap === mode
+                                                                ? 'bg-blue-50 border-blue-500 text-blue-700 font-semibold'
+                                                                : 'bg-zinc-50 border-zinc-200 text-zinc-700 hover:bg-zinc-100'
+                                                        }`}
+                                                    >
+                                                        {mode}
+                                                    </button>
+                                                ))}
+                                            </div>
+                                        </div>
+                                    </div>
+                                )}
+                            </div>
+
+                            {/* Fullscreen Toggle */}
+                            <button
+                                onClick={toggleFullscreen}
+                                className="p-1.5 text-zinc-500 hover:text-zinc-900 rounded hover:bg-zinc-200 transition-colors"
+                                title={isEditorFullscreen ? 'Exit Fullscreen' : 'Fullscreen'}
+                            >
+                                {isEditorFullscreen ? <Minimize2 className="w-3.5 h-3.5" /> : <Maximize2 className="w-3.5 h-3.5" />}
+                            </button>
+                        </div>
+                    </div>
+
+                    {/* Monaco Editor Pane */}
+                    <div className="flex-1 min-h-[260px] relative bg-white">
+                        <Editor
+                            height="100%"
+                            language={selectedLanguage === 'cpp' ? 'cpp' : selectedLanguage}
+                            theme="vs"
+                            value={sourceCode}
+                            onChange={(val) => setSourceCode(val || '')}
+                            options={{
+                                fontSize,
+                                wordWrap,
+                                fontFamily: 'JetBrains Mono, Menlo, Monaco, "Courier New", monospace',
+                                minimap: { enabled: false },
+                                scrollBeyondLastLine: false,
+                                lineNumbers: 'on',
+                                renderLineHighlight: 'all',
+                                bracketPairColorization: { enabled: true },
+                                tabSize: 4,
+                                automaticLayout: true,
+                            }}
+                        />
+                    </div>
+
+                    {/* Resizable Divider Handle */}
+                    <div
+                        onMouseDown={handleConsoleMouseDown}
+                        className={`h-2.5 bg-zinc-100 hover:bg-blue-500/20 cursor-row-resize transition-colors flex items-center justify-center border-t border-b border-zinc-200 select-none group ${
+                            isDraggingConsole ? 'bg-blue-500/30' : ''
+                        }`}
+                        title="Drag upwards/downwards to resize terminal"
+                    >
+                        <div className="w-10 h-1 rounded-full bg-zinc-300 group-hover:bg-blue-600 transition-colors" />
+                    </div>
+
+                    {/* Bottom Console Panel: Output | Terminal ($HOME) */}
+                    <div
+                        style={{ height: isConsoleCollapsed ? '36px' : `${consoleHeight}px` }}
+                        className="flex flex-col bg-white transition-[height] duration-75 min-h-[36px]"
+                    >
+                        {/* Console Header */}
+                        <div className="flex items-center justify-between px-3 bg-zinc-50 border-b border-zinc-200 h-9 shrink-0">
+                            <div className="flex items-center gap-2">
+                                <button
+                                    onClick={() => {
+                                        setConsoleTab('output');
+                                        setIsConsoleCollapsed(false);
+                                    }}
+                                    className={`px-3 py-1.5 text-xs font-medium border-b-2 transition-colors ${
+                                        consoleTab === 'output' && !isConsoleCollapsed
+                                            ? 'border-blue-600 text-blue-600 font-semibold'
+                                            : 'border-transparent text-zinc-500 hover:text-zinc-800'
+                                    }`}
+                                >
+                                    Output
+                                </button>
+                            </div>
+
+                            <div className="flex items-center gap-2">
+                                {consoleTab === 'output' && (
+                                    <button
+                                        onClick={() => setConsoleLogs(['Cleared.'])}
+                                        className="flex items-center gap-1 px-2 py-0.5 text-[11px] text-zinc-500 hover:text-zinc-800 hover:bg-zinc-200 rounded transition-colors"
+                                        title="Clear Output"
+                                    >
+                                        <Trash2 className="w-3 h-3" />
+                                        <span>Clear</span>
+                                    </button>
+                                )}
+
+                                <button
+                                    onClick={() => setIsConsoleCollapsed(!isConsoleCollapsed)}
+                                    className="p-1 text-zinc-500 hover:text-zinc-800 rounded hover:bg-zinc-200 transition-colors"
+                                    title={isConsoleCollapsed ? 'Expand Console' : 'Collapse Console'}
+                                >
+                                    {isConsoleCollapsed ? <ChevronUp className="w-3.5 h-3.5" /> : <ChevronDown className="w-3.5 h-3.5" />}
+                                </button>
+                            </div>
+                        </div>
+
+                        {/* Console Body */}
+                        {!isConsoleCollapsed && (
+                            <div className="flex-1 min-h-0 relative bg-white">
+                                {/* Output Tab */}
+                                <div
+                                    className={`h-full w-full overflow-y-auto p-3 font-mono text-xs ${
+                                        consoleTab === 'output' ? 'block' : 'hidden'
+                                    }`}
+                                >
+                                    <div className="space-y-1">
+                                        {consoleLogs.map((log, i) => {
+                                            const isSuccess = log.includes('passed') || log.includes('successfully') || log.includes('Passed');
+                                            const isError = log.includes('Error') || log.includes('Failed') || log.includes('STDERR');
+                                            return (
+                                                <p
+                                                    key={i}
+                                                    className={`${
+                                                        isSuccess
+                                                            ? 'text-emerald-600 font-medium'
+                                                            : isError
+                                                            ? 'text-red-600 font-medium'
+                                                            : 'text-zinc-800'
+                                                    }`}
+                                                >
+                                                    {log}
+                                                </p>
+                                            );
+                                        })}
+                                    </div>
+                                </div>
+
+                            </div>
+                        )}
+                    </div>
+                </div>
+
+                {/* ======================================================== */}
+                {/* COLUMN 2: CODE EDITOR & OUTPUT/TERMINAL (~44% width) */}
+                {/* ======================================================== */}
+                <div className="lg:w-[44%] flex flex-col min-h-0 bg-white">
+                    {/* Editor Header Bar */}
+                    <div className="flex items-center justify-between px-3 py-2 bg-zinc-50 border-b border-zinc-200">
+                        <div className="flex items-center gap-1.5">
+                            {/* Active Tab */}
+                            <div className="flex items-center gap-2 px-3 py-1 bg-white border border-zinc-200 rounded text-xs font-mono text-zinc-800 shadow-xs">
+                                <FileCode className="w-3.5 h-3.5 text-zinc-500" />
+                                <span>{getFilename()}</span>
+                            </div>
+                            <button
+                                className="p-1 text-zinc-400 hover:text-zinc-700 rounded hover:bg-zinc-200 transition-colors"
+                                title="New file"
+                            >
+                                <Plus className="w-3.5 h-3.5" />
+                            </button>
+                        </div>
+
+                        <div className="flex items-center gap-2">
+                            {/* Challenge Language Badge */}
+                            <span className="px-2.5 py-1 text-xs font-mono font-medium bg-zinc-100 text-zinc-700 border border-zinc-200 rounded">
+                                {selectedLanguage === 'python' ? 'Python 3.12' : selectedLanguage === 'cpp' ? 'C++ (G++ 13)' : 'C (GCC 13)'}
+                            </span>
+
+                            {/* Settings Icon & Popover */}
+                            <div className="relative" ref={settingsRef}>
+                                <button
+                                    onClick={() => setIsSettingsOpen(!isSettingsOpen)}
+                                    className={`p-1.5 rounded transition-colors ${
+                                        isSettingsOpen
+                                            ? 'bg-zinc-200 text-zinc-900'
+                                            : 'text-zinc-500 hover:text-zinc-900 hover:bg-zinc-200'
+                                    }`}
+                                    title="Editor Settings"
+                                >
+                                    <Settings className="w-3.5 h-3.5" />
+                                </button>
+
+                                {isSettingsOpen && (
+                                    <div className="absolute right-0 mt-2 w-56 bg-white border border-zinc-200 rounded-lg shadow-lg z-50 p-3 space-y-3 text-xs">
+                                        <div className="font-semibold text-zinc-900 pb-1 border-b border-zinc-100">
+                                            Editor Settings
+                                        </div>
+                                        <div>
+                                            <label className="text-zinc-500 block mb-1.5 font-medium">Font Size</label>
+                                            <div className="grid grid-cols-4 gap-1">
+                                                {[12, 13, 14, 16].map((sz) => (
+                                                    <button
+                                                        key={sz}
+                                                        onClick={() => setFontSize(sz)}
+                                                        className={`py-1 text-center font-mono rounded border transition-colors ${
+                                                            fontSize === sz
+                                                                ? 'bg-blue-50 border-blue-500 text-blue-700 font-semibold'
+                                                                : 'bg-zinc-50 border-zinc-200 text-zinc-700 hover:bg-zinc-100'
+                                                        }`}
+                                                    >
+                                                        {sz}px
+                                                    </button>
+                                                ))}
+                                            </div>
+                                        </div>
+                                        <div>
+                                            <label className="text-zinc-500 block mb-1.5 font-medium">Word Wrap</label>
+                                            <div className="grid grid-cols-2 gap-1">
+                                                {(['off', 'on'] as const).map((mode) => (
+                                                    <button
+                                                        key={mode}
+                                                        onClick={() => setWordWrap(mode)}
+                                                        className={`py-1 text-center capitalize rounded border transition-colors ${
+                                                            wordWrap === mode
+                                                                ? 'bg-blue-50 border-blue-500 text-blue-700 font-semibold'
+                                                                : 'bg-zinc-50 border-zinc-200 text-zinc-700 hover:bg-zinc-100'
+                                                        }`}
+                                                    >
+                                                        {mode}
+                                                    </button>
+                                                ))}
+                                            </div>
+                                        </div>
+                                    </div>
+                                )}
+                            </div>
+
+                            {/* Fullscreen Toggle */}
+                            <button
+                                onClick={toggleFullscreen}
+                                className="p-1.5 text-zinc-500 hover:text-zinc-900 rounded hover:bg-zinc-200 transition-colors"
+                                title={isEditorFullscreen ? 'Exit Fullscreen' : 'Fullscreen'}
+                            >
+                                {isEditorFullscreen ? <Minimize2 className="w-3.5 h-3.5" /> : <Maximize2 className="w-3.5 h-3.5" />}
+                            </button>
+                        </div>
+                    </div>
+
+                    {/* Monaco Editor Pane */}
+                    <div className="flex-1 min-h-[260px] relative bg-white">
+                        <Editor
+                            height="100%"
+                            language={selectedLanguage === 'cpp' ? 'cpp' : selectedLanguage}
+                            theme="vs"
+                            value={sourceCode}
+                            onChange={(val) => setSourceCode(val || '')}
+                            options={{
+                                fontSize,
+                                wordWrap,
+                                fontFamily: 'JetBrains Mono, Menlo, Monaco, "Courier New", monospace',
+                                minimap: { enabled: false },
+                                scrollBeyondLastLine: false,
+                                lineNumbers: 'on',
+                                renderLineHighlight: 'all',
+                                bracketPairColorization: { enabled: true },
+                                tabSize: 4,
+                                automaticLayout: true,
+                            }}
+                        />
+                    </div>
+
+                    {/* Resizable Divider Handle */}
+                    <div
+                        onMouseDown={handleConsoleMouseDown}
+                        className={`h-2.5 bg-zinc-100 hover:bg-blue-500/20 cursor-row-resize transition-colors flex items-center justify-center border-t border-b border-zinc-200 select-none group ${
+                            isDraggingConsole ? 'bg-blue-500/30' : ''
+                        }`}
+                        title="Drag upwards/downwards to resize terminal"
+                    >
+                        <div className="w-10 h-1 rounded-full bg-zinc-300 group-hover:bg-blue-600 transition-colors" />
+                    </div>
+
+                    {/* Bottom Console Panel: Output | Terminal ($HOME) */}
+                    <div
+                        style={{ height: isConsoleCollapsed ? '36px' : `${consoleHeight}px` }}
+                        className="flex flex-col bg-white transition-[height] duration-75 min-h-[36px]"
+                    >
+                        {/* Console Header */}
+                        <div className="flex items-center justify-between px-3 bg-zinc-50 border-b border-zinc-200 h-9 shrink-0">
+                            <div className="flex items-center gap-2">
+                                <button
+                                    onClick={() => {
+                                        setConsoleTab('output');
+                                        setIsConsoleCollapsed(false);
+                                    }}
+                                    className={`px-3 py-1.5 text-xs font-medium border-b-2 transition-colors ${
+                                        consoleTab === 'output' && !isConsoleCollapsed
+                                            ? 'border-blue-600 text-blue-600 font-semibold'
+                                            : 'border-transparent text-zinc-500 hover:text-zinc-800'
+                                    }`}
+                                >
+                                    Output
+                                </button>
+                            </div>
+
+                            <div className="flex items-center gap-2">
+                                {consoleTab === 'output' && (
+                                    <button
+                                        onClick={() => setConsoleLogs(['Cleared.'])}
+                                        className="flex items-center gap-1 px-2 py-0.5 text-[11px] text-zinc-500 hover:text-zinc-800 hover:bg-zinc-200 rounded transition-colors"
+                                        title="Clear Output"
+                                    >
+                                        <Trash2 className="w-3 h-3" />
+                                        <span>Clear</span>
+                                    </button>
+                                )}
+
+                                <button
+                                    onClick={() => setIsConsoleCollapsed(!isConsoleCollapsed)}
+                                    className="p-1 text-zinc-500 hover:text-zinc-800 rounded hover:bg-zinc-200 transition-colors"
+                                    title={isConsoleCollapsed ? 'Expand Console' : 'Collapse Console'}
+                                >
+                                    {isConsoleCollapsed ? <ChevronUp className="w-3.5 h-3.5" /> : <ChevronDown className="w-3.5 h-3.5" />}
+                                </button>
+                            </div>
+                        </div>
+
+                        {/* Console Body */}
+                        {!isConsoleCollapsed && (
+                            <div className="flex-1 min-h-0 relative bg-white">
+                                {/* Output Tab */}
+                                <div
+                                    className={`h-full w-full overflow-y-auto p-3 font-mono text-xs ${
+                                        consoleTab === 'output' ? 'block' : 'hidden'
+                                    }`}
+                                >
+                                    <div className="space-y-1">
+                                        {consoleLogs.map((log, i) => {
+                                            const isSuccess = log.includes('passed') || log.includes('successfully') || log.includes('Passed');
+                                            const isError = log.includes('Error') || log.includes('Failed') || log.includes('STDERR');
+                                            return (
+                                                <p
+                                                    key={i}
+                                                    className={`${
+                                                        isSuccess
+                                                            ? 'text-emerald-600 font-medium'
+                                                            : isError
+                                                            ? 'text-red-600 font-medium'
+                                                            : 'text-zinc-800'
+                                                    }`}
+                                                >
+                                                    {log}
+                                                </p>
+                                            );
+                                        })}
+                                    </div>
+                                </div>
+
                             </div>
                         )}
                     </div>
