@@ -3,7 +3,7 @@ import { useNavigate, Link, Outlet, useLocation } from 'react-router-dom';
 import { toast } from '../../App';
 import {
     LayoutDashboard, Flag, FolderOpen, Users, FileText,
-    LogOut, Shield, ChevronRight, Menu, X, Zap, Cloud, Package
+    LogOut, Shield, ChevronRight, Menu, X, Zap, Cloud, Package, ServerCog
 } from 'lucide-react';
 import CreativeBackground from '../../components/CreativeBackground';
 
@@ -28,6 +28,7 @@ const AdminLayout = ({ user, logout }) => {
         { id: 'submissions', icon: FileText, label: 'Submissions', path: '/admin/submissions' },
         { id: 'registry', icon: Package, label: 'Image Registry', path: '/admin/registry' },
         { id: 'nexus', icon: Cloud, label: 'Nexus Engine', path: '/admin/nexus' },
+        { id: 'infra', icon: ServerCog, label: 'Infrastructure', path: '/admin/infra' },
         ...(user?.role === 'superadmin' ? [
             { id: 'active-sessions', icon: Shield, label: 'Active Sessions', path: '/admin/sessions' },
         ] : []),

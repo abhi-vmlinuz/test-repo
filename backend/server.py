@@ -48,6 +48,8 @@ import jwt
 import asyncpg
 import zipfile
 import shutil
+import hashlib
+import time
 import tempfile
 import httpx
 import smtplib
@@ -68,6 +70,77 @@ def get_judge_semaphore() -> asyncio.Semaphore:
     if _judge_semaphore is None:
         _judge_semaphore = asyncio.Semaphore(JUDGE_CONCURRENCY)
     return _judge_semaphore
+
+
+# ─── Coding "Run" guards ──────────────────────────────────────────────────────
+# Run is interactive and cheap to repeat: editors re-run unchanged code, and
+# students hammer it while a submission is queued. Submit is authoritative. So
+# Run gets one in-flight slot per user and a short result cache, and Submit
+# keeps the judge workers it needs.
+RUN_CACHE_TTL_SECONDS = int(os.environ.get("RUN_CACHE_TTL_SECONDS", "60"))
+RUN_CACHE_MAX_ENTRIES = int(os.environ.get("RUN_CACHE_MAX_ENTRIES", "500"))
+
+_run_inflight: set = set()  # user_ids with a run in progress
+_run_cache: Dict[str, tuple] = {}  # key -> (expires_at_monotonic, payload)
+
+
+
+def _validate_coding_language(lang: str) -> str:
+    """Normalize and reject a language Judge0 cannot run.
+
+    Unknown languages used to be silently graded as C, which turns a correct
+    solution into a wrong answer that looks like the student's fault.
+    """
+    norm = (lang or "c").lower().strip()
+    try:
+        JudgeService.get_language_id(norm)
+    except ValueError:
+        raise HTTPException(status_code=400, detail=f"Unsupported language: {lang}")
+    return norm
+
+def _run_cache_key(
+    source_code: str,
+    language: str,
+    stdin: Optional[str],
+    tests: List[Dict[str, Any]],
+    time_limit_ms: int,
+) -> str:
+    payload = json.dumps(
+        {
+            "source": source_code,
+            "language": language,
+            "stdin": stdin,
+            # Only the fields that change the program's behaviour. Admin-only
+            # fields (points, is_hidden) are irrelevant for a run.
+            "tests": [
+                {"id": t.get("id"), "input": t.get("input"), "expected": t.get("expected")}
+                for t in tests
+            ],
+            "time_limit_ms": time_limit_ms,
+        },
+        sort_keys=True,
+    )
+    return hashlib.sha256(payload.encode()).hexdigest()
+
+
+def _run_cache_get(key: str) -> Optional[Dict[str, Any]]:
+    entry = _run_cache.get(key)
+    if not entry:
+        return None
+    expires_at, payload = entry
+    if expires_at <= time.monotonic():
+        _run_cache.pop(key, None)
+        return None
+    return payload
+
+
+def _run_cache_put(key: str, payload: Dict[str, Any]) -> None:
+    if len(_run_cache) >= RUN_CACHE_MAX_ENTRIES:
+        # Bounded and short-lived; dropping everything is cheaper than an LRU
+        # and never wrong.
+        _run_cache.clear()
+    _run_cache[key] = (time.monotonic() + RUN_CACHE_TTL_SECONDS, payload)
+
 
 # Optional Docker support
 try:
@@ -2313,169 +2386,6 @@ async def get_or_recover_session(user_id: str, challenge_id: str, challenge_slug
     return None
 
 
-async def evaluate_in_nexus_pod(
-    session_id: str,
-    source_code: str,
-    language: str,
-    test_cases: List[Dict[str, Any]],
-    time_limit_ms: int = 2000,
-) -> Dict[str, Any]:
-    """Compile and evaluate code directly in student's Nexus pod"""
-    lang = language.lower()
-    if "py" in lang:
-        filename = "solution.py"
-        compile_cmd = "python3 -m py_compile solution.py"
-        run_prefix = "python3 solution.py"
-    elif "cpp" in lang or "c++" in lang:
-        filename = "main.cpp"
-        compile_cmd = "g++ -O2 main.cpp -o /tmp/solution"
-        run_prefix = "/tmp/solution"
-    elif "java" in lang:
-        filename = "Solution.java"
-        compile_cmd = "javac Solution.java"
-        run_prefix = "java Solution"
-    elif "javascript" in lang or "js" in lang or "node" in lang:
-        filename = "solution.js"
-        compile_cmd = "node -c solution.js"
-        run_prefix = "node solution.js"
-    elif "go" in lang or "golang" in lang:
-        filename = "main.go"
-        compile_cmd = "go build -o /tmp/solution main.go"
-        run_prefix = "/tmp/solution"
-    elif "rust" in lang or "rs" in lang:
-        filename = "main.rs"
-        compile_cmd = "rustc -O main.rs -o /tmp/solution"
-        run_prefix = "/tmp/solution"
-    else:
-        filename = "main.c"
-        compile_cmd = "gcc -O2 main.c -o /tmp/solution"
-        run_prefix = "/tmp/solution"
-
-    timeout_s = max(2, int(time_limit_ms / 1000) + 1)
-
-    async with _nexus_client() as client:
-        # 1. Sync code into pod
-        await client.put(
-            f"{NEXUS_ENGINE_URL}/api/v1/sessions/{session_id}/files",
-            json={"filename": filename, "content": source_code},
-            headers=_get_nexus_headers(),
-            timeout=5.0,
-        )
-
-        # 2. Compile
-        comp_res = await client.post(
-            f"{NEXUS_ENGINE_URL}/api/v1/sessions/{session_id}/exec",
-            json={"command": compile_cmd, "timeout_seconds": 10},
-            headers=_get_nexus_headers(),
-            timeout=12.0,
-        )
-        comp_data = comp_res.json() if comp_res.status_code == 200 else {}
-        if not comp_data.get("success", False) or comp_data.get("error"):
-            err_msg = comp_data.get("stderr") or comp_data.get("error") or "Compilation failed"
-            return {
-                "status": "Compile Error",
-                "compile_error": err_msg,
-                "score": 0,
-                "max_score": sum(int(tc.get("points", 10)) for tc in test_cases),
-                "all_passed": False,
-                "test_cases": [
-                    {
-                        "id": tc.get("id", i + 1),
-                        "status": "Compile Error",
-                        "passed": False,
-                        "points": int(tc.get("points", 10)),
-                        "earned_points": 0,
-                        # Masked for hidden cases. A compile error says nothing
-                        # about the test data, so there is no reason to hand the
-                        # student a free oracle by echoing the inputs back.
-                        "input": "[Hidden Test Case]" if tc.get("is_hidden") else tc.get("input", ""),
-                        "expected": "[Hidden]" if tc.get("is_hidden") else tc.get("expected", ""),
-                        "stdout": "",
-                        "stderr": err_msg,
-                    }
-                    for i, tc in enumerate(test_cases)
-                ],
-            }
-
-        # 3. Run each test case
-        results = []
-        total_score = 0
-        max_score = 0
-        all_passed = True
-        total_runtime_ms = 0
-
-        for i, tc in enumerate(test_cases):
-            pts = int(tc.get("points", 10))
-            max_score += pts
-            is_hidden = bool(tc.get("is_hidden", False))
-            tc_input = tc.get("input", "")
-            tc_expected = tc.get("expected", "").strip()
-
-            import base64
-            import time
-            b64_in = base64.b64encode(tc_input.encode()).decode()
-            exec_cmd = f"printf '%s' '{b64_in}' | base64 -d | {run_prefix}"
-
-            t0 = time.time()
-            tc_res = await client.post(
-                f"{NEXUS_ENGINE_URL}/api/v1/sessions/{session_id}/exec",
-                json={"command": exec_cmd, "timeout_seconds": timeout_s},
-                headers=_get_nexus_headers(),
-                timeout=float(timeout_s + 3),
-            )
-            runtime_ms = int((time.time() - t0) * 1000)
-            total_runtime_ms += runtime_ms
-
-            tc_data = tc_res.json() if tc_res.status_code == 200 else {}
-            stdout = tc_data.get("stdout", "")
-            stderr = tc_data.get("stderr", "")
-            timed_out = "timed out" in tc_data.get("error", "").lower()
-
-            if timed_out:
-                status_desc = "Time Limit Exceeded"
-                passed = False
-            elif not tc_data.get("success", False) and stderr:
-                status_desc = "Runtime Error"
-                passed = False
-            elif stdout.strip() == tc_expected:
-                status_desc = "Accepted"
-                passed = True
-            else:
-                status_desc = "Wrong Answer"
-                passed = False
-
-            if passed:
-                total_score += pts
-            else:
-                all_passed = False
-
-            test_report = {
-                "id": tc.get("id", i + 1),
-                "is_hidden": is_hidden,
-                "passed": passed,
-                "status": status_desc,
-                "points": pts,
-                "earned_points": pts if passed else 0,
-                "runtime_ms": runtime_ms,
-                "memory_kb": 1024,
-                "stdout": "[Hidden]" if is_hidden else stdout,
-                "stderr": "" if is_hidden else stderr,
-                # Pod exec is sample-run only, so hidden cases should never get
-                # here. Mask anyway rather than trusting the caller.
-                "input": "[Hidden Test Case]" if is_hidden else tc_input,
-                "expected": "[Hidden]" if is_hidden else tc_expected,
-            }
-            results.append(test_report)
-
-        return {
-            "status": "Accepted" if all_passed else "Wrong Answer",
-            "score": total_score,
-            "max_score": max_score,
-            "all_passed": all_passed,
-            "total_runtime_ms": total_runtime_ms,
-            "test_cases": results,
-            "mode": "pod_exec",
-        }
 
 
 @api_router.post("/challenges/{challenge_id}/coding-run")
@@ -2484,8 +2394,25 @@ async def coding_run(
     req: CodingRunRequest,
     current_user: dict = Depends(get_current_user),
 ):
-    """Run code locally inside the student's ephemeral pod or dry run against sample inputs"""
+    """Run code against the visible sample cases.
+
+    Judge0 only. This used to exec in the student's pod when one was warm, but
+    that made Run a second, differently-behaving executor: same samples, two
+    verdict sources, and a pod is not something a coding challenge needs. The
+    pod stays available as a terminal/workspace for hybrid challenges; it is
+    not part of the Run path.
+    """
     user_id = str(current_user["id"])
+
+    # Run is interactive and easy to repeat (editors re-run unchanged code),
+    # while Submit is authoritative. One in-flight run per user keeps a spammy
+    # client from starving the judge workers that Submit needs.
+    if user_id in _run_inflight:
+        raise HTTPException(
+            status_code=429,
+            detail="A run is already in progress. Wait for it to finish.",
+        )
+
     pool = await Database.get_pool()
     async with pool.acquire() as conn:
         if await _is_event_frozen(conn):
@@ -2501,40 +2428,24 @@ async def coding_run(
         if not challenge:
             raise HTTPException(status_code=404, detail="Challenge not found")
 
-        real_challenge_id = str(challenge["id"])
-        test_cases_data = challenge.get("test_cases") or []
-        if isinstance(test_cases_data, str):
-            test_cases_data = json.loads(test_cases_data)
+    test_cases_data = challenge.get("test_cases") or []
+    if isinstance(test_cases_data, str):
+        test_cases_data = json.loads(test_cases_data)
 
-        visible_tests = [t for t in test_cases_data if not t.get("is_hidden", False)]
-        if not visible_tests and req.stdin is not None:
-            visible_tests = [{"id": 1, "input": req.stdin, "expected": "", "points": 10, "is_hidden": False}]
+    visible_tests = [t for t in test_cases_data if not t.get("is_hidden", False)]
+    if not visible_tests and req.stdin is not None:
+        visible_tests = [{"id": 1, "input": req.stdin, "expected": "", "points": 10, "is_hidden": False}]
 
-        time_limit = challenge.get("time_limit_ms") or 2000
-        lang = (req.language or challenge.get("language") or "c").lower()
+    time_limit = challenge.get("time_limit_ms") or 2000
+    lang = _validate_coding_language(req.language or challenge.get("language") or "c")
 
-        # Check for active Nexus pod session
-        session_id = await get_or_recover_session(
-            user_id, real_challenge_id, challenge_slug=challenge.get("slug") or ""
-        )
+    cache_key = _run_cache_key(req.source_code, lang, req.stdin, visible_tests, time_limit)
+    cached = _run_cache_get(cache_key)
+    if cached is not None:
+        return {**cached, "cached": True}
 
-        if session_id:
-            eval_result = await evaluate_in_nexus_pod(
-                session_id=session_id,
-                source_code=req.source_code,
-                language=lang,
-                test_cases=visible_tests,
-                time_limit_ms=time_limit,
-            )
-            return {
-                "stdout": eval_result["test_cases"][0]["stdout"] if eval_result.get("test_cases") else "",
-                "stderr": eval_result.get("compile_error") or "",
-                "success": eval_result.get("all_passed", False),
-                "mode": "pod_exec",
-                "results": eval_result,
-            }
-
-        # Fallback to JudgeService evaluation if no pod session
+    _run_inflight.add(user_id)
+    try:
         async with get_judge_semaphore():
             res = await JudgeService.evaluate_submission(
                 source_code=req.source_code,
@@ -2542,7 +2453,7 @@ async def coding_run(
                 test_cases=visible_tests,
                 time_limit_ms=time_limit,
             )
-        return {
+        payload = {
             "stdout": res["test_cases"][0]["stdout"] if res.get("test_cases") else "",
             "stderr": res.get("compile_error") or "",
             "success": res.get("all_passed", False),
@@ -2550,6 +2461,13 @@ async def coding_run(
             "mode": "judge_run",
             "results": res,
         }
+        # Do not cache a pending result: the judge was down or slow, and the
+        # next attempt should actually reach it.
+        if not res.get("pending"):
+            _run_cache_put(cache_key, payload)
+        return payload
+    finally:
+        _run_inflight.discard(user_id)
 
 
 @api_router.post("/challenges/{challenge_id}/coding-submit")
@@ -2583,7 +2501,7 @@ async def coding_submit(
 
         time_limit = challenge.get("time_limit_ms") or 2000
         mem_limit = challenge.get("memory_limit_mb") or 128
-        lang = (req.language or challenge.get("language") or "c").lower()
+        lang = _validate_coding_language(req.language or challenge.get("language") or "c")
 
         # 1. Authoritative evaluation. Judge0 only.
         #
@@ -6827,6 +6745,7 @@ async def start_attackbox(
             "success": True,
             "session_id": existing["session_id"],
             "status": existing.get("status"),
+            "expires_at": existing.get("expires_at"),
             "already_running": True,
         }
 
@@ -6858,6 +6777,7 @@ async def start_attackbox(
         "success": True,
         "session_id": data["session_id"],
         "status": data.get("status"),
+        "expires_at": data.get("expires_at"),
         "artifacts_mounted": data.get("artifacts_mounted", False),
     }
 
@@ -6890,12 +6810,122 @@ async def stop_attackbox(
     return {"success": True, "session_id": session_id}
 
 
+class AttackboxExtendRequest(BaseModel):
+    duration_minutes: int = 30
+
+
+# Extension rules for an AttackBox. Extending is for "I am still working and
+# about to be cut off", not for keeping a pod alive indefinitely, so it only
+# opens in the last 20 minutes and never past the engine's 240-minute cap.
+ATTACKBOX_EXTEND_WINDOW_MINUTES = 20
+ATTACKBOX_MAX_LIFETIME_MINUTES = 240
+
+
+def _parse_ts(value: Optional[str]) -> Optional[datetime]:
+    """Parse the engine's RFC3339 timestamps, including nanosecond fractions."""
+    if not value:
+        return None
+    v = value.replace("Z", "+00:00")
+    # fromisoformat accepts at most 6 fractional digits. Count the fraction
+    # only up to the first non-digit: the timezone offset also contains digits.
+    if "." in v:
+        head, rest = v.split(".", 1)
+        i = 0
+        while i < len(rest) and rest[i].isdigit():
+            i += 1
+        v = f"{head}.{rest[:i][:6]}{rest[i:]}"
+    return datetime.fromisoformat(v)
+
+
+@api_router.post("/attackbox/sessions/{session_id}/extend")
+async def extend_attackbox(
+    session_id: str,
+    request: Optional[AttackboxExtendRequest] = None,
+    current_user: dict = Depends(get_current_user),
+):
+    """Add time to the AttackBox TTL, owner-checked like stop.
+
+    The engine owns the TTL; this only forwards the extension and returns the
+    new expiry so the UI timer is accurate immediately. The window and the cap
+    are enforced here because the UI alone is bypassable.
+    """
+    user_id = str(current_user["id"])
+    requested = max(1, min((request.duration_minutes if request else 30), 60))
+
+    try:
+        async with _nexus_client() as client:
+            res = await client.get(f"{NEXUS_ENGINE_URL}/api/v1/sessions/{session_id}", timeout=15.0)
+            if res.status_code != 200:
+                raise HTTPException(status_code=404, detail="attackbox not found")
+            sess = res.json()
+            if sess.get("user_id") != user_id:
+                raise HTTPException(status_code=404, detail="attackbox not found")
+
+            expires_at = _parse_ts(sess.get("expires_at"))
+            created_at = _parse_ts(sess.get("created_at"))
+            now = datetime.now(timezone.utc)
+            if not expires_at or not created_at:
+                raise HTTPException(status_code=502, detail="attackbox session has no timestamps")
+
+            remaining = (expires_at - now).total_seconds() / 60
+            if remaining > ATTACKBOX_EXTEND_WINDOW_MINUTES:
+                raise HTTPException(
+                    status_code=409,
+                    detail=(
+                        "Extend opens in the last "
+                        f"{ATTACKBOX_EXTEND_WINDOW_MINUTES} minutes of the session"
+                    ),
+                )
+
+            hard_cap = created_at + timedelta(minutes=ATTACKBOX_MAX_LIFETIME_MINUTES)
+            allowed = int((hard_cap - now).total_seconds() // 60)
+            if allowed <= 0:
+                raise HTTPException(
+                    status_code=409,
+                    detail=f"AttackBox reached its {ATTACKBOX_MAX_LIFETIME_MINUTES}-minute maximum lifetime",
+                )
+            minutes = min(requested, allowed)
+
+            ext = await client.post(
+                f"{NEXUS_ENGINE_URL}/api/v1/sessions/{session_id}/extend",
+                json={"duration_minutes": minutes},
+                timeout=15.0,
+            )
+    except httpx.HTTPError as e:
+        raise HTTPException(status_code=503, detail=f"Failed to extend the attackbox: {e}")
+
+    if ext.status_code != 200:
+        raise HTTPException(status_code=502, detail=f"Nexus error: {ext.text}")
+
+    data = ext.json()
+    return {
+        "success": True,
+        "session_id": session_id,
+        "extended_minutes": minutes,
+        "expires_at": data.get("new_expires_at"),
+    }
+
+
 @api_router.get("/attackbox/sessions/current")
 async def get_current_attackbox(current_user: dict = Depends(get_current_user)):
-    """The current user's running env session, for the UI."""
+    """The current user's running AttackBox session, for the UI.
+
+    The engine is the source of truth and the web app keeps no session state,
+    so this is what makes the AttackBox survive a page reload, a tab close or
+    a logout/login: the next page load asks again and reattaches.
+    """
     user_id = str(current_user["id"])
     sess = await _active_attackbox_session(user_id)
-    return {"success": True, "session_id": sess["session_id"] if sess else None}
+    if not sess:
+        return {"success": True, "session_id": None, "status": "none"}
+    return {
+        "success": True,
+        "session_id": sess.get("session_id"),
+        "status": sess.get("status", "running"),
+        "expires_at": sess.get("expires_at"),
+        "created_at": sess.get("created_at"),
+        "pod_ip": sess.get("pod_ip"),
+    }
 
 
 @api_router.post("/docker/start/{challenge_id}")
@@ -7006,7 +7036,6 @@ async def start_docker_instance(
                     "description": f"Challenge: {challenge['title']}",
                     "max_score": 100,
                     "flag": "PLACEHOLDER",
-                    "ttl_minutes": 60,
                     "ports": challenge_ports,
                 }
 
@@ -8011,6 +8040,137 @@ async def admin_nexus_history(
         raise HTTPException(status_code=500, detail="Failed to fetch history")
 
 
+@api_router.get("/admin/nexus/telemetry")
+async def admin_nexus_telemetry(
+    format: str = "json",
+    type: Optional[str] = None,
+    from_ts: Optional[str] = None,
+    to_ts: Optional[str] = None,
+    admin: dict = Depends(require_admin),
+):
+    """Raw engine telemetry (events.jsonl) as JSON or CSV.
+
+    This is the accurate record: the engine writes it, the web app only reads
+    it. `nexus_usage` is legacy and misses sessions the web app did not start.
+    """
+    params = {"format": format if format in ("json", "csv") else "json"}
+    if type:
+        params["type"] = type
+    if from_ts:
+        params["from"] = from_ts
+    if to_ts:
+        params["to"] = to_ts
+    return await _proxy_nexus_admin("GET", "/api/v1/admin/telemetry/export", params=params)
+
+
+def _aggregate_session_events(events: List[Dict[str, Any]]) -> List[Dict[str, Any]]:
+    """Fold telemetry events into one accurate row per session.
+
+    Pure, so it is testable without an engine. Durations come from event
+    timestamps, never from "now minus start": a session that expired while
+    nobody was watching must not grow every time the report is opened.
+    """
+    sessions: Dict[str, Dict[str, Any]] = {}
+
+    def row(sid: str) -> Dict[str, Any]:
+        if sid not in sessions:
+            sessions[sid] = {
+                "session_id": sid,
+                "user_id": None,
+                "session_type": None,
+                "started_at": None,
+                "last_event_at": None,
+                "status": "unknown",
+                "duration_mins": None,
+                "terminal_seconds": 0,
+                "rx_bytes": 0,
+                "tx_bytes": 0,
+                "events": 0,
+            }
+        return sessions[sid]
+
+    for ev in events:
+        sid = ev.get("session_id")
+        if not sid:
+            continue
+        r = row(sid)
+        ts = ev.get("ts")
+        r["events"] += 1
+        # First non-empty wins: later events may omit the field, and a
+        # default must never overwrite what the session actually is.
+        if ev.get("user_id") and not r["user_id"]:
+            r["user_id"] = ev["user_id"]
+        if ev.get("session_type") and not r["session_type"]:
+            r["session_type"] = ev["session_type"]
+        if ts:
+            if r["started_at"] is None or ts < r["started_at"]:
+                r["started_at"] = ts
+            if r["last_event_at"] is None or ts > r["last_event_at"]:
+                r["last_event_at"] = ts
+        etype = ev.get("type")
+        if etype == "session_failed":
+            r["status"] = "failed"
+        elif etype == "session_expired":
+            r["status"] = "ended"
+        elif etype in ("session_created", "session_ready") and r["status"] == "unknown":
+            r["status"] = "running"
+        elif etype == "terminal_disconnected":
+            r["terminal_seconds"] += int(ev.get("duration_ms") or 0) // 1000
+            r["rx_bytes"] += int(ev.get("rx_bytes") or 0)
+            r["tx_bytes"] += int(ev.get("tx_bytes") or 0)
+
+    out = list(sessions.values())
+    for r in out:
+        if r["started_at"] and r["last_event_at"]:
+            try:
+                start = _parse_ts(r["started_at"])
+                end = _parse_ts(r["last_event_at"])
+                r["duration_mins"] = int((end - start).total_seconds() // 60)
+            except Exception:
+                r["duration_mins"] = None
+    out.sort(key=lambda r: r["started_at"] or "", reverse=True)
+    return out
+
+
+def _attach_users(rows: List[Dict[str, Any]], users: List[Dict[str, Any]]) -> List[Dict[str, Any]]:
+    """Resolve the telemetry user_id UUIDs to names from the users table."""
+    by_id = {str(u["id"]): u for u in users}
+    for r in rows:
+        u = by_id.get(str(r.get("user_id") or ""))
+        r["username"] = u["name"] if u else None
+        r["email"] = u["email"] if u else None
+    return rows
+
+
+@api_router.get("/admin/nexus/session-report")
+async def admin_nexus_session_report(admin: dict = Depends(require_admin)):
+    """Per-session report derived from the engine's telemetry."""
+    data = await _proxy_nexus_admin("GET", "/api/v1/admin/telemetry/export", params={"format": "json"})
+    events = data.get("events", []) if isinstance(data, dict) else []
+    rows = _aggregate_session_events(events)
+
+    # The engine only knows UUIDs; the web app owns identity.
+    try:
+        pool = await Database.get_pool()
+        async with pool.acquire() as conn:
+            users = await conn.fetch('SELECT id, name, email FROM users')
+        rows = _attach_users(rows, [dict(u) for u in users])
+    except Exception as e:
+        logger.warning(f"[SESSION-REPORT] could not resolve user names: {e}")
+
+    return {
+        "sessions": rows,
+        "summary": {
+            "total_sessions": len(rows),
+            "env_sessions": sum(1 for r in rows if r["session_type"] == "env"),
+            "challenge_sessions": sum(1 for r in rows if r["session_type"] == "challenge"),
+            "terminal_seconds": sum(r["terminal_seconds"] for r in rows),
+            "unique_users": len({r["user_id"] for r in rows if r["user_id"]}),
+            "source": "engine telemetry",
+        },
+    }
+
+
 @api_router.get("/admin/nexus/pricing")
 async def admin_nexus_pricing(
     hours: float = 1.0,
@@ -8319,6 +8479,11 @@ async def admin_nexus_cluster_nodes(current_user: dict = Depends(require_admin))
     except Exception as e:
         logger.warning(f"Failed to get cluster nodes from Nexus: {e}")
         return {"nodes": [], "total": 0, "error": str(e)}
+
+
+@api_router.get("/admin/nexus/cluster/images")
+async def admin_nexus_cluster_images(admin: dict = Depends(require_admin)):
+    return await _proxy_nexus_admin("GET", "/api/v1/admin/cluster/images")
 
 
 # ===========================================
@@ -8863,6 +9028,33 @@ async def admin_nexus_telemetry_export(format: str = "json", admin: dict = Depen
 
 # ── App-Plane Admin: Users, Visibility, Sync, Event Freeze, Judge0, Audit ─────
 
+def _user_public_row(r) -> dict:
+    """One user in the shape the admin UI consumes (no secrets, ever)."""
+    role = (r["role_type"] or "STUDENT").lower()
+    return {
+        "id": r["id"],
+        "username": r["name"],
+        "name": r["name"],
+        "email": r["email"],
+        "role": role,
+        "is_banned": bool(r["is_locked"]) or not bool(r["is_active"]),
+        "is_active": bool(r["is_active"]),
+        "is_locked": bool(r["is_locked"]),
+        "lock_reason": r["lock_reason"],
+        "score": r["score"],
+        "created_at": r["created_at"].isoformat() if r["created_at"] else None,
+        "last_login_at": r["last_login_at"].isoformat() if r["last_login_at"] else None,
+    }
+
+
+_USER_SELECT = """
+    SELECT u.id, u.name, u.email, u."isActive" as is_active, u."isLocked" as is_locked,
+           u."lockReason" as lock_reason, u."ctfScore" as score, u."createdAt" as created_at,
+           u."lastLoginAt" as last_login_at, r.type::text as role_type
+    FROM users u LEFT JOIN "Role" r ON u."roleId" = r.id
+"""
+
+
 @api_router.get("/admin/users")
 async def admin_list_users(
     q: str = "", role: str = "", status: str = "", limit: int = 100, admin: dict = Depends(require_admin)
@@ -8870,12 +9062,8 @@ async def admin_list_users(
     pool = await Database.get_pool()
     async with pool.acquire() as conn:
         rows = await conn.fetch(
-            """
-            SELECT u.id, u.name, u.email, u."isActive" as is_active, u."isLocked" as is_locked,
-                   u."lockReason" as lock_reason, u."ctfScore" as score, u."createdAt" as created_at,
-                   r.type::text as role_type
-            FROM users u
-            JOIN "Role" r ON u."roleId" = r.id
+            _USER_SELECT
+            + """
             WHERE ($1 = '' OR u.name ILIKE '%' || $1 || '%' OR u.email ILIKE '%' || $1 || '%')
               AND ($2 = '' OR LOWER(r.type::text) = LOWER($2))
               AND ($3 = '' OR ($3 = 'suspended' AND (u."isLocked" = true OR u."isActive" = false))
@@ -8883,12 +9071,156 @@ async def admin_list_users(
             ORDER BY u."createdAt" DESC
             LIMIT $4
             """,
-            q.strip(),
-            role.strip(),
-            status.strip().lower(),
-            min(max(limit, 1), 500),
+            q.strip(), role.strip(), status.strip().lower(), min(max(limit, 1), 500),
         )
-        return {"users": [dict(r) for r in rows], "count": len(rows)}
+        # The admin UI expects a plain array; keep the count available via headers.
+        return [_user_public_row(r) for r in rows]
+
+
+@api_router.get("/admin/users/search")
+async def admin_search_users(q: str = "", admin: dict = Depends(require_admin)):
+    """Typeahead for admin pickers (notifications, bulk actions)."""
+    if not q.strip():
+        return []
+    pool = await Database.get_pool()
+    async with pool.acquire() as conn:
+        rows = await conn.fetch(
+            _USER_SELECT
+            + """WHERE u.name ILIKE '%' || $1 || '%' OR u.email ILIKE '%' || $1 || '%'
+               ORDER BY u.name LIMIT 20""",
+            q.strip(),
+        )
+        return [_user_public_row(r) for r in rows]
+
+
+@api_router.get("/admin/users/{user_id}")
+async def admin_get_user(user_id: str, admin: dict = Depends(require_admin)):
+    pool = await Database.get_pool()
+    async with pool.acquire() as conn:
+        row = await conn.fetchrow(_USER_SELECT + "WHERE u.id = $1", user_id)
+        if not row:
+            raise HTTPException(status_code=404, detail="User not found")
+        user = _user_public_row(row)
+        user["solved_challenges"] = await conn.fetchval(
+            'SELECT COUNT(*) FROM ctf_public_progress WHERE "userId" = $1 AND solved = true', user_id
+        )
+        user["coding_submissions"] = await conn.fetchval(
+            "SELECT COUNT(*) FROM coding_submissions WHERE user_id = $1", user_id
+        )
+        return user
+
+
+class AdminUserUpdate(BaseModel):
+    is_banned: Optional[bool] = None
+    role: Optional[str] = None
+    reason: Optional[str] = None
+
+
+@api_router.put("/admin/users/{user_id}")
+async def admin_update_user(
+    user_id: str, body: AdminUserUpdate, admin: dict = Depends(require_admin)
+):
+    """Ban/unban and role changes from the admin UI.
+
+    Ban is the suspend semantics (isLocked + isActive) so the login path
+    rejects it; the Nexus cascade happens on ban like /suspend.
+    """
+    if body.is_banned is None and body.role is None:
+        raise HTTPException(status_code=400, detail="Nothing to update: send is_banned or role")
+
+    pool = await Database.get_pool()
+    async with pool.acquire() as conn:
+        if body.is_banned is not None:
+            if body.is_banned:
+                reason = (body.reason or "Banned by admin").strip()
+                row = await conn.fetchrow(
+                    """UPDATE users SET "isActive"=false, "isLocked"=true, "lockReason"=$2,
+                       "lockedAt"=NOW(), "updatedAt"=NOW() WHERE id=$1 RETURNING id""",
+                    user_id, reason,
+                )
+            else:
+                row = await conn.fetchrow(
+                    """UPDATE users SET "isActive"=true, "isLocked"=false, "lockReason"=NULL,
+                       "lockedAt"=NULL, "lockedUntil"=NULL, "failedLoginAttempts"=0, "updatedAt"=NOW()
+                       WHERE id=$1 RETURNING id""",
+                    user_id,
+                )
+            if not row:
+                raise HTTPException(status_code=404, detail="User not found")
+            await _record_admin_audit(
+                conn, admin["id"], "user.ban" if body.is_banned else "user.unban", "user", user_id
+            )
+
+        if body.role is not None:
+            target_role = body.role.strip().upper()
+            role_row = await conn.fetchrow('SELECT id, type::text FROM "Role" WHERE type::text = $1 LIMIT 1', target_role)
+            if not role_row:
+                raise HTTPException(status_code=400, detail=f"Unknown role: {body.role}")
+            row = await conn.fetchrow(
+                'UPDATE users SET "roleId"=$2, "updatedAt"=NOW() WHERE id=$1 RETURNING id',
+                user_id, role_row["id"],
+            )
+            if not row:
+                raise HTTPException(status_code=404, detail="User not found")
+            await _record_admin_audit(conn, admin["id"], "user.role.update", "user", user_id, {"role": target_role})
+
+    if body.is_banned:
+        for key, method, path in [
+            ("sessions", "DELETE", f"/api/v1/admin/sessions/by-user/{user_id}"),
+            ("vpn", "DELETE", f"/api/v1/admin/vpn/{user_id}"),
+        ]:
+            try:
+                await _proxy_nexus_admin(method, path)
+            except Exception as e:
+                logger.warning(f"[ADMIN] cascade {key} failed for {user_id}: {e}")
+
+    return {"user_id": user_id, "updated": True}
+
+
+@api_router.delete("/admin/users/{user_id}")
+async def admin_delete_user(user_id: str, admin: dict = Depends(require_admin)):
+    """Hard delete, but only for a user with no activity.
+
+    Deleting history to "make the delete work" would silently corrupt event
+    reports, so a user with submissions or progress gets a 409: ban them, or
+    reset their progress first.
+    """
+    if str(admin.get("id")) == user_id:
+        raise HTTPException(status_code=400, detail="You cannot delete your own account")
+    pool = await Database.get_pool()
+    async with pool.acquire() as conn:
+        has_progress = await conn.fetchval(
+            'SELECT EXISTS(SELECT 1 FROM ctf_public_progress WHERE "userId"=$1) OR EXISTS(SELECT 1 FROM coding_submissions WHERE user_id=$1)',
+            user_id,
+        )
+        if has_progress:
+            raise HTTPException(
+                status_code=409,
+                detail="User has progress or submissions. Suspend the account, or reset progress first.",
+            )
+        deleted = await conn.fetchrow("DELETE FROM users WHERE id=$1 RETURNING id", user_id)
+        if not deleted:
+            raise HTTPException(status_code=404, detail="User not found")
+        await _record_admin_audit(conn, admin["id"], "user.delete", "user", user_id)
+    return {"user_id": user_id, "deleted": True}
+
+
+@api_router.post("/admin/users/{user_id}/reset-progress")
+async def admin_reset_user_progress(user_id: str, admin: dict = Depends(require_admin)):
+    """Wipe the user's CTF and coding progress and their score."""
+    pool = await Database.get_pool()
+    async with pool.acquire() as conn:
+        async with conn.transaction():
+            user = await conn.fetchrow('SELECT id FROM users WHERE id=$1', user_id)
+            if not user:
+                raise HTTPException(status_code=404, detail="User not found")
+            await conn.execute('DELETE FROM ctf_public_progress WHERE "userId"=$1', user_id)
+            await conn.execute("DELETE FROM coding_submissions WHERE user_id=$1", user_id)
+            await conn.execute(
+                'UPDATE users SET "ctfScore"=0, "totalPoints"=0, "updatedAt"=NOW() WHERE id=$1', user_id
+            )
+            await _record_admin_audit(conn, admin["id"], "user.progress.reset", "user", user_id)
+    return {"user_id": user_id, "progress_reset": True}
 
 
 @api_router.get("/admin/users/{user_id}/activity")

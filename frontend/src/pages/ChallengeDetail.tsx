@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import axios from 'axios';
 import { API, toast } from '../App';
 import { useParams, useNavigate } from 'react-router-dom';
@@ -16,6 +16,8 @@ import BetaFeature from '@/components/BetaFeature';
 import CodingArenaView from '@/components/CodingArenaView';
 
 const TERMINAL_SESSION_STATUSES = new Set(['none', 'expired', 'stopped', 'terminated']);
+// Extension only opens near the end of a session; mirrors the backend rule.
+const EXTEND_WINDOW_MINUTES = 20;
 
 const ChallengeDetail = ({ user, logout }) => {
   const { id } = useParams();
@@ -49,11 +51,71 @@ const ChallengeDetail = ({ user, logout }) => {
   const [terminalVmId, setTerminalVmId] = useState<string | null>(null);
   const [startingTerminal, setStartingTerminal] = useState(false);
   const [showOsModal, setShowOsModal] = useState(false);
+  // The AttackBox session as the engine sees it. Kept separate from the
+  // terminal being open: the pod can be running while the terminal is closed.
+  const [attackboxSession, setAttackboxSession] = useState<any>(null);
+  const [attackboxRemaining, setAttackboxRemaining] = useState({ mins: 0, secs: 0 });
+
+  const refreshAttackboxSession = async () => {
+    try {
+      const res = await axios.get(`${API}/attackbox/sessions/current`);
+      if (res.data?.session_id) {
+        setAttackboxSession(res.data);
+        // Reattach the terminal: after a reload, tab close or logout/login
+        // this is what makes the AttackBox come back instead of showing
+        // "Start" while the pod is already running.
+        setTerminalVmId((prev) => prev ?? res.data.session_id);
+      } else {
+        setAttackboxSession(null);
+      }
+    } catch (e) {
+      console.error('Failed to load attackbox session', e);
+    }
+  };
+
+  // Restore on mount, then keep it honest with the engine.
+  useEffect(() => {
+    refreshAttackboxSession();
+    const interval = setInterval(refreshAttackboxSession, 30000);
+    return () => clearInterval(interval);
+  }, [id]);
+
+  // Warn once when the AttackBox is about to expire: the pod dies silently
+  // otherwise and the work in it is gone.
+  const expiryWarned = useRef(false);
+  useEffect(() => {
+    if (!attackboxSession?.expires_at) {
+      expiryWarned.current = false;
+      return;
+    }
+    const left = new Date(attackboxSession.expires_at).getTime() - Date.now();
+    if (left > 0 && left <= 5 * 60 * 1000 && !expiryWarned.current) {
+      expiryWarned.current = true;
+      toast.warning('AttackBox expires in under 5 minutes. Extend it if you are still working.');
+    }
+  }, [attackboxRemaining.mins, attackboxSession?.expires_at]);
+
+  // Countdown for the AttackBox, same as the lab instance timer.
+  useEffect(() => {
+    if (!attackboxSession?.expires_at) return;
+    const tick = () => {
+      const diff = new Date(attackboxSession.expires_at).getTime() - Date.now();
+      const total = Math.max(0, Math.floor(diff / 1000));
+      setAttackboxRemaining({ mins: Math.floor(total / 60), secs: total % 60 });
+      if (diff <= 0) {
+        setAttackboxSession(null);
+        setTerminalVmId(null);
+      }
+    };
+    tick();
+    const interval = setInterval(tick, 1000);
+    return () => clearInterval(interval);
+  }, [attackboxSession?.expires_at]);
 
   const handleOpenTerminalModal = () => {
-    if (terminalVmId) {
-      // Already running: just connect.
-      setShowOsModal(false);
+    if (attackboxSession?.session_id) {
+      // Running: just reattach, never spawn a second pod.
+      setTerminalVmId(attackboxSession.session_id);
       return;
     }
     setShowOsModal(true);
@@ -70,6 +132,11 @@ const ChallengeDetail = ({ user, logout }) => {
 
       if (res.data.success) {
         setTerminalVmId(res.data.session_id);
+        setAttackboxSession({
+          session_id: res.data.session_id,
+          status: res.data.status,
+          expires_at: res.data.expires_at,
+        });
         setShowOsModal(false);
         toast.success("Browser attackbox started");
       }
@@ -81,14 +148,41 @@ const ChallengeDetail = ({ user, logout }) => {
     }
   };
 
-  const handleStopTerminal = async () => {
-    if (!terminalVmId) return;
+  // Closing the terminal detaches it. The pod keeps running, like any normal
+  // remote session; only the explicit Stop button destroys it.
+  const handleDetachTerminal = () => {
+    setTerminalVmId(null);
+  };
+
+  const handleExtendAttackbox = async () => {
+    const sessionId = attackboxSession?.session_id || terminalVmId;
+    if (!sessionId) return;
     try {
-      await axios.delete(`${API}/attackbox/sessions/${terminalVmId}`);
-      setTerminalVmId(null);
-      toast.info("Terminal session ended");
+      const res = await axios.post(`${API}/attackbox/sessions/${sessionId}/extend`, {
+        duration_minutes: 30,
+      });
+      if (res.data?.expires_at) {
+        setAttackboxSession((prev: any) => ({ ...prev, expires_at: res.data.expires_at }));
+        expiryWarned.current = false;
+      }
+      toast.success(`AttackBox extended by ${res.data?.extended_minutes ?? 30} minutes`);
     } catch (e) {
       console.error(e);
+      toast.error(e?.response?.data?.detail || 'Failed to extend the attackbox');
+    }
+  };
+
+  const handleStopAttackbox = async () => {
+    const sessionId = attackboxSession?.session_id || terminalVmId;
+    if (!sessionId) return;
+    try {
+      await axios.delete(`${API}/attackbox/sessions/${sessionId}`);
+      setAttackboxSession(null);
+      setTerminalVmId(null);
+      toast.info("AttackBox stopped");
+    } catch (e) {
+      console.error(e);
+      toast.error("Failed to stop the attackbox");
     }
   };
   useEffect(() => {
@@ -967,11 +1061,36 @@ const ChallengeDetail = ({ user, logout }) => {
 
         {/* Terminal Column */}
         {terminalVmId && (
-          <div className="h-[calc(100vh-6rem)] sticky top-20">
-            <TerminalComponent
-              vmId={terminalVmId}
-              onClose={handleStopTerminal}
-            />
+          <div className="h-[calc(100vh-6rem)] sticky top-20 flex flex-col gap-2">
+            {attackboxSession?.expires_at && (
+              <div className={`flex items-center justify-between rounded-lg border px-3 py-1.5 text-xs ${
+                attackboxRemaining.mins < 5
+                  ? 'border-red-300 bg-red-50 text-red-700'
+                  : 'border-zinc-200 bg-white text-zinc-600'
+              }`}>
+                <span className="font-medium">
+                  AttackBox · {attackboxRemaining.mins}m {String(attackboxRemaining.secs).padStart(2, '0')}s left
+                </span>
+                {attackboxRemaining.mins < EXTEND_WINDOW_MINUTES ? (
+                  <button
+                    onClick={handleExtendAttackbox}
+                    className="font-semibold text-emerald-700 hover:text-emerald-900 underline"
+                  >
+                    Extend +30m
+                  </button>
+                ) : (
+                  <span className="text-zinc-400" title={`Extend opens in the last ${EXTEND_WINDOW_MINUTES} minutes`}>
+                    Extend opens in {attackboxRemaining.mins - EXTEND_WINDOW_MINUTES}m
+                  </span>
+                )}
+              </div>
+            )}
+            <div className="flex-1 min-h-0">
+              <TerminalComponent
+                vmId={terminalVmId}
+                onClose={handleDetachTerminal}
+              />
+            </div>
           </div>
         )}
 
@@ -998,13 +1117,56 @@ const ChallengeDetail = ({ user, logout }) => {
                   Launch a pro-grade Kali Linux environment directly in your browser. No VPN required.
                 </p>
 
-                <Button
-                  onClick={handleOpenTerminalModal}
-                  className="w-full bg-emerald-600 hover:bg-emerald-500 text-white font-bold border-0 shadow-lg shadow-emerald-900/20"
-                >
-                  <Play className="w-4 h-4 mr-2 fill-current" />
-                  Launch Terminal
-                </Button>
+                {attackboxSession?.session_id ? (
+                  <div className="space-y-3">
+                    <div className="flex items-center justify-between text-xs">
+                      <span className="flex items-center gap-1.5 text-emerald-400 font-semibold">
+                        <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse" />
+                        Running
+                      </span>
+                      {attackboxSession.expires_at ? (
+                        <span className="font-mono text-zinc-300">
+                          {attackboxRemaining.mins}m {String(attackboxRemaining.secs).padStart(2, '0')}s left
+                        </span>
+                      ) : (
+                        <span className="font-mono text-zinc-500">TTL from the engine</span>
+                      )}
+                    </div>
+                    <div className="flex gap-2">
+                      <Button
+                        onClick={handleOpenTerminalModal}
+                        className="flex-1 bg-emerald-600 hover:bg-emerald-500 text-white font-bold border-0"
+                      >
+                        <Terminal className="w-4 h-4 mr-2" />
+                        {terminalVmId ? 'Terminal Open' : 'Reconnect'}
+                      </Button>
+                      {attackboxRemaining.mins < EXTEND_WINDOW_MINUTES && (
+                        <Button
+                          onClick={handleExtendAttackbox}
+                          variant="outline"
+                          className="bg-transparent border-emerald-500/40 text-emerald-400 hover:bg-emerald-500/10 hover:text-emerald-300"
+                        >
+                          +30m
+                        </Button>
+                      )}
+                      <Button
+                        onClick={handleStopAttackbox}
+                        variant="outline"
+                        className="bg-transparent border-red-500/40 text-red-400 hover:bg-red-500/10 hover:text-red-300"
+                      >
+                        Stop
+                      </Button>
+                    </div>
+                  </div>
+                ) : (
+                  <Button
+                    onClick={handleOpenTerminalModal}
+                    className="w-full bg-emerald-600 hover:bg-emerald-500 text-white font-bold border-0 shadow-lg shadow-emerald-900/20"
+                  >
+                    <Play className="w-4 h-4 mr-2 fill-current" />
+                    Launch Terminal
+                  </Button>
+                )}
               </div>
             </div>
 

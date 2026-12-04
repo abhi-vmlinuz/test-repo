@@ -52,3 +52,17 @@ Append-only. Newest at the bottom. Don't edit old entries; supersede them with a
 - Over: having the backend name a host path, or a list of `${API}/artifacts/download/{id}` URLs to pass into the pod (the old Conductor design).
 - Because: the web app is untrusted data. Host paths mean whatever lands in its codebase gets the pod's kubelet socket. URLs mean a browser job to download into the box and a race against spawn — worse, because it can ask for *anything* with a correct-looking name, not just the current challenge. The engine already refuses the path-shaped case with 400.
 - Revisit if: someone legitimately needs several mounts per session.
+
+## D-008: No debugger in the coding environment, and specs come from a load test
+- Date: 2026-12-03
+- Chose: coding challenges get no lab environment by default (no gdb/strace). Host sizing is a recommendation that follows a full-stack load test, not a guess.
+- Over: shipping a pod per student so they can debug, and sizing the event host from the component numbers alone.
+- Because: Judge0 already compiles and runs every case; a second executor adds pods, spawn latency and a cheating surface for no verdict benefit. And a capacity number is a claim about the whole stack (Postgres, backend, engine, k3s, Judge0, network), so measuring Judge0 alone would be exactly the "measure before trusting" mistake the plan warns about.
+- Revisit if: students ask for a shell, or the load test shows a component that needs a different shape.
+
+## D-009: An unknown language is a 400, never a silent C
+- Date: 2026-12-03
+- Chose: `coding-run`/`coding-submit` validate the language and return 400; `judge_service.get_language_id` raises instead of defaulting to C.
+- Over: keeping `LANGUAGE_MAP.get(norm, 50)` as a lenient fallback.
+- Because: grading Python as C compiles a correct solution as garbage and reports it as wrong, which looks like the student's mistake and is impossible to debug from the UI. A configuration error must be loud.
+- Revisit if: Judge0 gains a language we want to auto-detect from an image tag, where the mapping belongs in one explicit table instead.

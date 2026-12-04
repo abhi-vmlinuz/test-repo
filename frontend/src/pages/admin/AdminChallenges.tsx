@@ -45,35 +45,35 @@ export const CODING_LANGUAGE_PRESETS: Record<string, {
         memoryLimitMb: 128,
     },
     python: {
-        name: 'Python (3.11)',
+        name: 'Python (3.8.1)',
         dockerImage: 'python:3.11-slim',
         starterCode: 'import sys\n\ndef solve():\n    # Read input from sys.stdin\n    pass\n\nif __name__ == "__main__":\n    solve()\n',
         timeLimitMs: 4000,
         memoryLimitMb: 256,
     },
     java: {
-        name: 'Java (OpenJDK 17)',
+        name: 'Java (OpenJDK 13)',
         dockerImage: 'eclipse-temurin:17-jdk',
         starterCode: 'import java.util.*;\nimport java.io.*;\n\npublic class Solution {\n    public static void main(String[] args) throws IOException {\n        Scanner scanner = new Scanner(System.in);\n        // Write solution here\n    }\n}',
         timeLimitMs: 4000,
         memoryLimitMb: 256,
     },
     javascript: {
-        name: 'JavaScript (Node.js 18)',
+        name: 'JavaScript (Node.js 12)',
         dockerImage: 'node:18-slim',
         starterCode: 'const fs = require(\'fs\');\n\nfunction main() {\n    const input = fs.readFileSync(0, \'utf-8\');\n    // Write solution here\n}\n\nmain();\n',
         timeLimitMs: 3000,
         memoryLimitMb: 256,
     },
     go: {
-        name: 'Go (1.22)',
+        name: 'Go (1.13.5)',
         dockerImage: 'golang:1.22',
         starterCode: 'package main\n\nimport (\n\t"bufio"\n\t"fmt"\n\t"os"\n)\n\nfunc main() {\n\t// Write your solution here\n}\n',
         timeLimitMs: 2500,
         memoryLimitMb: 128,
     },
     rust: {
-        name: 'Rust (2021 Edition)',
+        name: 'Rust (1.40.0)',
         dockerImage: 'rust:latest',
         starterCode: 'use std::io::{self, BufRead};\n\nfn main() {\n    // Write your solution here\n}\n',
         timeLimitMs: 2000,
@@ -380,7 +380,7 @@ const AdminChallenges = () => {
             points: challenge.points,
             has_main_flag: isCoding ? false : !!(challenge.flag && challenge.flag.trim()),
             flag: challenge.flag || '',
-            has_docker: isCoding ? true : (challenge.has_docker || !!(challenge.docker_image) || !!(challenge.challenge_pack_id)),
+            has_docker: challenge.has_docker || !!(challenge.docker_image) || !!(challenge.challenge_pack_id),
             docker_image: challenge.docker_image || (isCoding ? preset.dockerImage : ''),
             docker_source: dockerSource,
             docker_port: challenge.docker_port || null,
@@ -528,6 +528,33 @@ const AdminChallenges = () => {
         const isCoding = Boolean(formData.is_coding_challenge);
         const preset = CODING_LANGUAGE_PRESETS[formData.language] || CODING_LANGUAGE_PRESETS.c;
 
+        // A coding challenge is only as good as its test cases. Hidden ones
+        // are what stops "print the expected output" solutions, so refuse to
+        // save without them instead of discovering it during the event.
+        if (isCoding) {
+            const cases = formData.test_cases || [];
+            if (cases.length === 0) {
+                toast.error('Add at least one test case before saving a coding challenge');
+                setSaving(false);
+                return;
+            }
+            if (!cases.some((tc) => tc.is_hidden)) {
+                toast.error('Add at least one hidden test case: with only visible cases, students can hardcode the expected outputs');
+                setSaving(false);
+                return;
+            }
+            if (!cases.some((tc) => !tc.is_hidden)) {
+                toast.warning('No visible sample case: students will not see any example input/output');
+            }
+            const casePoints = cases.reduce((sum, tc) => sum + (Number(tc.points) || 0), 0);
+            if (casePoints !== Number(formData.points)) {
+                toast.warning(
+                    `Test cases total ${casePoints} pts but the challenge awards ${formData.points}. ` +
+                    'The arena shows the case total; the leaderboard awards the challenge points.'
+                );
+            }
+        }
+
         // Prepare data - only include docker fields if has_docker is true
         // Only include flag if has_main_flag is true and not a coding challenge
         const submitData = {
@@ -538,9 +565,12 @@ const AdminChallenges = () => {
             docker_image: isCoding
                 ? (formData.docker_image || preset.dockerImage)
                 : (formData.has_docker && formData.docker_source !== 'pack' ? formData.docker_image : null),
-            has_docker: isCoding ? true : formData.has_docker,
+            // A coding challenge does not need a lab environment: Judge0 runs
+            // the samples and the real cases. The pod stays opt-in for hybrid
+            // challenges that want a terminal/workspace.
+            has_docker: formData.has_docker,
             docker_port: formData.has_docker ? formData.docker_port : null,
-            ports: isCoding ? (formData.ports.length > 0 ? formData.ports : [22, 8080]) : (formData.has_docker ? formData.ports : []),
+            ports: formData.has_docker ? formData.ports : [],
             github_repo: formData.has_docker && formData.docker_source === 'github' ? formData.github_repo : null,
             github_path: formData.has_docker && formData.docker_source === 'github' ? formData.github_path : null,
             // Include pack data if selecting a pack
@@ -667,7 +697,7 @@ const AdminChallenges = () => {
             test_cases: [
                 ...prev.test_cases,
                 {
-                    id: prev.test_cases.length + 1,
+                    id: prev.test_cases.length === 0 ? 1 : Math.max(...prev.test_cases.map(tc => tc.id || 0)) + 1,
                     input: '',
                     expected: '',
                     is_hidden: prev.test_cases.length > 0,

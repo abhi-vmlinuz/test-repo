@@ -4,7 +4,6 @@ import { marked } from 'marked';
 import DOMPurify from 'dompurify';
 import Editor from '@monaco-editor/react';
 import { API, toast } from '../App';
-import TerminalComponent from '@/components/TerminalComponent';
 import {
     Play,
     Cloud,
@@ -20,10 +19,8 @@ import {
     Maximize2,
     Minimize2,
     Trash2,
-    Terminal,
     FileCode,
     Plus,
-    Square,
     AlertCircle,
     RefreshCw
 } from 'lucide-react';
@@ -39,7 +36,9 @@ interface TestCase {
 interface TestResult {
     id: number;
     status: string;
+    passed?: boolean;
     points: number;
+    earned_points?: number;
     is_hidden: boolean;
     runtime_ms?: number;
     memory_kb?: number;
@@ -78,6 +77,28 @@ interface CodingArenaViewProps {
     user: any;
     onRefreshChallenge?: () => void;
 }
+
+// Judge0 is the only executor for both Run and Submit, so these are the
+// versions that actually run the code. They are NOT the docker image versions.
+const JUDGE0_RUNTIME_LABEL: Record<string, string> = {
+    c: 'C (GCC 9.2)',
+    cpp: 'C++ (GCC 9.2)',
+    python: 'Python 3.8',
+    java: 'Java 13',
+    javascript: 'Node.js 12',
+    go: 'Go 1.13',
+    rust: 'Rust 1.40',
+};
+
+const MONACO_LANGUAGE: Record<string, string> = {
+    c: 'c',
+    cpp: 'cpp',
+    python: 'python',
+    java: 'java',
+    javascript: 'javascript',
+    go: 'go',
+    rust: 'rust',
+};
 
 const DEFAULT_STARTER_CODE: Record<string, string> = {
     c: `#include <stdio.h>
@@ -138,14 +159,66 @@ def solve():
 
 if __name__ == "__main__":
     solve()
+`,
+    java: `import java.util.*;
+import java.io.*;
+
+public class Main {
+    public static void main(String[] args) throws IOException {
+        Scanner sc = new Scanner(System.in);
+        // Implement your solution here
+    }
+}
+`,
+    javascript: `const fs = require('fs');
+
+function main() {
+    const input = fs.readFileSync(0, 'utf-8');
+    // Implement your solution here
+}
+
+main();
+`,
+    go: `package main
+
+import (
+	"bufio"
+	"fmt"
+	"os"
+)
+
+func main() {
+	scanner := bufio.NewScanner(os.Stdin)
+	for scanner.Scan() {
+			// Implement your solution here
+	}
+	fmt.Println()
+}
+`,
+    rust: `use std::io::{self, Read};
+
+fn main() {
+    let mut input = String::new();
+    io::stdin().read_to_string(&mut input).unwrap();
+    // Implement your solution here
+}
 `
 };
 
 export default function CodingArenaView({ challenge, user, onRefreshChallenge }: CodingArenaViewProps) {
     const challengeLanguage = (challenge.language || 'c').toLowerCase();
-    const [selectedLanguage, setSelectedLanguage] = useState<string>(
-        challengeLanguage.includes('py') ? 'python' : challengeLanguage.includes('cpp') ? 'cpp' : 'c'
-    );
+    const detectLanguage = (raw: string): string => {
+        const l = (raw || 'c').toLowerCase();
+        if (l.includes('py')) return 'python';
+        if (l.includes('cpp') || l.includes('c++')) return 'cpp';
+        if (l.includes('java') && !l.includes('javascript')) return 'java';
+        if (l.includes('javascript') || l.includes('node') || l === 'js') return 'javascript';
+        if (l.includes('go') || l.includes('golang')) return 'go';
+        if (l.includes('rust')) return 'rust';
+        if (l === 'c' || l.includes('gcc')) return 'c';
+        return 'c';
+    };
+    const [selectedLanguage, setSelectedLanguage] = useState<string>(detectLanguage(challengeLanguage));
 
     const initialCode = challenge.starter_code || challenge.starterCode || DEFAULT_STARTER_CODE[selectedLanguage] || DEFAULT_STARTER_CODE.c;
     const [sourceCode, setSourceCode] = useState<string>(initialCode);
@@ -153,8 +226,9 @@ export default function CodingArenaView({ challenge, user, onRefreshChallenge }:
     // Left Column Sub-tabs: 'description' | 'examples' | 'constraints' | 'notes'
     const [leftTab, setLeftTab] = useState<'description' | 'examples' | 'constraints' | 'notes'>('description');
 
-    // Middle Column Console Sub-tabs: 'output' | 'terminal'
-    const [consoleTab, setConsoleTab] = useState<'output' | 'terminal'>('output');
+    // Middle Column Console: output only. A coding challenge has no pod to
+    // attach a terminal to; Judge0 is the executor for both Run and Submit.
+    const [consoleTab, setConsoleTab] = useState<'output'>('output');
     const [isConsoleCollapsed, setIsConsoleCollapsed] = useState(false);
     const [consoleLogs, setConsoleLogs] = useState<string[]>([
         'Ready. Click "Run Code" to test visible cases, or "Submit Solution" for official evaluation.'
@@ -173,12 +247,6 @@ export default function CodingArenaView({ challenge, user, onRefreshChallenge }:
     const [isRunning, setIsRunning] = useState(false);
     const [isSubmitting, setIsSubmitting] = useState(false);
     const [evaluationResult, setEvaluationResult] = useState<EvaluationResult | null>(null);
-
-    // Ephemeral container session
-    const [dockerSession, setDockerSession] = useState<any>(null);
-    const [startingDocker, setStartingDocker] = useState(false);
-    const [stoppingDocker, setStoppingDocker] = useState(false);
-    const [terminalKey, setTerminalKey] = useState(0);
 
     // Submissions
     const [submissions, setSubmissions] = useState<CodingSubmission[]>([]);
@@ -269,22 +337,8 @@ export default function CodingArenaView({ challenge, user, onRefreshChallenge }:
     }, []);
 
     useEffect(() => {
-        checkSession();
         fetchSubmissions();
     }, [challenge.id]);
-
-    const checkSession = async () => {
-        try {
-            const res = await axios.get(`${API}/docker/challenge-session/${challenge.id}`);
-            if (res.data && res.data.status === 'running') {
-                setDockerSession(res.data);
-            } else {
-                setDockerSession(null);
-            }
-        } catch {
-            setDockerSession(null);
-        }
-    };
 
     const fetchSubmissions = async () => {
         setLoadingSubmissions(true);
@@ -300,41 +354,6 @@ export default function CodingArenaView({ challenge, user, onRefreshChallenge }:
         }
     };
 
-    const handleStartDocker = async () => {
-        setStartingDocker(true);
-        try {
-            const res = await axios.post(`${API}/docker/start/${challenge.id}`);
-            if (res.data?.status === 'running') {
-                setDockerSession(res.data);
-                toast.success('Ephemeral Linux pod is ready at $HOME');
-                setConsoleTab('terminal');
-                setIsConsoleCollapsed(false);
-            } else {
-                toast.info('Starting pod environment...');
-                setTimeout(checkSession, 3000);
-            }
-        } catch (err: any) {
-            toast.error(err.response?.data?.detail || 'Failed to start container pod');
-        } finally {
-            setStartingDocker(false);
-        }
-    };
-
-    const handleStopDocker = async () => {
-        const sessId = dockerSession?.session_id;
-        if (!sessId) return;
-        setDockerSession(null);
-        setStoppingDocker(true);
-        try {
-            await axios.delete(`${API}/docker/stop/${sessId}`);
-            toast.info('Terminal pod destroyed');
-        } catch {
-            // Already destroyed or 404
-        } finally {
-            setStoppingDocker(false);
-        }
-    };
-
     const handleCopy = (text: string, key: string) => {
         navigator.clipboard.writeText(text);
         setCopiedMap((prev) => ({ ...prev, [key]: true }));
@@ -346,9 +365,15 @@ export default function CodingArenaView({ challenge, user, onRefreshChallenge }:
     };
 
     const getFilename = () => {
-        if (selectedLanguage === 'python') return 'solution.py';
-        if (selectedLanguage === 'cpp') return 'main.cpp';
-        return 'main.c';
+        switch (selectedLanguage) {
+            case 'python': return 'solution.py';
+            case 'cpp': return 'main.cpp';
+            case 'java': return 'Main.java';
+            case 'javascript': return 'solution.js';
+            case 'go': return 'main.go';
+            case 'rust': return 'main.rs';
+            default: return 'main.c';
+        }
     };
 
     // Run Code against sample test cases or custom input
@@ -426,6 +451,22 @@ export default function CodingArenaView({ challenge, user, onRefreshChallenge }:
                 logs.push(`Score: ${result.score} / ${result.max_score} points`);
                 if (result.total_runtime_ms) logs.push(`Total Runtime: ${result.total_runtime_ms} ms`);
 
+                // LeetCode-style per-case verdicts. Hidden cases show only
+                // pass/fail: their input, expected output and stdout are
+                // masked by the backend, and showing any of it would turn the
+                // problem into trial and error.
+                if (result.test_cases?.length) {
+                    logs.push('');
+                    logs.push('Per-case results:');
+                    result.test_cases.forEach((tc, i) => {
+                        const verdict = tc.passed ? 'PASSED' : 'FAILED';
+                        const label = tc.is_hidden ? `Test ${i + 1} (hidden)` : `Test ${i + 1}`;
+                        logs.push(
+                            `  ${verdict}  ${label}  ${tc.runtime_ms ?? 0} ms  ${tc.memory_kb ?? 0} KB`
+                        );
+                    });
+                }
+
                 if (result.all_passed) {
                     logs.push('🎉 All test cases passed! Full score awarded.');
                     if (result.flag) logs.push(`FLAG: ${result.flag}`);
@@ -461,14 +502,22 @@ export default function CodingArenaView({ challenge, user, onRefreshChallenge }:
 
     const visibleTestCases = testCases.filter((t) => !t.is_hidden);
 
-    // Merge evaluation results with visible test cases
+    // Merge evaluation results with visible test cases BY ID, not by index.
+    // Judge0 evaluates every case, hidden ones included, so the result array
+    // is longer than the visible list and index i means different things in
+    // each. Matching by id is the only correct join.
+    const evalById = new Map<number, TestResult>();
+    (evaluationResult?.test_cases || []).forEach((tc, i) => {
+        evalById.set(tc.id ?? i + 1, tc);
+    });
+
     const mergedTestCases = visibleTestCases.map((tc, idx) => {
-        const evalTc = evaluationResult?.test_cases?.[idx];
+        const evalTc = evalById.get(tc.id ?? idx + 1);
         return {
             ...tc,
             status: evalTc ? evalTc.status : undefined,
             userOutput: evalTc ? evalTc.stdout : undefined,
-            passed: evalTc ? evalTc.status === 'Passed' : undefined,
+            passed: evalTc ? evalTc.passed : undefined,
         };
     });
 
@@ -688,7 +737,7 @@ export default function CodingArenaView({ challenge, user, onRefreshChallenge }:
                         <div className="flex items-center gap-2">
                             {/* Challenge Language Badge */}
                             <span className="px-2.5 py-1 text-xs font-mono font-medium bg-zinc-100 text-zinc-700 border border-zinc-200 rounded">
-                                {selectedLanguage === 'python' ? 'Python 3.12' : selectedLanguage === 'cpp' ? 'C++ (G++ 13)' : 'C (GCC 13)'}
+                                {JUDGE0_RUNTIME_LABEL[selectedLanguage] || JUDGE0_RUNTIME_LABEL.c}
                             </span>
 
                             {/* Settings Icon & Popover */}
@@ -765,7 +814,7 @@ export default function CodingArenaView({ challenge, user, onRefreshChallenge }:
                     <div className="flex-1 min-h-[260px] relative bg-white">
                         <Editor
                             height="100%"
-                            language={selectedLanguage === 'cpp' ? 'cpp' : selectedLanguage}
+                            language={MONACO_LANGUAGE[selectedLanguage] || 'c'}
                             theme="vs"
                             value={sourceCode}
                             onChange={(val) => setSourceCode(val || '')}
@@ -816,48 +865,9 @@ export default function CodingArenaView({ challenge, user, onRefreshChallenge }:
                                 >
                                     Output
                                 </button>
-                                <button
-                                    onClick={() => {
-                                        setConsoleTab('terminal');
-                                        setIsConsoleCollapsed(false);
-                                    }}
-                                    className={`px-3 py-1.5 text-xs font-medium border-b-2 transition-colors flex items-center gap-1.5 ${
-                                        consoleTab === 'terminal' && !isConsoleCollapsed
-                                            ? 'border-blue-600 text-blue-600 font-semibold'
-                                            : 'border-transparent text-zinc-500 hover:text-zinc-800'
-                                    }`}
-                                >
-                                    <Terminal className="w-3.5 h-3.5" />
-                                    <span>Terminal</span>
-                                    {dockerSession && (
-                                        <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse" />
-                                    )}
-                                </button>
                             </div>
 
                             <div className="flex items-center gap-2">
-                                {consoleTab === 'terminal' && dockerSession && (
-                                    <>
-                                        <button
-                                            onClick={() => setTerminalKey((prev) => prev + 1)}
-                                            className="flex items-center gap-1.5 px-2 py-0.5 text-[11px] font-medium text-emerald-700 hover:text-emerald-800 bg-emerald-50 hover:bg-emerald-100 border border-emerald-300 rounded transition-colors"
-                                            title="Reconnect terminal shell without stopping pod"
-                                        >
-                                            <RefreshCw className="w-2.5 h-2.5" />
-                                            <span>Reconnect</span>
-                                        </button>
-                                        <button
-                                            onClick={handleStopDocker}
-                                            disabled={stoppingDocker}
-                                            className="flex items-center gap-1.5 px-2.5 py-0.5 text-[11px] font-medium text-red-700 hover:text-red-800 bg-red-50 hover:bg-red-100 border border-red-300 rounded transition-colors"
-                                            title="End session and destroy pod"
-                                        >
-                                            <Square className="w-2.5 h-2.5 fill-current" />
-                                            <span>{stoppingDocker ? 'Destroying...' : 'Stop Pod'}</span>
-                                        </button>
-                                    </>
-                                )}
-
                                 {consoleTab === 'output' && (
                                     <button
                                         onClick={() => setConsoleLogs(['Cleared.'])}
@@ -910,34 +920,6 @@ export default function CodingArenaView({ challenge, user, onRefreshChallenge }:
                                     </div>
                                 </div>
 
-                                {/* Interactive Terminal inside Console */}
-                                <div
-                                    className={`h-full w-full p-0 overflow-hidden bg-white ${
-                                        consoleTab === 'terminal' ? 'block' : 'hidden'
-                                    }`}
-                                >
-                                    {dockerSession?.session_id ? (
-                                        <TerminalComponent
-                                            key={terminalKey}
-                                            sessionId={dockerSession.session_id}
-                                            hideHeader
-                                            isActive={consoleTab === 'terminal' && !isConsoleCollapsed}
-                                        />
-                                    ) : (
-                                        <div className="h-full flex flex-col items-center justify-center text-center space-y-2 p-4">
-                                            <p className="text-zinc-500 text-xs">
-                                                Ephemeral Linux Pod is not currently running.
-                                            </p>
-                                            <button
-                                                onClick={handleStartDocker}
-                                                disabled={startingDocker}
-                                                className="px-3 py-1.5 bg-zinc-900 hover:bg-zinc-800 text-white rounded text-xs font-medium transition-colors shadow-xs"
-                                            >
-                                                {startingDocker ? 'Starting Pod...' : 'Start Linux Terminal at $HOME'}
-                                            </button>
-                                        </div>
-                                    )}
-                                </div>
                             </div>
                         )}
                     </div>

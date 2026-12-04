@@ -54,14 +54,41 @@ const AdminNexus = () => {
             const [statsRes, sessionsRes, historyRes, vpnRes, clusterRes, configRes] = await Promise.all([
                 axios.get(`${API}/admin/nexus/stats`).catch(() => ({ data: { active_sessions: 0, total_pods: 0, total_sessions_today: 0, estimated_cost_today: 0 } })),
                 axios.get(`${API}/admin/nexus/sessions`).catch(() => ({ data: { sessions: [] } })),
-                axios.get(`${API}/admin/nexus/history`).catch(() => ({ data: { sessions: [], summary: {}, daily_breakdown: [] } })),
+                axios.get(`${API}/admin/nexus/session-report`).catch(() => ({ data: { sessions: [], summary: {} } })),
                 axios.get(`${API}/admin/nexus/vpn/status`).catch(() => ({ data: { total_users: 0, active_connections: 0, server_ip: '10.8.0.1' } })),
                 axios.get(`${API}/admin/nexus/cluster/health`).catch(() => ({ data: { status: 'unknown', nodes_ready: 0, nodes_total: 0, pod_capacity: 0 } })),
                 axios.get(`${API}/admin/nexus/config`).catch(() => ({ data: null }))
             ]);
             setStats(statsRes.data);
             setSessions(sessionsRes.data.sessions || []);
-            setHistory(historyRes.data);
+            // Engine telemetry is the accurate record. The legacy
+            // nexus_usage table missed sessions and invented durations for
+            // rows whose pod expired without the web app seeing it.
+            {
+                const report = historyRes.data || {};
+                const rows = (report.sessions || []).map((r: any) => ({
+                    session_id: r.session_id,
+                    username: r.username || r.user_id || 'Unknown',
+                    email: r.email || r.session_type || '',
+                    challenge_id: null,
+                    started_at: r.started_at,
+                    ended_at: r.last_event_at,
+                    status: r.status,
+                    duration_mins: r.duration_mins,
+                    cost: 0,
+                }));
+                const totalMinutes = rows.reduce((s: number, r: any) => s + (r.duration_mins || 0), 0);
+                setHistory({
+                    sessions: rows,
+                    summary: {
+                        total_sessions: rows.length,
+                        total_cost: 0,
+                        total_hours: Math.round((totalMinutes / 60) * 10) / 10,
+                        unique_users: new Set(rows.map((r: any) => r.username)).size,
+                    },
+                    daily_breakdown: [],
+                } as any);
+            }
             setVpnStatus(vpnRes.data);
             setClusterHealth(clusterRes.data);
             if (configRes.data?.session) {

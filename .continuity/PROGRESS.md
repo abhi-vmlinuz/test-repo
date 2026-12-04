@@ -4,37 +4,75 @@ _Rewrite this file each session. Don't let it grow forever._
 
 ## Last known state
 
-2026-12-02: `fix/admin-capacity-and-body-import` (PR #12, unmerged) fixes a
-startup breakage on main (`Body` used but never imported, so the backend could
-not import at all) and adds BFF proxies for the nexus capacity APIs. Backend
-suite: 14 passed.
+## Handoff 2026-12-04 (read this first)
 
-2026-12-01:
-- `main` is at `3816892` with **PR `#6`**, **PR `#7`**, **PR `#8`**, **PR `#9`**, and **PR `#10`** all **MERGED**:
-  - **PR `#7`**: dark AttackBox terminal (`#09090b`, ASCII prefixes, no emojis) + WireGuard QR panel + `/api/vpn/test-connection`.
-  - **PR `#8`**: `deploy/schema.sql` (pure DDL), `deploy/.env.example`, `deploy/e2e-verify.sh`, parameterized `docker-compose.yml`, `127.0.0.1:8081` fallback.
-  - **PR `#9`**: `VPNAccess.tsx` + `/api/vpn/test-connection` show exact `handshake_age_seconds` (`RECENT HANDSHAKE`, `Xs ago (3m window)`).
-  - **PR `#10`**: app-plane admin APIs (`/admin/users`, `suspend`/`unsuspend` with Nexus session+VPN cascade, `role`, `reset-password`, challenge `visibility` & Nexus `sync`, `/admin/event/freeze`, `/admin/judge0/health`, `/admin/audit-logs`), thin `/api/admin/nexus/*` BFF proxies, and wired `AdminNexus.tsx` `Settings -> Resource Limits` (`Save Settings` -> `PUT /api/admin/nexus/config`).
-- Local Fedora host has gitignored `.env` pointing `NEXUS_ENGINE_URL` and `VITE_NEXUS_URL` at `http://192.168.122.125:8081` (`nexus-vm`).
-- Live verified earlier: AttackBox dark terminal + `ping 10.42.0.7`, WireGuard `.conf` download + QR code + `Regenerate` + `wg-quick up` + `ping 10.42.0.7`.
-
-## Current task
-
-- Goal: rebuild containers from `3816892`, run E2E + admin API verification, then move to the Euphoria UI/theme rewrite, 3x load test, and final runbook.
-- In scope (files/dirs): `.continuity/PROGRESS.md`, `deploy/e2e-verify.sh`, `frontend/` (upcoming UI rewrite).
-- Out of scope: in-app React/FastAPI BI analytics dashboard (deferred post-event per Neon review; use offline Python + DuckDB).
-- Done when: `3816892` containers pass `deploy/e2e-verify.sh` + admin API checks, UI rewrite is complete, 3x load test passes, and runbook + post-event report script are ready.
+- Branch: `fix/coding-arena-results`, PR #13 (open, unmerged). Everything is
+  committed and pushed.
+- Done this session:
+  - Admin infra page at `/admin/infra`
+    (`frontend/src/pages/admin/AdminInfra.tsx`, route in `App.tsx`, menu entry
+    in `AdminLayout.tsx`): runtime config editor (PUTs only changed fields),
+    ResourceQuota hard-limit editing (blank value removes a key), LimitRange
+    defaults (empty fields omitted), reconcile trigger, read-only
+    pods/nodes/network-policies tables. Namespace comes from the engine.
+  - UX fixes after live testing: environment image is now a datalist fed by
+    the images present on the cluster nodes (new engine endpoint
+    `GET /api/v1/admin/cluster/images`, branch `feat/cluster-images-api` in
+    `nexus-framework`, deployed to `nexus-vm`); pods/nodes/policies poll every
+    10s so the page never shows a pod that is gone; completed pods are hidden
+    behind a "Show completed" toggle.
+  - TTL fix: `backend/server.py` no longer hardcodes `ttl_minutes: 60` when
+    spawning a challenge lab, so the engine's `default_ttl_minutes` (set from
+    the admin page) actually applies to new sessions. Existing sessions keep
+    their old TTL.
+  - Frontend/backend containers rebuilt and restarted; backend suite 25
+    passed. `nexus-vm` runs the current engine build (old binary backed up at
+    `/usr/local/bin/nexus-engine.bak-20261203193317`).
+- Not yet done: the fixes themselves have not been clicked through in the
+  browser by the user yet.
 
 ## Next up
 
-1. Rebuild `rlabz-ctf` `backend` & `frontend` from `3816892` and run `deploy/e2e-verify.sh` + smoke-test the new admin APIs and `AdminNexus.tsx` Settings.
-2. Event-theme UI/UX rewrite for Euphoria (`frontend/`), including fixing `10.8.0.0/22` topology display in `VPNAccess.tsx`.
-3. 3x peak load test (once real event host specs are known) and final event runbook + offline DuckDB/Python report script.
+1. Log in as admin, open `/admin/infra`, and exercise config save, quota save,
+   limitrange save and reconcile against `nexus-vm`.
+2. Rebuild `backend` & `frontend` from this branch and run
+   `deploy/e2e-verify.sh` + admin API smoke tests.
+3. Event-theme UI/UX rewrite for Euphoria (`frontend/`), including the
+   `10.8.0.0/22` topology display in `VPNAccess.tsx`.
 
 ## Open questions / blockers
 
-- Real event host specs and Judge0 placement (same host vs. separate) are still open in `~/nexus-private/plan/nexus-euphoria-event-plan.md`.
-- Note: Fedora host `postgresql.service` binds `:5432` on boot (`sudo ports kill 5432` needed before `docker compose up -d`).
+- Real event host specs and Judge0 placement (same host vs. separate) are
+  still open in `~/nexus-private/plan/nexus-euphoria-event-plan.md`.
+- `nexus-vm` now runs engine `main`; if a specific build is needed again,
+  rebuild and redeploy there (sudo is passwordless on the VM).
+- Fedora host `postgresql.service` binds `:5432` on boot
+  (`sudo ports kill 5432` before `docker compose up -d`).
+- Local stack commands: `docker compose up -d`; backend must be rebuilt after
+  `server.py` changes (`docker compose build backend && docker compose up -d backend`);
+  frontend after UI changes (`docker compose build frontend && docker compose up -d frontend`).
+
+## Noticed, not touched
+
+- `inspire/` is untracked in the repo root (user's files).
+- Project-wide `tsc` has ~327 pre-existing errors (e.g. `Alert` typing in
+  ChallengeDetail); the new admin files are clean.
+- Known UI-only issues left for the redesign: detail modal treats
+  `solved_challenges` as a list while the API returns a count; lower-case role
+  comparisons in AdminUsers.
+
+## Don't redo
+
+- Don't use `components/ui/switch.tsx` in typed code: it is an untyped
+  `forwardRef`, so `<Switch checked onCheckedChange>` fails `tsc`. AdminInfra
+  uses a plain `<button role="switch">` instead.
+- Don't send empty strings to `PUT /cluster/limitrange/{name}`: the engine
+  parses every received field as a quantity and returns 400. Omit empty fields.
+- Don't hardcode `ttl_minutes` when the web backend spawns a session: the
+  engine owns the default (`default_ttl_minutes`, editable at `/admin/infra`),
+  and a hardcoded value silently overrides the admin setting.
+- Don't assume the nexus-vm engine has the capacity endpoints: it only does
+  since this session's deploy. Check `GET /api/v1/admin/cluster/quotas` first.
 
 ## Private share (not in git)
 

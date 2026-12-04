@@ -36,6 +36,7 @@ import AdminCategories from '@/pages/admin/AdminCategories';
 import AdminUsers from '@/pages/admin/AdminUsers';
 import AdminSubmissions from '@/pages/admin/AdminSubmissions';
 import AdminNexus from '@/pages/admin/AdminNexus';
+import AdminInfra from '@/pages/admin/AdminInfra';
 import AdminImageRegistry from '@/pages/admin/AdminImageRegistry';
 import AdminActiveSessions from '@/pages/admin/AdminActiveSessions';
 import TerminalPage from '@/pages/TerminalPage';
@@ -153,6 +154,7 @@ function App() {
               <Route path="users" element={<AdminUsers user={user} />} />
               <Route path="submissions" element={<AdminSubmissions />} />
               <Route path="nexus" element={<AdminNexus user={user} logout={logout} />} />
+              <Route path="infra" element={<AdminInfra />} />
               <Route path="registry" element={<AdminImageRegistry />} />
               {user?.role === 'superadmin' && (
                 <>
