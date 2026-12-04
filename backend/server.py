@@ -7036,7 +7036,6 @@ async def start_docker_instance(
                     "description": f"Challenge: {challenge['title']}",
                     "max_score": 100,
                     "flag": "PLACEHOLDER",
-                    "ttl_minutes": 60,
                     "ports": challenge_ports,
                 }
 
@@ -8480,6 +8479,11 @@ async def admin_nexus_cluster_nodes(current_user: dict = Depends(require_admin))
     except Exception as e:
         logger.warning(f"Failed to get cluster nodes from Nexus: {e}")
         return {"nodes": [], "total": 0, "error": str(e)}
+
+
+@api_router.get("/admin/nexus/cluster/images")
+async def admin_nexus_cluster_images(admin: dict = Depends(require_admin)):
+    return await _proxy_nexus_admin("GET", "/api/v1/admin/cluster/images")
 
 
 # ===========================================

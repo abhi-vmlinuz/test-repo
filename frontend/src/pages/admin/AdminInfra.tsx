@@ -76,6 +76,15 @@ const formatAge = (seconds: number) => {
     return `${Math.floor(hours / 24)}d ${hours % 24}h`;
 };
 
+// Kubelet reports fully qualified names; the engine config uses short ones.
+const shortImageName = (name: string) =>
+    name
+        .replace(/^docker\.io\/library\//, '')
+        .replace(/^docker\.io\//, '')
+        .replace(/^index\.docker\.io\//, '');
+
+const isCompletedPod = (pod: ClusterPod) => pod.status === 'Succeeded' || pod.status === 'Failed';
+
 const errorText = (error: any) =>
     error?.response?.data?.detail || error?.response?.data?.error || error?.message || 'request failed';
 
@@ -119,6 +128,9 @@ const AdminInfra = () => {
     const [pods, setPods] = useState<ClusterPod[]>([]);
     const [nodes, setNodes] = useState<ClusterNode[]>([]);
     const [policies, setPolicies] = useState<NetworkPolicy[]>([]);
+    const [availableImages, setAvailableImages] = useState<string[]>([]);
+    const [showCompletedPods, setShowCompletedPods] = useState(false);
+    const [lastUpdated, setLastUpdated] = useState<Date | null>(null);
 
     const [reconcileResult, setReconcileResult] = useState<string | null>(null);
 
@@ -138,12 +150,13 @@ const AdminInfra = () => {
 
     const fetchAll = useCallback(async () => {
         setLoading(true);
-        const [configRes, quotaRes, podRes, nodeRes, policyRes] = await Promise.allSettled([
+        const [configRes, quotaRes, podRes, nodeRes, policyRes, imageRes] = await Promise.allSettled([
             axios.get(`${API}/admin/nexus/config`),
             axios.get(`${API}/admin/nexus/cluster/quotas`),
             axios.get(`${API}/admin/nexus/cluster/pods`),
             axios.get(`${API}/admin/nexus/cluster/nodes`),
             axios.get(`${API}/admin/nexus/cluster/network-policies`),
+            axios.get(`${API}/admin/nexus/cluster/images`),
         ]);
 
         if (configRes.status === 'fulfilled') {
@@ -180,9 +193,36 @@ const AdminInfra = () => {
         } else {
             toast.error(`Network policies: ${errorText(policyRes.reason)}`);
         }
+        if (imageRes.status === 'fulfilled') {
+            const names: string[] = imageRes.value.data?.images || [];
+            setAvailableImages([...new Set(names.map(shortImageName))].sort());
+        } else {
+            toast.error(`Images: ${errorText(imageRes.reason)}`);
+        }
+        setLastUpdated(new Date());
 
         setLoading(false);
     }, []);
+
+    // Pods, nodes and policies are live cluster state: poll them so the page
+    // never shows a pod that is already gone. Config and quotas are not polled
+    // because they hold admin drafts that a background refresh would clobber.
+    const refreshDynamic = useCallback(async () => {
+        const [podRes, nodeRes, policyRes] = await Promise.allSettled([
+            axios.get(`${API}/admin/nexus/cluster/pods`),
+            axios.get(`${API}/admin/nexus/cluster/nodes`),
+            axios.get(`${API}/admin/nexus/cluster/network-policies`),
+        ]);
+        if (podRes.status === 'fulfilled') setPods(podRes.value.data?.pods || []);
+        if (nodeRes.status === 'fulfilled') setNodes(nodeRes.value.data?.nodes || []);
+        if (policyRes.status === 'fulfilled') setPolicies(policyRes.value.data?.policies || []);
+        setLastUpdated(new Date());
+    }, []);
+
+    useEffect(() => {
+        const timer = setInterval(refreshDynamic, 10000);
+        return () => clearInterval(timer);
+    }, [refreshDynamic]);
 
     useEffect(() => {
         fetchAll();
@@ -282,6 +322,8 @@ const AdminInfra = () => {
     };
 
     const spawnsPaused = Boolean(configDraft?.spawns_paused);
+    const activePods = pods.filter((pod) => !isCompletedPod(pod));
+    const visiblePods = showCompletedPods ? pods : activePods;
 
     return (
         <div className="space-y-8">
@@ -296,10 +338,17 @@ const AdminInfra = () => {
                         {config ? ` · ${config.mode} mode` : ''}
                     </p>
                 </div>
-                <Button onClick={fetchAll} disabled={loading} variant="outline" size="sm">
-                    <RefreshCw className={`w-4 h-4 mr-2 ${loading ? 'animate-spin' : ''}`} />
-                    Refresh
-                </Button>
+                <div className="flex items-center gap-3">
+                    {lastUpdated && (
+                        <span className="text-xs text-gray-400">
+                            updated {lastUpdated.toLocaleTimeString()}
+                        </span>
+                    )}
+                    <Button onClick={fetchAll} disabled={loading} variant="outline" size="sm">
+                        <RefreshCw className={`w-4 h-4 mr-2 ${loading ? 'animate-spin' : ''}`} />
+                        Refresh
+                    </Button>
+                </div>
             </div>
 
             {spawnsPaused && (
@@ -373,9 +422,19 @@ const AdminInfra = () => {
                                 <label className="space-y-1.5 text-sm md:col-span-2">
                                     <span className="font-medium text-gray-700">Environment image</span>
                                     <Input
+                                        list="env-image-options"
                                         value={configDraft.env_image}
                                         onChange={(e) => patchDraft({ env_image: e.target.value })}
+                                        placeholder="nexus-kali-slim:latest"
                                     />
+                                    <datalist id="env-image-options">
+                                        {availableImages.map((img) => (
+                                            <option key={img} value={img} />
+                                        ))}
+                                    </datalist>
+                                    <span className="text-xs text-gray-400">
+                                        Images present on the cluster nodes. You can still type any reference.
+                                    </span>
                                 </label>
                                 <div className="flex items-center justify-between rounded-lg border border-gray-200 px-4 py-3">
                                     <div>
@@ -546,7 +605,21 @@ const AdminInfra = () => {
             {/* Cluster workloads */}
             <div className="grid grid-cols-1 xl:grid-cols-2 gap-6">
                 <Card className="border border-gray-200 bg-white">
-                    <SectionHeader icon={Boxes} title={`Pods (${pods.length})`} description="Workloads in the nexus namespace" />
+                    <SectionHeader
+                        icon={Boxes}
+                        title={`Pods (${visiblePods.length})`}
+                        description="Workloads in the nexus namespace, refreshed every 10s"
+                        actions={
+                            <label className="flex items-center gap-2 text-xs text-gray-500 cursor-pointer select-none">
+                                <input
+                                    type="checkbox"
+                                    checked={showCompletedPods}
+                                    onChange={(e) => setShowCompletedPods(e.target.checked)}
+                                />
+                                Show completed
+                            </label>
+                        }
+                    />
                     <CardContent>
                         <div className="overflow-x-auto max-h-[420px] overflow-y-auto">
                             <table className="w-full text-sm">
@@ -560,8 +633,8 @@ const AdminInfra = () => {
                                     </tr>
                                 </thead>
                                 <tbody>
-                                    {pods.length === 0 && <EmptyRow colSpan={5} message="No pods" />}
-                                    {pods.map((pod) => (
+                                    {visiblePods.length === 0 && <EmptyRow colSpan={5} message="No pods" />}
+                                    {visiblePods.map((pod) => (
                                         <tr key={pod.name} className="border-b border-gray-50 last:border-0">
                                             <td className="py-2 px-3">
                                                 <p className="font-mono text-xs text-gray-800 truncate max-w-[220px]" title={pod.name}>{pod.name}</p>

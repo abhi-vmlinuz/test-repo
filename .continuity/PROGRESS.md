@@ -7,7 +7,7 @@ _Rewrite this file each session. Don't let it grow forever._
 ## Handoff 2026-12-04 (read this first)
 
 - Branch: `fix/coding-arena-results`, PR #13 (open, unmerged). Everything is
-  committed and pushed (`a10ff12`).
+  committed and pushed.
 - Done this session:
   - Admin infra page at `/admin/infra`
     (`frontend/src/pages/admin/AdminInfra.tsx`, route in `App.tsx`, menu entry
@@ -15,18 +15,21 @@ _Rewrite this file each session. Don't let it grow forever._
     ResourceQuota hard-limit editing (blank value removes a key), LimitRange
     defaults (empty fields omitted), reconcile trigger, read-only
     pods/nodes/network-policies tables. Namespace comes from the engine.
-  - Frontend container rebuilt and restarted, so `http://localhost:3000`
-    serves it.
-  - `nexus-vm` engine updated from v0.1.2 to current `nexus-framework` `main`
-    (built from a `/tmp/opencode/nexus-main` worktree; old binary backed up at
-    `/usr/local/bin/nexus-engine.bak-20261203193317`). `GET
-    /api/v1/admin/cluster/quotas` returns 200 with real data
-    (`nexus-challenges` namespace, `nexus-challenges-quota` pods 250/0 used,
-    `nexus-default-limits` 500m/512Mi). Via the web backend,
-    `http://localhost:3000/api/admin/nexus/cluster/quotas` → 403 without
-    admin login, i.e. the route is reachable.
-- Not yet done: the page has not been clicked through in a browser as an
-  admin against the live engine. That is the next check.
+  - UX fixes after live testing: environment image is now a datalist fed by
+    the images present on the cluster nodes (new engine endpoint
+    `GET /api/v1/admin/cluster/images`, branch `feat/cluster-images-api` in
+    `nexus-framework`, deployed to `nexus-vm`); pods/nodes/policies poll every
+    10s so the page never shows a pod that is gone; completed pods are hidden
+    behind a "Show completed" toggle.
+  - TTL fix: `backend/server.py` no longer hardcodes `ttl_minutes: 60` when
+    spawning a challenge lab, so the engine's `default_ttl_minutes` (set from
+    the admin page) actually applies to new sessions. Existing sessions keep
+    their old TTL.
+  - Frontend/backend containers rebuilt and restarted; backend suite 25
+    passed. `nexus-vm` runs the current engine build (old binary backed up at
+    `/usr/local/bin/nexus-engine.bak-20261203193317`).
+- Not yet done: the fixes themselves have not been clicked through in the
+  browser by the user yet.
 
 ## Next up
 
@@ -65,6 +68,9 @@ _Rewrite this file each session. Don't let it grow forever._
   uses a plain `<button role="switch">` instead.
 - Don't send empty strings to `PUT /cluster/limitrange/{name}`: the engine
   parses every received field as a quantity and returns 400. Omit empty fields.
+- Don't hardcode `ttl_minutes` when the web backend spawns a session: the
+  engine owns the default (`default_ttl_minutes`, editable at `/admin/infra`),
+  and a hardcoded value silently overrides the admin setting.
 - Don't assume the nexus-vm engine has the capacity endpoints: it only does
   since this session's deploy. Check `GET /api/v1/admin/cluster/quotas` first.
 
