@@ -131,6 +131,7 @@ const AdminInfra = () => {
     const [availableImages, setAvailableImages] = useState<string[]>([]);
     const [showCompletedPods, setShowCompletedPods] = useState(false);
     const [lastUpdated, setLastUpdated] = useState<Date | null>(null);
+    const [refreshing, setRefreshing] = useState(false);
 
     const [reconcileResult, setReconcileResult] = useState<string | null>(null);
 
@@ -208,6 +209,7 @@ const AdminInfra = () => {
     // never shows a pod that is already gone. Config and quotas are not polled
     // because they hold admin drafts that a background refresh would clobber.
     const refreshDynamic = useCallback(async () => {
+        setRefreshing(true);
         const [podRes, nodeRes, policyRes] = await Promise.allSettled([
             axios.get(`${API}/admin/nexus/cluster/pods`),
             axios.get(`${API}/admin/nexus/cluster/nodes`),
@@ -217,6 +219,7 @@ const AdminInfra = () => {
         if (nodeRes.status === 'fulfilled') setNodes(nodeRes.value.data?.nodes || []);
         if (policyRes.status === 'fulfilled') setPolicies(policyRes.value.data?.policies || []);
         setLastUpdated(new Date());
+        setRefreshing(false);
     }, []);
 
     useEffect(() => {
@@ -610,14 +613,19 @@ const AdminInfra = () => {
                         title={`Pods (${visiblePods.length})`}
                         description="Workloads in the nexus namespace, refreshed every 10s"
                         actions={
-                            <label className="flex items-center gap-2 text-xs text-gray-500 cursor-pointer select-none">
-                                <input
-                                    type="checkbox"
-                                    checked={showCompletedPods}
-                                    onChange={(e) => setShowCompletedPods(e.target.checked)}
-                                />
-                                Show completed
-                            </label>
+                            <div className="flex items-center gap-3">
+                                <label className="flex items-center gap-2 text-xs text-gray-500 cursor-pointer select-none">
+                                    <input
+                                        type="checkbox"
+                                        checked={showCompletedPods}
+                                        onChange={(e) => setShowCompletedPods(e.target.checked)}
+                                    />
+                                    Show completed
+                                </label>
+                                <Button variant="ghost" size="icon" className="h-7 w-7" onClick={refreshDynamic} disabled={refreshing} title="Refresh pods">
+                                    <RefreshCw className={`w-3.5 h-3.5 ${refreshing ? 'animate-spin' : ''}`} />
+                                </Button>
+                            </div>
                         }
                     />
                     <CardContent>
@@ -668,7 +676,16 @@ const AdminInfra = () => {
 
                 <div className="space-y-6">
                     <Card className="border border-gray-200 bg-white">
-                        <SectionHeader icon={ServerCog} title={`Nodes (${nodes.length})`} description="K3s control plane and workers" />
+                        <SectionHeader
+                            icon={ServerCog}
+                            title={`Nodes (${nodes.length})`}
+                            description="K3s control plane and workers"
+                            actions={
+                                <Button variant="ghost" size="icon" className="h-7 w-7" onClick={refreshDynamic} disabled={refreshing} title="Refresh nodes">
+                                    <RefreshCw className={`w-3.5 h-3.5 ${refreshing ? 'animate-spin' : ''}`} />
+                                </Button>
+                            }
+                        />
                         <CardContent>
                             <table className="w-full text-sm">
                                 <thead>
@@ -706,7 +723,16 @@ const AdminInfra = () => {
                     </Card>
 
                     <Card className="border border-gray-200 bg-white">
-                        <SectionHeader icon={Network} title={`Network Policies (${policies.length})`} description="Isolation rules for the nexus namespace" />
+                        <SectionHeader
+                            icon={Network}
+                            title={`Network Policies (${policies.length})`}
+                            description="Isolation rules for the nexus namespace"
+                            actions={
+                                <Button variant="ghost" size="icon" className="h-7 w-7" onClick={refreshDynamic} disabled={refreshing} title="Refresh network policies">
+                                    <RefreshCw className={`w-3.5 h-3.5 ${refreshing ? 'animate-spin' : ''}`} />
+                                </Button>
+                            }
+                        />
                         <CardContent>
                             {policies.length === 0 ? (
                                 <div className="py-6 text-center">
