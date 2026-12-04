@@ -10,6 +10,12 @@ interface DockerImage {
     source: 'database' | 'ghcr' | 'dockerhub';
     label: string;
     created_at?: string;
+    // Set by the backend when a challenge references an image the registry
+    // does not have (is_orphaned) or when the registry could not be queried.
+    warning?: string;
+    is_orphaned?: boolean;
+    in_use?: boolean;
+    used_by?: string;
 }
 
 // Multi-container challenge pack (from docker-compose builds)
@@ -1526,16 +1532,26 @@ const AdminChallenges = () => {
                                                                             : 'border-gray-200 hover:border-gray-400 bg-white'
                                                                             }`}
                                                                     >
-                                                                        <div className="flex items-center justify-between">
+                                                                        <div className="flex items-center justify-between gap-2">
                                                                             <span className="font-medium truncate">📦 {img.label || img.image.split('/').pop()}</span>
-                                                                            <span className={`text-xs px-2 py-0.5 rounded ${img.source === 'ghcr' ? 'bg-purple-100 text-purple-700' :
-                                                                                img.source === 'database' ? 'bg-blue-100 text-blue-700' :
-                                                                                    'bg-gray-100 text-gray-600'
+                                                                            <span className={`text-xs px-2 py-0.5 rounded shrink-0 ${img.is_orphaned ? 'bg-red-100 text-red-700' :
+                                                                                img.warning ? 'bg-amber-100 text-amber-700' :
+                                                                                img.source === 'ghcr' ? 'bg-purple-100 text-purple-700' :
+                                                                                    img.source === 'database' ? 'bg-blue-100 text-blue-700' :
+                                                                                        'bg-gray-100 text-gray-600'
                                                                                 }`}>
-                                                                                {img.source === 'ghcr' ? 'GHCR' : img.source === 'database' ? 'In Use' : 'Public'}
+                                                                                {img.is_orphaned ? 'Orphaned' :
+                                                                                    img.warning ? 'Unverified' :
+                                                                                    img.source === 'ghcr' ? 'GHCR' :
+                                                                                        img.source === 'database' ? 'In Use' : 'Public'}
                                                                             </span>
                                                                         </div>
                                                                         <p className="text-xs opacity-70 truncate mt-1">{img.image}</p>
+                                                                        {img.warning && (
+                                                                            <p className={`text-[11px] mt-0.5 ${img.is_orphaned ? 'text-red-500' : 'text-amber-600'}`}>
+                                                                                {img.warning}
+                                                                            </p>
+                                                                        )}
                                                                     </button>
                                                                 ));
                                                             })()}
