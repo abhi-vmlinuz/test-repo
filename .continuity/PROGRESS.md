@@ -4,6 +4,19 @@ _Rewrite this file each session. Don't let it grow forever._
 
 ## Last known state
 
+2026-12-06 (this machine), later: the CSTAR intro CTF content is seeded in the
+local app DB (4 categories: Cryptography, Steganography, Linux, Web; 5
+challenges: "Decode the following" 2 flags, "Kannam", "Linux warmup" 3 flags,
+"Staff Portal" and "Notice Board" as web pods on ports 8000/8001). Web images
+`localhost:5000/ctf-challenges/cstar-web-idor|notice:latest` are pushed to the
+VM registry; both pods spawned, served and were stopped during verification.
+All flags verified through `/submit` and `/submit-question` (correct accepted,
+wrong rejected). Capacity warning for the Tuesday session (70-90 students):
+nexus-vm has only ~3.3 GB RAM / 6 vCPU, and the namespace LimitRange gives each
+pod a 128Mi request, so roughly 15-20 concurrent challenge pods fit - not
+70-90. Judge0 runs on the Fedora host (24 GB), which is fine. Next step is
+deciding whether to raise the VM's RAM (host has 24 GB) or split the load.
+
 2026-12-06 (this machine): PR #13, #14, #15, #16 merged; `main` has the admin
 infra page, live-state polling, the image-library honesty fix and the Java
 judge fix. Java now runs under isolate: JVM caps live in Judge0's language 62
