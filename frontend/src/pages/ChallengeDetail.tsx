@@ -14,6 +14,7 @@ import { motion } from 'framer-motion';
 import TerminalComponent from '@/components/TerminalComponent';
 import BetaFeature from '@/components/BetaFeature';
 import CodingArenaView from '@/components/CodingArenaView';
+import { renderMarkdown } from '@/lib/markdown';
 
 const TERMINAL_SESSION_STATUSES = new Set(['none', 'expired', 'stopped', 'terminated']);
 // Extension only opens near the end of a session; mirrors the backend rule.
@@ -734,7 +735,10 @@ const ChallengeDetail = ({ user, logout }) => {
 
               <div className="prose prose-sm max-w-none">
                 <div className="bg-gray-50 rounded-xl p-6 border border-gray-100">
-                  <p className="font-sans text-base leading-relaxed text-gray-600">{challenge.description?.replace(/\n/g, ' ').replace(/\s+/g, ' ').trim()}</p>
+                  <div
+                    className="markdown-body font-sans text-base leading-relaxed text-gray-600"
+                    dangerouslySetInnerHTML={renderMarkdown(challenge.description || '')}
+                  />
                 </div>
               </div>
             </div>

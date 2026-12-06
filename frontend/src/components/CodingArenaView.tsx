@@ -1,9 +1,8 @@
 import { useState, useEffect, useRef } from 'react';
 import axios from 'axios';
-import { marked } from 'marked';
-import DOMPurify from 'dompurify';
 import Editor from '@monaco-editor/react';
 import { API, toast } from '../App';
+import { renderMarkdown } from '@/lib/markdown';
 import {
     Play,
     Cloud,
@@ -545,15 +544,6 @@ export default function CodingArenaView({ challenge, user, onRefreshChallenge }:
 
     const isSolved = challenge.user_progress?.solved || evaluationResult?.all_passed;
 
-    const renderMarkdown = (content: string) => {
-        try {
-            const raw = marked.parse(content || '', { breaks: true, gfm: true }) as string;
-            return { __html: DOMPurify.sanitize(raw) };
-        } catch {
-            return { __html: content || '' };
-        }
-    };
-
     return (
         <div
             ref={arenaContainerRef}
@@ -615,7 +605,7 @@ export default function CodingArenaView({ challenge, user, onRefreshChallenge }:
                             <div className="space-y-4">
                                 {challenge.description && (
                                     <div 
-                                        className="coding-arena-markdown text-xs text-zinc-700 leading-relaxed"
+                                        className="markdown-body text-xs text-zinc-700 leading-relaxed"
                                         dangerouslySetInnerHTML={renderMarkdown(challenge.description)}
                                     />
                                 )}
