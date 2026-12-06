@@ -335,57 +335,57 @@ code {
 }
 
 /* Markdown styling inside problem description */
-.coding-arena-markdown h1,
-.coding-arena-markdown h2,
-.coding-arena-markdown h3,
-.coding-arena-markdown h4 {
+.markdown-body h1,
+.markdown-body h2,
+.markdown-body h3,
+.markdown-body h4 {
     color: #09090b !important;
     font-weight: 700 !important;
     margin-top: 1rem !important;
     margin-bottom: 0.35rem !important;
 }
 
-.coding-arena-markdown h1 {
+.markdown-body h1 {
     font-size: 1.15rem !important;
 }
 
-.coding-arena-markdown h2 {
+.markdown-body h2 {
     font-size: 1.05rem !important;
 }
 
-.coding-arena-markdown h3 {
+.markdown-body h3 {
     font-size: 0.875rem !important;
     color: #18181b !important;
     letter-spacing: -0.01em;
 }
 
-.coding-arena-markdown p {
+.markdown-body p {
     color: #3f3f46 !important;
     line-height: 1.6 !important;
     margin-bottom: 0.75rem !important;
 }
 
-.coding-arena-markdown ul {
+.markdown-body ul {
     list-style-type: disc !important;
     padding-left: 1.25rem !important;
     margin-bottom: 0.75rem !important;
     color: #3f3f46 !important;
 }
 
-.coding-arena-markdown ol {
+.markdown-body ol {
     list-style-type: decimal !important;
     padding-left: 1.25rem !important;
     margin-bottom: 0.75rem !important;
     color: #3f3f46 !important;
 }
 
-.coding-arena-markdown li {
+.markdown-body li {
     margin-bottom: 0.35rem !important;
     color: #3f3f46 !important;
     line-height: 1.5 !important;
 }
 
-.coding-arena-markdown code {
+.markdown-body code {
     background-color: #f1f5f9 !important;
     color: #0f172a !important;
     font-weight: 600 !important;
@@ -396,7 +396,7 @@ code {
     font-size: 0.82em !important;
 }
 
-.coding-arena-markdown pre {
+.markdown-body pre {
     background-color: #f8fafc !important;
     border: 1px solid #e2e8f0 !important;
     border-radius: 0.5rem !important;
@@ -405,19 +405,19 @@ code {
     overflow-x: auto !important;
 }
 
-.coding-arena-markdown pre code {
+.markdown-body pre code {
     background-color: transparent !important;
     border: none !important;
     color: #0f172a !important;
     padding: 0 !important;
 }
 
-.coding-arena-markdown strong {
+.markdown-body strong {
     color: #09090b !important;
     font-weight: 600 !important;
 }
 
-.coding-arena-markdown blockquote {
+.markdown-body blockquote {
     border-left: 3px solid #2563eb !important;
     padding-left: 0.75rem !important;
     color: #64748b !important;
