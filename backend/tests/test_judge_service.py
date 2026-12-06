@@ -207,3 +207,16 @@ def test_batch_disables_isolate_cgroups(monkeypatch):
     submission = _RecordingClient.last_payload["submissions"][0]
     assert submission["enable_per_process_and_thread_time_limit"] is True
     assert submission["enable_per_process_and_thread_memory_limit"] is True
+
+
+def test_java_gets_the_jvm_memory_floor():
+    # The JVM needs ~512 MB of address space just to initialize. A 128 MB
+    # challenge limit would make Judge0 report "Compilation Error" in ~1 ms
+    # without ever compiling a line, so Java is floored at 512 MB (D-011).
+    assert JudgeService._memory_limit_kb("java", 128) == 512000
+    assert JudgeService._memory_limit_kb("Java", 128) == 512000
+    # A larger requested limit is kept.
+    assert JudgeService._memory_limit_kb("java", 256) == 512000
+    # Non-JVM languages keep the requested limit.
+    assert JudgeService._memory_limit_kb("python", 128) == 131072
+    assert JudgeService._memory_limit_kb("c", 64) == 65536

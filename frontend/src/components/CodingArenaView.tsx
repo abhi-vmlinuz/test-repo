@@ -391,20 +391,38 @@ export default function CodingArenaView({ challenge, user, onRefreshChallenge }:
             });
 
             const data = res.data;
-            const logs: string[] = ['Code compiled successfully.'];
+            const results = data.results;
+            const logs: string[] = [];
 
-            if (data.results) {
-                setEvaluationResult(data.results);
+            if (data.pending) {
+                logs.push('The grader did not answer. Nothing was recorded - try again.');
+                setConsoleLogs(logs);
+                toast.error('Grader unavailable');
+                return;
+            }
+
+            if (results?.compile_error || results?.status === 'compile_error') {
+                logs.push('Compilation Error:');
+                if (results?.compile_error) logs.push(results.compile_error);
+            } else {
+                logs.push('Code compiled successfully.');
+            }
+
+            if (results) {
+                setEvaluationResult(results);
                 logs.push('Running against sample test cases...');
-                if (data.results.test_cases) {
-                    data.results.test_cases.forEach((tc: any, i: number) => {
-                        logs.push(`Test Case ${i + 1}: ${tc.status} (${tc.runtime_ms || 1} ms)`);
+                if (results.test_cases) {
+                    results.test_cases.forEach((tc: any, i: number) => {
+                        // runtime_ms is 0 for a compile error; do not invent a
+                        // duration, it hides the fact that nothing ran.
+                        const runtime = tc.runtime_ms != null ? ` (${tc.runtime_ms} ms)` : '';
+                        logs.push(`Test Case ${i + 1}: ${tc.status}${runtime}`);
                         if (tc.stdout) {
                             logs.push(`  Output: ${tc.stdout.trim()}`);
                         }
                     });
                 }
-                if (data.results.all_passed) {
+                if (results.all_passed) {
                     logs.push('✔ All visible test cases passed!');
                 }
             } else {
@@ -413,7 +431,11 @@ export default function CodingArenaView({ challenge, user, onRefreshChallenge }:
             }
 
             setConsoleLogs(logs);
-            toast.success('Run finished');
+            if (results?.compile_error) {
+                toast.error('Compilation Error');
+            } else {
+                toast.success('Run finished');
+            }
         } catch (err: any) {
             const msg = err.response?.data?.detail || 'Execution error';
             setConsoleLogs(['Compilation / Execution Failed:', msg]);

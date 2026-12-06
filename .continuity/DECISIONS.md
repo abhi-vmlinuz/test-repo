@@ -66,3 +66,19 @@ Append-only. Newest at the bottom. Don't edit old entries; supersede them with a
 - Over: keeping `LANGUAGE_MAP.get(norm, 50)` as a lenient fallback.
 - Because: grading Python as C compiles a correct solution as garbage and reports it as wrong, which looks like the student's mistake and is impossible to debug from the UI. A configuration error must be loud.
 - Revisit if: Judge0 gains a language we want to auto-detect from an image tag, where the mapping belongs in one explicit table instead.
+
+## D-010: JVM flags live in Judge0's language commands, not the container env
+- Date: 2026-12-06
+- Chose: `deploy/judge0-java-memory.sql` sets Java's compile/run commands to `-Xmx128m -XX:+UseSerialGC -XX:ReservedCodeCacheSize=24m -XX:MaxMetaspaceSize=48m -Xss512k`.
+- Over: `JAVA_TOOL_OPTIONS` on the judge0-workers container.
+- Because: Judge0 runs every submission under isolate, which starts the program with a clean environment - the container env never reaches the JVM (verified: the variable is set in the worker, the JVM error is unchanged). Java 13 also sizes heap and code cache from the host's physical RAM (24 GB here), so inside isolate's address-space limit it dies with "Could not reserve enough space for 256000KB object heap" before javac runs, which Judge0 reports as status 6 Compilation Error in ~1 ms.
+- Trade-off: the change is a row in the judge0-db volume, not the compose file, so a fresh database needs the SQL applied once (documented in the file header).
+- Revisit if: Judge0 is upgraded to a version that sets JVM flags itself, or the image moves to a newer JDK with better container awareness.
+
+## D-011: Java submissions get a 512 MB sandbox floor
+- Date: 2026-12-06
+- Chose: `judge_service._memory_limit_kb` raises the sandbox memory limit to 512000 KB for Java; other languages keep the requested limit.
+- Over: trusting the challenge's `memoryLimitMb` (128 by default), or raising every language's limit.
+- Because: the JVM needs ~512 MB of address space to initialize even with the D-010 caps (measured: fails at 256 MB, works at 512 MB). A 128 MB limit would make every Java submission a fake compile error. Judge0's MAX_MEMORY_LIMIT is 512 MB, so this is also its ceiling.
+- Trade-off: Java submissions occupy more of the sandbox's memory budget than other languages.
+- Revisit if: the judge moves to a JDK with a smaller footprint, or isolate switches to RSS accounting instead of address space.

@@ -44,6 +44,14 @@ STATUS_COMPILATION_ERROR = 6
 STATUS_RUNTIME_ERROR_SIGSEGV = 7
 STATUS_RUNTIME_ERROR_NZEC = 11
 
+# Java starts a JVM just to compile, and isolate enforces the memory limit as
+# an address-space limit: below 512 MB the JVM cannot reserve its heap, code
+# cache and metaspace, and Judge0 reports "Compilation Error" in ~1 ms. Judge0's
+# own MAX_MEMORY_LIMIT is 512 MB, so this is also the ceiling. The language
+# commands carry matching -Xmx/-XX caps (deploy/judge0-java-memory.sql, D-010).
+JVM_LANGUAGES = {"java"}
+JVM_MIN_MEMORY_KB = 512000
+
 def _b64_encode(text: Optional[str]) -> str:
     if not text:
         return ""
@@ -68,6 +76,20 @@ class JudgeService:
         return LANGUAGE_MAP[norm]
 
     @classmethod
+    def _memory_limit_kb(cls, language: str, memory_limit_mb: int) -> int:
+        """The sandbox memory limit in KB, with the JVM floor applied.
+
+        A Java submission needs address space for the JVM itself before it can
+        run a single line, so a 128 MB challenge limit would fail at JVM init
+        and look like a compile error. Non-JVM languages keep the requested
+        limit unchanged (D-011).
+        """
+        limit_kb = int(memory_limit_mb) * 1024
+        if language.lower().strip() in JVM_LANGUAGES:
+            limit_kb = max(limit_kb, JVM_MIN_MEMORY_KB)
+        return limit_kb
+
+    @classmethod
     async def evaluate_submission(
         cls,
         source_code: str,
@@ -89,7 +111,7 @@ class JudgeService:
             # as a failed answer.
             return cls._unavailable_result(test_cases, error=f"unsupported language {language!r}")
         cpu_time_limit = max(0.5, float(time_limit_ms) / 1000.0)
-        memory_limit_kb = memory_limit_mb * 1024
+        memory_limit_kb = cls._memory_limit_kb(language, memory_limit_mb)
 
         if not test_cases:
             # Default smoke test if none provided
