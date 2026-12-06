@@ -4,6 +4,16 @@ _Rewrite this file each session. Don't let it grow forever._
 
 ## Last known state
 
+2026-12-06 (this machine): PR #13, #14, #15, #16 merged; `main` has the admin
+infra page, live-state polling, the image-library honesty fix and the Java
+judge fix. Java now runs under isolate: JVM caps live in Judge0's language 62
+commands (`deploy/judge0-java-memory.sql`) and `judge_service` floors Java at
+512 MB sandbox memory (D-010, D-011). Verified live: both sample cases of the
+Reverse Integer solution Accepted (~100 ms each). The VM registry is reachable
+from the host/Fedora backend (`GHCR_USERNAME=192.168.122.125:5000`; the VM has
+`nexus-registry-expose.service` for the FORWARD accept rule). Event-testing
+gotchas are logged in Jotter (tags `event-testing`, #21-#25, #29).
+
 ## Handoff 2026-12-04 (read this first)
 
 - Branch: `fix/coding-arena-results`, PR #13 (open, unmerged). Everything is
