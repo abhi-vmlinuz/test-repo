@@ -4,6 +4,12 @@ _Rewrite this file each session. Don't let it grow forever._
 
 ## Last known state
 
+2026-12-06 (this machine), latest: challenge descriptions now render as
+markdown in ChallengeDetail (shared lib/markdown.ts, PR #19). The Linux
+challenge was split: "Anthem" and "Server log" are separate challenges with
+their artifacts, and the old "Linux warmup" was renamed "Super secret image"
+(it keeps the image + question). All flags verified through the API.
+
 2026-12-06 (this machine), later: the CSTAR intro CTF content is seeded in the
 local app DB (4 categories: Cryptography, Steganography, Linux, Web; 5
 challenges: "Decode the following" 2 flags, "Kannam", "Linux warmup" 3 flags,
