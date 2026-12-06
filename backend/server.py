@@ -6760,6 +6760,24 @@ async def start_attackbox(
                 json=body,
                 timeout=180.0,
             )
+            # The engine refuses a missing artefact directory. A box without
+            # the mount is still useful (terminal + workspace), so retry
+            # without it instead of failing the whole start.
+            if (
+                spawn.status_code == 400
+                and body.get("artifact_challenge_id")
+                and "ARTIFACTS_NOT_FOUND" in spawn.text
+            ):
+                logger.warning(
+                    f"[ATTACKBOX] artefacts unavailable for challenge "
+                    f"{body['artifact_challenge_id']}; starting without the mount"
+                )
+                body.pop("artifact_challenge_id", None)
+                spawn = await client.post(
+                    f"{NEXUS_ENGINE_URL}/api/v1/sessions/env",
+                    json=body,
+                    timeout=180.0,
+                )
     except httpx.HTTPError as e:
         logger.warning(f"[ATTACKBOX] engine unreachable to spawn: {e}")
         raise HTTPException(status_code=503, detail=f"Failed to start the attackbox: {e}")
