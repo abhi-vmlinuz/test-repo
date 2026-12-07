@@ -317,6 +317,9 @@ class PublicChallengeCreate(BaseModel):
     )
     is_multi_container: bool = False  # True if using a multi-container pack
     has_docker: bool = False  # True if this challenge has a lab environment
+    # False hides the AttackBox for this challenge (and the backend refuses
+    # to spawn one), so a challenge cannot be used to farm pods.
+    allow_attackbox: bool = True
     # Coding Arena support
     is_coding_challenge: bool = False
     language: str = "c"
@@ -1896,7 +1899,7 @@ async def get_challenges(
         SELECT 
             c.id, c."categoryId", c.title, c.description, c.difficulty, 
             c.points, c."dockerImage", c.hints, c.questions, c.solves, c."isPublished", c.tags, c."hasDocker",
-            c."isCodingChallenge", c.language,
+            c."allowAttackbox", c."isCodingChallenge", c.language,
             EXISTS(
                 SELECT 1 FROM ctf_public_progress p 
                 WHERE p."challengeId" = c.id AND p."userId" = $1 AND p.solved = true
@@ -1965,6 +1968,7 @@ async def get_challenges(
                     "is_solved": ch["is_solved"],
                     "docker_image": ch["dockerImage"],
                     "has_docker": ch.get("hasDocker", False),
+                    "allow_attackbox": ch.get("allowAttackbox", True),
                     "is_coding_challenge": bool(ch.get("isCodingChallenge", False)),
                     "language": ch.get("language") or "c",
                     "hints": hints,
@@ -1988,6 +1992,7 @@ async def get_challenge(
             SELECT id, "categoryId", title, description, difficulty,
                    points, "dockerImage", hints, questions, solves, flag, tags,
                    "hasDocker", "challengePackId", "isMultiContainer", author,
+                   "allowAttackbox",
                    "isCodingChallenge", language, "starterCode", "testCases", "timeLimitMs", "memoryLimitMb"
             FROM ctf_public_challenges
             WHERE (id::text = $1 OR slug = $1) AND "isPublished" = true
@@ -2080,6 +2085,7 @@ async def get_challenge(
             "points": challenge["points"],
             "docker_image": challenge["dockerImage"],
             "has_docker": challenge.get("hasDocker", False),
+            "allow_attackbox": challenge.get("allowAttackbox", True),
             "challenge_pack_id": challenge.get("challengePackId"),
             "is_multi_container": challenge.get("isMultiContainer", False),
             "hints": hints,
@@ -3408,6 +3414,7 @@ async def admin_get_all_challenges(admin: dict = Depends(require_admin)):
                     "solves": c["solves"],
                     # Multi-container pack support
                     "has_docker": c.get("hasDocker", bool(c["dockerImage"])),
+                    "allow_attackbox": c.get("allowAttackbox", True),
                     "challenge_pack_id": c.get("challengePackId"),
                     "is_multi_container": c.get("isMultiContainer", False),
                     # Coding Arena support
@@ -3458,8 +3465,9 @@ async def admin_create_challenge(
                 flag, author, "dockerImage", "dockerCommand", hints, questions,
                 tags, ports, "isPublished", solves, "createdAt", "updatedAt",
                 "hasDocker", "challengePackId", "isMultiContainer",
-                "isCodingChallenge", language, "starterCode", "testCases", "timeLimitMs", "memoryLimitMb"
-            ) VALUES ($1, $2, $3, $4, $5::"CtfDifficulty", $6, $7, $8, $9, $10, $11, $12, $13, $14, $15, 0, NOW(), NOW(), $16, $17, $18, $19, $20, $21, $22, $23, $24)
+                "isCodingChallenge", language, "starterCode", "testCases", "timeLimitMs", "memoryLimitMb",
+                "allowAttackbox"
+            ) VALUES ($1, $2, $3, $4, $5::"CtfDifficulty", $6, $7, $8, $9, $10, $11, $12, $13, $14, $15, 0, NOW(), NOW(), $16, $17, $18, $19, $20, $21, $22, $23, $24, $25)
         """,
             challenge_id,
             data.category_id,
@@ -3485,6 +3493,7 @@ async def admin_create_challenge(
             json.dumps(test_cases),
             time_limit_ms,
             memory_limit_mb,
+            data.allow_attackbox,
         )
 
         return {"id": challenge_id}
@@ -3524,9 +3533,9 @@ async def admin_update_challenge(
                 hints = $10, questions = $11, tags = $12, ports = $13, "isPublished" = $14,
                 "hasDocker" = $15, "challengePackId" = $16, "isMultiContainer" = $17,
                 "isCodingChallenge" = $18, language = $19, "starterCode" = $20, "testCases" = $21,
-                "timeLimitMs" = $22, "memoryLimitMb" = $23,
+                "timeLimitMs" = $22, "memoryLimitMb" = $23, "allowAttackbox" = $24,
                 "updatedAt" = NOW()
-            WHERE id::text = $24
+            WHERE id::text = $25
         """,
             data.category_id,
             data.title,
@@ -3551,6 +3560,7 @@ async def admin_update_challenge(
             json.dumps(test_cases),
             time_limit_ms,
             memory_limit_mb,
+            data.allow_attackbox,
             challenge_id,
         )
 
@@ -6738,6 +6748,21 @@ async def start_attackbox(
     """Start (or return the existing) BrowserAttackBox for the current user."""
     user_id = str(current_user["id"])
 
+    # Per-challenge opt-out: an organiser can hide the AttackBox on a challenge
+    # so students cannot farm pods out of curiosity. Checked before the
+    # "already running" shortcut so a disabled challenge never surfaces one.
+    if request is not None and request.artifact_challenge_id:
+        pool = await Database.get_pool()
+        async with pool.acquire() as conn:
+            allowed = await conn.fetchval(
+                'SELECT "allowAttackbox" FROM ctf_public_challenges WHERE id::text = $1 OR slug = $1',
+                request.artifact_challenge_id,
+            )
+        if allowed is False:
+            raise HTTPException(
+                status_code=403, detail="AttackBox is disabled for this challenge"
+            )
+
     existing = await _active_attackbox_session(user_id)
     if existing:
         attackbox_sessions[user_id] = existing["session_id"]
@@ -8576,7 +8601,8 @@ async def startup():
                     ALTER TABLE ctf_public_challenges 
                     ADD COLUMN IF NOT EXISTS "hasDocker" BOOLEAN DEFAULT FALSE,
                     ADD COLUMN IF NOT EXISTS "challengePackId" TEXT,
-                    ADD COLUMN IF NOT EXISTS "isMultiContainer" BOOLEAN DEFAULT FALSE
+                    ADD COLUMN IF NOT EXISTS "isMultiContainer" BOOLEAN DEFAULT FALSE,
+                    ADD COLUMN IF NOT EXISTS "allowAttackbox" BOOLEAN NOT NULL DEFAULT TRUE
                 """)
                 logger.info("Multi-container pack columns migration complete")
             except Exception as e:

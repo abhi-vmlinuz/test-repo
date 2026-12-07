@@ -101,13 +101,11 @@ const TerminalComponent = ({
                 return false;
             }
 
-            // Ctrl+V or Ctrl+Shift+V: Paste from clipboard into terminal
-            if ((isCtrl && !event.shiftKey && key === 'v') || (event.ctrlKey && event.shiftKey && key === 'v')) {
-                navigator.clipboard.readText().then((text) => {
-                    if (text && wsRef.current?.readyState === WebSocket.OPEN) {
-                        wsRef.current.send(text);
-                    }
-                }).catch(() => {});
+            // Ctrl+V / Ctrl+Shift+V: let the browser paste into xterm's
+            // textarea. xterm forwards the paste through onData; returning
+            // false only stops xterm from also sending the ^V control
+            // character. Reading the clipboard here as well sent it twice.
+            if (isCtrl && key === 'v') {
                 return false;
             }
 
@@ -123,15 +121,9 @@ const TerminalComponent = ({
             return true;
         });
 
-        // Also listen to browser paste events (e.g. right-click paste)
-        const handleBrowserPaste = (e: ClipboardEvent) => {
-            const text = e.clipboardData?.getData('text');
-            if (text && wsRef.current?.readyState === WebSocket.OPEN) {
-                wsRef.current.send(text);
-            }
-        };
-        const currentTermEl = terminalRef.current;
-        currentTermEl?.addEventListener('paste', handleBrowserPaste);
+        // Paste is handled by xterm itself: a paste into its textarea emits
+        // onData, which forwards to the WebSocket below. Adding our own paste
+        // listener here sent every paste twice (once from each handler).
 
         term.writeln('\x1b[90m[*] Connecting to environment...\x1b[0m');
 
@@ -230,7 +222,6 @@ const TerminalComponent = ({
         resizeObserver.observe(terminalRef.current);
 
         return () => {
-            currentTermEl?.removeEventListener('paste', handleBrowserPaste);
             resizeObserver.disconnect();
             ws.close();
             term.dispose();
