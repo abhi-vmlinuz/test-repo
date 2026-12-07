@@ -1102,7 +1102,8 @@ const ChallengeDetail = ({ user, logout }) => {
         {!terminalVmId && (
           <div className="lg:col-span-4 space-y-8">
 
-            {/* Browser AttackBox Launch Card */}
+            {/* Browser AttackBox Launch Card - hidden when the challenge opts out */}
+            {challenge.allow_attackbox !== false && (
             <div className="bg-zinc-900 rounded-2xl border border-zinc-800 shadow-xl overflow-hidden relative group">
               <div className="absolute inset-0 bg-gradient-to-br from-indigo-500/10 to-purple-500/10 opacity-0 group-hover:opacity-100 transition-opacity duration-500" />
 
@@ -1173,6 +1174,7 @@ const ChallengeDetail = ({ user, logout }) => {
                 )}
               </div>
             </div>
+            )}
 
             {/* Intel / Hints Card */}
             <div className="bg-white rounded-2xl border border-gray-200 shadow-sm overflow-hidden sticky top-24">

@@ -120,6 +120,7 @@ const AdminChallenges = () => {
         has_main_flag: true,  // Toggle for main flag
         flag: '',
         has_docker: false,
+        allow_attackbox: true,
         docker_image: '',
         docker_source: 'image' as 'image' | 'upload' | 'github' | 'pack',  // Added 'pack' option
         docker_port: null as number | null,
@@ -337,6 +338,7 @@ const AdminChallenges = () => {
             has_main_flag: true,
             flag: '',
             has_docker: false,
+            allow_attackbox: true,
             docker_image: '',
             docker_source: 'image',
             docker_port: null,
@@ -387,6 +389,7 @@ const AdminChallenges = () => {
             has_main_flag: isCoding ? false : !!(challenge.flag && challenge.flag.trim()),
             flag: challenge.flag || '',
             has_docker: challenge.has_docker || !!(challenge.docker_image) || !!(challenge.challenge_pack_id),
+            allow_attackbox: challenge.allow_attackbox !== false,
             docker_image: challenge.docker_image || (isCoding ? preset.dockerImage : ''),
             docker_source: dockerSource,
             docker_port: challenge.docker_port || null,
@@ -1382,6 +1385,23 @@ const AdminChallenges = () => {
                                                     setImageNotFoundWarning(false);
                                                 }
                                             }}
+                                            className="sr-only peer"
+                                        />
+                                        <div className="w-11 h-6 bg-gray-200 peer-focus:outline-none peer-focus:ring-4 peer-focus:ring-gray-300 rounded-full peer peer-checked:after:translate-x-full rtl:peer-checked:after:-translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:start-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-gray-900"></div>
+                                    </label>
+                                </div>
+
+                                {/* AttackBox opt-out: keep curiosity from spawning pods */}
+                                <div className="flex items-center justify-between pt-4 border-t border-gray-200">
+                                    <div>
+                                        <h3 className="font-medium text-gray-700">Allow AttackBox</h3>
+                                        <p className="text-xs text-gray-400">Students can launch a Kali terminal for this challenge</p>
+                                    </div>
+                                    <label className="relative inline-flex items-center cursor-pointer">
+                                        <input
+                                            type="checkbox"
+                                            checked={formData.allow_attackbox}
+                                            onChange={(e) => setFormData(prev => ({ ...prev, allow_attackbox: e.target.checked }))}
                                             className="sr-only peer"
                                         />
                                         <div className="w-11 h-6 bg-gray-200 peer-focus:outline-none peer-focus:ring-4 peer-focus:ring-gray-300 rounded-full peer peer-checked:after:translate-x-full rtl:peer-checked:after:-translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:start-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-gray-900"></div>

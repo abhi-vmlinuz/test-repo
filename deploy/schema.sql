@@ -1173,7 +1173,8 @@ CREATE TABLE public.ctf_public_challenges (
     "starterCode" text DEFAULT ''::text,
     "testCases" jsonb DEFAULT '[]'::jsonb,
     "timeLimitMs" integer DEFAULT 2000,
-    "memoryLimitMb" integer DEFAULT 128
+    "memoryLimitMb" integer DEFAULT 128,
+    "allowAttackbox" boolean DEFAULT true NOT NULL
 );
 
 
