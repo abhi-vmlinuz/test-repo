@@ -100,6 +100,11 @@ gotchas are logged in Jotter (tags `event-testing`, #21-#25, #29).
 - Don't hardcode `ttl_minutes` when the web backend spawns a session: the
   engine owns the default (`default_ttl_minutes`, editable at `/admin/infra`),
   and a hardcoded value silently overrides the admin setting.
+- Don't rebuild only the frontend Docker image after a UI change: the
+  running container bind-mounts `frontend/dist` from the host, so it serves
+  the last local `npm run build` output, not the image's bundle. Run
+  `npm run build` in `frontend/` (from current `main`) or the browser keeps
+  showing the old bundle.
 - Don't assume the nexus-vm engine has the capacity endpoints: it only does
   since this session's deploy. Check `GET /api/v1/admin/cluster/quotas` first.
 
