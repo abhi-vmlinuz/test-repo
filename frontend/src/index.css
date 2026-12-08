@@ -424,3 +424,15 @@ code {
     background-color: #f8fafc;
     margin: 0.5rem 0 !important;
 }
+
+/* Links (including bare URLs autolinked by GFM) must look clickable. */
+.markdown-body a {
+    color: #2563eb !important;
+    text-decoration: underline !important;
+    text-underline-offset: 2px;
+    word-break: break-all;
+}
+
+.markdown-body a:hover {
+    color: #1d4ed8 !important;
+}
