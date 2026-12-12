@@ -4,6 +4,15 @@ _Rewrite this file each session. Don't let it grow forever._
 
 ## Last known state
 
+2026-12-12 (later session): the app now runs on self-hosted `Google Sans` and
+`Source Code Pro` (variable fonts in `frontend/public/fonts`, `src/styles/fonts.css`;
+Inter/JetBrains Mono removed). The nav rail toggle is aligned with the nav icon
+column (`pl-[38px]`, horizontal nav items), Material Symbols are bundled locally,
+and the admin area is on M3E: feature flags render as an M3E list with
+`M3eBadge`/`M3eIconButton`, and the challenge editor is an `M3eDialog`
+(860px wide, `M3eSwitch` toggles, sticky action bar, `M3eLinearProgressIndicator`
+while saving).
+
 2026-12-12 (this machine): Euphoria event theme foundation landed on
 `feat/euphoria-doomsday-theme` (commits 2e9bd8c, c02df69, plus the M3E page
 pass). `@m3e/web`, `@m3e/react` and `@m3e/icons` are installed;
