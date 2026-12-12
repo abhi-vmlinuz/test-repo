@@ -36,7 +36,8 @@ export const Button = ({ variant = 'default', children, ...props }: any) => (
         variant={variant === 'outline' ? 'outlined' : variant === 'ghost' || variant === 'text' ? 'text' : 'filled'}
         {...props}
     >
-        {children}
+        {/* M3E stacks direct label children vertically, so keep icon + text on one row */}
+        <span className="inline-flex items-center gap-1.5 leading-none">{children}</span>
     </M3eButton>
 );
 

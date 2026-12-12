@@ -192,7 +192,7 @@ const AdminUsers = ({ user: currentAdmin }) => {
             </div>
 
             {/* Users Table */}
-            <div className="overflow-visible rounded-2xl bg-[var(--m3e-surface-container)]">
+            <div className="overflow-visible rounded-2xl bg-[var(--app-surface-2)]">
                 <table className="w-full">
                     <thead className="border-b border-[var(--m3e-outline-variant)]/60">
                         <tr>
@@ -206,7 +206,7 @@ const AdminUsers = ({ user: currentAdmin }) => {
                     </thead>
                     <tbody>
                         {filteredUsers.map(u => (
-                            <tr key={u.id} className="border-b border-[var(--m3e-outline-variant)]/40 last:border-0 hover:bg-[var(--m3e-surface-container-high)]">
+                            <tr key={u.id} className="border-b border-[var(--m3e-outline-variant)]/40 last:border-0 hover:bg-[var(--app-surface-1)]">
                                 <td className="px-6 py-4">
                                     <div className="flex items-center gap-3">
                                         <div className="flex h-10 w-10 items-center justify-center rounded-full bg-[var(--m3e-secondary-container)] font-bold text-[var(--m3e-on-secondary-container)]">
@@ -250,7 +250,7 @@ const AdminUsers = ({ user: currentAdmin }) => {
                                                 <div className="absolute right-0 top-full mt-1 z-50 w-52 rounded-xl border border-[var(--m3e-outline-variant)] bg-[var(--m3e-surface-container)] py-2 shadow-lg">
                                                     <button
                                                         onClick={() => handleBanToggle(u)}
-                                                        className="flex w-full items-center gap-2 px-4 py-2 text-left text-sm text-[var(--m3e-on-surface)] hover:bg-[var(--m3e-surface-container-high)]"
+                                                        className="flex w-full items-center gap-2 px-4 py-2 text-left text-sm text-[var(--m3e-on-surface)] hover:bg-[var(--app-surface-1)]"
                                                     >
                                                         <Ban className="w-4 h-4" />
                                                         {u.is_banned ? 'Unban User' : 'Ban User'}
@@ -267,7 +267,7 @@ const AdminUsers = ({ user: currentAdmin }) => {
                                                             <hr className="my-2 border-[var(--m3e-outline-variant)]" />
                                                             <button
                                                                 onClick={() => handleRoleChange(u, u.role === 'admin' ? 'user' : 'admin')}
-                                                                className="flex w-full items-center gap-2 px-4 py-2 text-left text-sm text-[var(--m3e-on-surface)] hover:bg-[var(--m3e-surface-container-high)]"
+                                                                className="flex w-full items-center gap-2 px-4 py-2 text-left text-sm text-[var(--m3e-on-surface)] hover:bg-[var(--app-surface-1)]"
                                                             >
                                                                 <UserCog className="w-4 h-4" />
                                                                 {u.role === 'admin' ? 'Remove Admin' : 'Make Admin'}
