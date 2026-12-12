@@ -162,13 +162,37 @@ const Challenges = ({ user, logout }) => {
     '--m3e-badge-color': fg,
   } as CSSProperties);
 
-  const difficultyBadge = (difficulty: string) => {
+  // Difficulty as a dot + label (Linear/GitHub style) instead of a pastel pill.
+  const difficultyColor = (difficulty: string) => {
     switch (difficulty) {
-      case 'easy': return badgeStyle('#D7F5DC', '#0A5220');
-      case 'medium': return badgeStyle('#FFE7A8', '#6B4E00');
-      case 'hard': return badgeStyle('#FFDAD6', '#8C1D18');
-      default: return badgeStyle('#ECEEEC', '#444C44');
+      case 'easy': return '#10b981';
+      case 'medium': return '#f59e0b';
+      case 'hard': return '#ef4444';
+      default: return '#a1a1aa';
     }
+  };
+
+  // Card preview: markdown fences and syntax would look like garbage in one line.
+  const plainPreview = (text: string) =>
+    (text || '')
+      .replace(/```[\s\S]*?```/g, ' ')
+      .replace(/`([^`]*)`/g, '$1')
+      .replace(/!\[[^\]]*\]\([^)]*\)/g, ' ')
+      .replace(/\[([^\]]*)\]\([^)]*\)/g, '$1')
+      .replace(/[#>*_]+/g, ' ')
+      .replace(/\s+/g, ' ')
+      .trim();
+
+  // Tags: deduped, without the category name repeated, limited on the card.
+  const cardTags = (challenge: any, category: any) => {
+    const seen = new Set<string>([(category?.name || '').toLowerCase()]);
+    return (challenge.tags || [])
+      .map((t: string) => (t || '').trim().toLowerCase())
+      .filter((t: string) => {
+        if (!t || seen.has(t)) return false;
+        seen.add(t);
+        return true;
+      });
   };
 
   if (loading) {
@@ -360,9 +384,15 @@ const Challenges = ({ user, logout }) => {
                           <SymbolIcon name="share" className="text-[16px]" />
                         </button>
 
-                        <M3eBadge style={difficultyBadge(challenge.difficulty)}>
-                          <span className="uppercase tracking-wide font-bold">{challenge.difficulty}</span>
-                        </M3eBadge>
+                        <span className="inline-flex items-center gap-1.5 text-xs font-medium text-zinc-600">
+                          <span
+                            className="h-2 w-2 rounded-full"
+                            style={{ backgroundColor: difficultyColor(challenge.difficulty) }}
+                          />
+                          {challenge.difficulty
+                            ? challenge.difficulty[0].toUpperCase() + challenge.difficulty.slice(1)
+                            : 'Unknown'}
+                        </span>
                       </div>
                     </div>
 
@@ -372,25 +402,25 @@ const Challenges = ({ user, logout }) => {
                         {challenge.title}
                       </h3>
                       <p className="text-gray-500 text-sm line-clamp-2 leading-relaxed mb-4">
-                        {challenge.description}
+                        {plainPreview(challenge.description)}
                       </p>
                     </div>
 
                     {/* Footer Info */}
                     <div className="flex items-center justify-between pt-4 border-t border-gray-50 mt-2">
-                      <div className="flex items-center gap-2 flex-wrap">
-                        {category && (
-                          <M3eBadge style={badgeStyle('#E7F0E7', '#33452F')}>
-                            {category.name}
-                          </M3eBadge>
-                        )}
-                        {challenge.tags && challenge.tags.slice(0, 2).map((tag: string, i: number) => (
-                          <M3eBadge key={i} style={badgeStyle('#F1F3F1', '#4A534A')}>
-                            {tag}
-                          </M3eBadge>
+                      <div className="flex items-center gap-1.5 flex-wrap">
+                        {cardTags(challenge, category).slice(0, 3).map((tag: string, i: number) => (
+                          <span
+                            key={i}
+                            className="px-2 py-0.5 rounded-md border border-zinc-200 bg-white text-[11px] font-mono text-zinc-500"
+                          >
+                            #{tag}
+                          </span>
                         ))}
-                        {challenge.tags && challenge.tags.length > 2 && (
-                          <span className="text-[10px] text-gray-400 font-medium">+{challenge.tags.length - 2}</span>
+                        {cardTags(challenge, category).length > 3 && (
+                          <span className="text-[11px] text-zinc-400 font-medium">
+                            +{cardTags(challenge, category).length - 3}
+                          </span>
                         )}
                       </div>
 

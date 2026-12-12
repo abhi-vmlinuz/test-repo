@@ -1,15 +1,15 @@
 # Auto state (machine-written; do not edit)
 - host: fedora
-- time: 2026-12-12T08:18:05Z
+- time: 2026-12-12T08:27:46Z
 - branch: feat/teams-ui
-- head: 0abaf8b feat(ui): restyle challenge badges, tags and filters with M3E
+- head: e5febd3 feat(ui): restyle challenge badges, tags and filters with M3E
 ## Changed files (staged or unstaged)
-M  .continuity/PROGRESS.md
+M  frontend/src/pages/Challenges.tsx
 ?? .hermes/
 ?? frontend/AGENTS.md
 ?? inspire/
 ## Recent commits
-0abaf8b feat(ui): restyle challenge badges, tags and filters with M3E
+e5febd3 feat(ui): restyle challenge badges, tags and filters with M3E
 19f347b chore: keep the temporary lab file out of git
 2794bb3 feat(ui): place the rail toggle like the reference and put challenge inputs on M3E
 9d49519 chore: keep the temporary lab file out of git
