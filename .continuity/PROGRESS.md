@@ -4,6 +4,14 @@ _Rewrite this file each session. Don't let it grow forever._
 
 ## Last known state
 
+2026-12-12 (latest): dashboard reworked - animated M3E progress ring and
+category bars, count-up stats, Pro Access card removed, Skill Matrix wrapped in
+`M3eCard`. Fonts are self-hosted Google Sans / Source Code Pro. The admin
+challenge editor is an `M3eDialog` (720px, `M3eSwitch`, sticky actions, save
+progress bar) and feature flags use an M3E list with `M3eBadge`/`M3eIconButton`.
+The challenge page's pod TTL is now a circular liquid ring (elapsed 0->100%,
+wave animation from 25%, extend pushes it back) with M3E Stop/Extend buttons.
+
 2026-12-12 (later session): the app now runs on self-hosted `Google Sans` and
 `Source Code Pro` (variable fonts in `frontend/public/fonts`, `src/styles/fonts.css`;
 Inter/JetBrains Mono removed). The nav rail toggle is aligned with the nav icon
