@@ -3,6 +3,7 @@ import axios from 'axios';
 import Editor from '@monaco-editor/react';
 import { API, toast } from '../App';
 import { renderMarkdown } from '@/lib/markdown';
+import { M3eButton } from '@m3e/react/button';
 import { InlineLoading } from '@/components/Loading';
 import {
     Play,
@@ -1167,24 +1168,28 @@ export default function CodingArenaView({ challenge, user, onRefreshChallenge }:
                     {/* Bottom Sticky Action Bar */}
                     <div className="p-3 bg-zinc-50 border-t border-zinc-200 flex items-center justify-between gap-3">
                         {/* Run Code Button */}
-                        <button
-                            onClick={handleRunCode}
-                            disabled={isRunning || isSubmitting}
-                            className="flex-1 flex items-center justify-center gap-2 py-2 px-3 bg-white hover:bg-zinc-100 text-zinc-800 border border-zinc-300 rounded-lg text-xs font-semibold shadow-xs transition-all active:scale-95 disabled:opacity-50"
-                        >
-                            {isRunning ? <InlineLoading size={14} /> : <Play className="w-3.5 h-3.5 fill-current text-zinc-700" />}
-                            <span>{isRunning ? 'Running...' : 'Run Code'}</span>
-                        </button>
+                        <div className="flex-1">
+                            <M3eButton
+                                variant="outlined"
+                                onClick={handleRunCode}
+                                disabled={isRunning || isSubmitting}
+                                className="w-full"
+                            >
+                                {isRunning ? <InlineLoading size={14} /> : 'Run Code'}
+                            </M3eButton>
+                        </div>
 
                         {/* Submit Solution Button */}
-                        <button
-                            onClick={handleSubmitSolution}
-                            disabled={isRunning || isSubmitting}
-                            className="flex-1 flex items-center justify-center gap-2 py-2 px-3 bg-blue-600 hover:bg-blue-700 text-white rounded-lg text-xs font-semibold shadow-sm transition-all active:scale-95 disabled:opacity-50"
-                        >
-                            <Cloud className={`w-3.5 h-3.5 ${isSubmitting ? 'animate-pulse' : ''}`} />
-                            <span>{isSubmitting ? 'Grading...' : 'Submit Solution'}</span>
-                        </button>
+                        <div className="flex-1">
+                            <M3eButton
+                                variant="filled"
+                                onClick={handleSubmitSolution}
+                                disabled={isRunning || isSubmitting}
+                                className="w-full"
+                            >
+                                {isSubmitting ? 'Grading...' : 'Submit Solution'}
+                            </M3eButton>
+                        </div>
                     </div>
                 </div>
             </div>

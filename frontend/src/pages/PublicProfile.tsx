@@ -8,7 +8,7 @@ import Layout from '@/components/Layout';
 import { LoadingScreen } from '@/components/Loading';
 import { M3eCard } from '@m3e/react/card';
 import { M3eLinearProgressIndicator } from '@m3e/react/progress-indicator';
-import { Badge } from '@/components/ui/badge';
+import { Badge } from '@/components/M3eCompat';
 import SymbolIcon from '@/components/Icon';
 import { Globe, Shield, Zap, Github, Twitter, Linkedin, MapPin } from 'lucide-react';
 import { motion } from 'framer-motion';
