@@ -9,8 +9,8 @@ import Footer from '@/components/Footer';
 const LandingPage = () => {
   return (
     <SmoothScroll>
-      <div className="relative selection:bg-zinc-900 selection:text-white">
-        <div className="relative z-10 bg-white rounded-b-3xl shadow-2xl mb-[800px]">
+      <div className="relative selection:bg-[var(--m3e-primary)] selection:text-[var(--m3e-on-primary)]">
+        <div className="relative z-10 bg-[var(--m3e-surface)] rounded-b-3xl shadow-2xl mb-[800px]">
           {/* Navbar is fixed, but we want it to blend with content. 
                  Ideally Navbar should be inside the scrollable area or stick to top Z-50. 
                  For now, it's fixed in Navbar component. */}
