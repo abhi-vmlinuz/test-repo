@@ -8,7 +8,7 @@ import { M3eBadge } from '@m3e/react/badge';
 import { Badge } from '@/components/ui/badge';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { M3eCard } from '@m3e/react/card';
-import { M3eLinearProgressIndicator } from '@m3e/react/progress-indicator';
+import { M3eCircularProgressIndicator, M3eLinearProgressIndicator } from '@m3e/react/progress-indicator';
 import Layout from '@/components/Layout';
 import { Skeleton } from '@/components/Loading';
 
@@ -238,18 +238,23 @@ const Dashboard = ({ user, logout }) => {
                         <Icon name="target" className="text-[16px]" style={{ color: 'var(--accent)' }} />
                       </div>
                     </div>
-                    <div>
-                      <div className="flex justify-between items-end mb-1">
-                        <p className="text-xs font-medium uppercase tracking-widest" style={{ color: 'var(--text-muted)' }}>Global Progress</p>
-                        <p className="text-2xl font-bold font-mono tracking-tight" style={{ color: 'var(--text-primary)' }}>
-                          {stats.total_challenges > 0 ? Math.round((stats.challenges_solved / stats.total_challenges) * 100) : 0}%
-                        </p>
+                    <div className="flex flex-col items-center text-center">
+                      <div className="relative flex items-center justify-center">
+                        <M3eCircularProgressIndicator
+                          value={stats.total_challenges > 0 ? (stats.challenges_solved / stats.total_challenges) * 100 : 0}
+                          max={100}
+                          style={{ '--m3e-circular-progress-indicator-size': '132px', width: '132px', height: '132px' } as React.CSSProperties}
+                        />
+                        <div className="absolute inset-0 flex flex-col items-center justify-center pointer-events-none">
+                          <span className="text-3xl font-bold font-mono tracking-tight" style={{ color: 'var(--text-primary)' }}>
+                            {stats.total_challenges > 0 ? Math.round((stats.challenges_solved / stats.total_challenges) * 100) : 0}%
+                          </span>
+                          <span className="text-[10px] font-medium uppercase tracking-widest" style={{ color: 'var(--text-muted)' }}>Global Progress</span>
+                        </div>
                       </div>
-                      <M3eLinearProgressIndicator
-                        value={stats.total_challenges > 0 ? (stats.challenges_solved / stats.total_challenges) * 100 : 0}
-                        max={100}
-                        style={{ '--m3e-linear-progress-indicator-thickness': '6px' } as React.CSSProperties}
-                      />
+                      <p className="mt-3 text-xs" style={{ color: 'var(--text-muted)' }}>
+                        {stats.challenges_solved} of {stats.total_challenges} challenges completed
+                      </p>
                     </div>
                   </div>
                 </M3eCard>
@@ -337,11 +342,11 @@ const Dashboard = ({ user, logout }) => {
           <div className="space-y-6">
 
             {/* Minimal Radar Chart */}
-            <Card className="shadow-none border-gray-200 overflow-hidden">
-              <CardHeader className="px-6 py-4 border-b border-gray-100">
-                <CardTitle className="text-sm font-bold text-zinc-900 uppercase tracking-wide text-center">Skill Matrix</CardTitle>
-              </CardHeader>
-              <CardContent className="p-6 flex flex-col items-center justify-center relative min-h-[260px]">
+            <M3eCard variant="outlined" className="overflow-hidden">
+              <div className="px-6 py-4 border-b border-gray-100">
+                <h3 className="text-sm font-bold text-zinc-900 uppercase tracking-wide text-center">Skill Matrix</h3>
+              </div>
+              <div className="p-6 flex flex-col items-center justify-center relative min-h-[260px]">
                 {skillData.length > 0 && skillData.some(s => s.value > 0) ? (
                   <div className="relative w-full aspect-square max-w-[200px]">
                     <svg viewBox="0 0 200 200" className="w-full h-full">
@@ -383,24 +388,8 @@ const Dashboard = ({ user, logout }) => {
                     <p className="text-xs text-gray-400">Solve challenges to generate your matrix</p>
                   </div>
                 )}
-              </CardContent>
-            </Card>
-
-            {/* Premium Upsell - Minimal */}
-            <div className="mx-1">
-              <div className="bg-gradient-to-br from-zinc-900 to-zinc-950 rounded-xl p-6 text-white relative overflow-hidden ring-1 ring-zinc-800">
-                <div className="absolute top-0 right-0 p-4">
-                  <Icon name="bolt" className="text-[96px] text-white opacity-[0.03] transform rotate-12 -translate-y-4 translate-x-4" />
-                </div>
-                <h3 className="text-lg font-bold mb-2 text-white">Pro Access</h3>
-                <p className="text-zinc-400 text-xs leading-relaxed mb-6 max-w-[200px]">Unlock private instances, advanced analytics, and exclusive CTF challenges.</p>
-                <Link to="/pricing">
-                  <button className="w-full py-2.5 bg-white hover:bg-gray-50 text-zinc-950 font-semibold text-xs rounded-lg transition-colors border border-gray-200">
-                    Upgrade Plan
-                  </button>
-                </Link>
               </div>
-            </div>
+            </M3eCard>
 
           </div>
 
