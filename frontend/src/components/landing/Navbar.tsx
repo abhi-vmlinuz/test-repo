@@ -1,3 +1,4 @@
+import { M3eButton } from '@m3e/react/button';
 import { useState, useEffect } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { motion, useScroll, useTransform, AnimatePresence } from 'framer-motion';
@@ -121,9 +122,7 @@ export const Navbar = () => {
                             Log in
                         </Link>
                         <Link to="/login">
-                            <button className={`px-5 py-2.5 rounded-full text-sm font-semibold transition-all hover:scale-105 active:scale-95 shadow-lg ${isLandingPage ? 'bg-zinc-900 text-white hover:bg-gray-800 shadow-gray-200' : 'bg-white text-black hover:bg-zinc-200 shadow-zinc-900/20'}`}>
-                                Get Access
-                            </button>
+                            <M3eButton variant="filled">Get Access</M3eButton>
                         </Link>
                     </div>
 
@@ -175,14 +174,10 @@ export const Navbar = () => {
 
                         <div className="mt-auto flex flex-col gap-4">
                             <Link to="/login" onClick={() => setIsMobileOpen(false)}>
-                                <button className="w-full py-4 rounded-xl text-lg font-bold text-zinc-900 border border-gray-200 hover:bg-gray-50">
-                                    Log in
-                                </button>
+                                <M3eButton variant="outlined" className="w-full">Log in</M3eButton>
                             </Link>
                             <Link to="/login" onClick={() => setIsMobileOpen(false)}>
-                                <button className="w-full py-4 rounded-xl text-lg font-bold text-white bg-zinc-900 hover:bg-gray-800 shadow-lg">
-                                    Get Access Now
-                                </button>
+                                <M3eButton variant="filled" className="w-full">Get Access Now</M3eButton>
                             </Link>
                         </div>
                     </motion.div>
