@@ -48,13 +48,14 @@ const Layout = ({ user, children, logout, fullWidth = false }: LayoutProps) => {
     const railWidth = railExpanded ? RAIL_EXPANDED : RAIL_COMPACT;
 
     const navList = (expanded: boolean) => (
-        <M3eNavRail mode={expanded ? 'expanded' : 'compact'} style={{ width: '100%', '--m3e-nav-rail-expanded-width': '100%', '--m3e-nav-rail-compact-width': '100%' } as CSSProperties}>
+        <M3eNavRail mode={expanded ? 'expanded' : 'compact'} style={{ width: '100%', '--m3e-nav-rail-expanded-width': '100%', '--m3e-nav-rail-compact-width': '100%', '--m3e-nav-rail-top-space': '0px' } as CSSProperties}>
             {navItems.map((item) => {
                 const active = isActive(item.path);
                 return (
                     <M3eNavItem
                         key={item.id}
                         selected={active}
+                        orientation={expanded ? 'horizontal' : 'vertical'}
                         title={item.label}
                         onClick={(event: Event) => go(event, item.path)}
                     >
@@ -116,7 +117,7 @@ const Layout = ({ user, children, logout, fullWidth = false }: LayoutProps) => {
                 className="fixed left-0 top-0 bottom-0 z-40 hidden lg:flex flex-col gap-3 py-5 transition-[width] duration-200 ease-[cubic-bezier(0.2,0,0,1)]"
                 style={{ width: railWidth }}
             >
-                <div className={`flex items-center ${railExpanded ? 'justify-start pl-6 pr-4' : 'justify-center px-4'}`}>
+                <div className={`flex items-center ${railExpanded ? 'justify-start pl-[38px] pr-4' : 'justify-center px-4'}`}>
                     <button
                         onClick={() => setRailExpanded((value) => !value)}
                         className="p-1.5 rounded-full hover:bg-black/5 transition-colors shrink-0"
