@@ -3,8 +3,9 @@ import axios from 'axios';
 import { API, toast } from '../App';
 import { useParams, useNavigate } from 'react-router-dom';
 import Layout from '@/components/Layout';
+import Icon from '@/components/Icon';
 import { LoadingScreen, InlineLoading } from '@/components/Loading';
-import { M3eLinearProgressIndicator } from '@m3e/react/progress-indicator';
+import { M3eCircularProgressIndicator, M3eLinearProgressIndicator } from '@m3e/react/progress-indicator';
 import { M3eLoadingIndicator } from '@m3e/react/loading-indicator';
 import { M3eFormField } from '@m3e/react/form-field';
 import { M3eButton } from '@m3e/react/button';
@@ -280,6 +281,9 @@ const ChallengeDetail = ({ user, logout }) => {
   // Tracks the longest TTL seen for the current pod so the progress bar shows
   // remaining time as a fraction of the TTL, and grows when the TTL is extended.
   const ttlTotalRef = useRef(0);
+  const ttlTotalSecs = Math.max(1, Math.round(ttlTotalRef.current / 1000));
+  const ttlRemainingSecs = remainingTime.mins * 60 + remainingTime.secs;
+  const ttlElapsedPct = Math.min(100, Math.max(0, 100 - (ttlRemainingSecs / ttlTotalSecs) * 100));
   const ttlSessionRef = useRef<string | null>(null);
 
   useEffect(() => {
@@ -873,22 +877,47 @@ const ChallengeDetail = ({ user, logout }) => {
                               ({remainingTime.mins}m {remainingTime.secs}s)
                             </span>
                           </div>
-                          <M3eLinearProgressIndicator
-                            value={remainingTime.mins * 60 + remainingTime.secs}
-                            max={Math.max(1, Math.round(ttlTotalRef.current / 1000))}
-                            style={{ '--m3e-linear-progress-indicator-thickness': '4px', marginTop: '8px' } as React.CSSProperties}
-                          />
+                          <div className="mt-3 flex items-center gap-4">
+                            <div className="relative w-20 h-20 shrink-0">
+                              <M3eCircularProgressIndicator
+                                value={ttlElapsedPct}
+                                max={100}
+                                style={{ width: '80px', height: '80px' } as React.CSSProperties}
+                              />
+                              <div className="absolute inset-[9px] rounded-full overflow-hidden" style={{ backgroundColor: 'var(--bg-tertiary)' }}>
+                                <div
+                                  className="absolute inset-x-0 bottom-0 transition-[height] duration-700 ease-out"
+                                  style={{ height: `${ttlElapsedPct}%`, backgroundColor: 'color-mix(in srgb, var(--accent) 35%, transparent)' }}
+                                >
+                                  {ttlElapsedPct >= 25 && (
+                                    <>
+                                      <span className="ttl-wave" />
+                                      <span className="ttl-wave ttl-wave-2" />
+                                    </>
+                                  )}
+                                </div>
+                              </div>
+                              <span className="absolute inset-0 grid place-items-center text-[11px] font-bold font-mono" style={{ color: 'var(--text-primary)' }}>
+                                {Math.round(ttlElapsedPct)}%
+                              </span>
+                            </div>
+                            <div className="text-xs" style={{ color: 'var(--text-muted)' }}>
+                              <p className="uppercase tracking-wider text-[10px] font-semibold">Session used</p>
+                              <p className="font-mono text-sm" style={{ color: 'var(--text-primary)' }}>{remainingTime.mins}m {remainingTime.secs}s left</p>
+                              <p className="mt-0.5">{ttlElapsedPct >= 25 ? 'Wave active' : 'Warming up'}</p>
+                            </div>
+                          </div>
                         </div>
                       </div>
                     </div>
 
                     {/* Action Buttons */}
                     <div className="flex gap-2">
-                      <Button
-                        variant="outline"
+                      <M3eButton
+                        variant="outlined"
                         onClick={handleStopDocker}
                         disabled={stoppingDocker}
-                        className="flex-1 border-red-200 text-red-600 hover:bg-red-50 hover:border-red-300"
+                        className="flex-1"
                       >
                         {stoppingDocker ? (
                           <M3eLoadingIndicator style={{ '--m3e-loading-indicator-active-indicator-size': '16px', marginRight: '8px' } as React.CSSProperties} />
@@ -896,16 +925,13 @@ const ChallengeDetail = ({ user, logout }) => {
                           <Square className="w-4 h-4 mr-2" />
                         )}
                         Stop Instance
-                      </Button>
+                      </M3eButton>
                       {/* Always show extend button when instance is running */}
-                      <Button
-                        variant="outline"
+                      <M3eButton
+                        variant="tonal"
                         onClick={handleExtendDocker}
                         disabled={extendingDocker}
-                        className={`flex-1 transition-all ${remainingTime.mins < 20
-                          ? 'border-amber-300 text-amber-600 hover:bg-amber-50 hover:border-amber-400 animate-pulse'
-                          : 'border-blue-200 text-blue-600 hover:bg-blue-50 hover:border-blue-300'
-                          }`}
+                        className="flex-1"
                       >
                         {extendingDocker ? (
                           <M3eLoadingIndicator style={{ '--m3e-loading-indicator-active-indicator-size': '16px', marginRight: '8px' } as React.CSSProperties} />
@@ -913,7 +939,7 @@ const ChallengeDetail = ({ user, logout }) => {
                           <Clock className="w-4 h-4 mr-2" />
                         )}
                         Extend +30m
-                      </Button>
+                      </M3eButton>
                     </div>
                   </div>
                 )}
