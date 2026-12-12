@@ -1,4 +1,5 @@
-@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap');
+@import './styles/fonts.css';
+
 
 @tailwind base;
 @tailwind components;
@@ -6,13 +7,13 @@
 
 body {
     margin: 0;
-    font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+    font-family: 'Google Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
 }
 
 code {
-    font-family: 'JetBrains Mono', source-code-pro, Menlo, Monaco, Consolas, monospace;
+    font-family: 'Source Code Pro', source-code-pro, Menlo, Monaco, Consolas, monospace;
 }
 
 @layer base {
@@ -296,7 +297,7 @@ code {
     padding: 0.5rem 0.75rem !important;
     margin: 0 !important;
     color: #09090b !important;
-    font-family: 'JetBrains Mono', Menlo, Monaco, monospace !important;
+    font-family: 'Source Code Pro', Menlo, Monaco, monospace !important;
     font-size: 0.75rem !important;
     font-weight: 500 !important;
     line-height: 1.5 !important;
@@ -316,7 +317,7 @@ code {
 }
 
 .coding-arena code {
-    font-family: 'JetBrains Mono', Menlo, Monaco, monospace !important;
+    font-family: 'Source Code Pro', Menlo, Monaco, monospace !important;
     color: #09090b !important;
     background-color: #f1f5f9 !important;
     padding: 0.15rem 0.4rem !important;
@@ -392,7 +393,7 @@ code {
     padding: 0.15rem 0.4rem !important;
     border-radius: 0.25rem !important;
     border: 1px solid #cbd5e1 !important;
-    font-family: 'JetBrains Mono', monospace !important;
+    font-family: 'Source Code Pro', monospace !important;
     font-size: 0.82em !important;
 }
 

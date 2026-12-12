@@ -3,8 +3,7 @@
    Inspired by Anthropic's clean aesthetic
    ============================================ */
 
-/* Google Fonts - Inter for clean minimal typography */
-@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap');
+/* Google Sans for clean minimal typography */
 
 /* ============================================
    CSS Variables - Design Tokens
@@ -220,7 +219,7 @@ html {
 }
 
 body {
-  font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  font-family: 'Google Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
   background: var(--bg-primary);
   color: var(--text-primary);
   line-height: 1.6;
@@ -234,7 +233,7 @@ body {
 .mono,
 code,
 pre {
-  font-family: 'JetBrains Mono', 'Fira Code', monospace;
+  font-family: 'Source Code Pro', 'Fira Code', monospace;
 }
 
 /* ============================================
@@ -441,7 +440,7 @@ pre code {
   color: var(--bg-primary);
   border: none;
   border-radius: var(--radius-full);
-  font-family: 'Inter', sans-serif;
+  font-family: 'Google Sans', sans-serif;
   font-weight: 500;
   font-size: 0.9375rem;
   cursor: pointer;
@@ -465,7 +464,7 @@ pre code {
   color: var(--text-primary);
   border: 1px solid var(--border-medium);
   border-radius: var(--radius-full);
-  font-family: 'Inter', sans-serif;
+  font-family: 'Google Sans', sans-serif;
   font-weight: 500;
   font-size: 0.9375rem;
   cursor: pointer;
@@ -488,7 +487,7 @@ pre code {
   color: white;
   border: none;
   border-radius: var(--radius-full);
-  font-family: 'Inter', sans-serif;
+  font-family: 'Google Sans', sans-serif;
   font-weight: 500;
   font-size: 0.9375rem;
   cursor: pointer;
@@ -627,7 +626,7 @@ pre code {
   background: var(--bg-primary);
   border: 1px solid var(--border-light);
   border-radius: var(--radius-md);
-  font-family: 'Inter', sans-serif;
+  font-family: 'Google Sans', sans-serif;
   font-size: 0.9375rem;
   color: var(--text-primary);
   transition: all var(--transition-base);

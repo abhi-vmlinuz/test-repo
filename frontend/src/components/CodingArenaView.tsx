@@ -834,7 +834,7 @@ export default function CodingArenaView({ challenge, user, onRefreshChallenge }:
                             options={{
                                 fontSize,
                                 wordWrap,
-                                fontFamily: 'JetBrains Mono, Menlo, Monaco, "Courier New", monospace',
+                                fontFamily: 'Source Code Pro, Menlo, Monaco, "Courier New", monospace',
                                 minimap: { enabled: false },
                                 scrollBeyondLastLine: false,
                                 lineNumbers: 'on',
