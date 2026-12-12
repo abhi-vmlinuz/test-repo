@@ -20,6 +20,14 @@ export const Loading = ({ label, size = 40, className = '' }: LoadingProps) => (
   </div>
 );
 
+/** Inline M3E loading indicator for buttons and small slots. */
+export const InlineLoading = ({ size = 16, className = '' }: { size?: number; className?: string }) => (
+  <M3eLoadingIndicator
+    className={className}
+    style={{ '--m3e-loading-indicator-active-indicator-size': `${size}px` } as React.CSSProperties}
+  />
+);
+
 /** Full-screen loading state used while a route resolves. */
 export const LoadingScreen = ({ label = 'Loading...' }: { label?: string }) => (
   <div

@@ -17,7 +17,10 @@ unused `ThemeToggle` component was deleted. `Layout.tsx` now uses
 `M3eLinearProgressIndicator` for the stat row, global progress and category
 bars. Loading states in App/Dashboard/Leaderboard/PublicProfile/ChallengeDetail
 now use the shared M3E `Loading`/`LoadingScreen`, and the challenge pod TTL
-renders an M3E progress bar that grows when the TTL is extended. Verified: `npm run build` passes, `tsc` clean on both touched files.
+renders an M3E progress bar that grows when the TTL is extended. The admin
+area is migrated too: `AdminLayout` uses `M3eNavRail`/`M3eNavItem`, and every
+admin page's spinners use the shared `Loading`/`InlineLoading` (no
+`animate-spin` left under `pages/admin`). Verified: `npm run build` passes, `tsc` clean on both touched files.
 Bundle 1803 -> 2001 kB (+47 kB gzip) - tree-shaking still owed. Theme is now
 WHITE (`scheme="light"`, `data-theme="light"`, no dark class; verified in the
 browser: body #f3fcef, text #161d16, accent #006e2f; D-013). Remaining:

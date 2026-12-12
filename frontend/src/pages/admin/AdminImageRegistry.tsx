@@ -1,6 +1,7 @@
 import { useState, useEffect } from 'react';
 import axios from 'axios';
 import { API, toast } from '../../App';
+import { Loading, InlineLoading } from '@/components/Loading';
 import { Package, Settings, RefreshCw, Upload, Trash2, Check, AlertCircle, Link2, Eye, EyeOff, Server, Box, Edit2, ExternalLink, X, FileText, FolderOpen, GitBranch, Layers } from 'lucide-react';
 import { Input } from '@/components/ui/input';
 import { Button } from '@/components/ui/button';
@@ -428,10 +429,7 @@ const AdminImageRegistry = () => {
     if (loadingConfig) {
         return (
             <div className="p-8 max-w-7xl mx-auto flex items-center justify-center min-h-[400px]">
-                <div className="flex flex-col items-center gap-4">
-                    <RefreshCw className="w-8 h-8 text-gray-400 animate-spin" />
-                    <p className="text-gray-500 font-mono text-sm">Loading Configuration...</p>
-                </div>
+                <Loading label="Loading Configuration..." size={32} />
             </div>
         );
     }
@@ -564,7 +562,7 @@ const AdminImageRegistry = () => {
                             >
                                 {testingConnection ? (
                                     <>
-                                        <RefreshCw className="w-4 h-4 mr-2 animate-spin" />
+                                        <InlineLoading className="mr-2" />
                                         Testing...
                                     </>
                                 ) : (
@@ -693,7 +691,7 @@ const AdminImageRegistry = () => {
                         {/* ZIP Preview Section */}
                         {loadingZipPreview && (
                             <div className="mt-4 text-center py-4 bg-gray-50 rounded-xl border border-gray-100 flex items-center justify-center gap-2">
-                                <div className="w-4 h-4 border-2 border-blue-500 border-t-transparent rounded-full animate-spin"></div>
+                                <InlineLoading />
                                 <span className="text-sm text-gray-500">Scanning ZIP contents...</span>
                             </div>
                         )}
@@ -806,7 +804,7 @@ const AdminImageRegistry = () => {
                             >
                                 {buildProgress === 'uploading' || buildProgress === 'building' || buildProgress === 'pushing' ? (
                                     <>
-                                        <RefreshCw className="w-4 h-4 mr-2 animate-spin" />
+                                        <InlineLoading className="mr-2" />
                                         {buildProgress === 'uploading' ? 'Uploading...' : buildProgress === 'building' ? 'Building...' : 'Pushing...'}
                                     </>
                                 ) : (
@@ -953,7 +951,7 @@ const AdminImageRegistry = () => {
                                             >
                                                 {buildProgress === 'building' ? (
                                                     <>
-                                                        <RefreshCw className="w-4 h-4 mr-2 animate-spin" />
+                                                        <InlineLoading className="mr-2" />
                                                         Building...
                                                     </>
                                                 ) : (
@@ -1041,7 +1039,7 @@ const AdminImageRegistry = () => {
                             </Button>
                         )}
                         <Button variant="outline" size="sm" onClick={fetchImages} disabled={loading}>
-                            <RefreshCw className={`w-4 h-4 mr-2 ${loading ? 'animate-spin' : ''}`} />
+                            {loading ? <InlineLoading className="mr-2" /> : <RefreshCw className="w-4 h-4 mr-2" />}
                             Refresh
                         </Button>
                     </div>
@@ -1053,8 +1051,7 @@ const AdminImageRegistry = () => {
                     <>
                         {loading ? (
                             <div className="text-center py-12 text-gray-500">
-                                <RefreshCw className="w-8 h-8 animate-spin mx-auto mb-2" />
-                                Loading images...
+                                <Loading label="Loading images..." size={32} />
                             </div>
                         ) : images.length === 0 ? (
                             <div className="text-center py-12">
@@ -1131,8 +1128,7 @@ const AdminImageRegistry = () => {
                     <>
                         {loading ? (
                             <div className="text-center py-12 text-gray-500">
-                                <RefreshCw className="w-8 h-8 animate-spin mx-auto mb-2" />
-                                Loading packs...
+                                <Loading label="Loading packs..." size={32} />
                             </div>
                         ) : challengePacks.length === 0 ? (
                             <div className="text-center py-12">

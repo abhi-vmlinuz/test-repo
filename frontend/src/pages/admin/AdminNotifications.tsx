@@ -1,6 +1,7 @@
 import { useState, useEffect } from 'react';
 import axios from 'axios';
 import { API, toast } from '../../App';
+import { InlineLoading } from '@/components/Loading';
 import {
     Bell, Send, Users, User, Search, X, Check, MessageCircle,
     Megaphone, Clock, ChevronDown, Trash2, Loader2
@@ -299,7 +300,7 @@ const AdminNotifications = ({ user }) => {
                                     <label className="block text-sm font-medium text-gray-700 mb-2">Search Users</label>
                                     <div className="relative">
                                         {searching ? (
-                                            <Loader2 className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400 animate-spin" />
+                                            <InlineLoading className="absolute left-3 top-1/2 -translate-y-1/2" />
                                         ) : (
                                             <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400" />
                                         )}
@@ -398,7 +399,7 @@ const AdminNotifications = ({ user }) => {
                                 className="bg-gray-900 hover:bg-gray-800"
                             >
                                 {sending ? (
-                                    <div className="w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin" />
+                                    <InlineLoading />
                                 ) : (
                                     <>
                                         <Send className="w-4 h-4 mr-2" />

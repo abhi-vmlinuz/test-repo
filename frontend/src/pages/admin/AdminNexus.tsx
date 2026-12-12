@@ -1,6 +1,7 @@
 import { useState, useEffect } from 'react';
 import axios from 'axios';
 import { API, toast } from '../../App';
+import { InlineLoading } from '@/components/Loading';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -278,7 +279,7 @@ const AdminNexus = () => {
                 </div>
                 <div className="flex gap-3">
                     <Button onClick={fetchData} disabled={loading} variant="outline" size="sm">
-                        <RefreshCw className={`w-4 h-4 mr-2 ${loading ? 'animate-spin' : ''}`} />
+                        {loading ? <InlineLoading className="mr-2" /> : <RefreshCw className="w-4 h-4 mr-2" />}
                         Refresh
                     </Button>
                     <Button variant="outline" size="sm" onClick={exportToCSV}>
@@ -397,7 +398,7 @@ const AdminNexus = () => {
                                 <CardContent className="pt-6">
                                     {loadingDetails === 'vpn-users' ? (
                                         <div className="flex items-center justify-center h-32">
-                                            <RefreshCw className="w-5 h-5 animate-spin text-teal-600" />
+                                            <InlineLoading size={20} />
                                         </div>
                                     ) : vpnUsers.length > 0 ? (
                                         <div className="overflow-x-auto">
@@ -443,7 +444,7 @@ const AdminNexus = () => {
                                 <CardContent className="pt-6">
                                     {loadingDetails === 'vpn-connections' ? (
                                         <div className="flex items-center justify-center h-32">
-                                            <RefreshCw className="w-5 h-5 animate-spin text-emerald-600" />
+                                            <InlineLoading size={20} />
                                         </div>
                                     ) : vpnConnections.length > 0 ? (
                                         <div className="overflow-x-auto">
@@ -491,7 +492,7 @@ const AdminNexus = () => {
                                 <CardContent className="pt-6">
                                     {loadingDetails === 'cluster-nodes' ? (
                                         <div className="flex items-center justify-center h-32">
-                                            <RefreshCw className="w-5 h-5 animate-spin text-blue-600" />
+                                            <InlineLoading size={20} />
                                         </div>
                                     ) : clusterNodes.length > 0 ? (
                                         <div className="overflow-x-auto">
@@ -984,7 +985,7 @@ const AdminNexus = () => {
                                 <CardContent className="pt-6">
                                     {loadingDetails === 'vpn-connections' ? (
                                         <div className="flex items-center justify-center h-32">
-                                            <RefreshCw className="w-5 h-5 animate-spin text-emerald-600" />
+                                            <InlineLoading size={20} />
                                         </div>
                                     ) : vpnConnections.length > 0 ? (
                                         <div className="overflow-x-auto">
@@ -1032,7 +1033,7 @@ const AdminNexus = () => {
                                 <CardContent className="pt-6">
                                     {loadingDetails === 'cluster-nodes' ? (
                                         <div className="flex items-center justify-center h-32">
-                                            <RefreshCw className="w-5 h-5 animate-spin text-blue-600" />
+                                            <InlineLoading size={20} />
                                         </div>
                                     ) : clusterNodes.length > 0 ? (
                                         <div className="overflow-x-auto">

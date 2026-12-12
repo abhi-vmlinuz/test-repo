@@ -1,6 +1,7 @@
 import { useState, useEffect } from 'react';
 import axios from 'axios';
 import { toast } from '../../App';
+import { Loading, InlineLoading } from '@/components/Loading';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
@@ -52,8 +53,7 @@ const BillingTab = ({ API }: BillingTabProps) => {
         return (
             <div className="flex items-center justify-center py-20">
                 <div className="text-center">
-                    <RefreshCw className="w-8 h-8 mx-auto mb-3 text-blue-500 animate-spin" />
-                    <p className="text-gray-500">Loading infrastructure billing...</p>
+                    <Loading label="Loading infrastructure billing..." size={32} className="mb-3" />
                     <p className="text-xs text-gray-400 mt-1">Hetzner Bare Metal + VPS</p>
                 </div>
             </div>
@@ -75,7 +75,7 @@ const BillingTab = ({ API }: BillingTabProps) => {
                 </div>
                 <div className="flex items-center gap-3">
                     <Button onClick={fetchUsageData} variant="outline" size="sm" disabled={loading}>
-                        <RefreshCw className={`w-4 h-4 mr-2 ${loading ? 'animate-spin' : ''}`} />
+                        {loading ? <InlineLoading className="mr-2" /> : <RefreshCw className="w-4 h-4 mr-2" />}
                         Refresh
                     </Button>
                 </div>

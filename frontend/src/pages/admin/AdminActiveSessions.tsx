@@ -2,6 +2,7 @@
 import { useState, useEffect } from 'react';
 import axios from 'axios';
 import { API, toast } from '../../App';
+import { Loading, InlineLoading } from '@/components/Loading';
 import { Shield, Trash2, Search, Monitor, Globe, Clock, Calendar, Users } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
 
@@ -121,10 +122,7 @@ const AdminActiveSessions = () => {
                                 {loading ? (
                                     <tr>
                                         <td colSpan={4} className="px-6 py-12 text-center">
-                                            <div className="flex flex-col items-center justify-center gap-3">
-                                                <div className="w-8 h-8 border-2 border-zinc-900 border-t-transparent rounded-full animate-spin"></div>
-                                                <p className="text-gray-500 text-sm">Loading session data...</p>
-                                            </div>
+                                            <Loading label="Loading session data..." size={32} />
                                         </td>
                                     </tr>
                                 ) : filteredSessions.length === 0 ? (

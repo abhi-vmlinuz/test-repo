@@ -1,6 +1,7 @@
 import { useState, useEffect } from 'react';
 import axios from 'axios';
 import { API, toast } from '../../App';
+import { InlineLoading } from '@/components/Loading';
 import { Plus, Edit2, Trash2, Search, Eye, EyeOff, Save, X, Container, Flag, Paperclip, Download, FileText, Upload, FolderOpen, GitBranch, Code2, Play, CheckCircle2 } from 'lucide-react';
 import { Badge } from '@/components/ui/badge';
 import { Input } from '@/components/ui/input';
@@ -2066,7 +2067,7 @@ const AdminChallenges = () => {
                                                 className="flex items-center gap-2 px-3 py-1.5 bg-gray-900 text-white text-xs font-medium rounded-lg hover:bg-gray-800 cursor-pointer transition-colors"
                                             >
                                                 {uploadingArtifact ? (
-                                                    <div className="w-3 h-3 border-2 border-white border-t-transparent rounded-full animate-spin" />
+                                                    <InlineLoading size={12} />
                                                 ) : (
                                                     <Upload className="w-3 h-3" />
                                                 )}
@@ -2161,7 +2162,7 @@ const AdminChallenges = () => {
                                 >
                                     {saving ? (
                                         <>
-                                            <div className="w-4 h-4 border-2 border-white/30 border-t-white rounded-full animate-spin" />
+                                            <InlineLoading className="mr-2" />
                                             Saving...
                                         </>
                                     ) : (
@@ -2334,7 +2335,7 @@ const AdminChallenges = () => {
                                 <div className="border border-gray-200 rounded-lg overflow-hidden">
                                     {loadingArtifactContents ? (
                                         <div className="p-8 text-center">
-                                            <div className="w-6 h-6 border-2 border-purple-500 border-t-transparent rounded-full animate-spin mx-auto mb-2" />
+                                            <InlineLoading size={24} className="mx-auto mb-2" />
                                             <p className="text-sm text-gray-500">Loading...</p>
                                         </div>
                                     ) : artifactRepoContents.length === 0 ? (
@@ -2419,7 +2420,7 @@ const AdminChallenges = () => {
                                 >
                                     {importingArtifact ? (
                                         <>
-                                            <div className="w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin" />
+                                            <InlineLoading />
                                             Importing...
                                         </>
                                     ) : (

@@ -1,6 +1,7 @@
 import { useState, useEffect } from 'react';
 import axios from 'axios';
 import { API, toast } from '../../App';
+import { InlineLoading } from '@/components/Loading';
 import {
     ToggleLeft, ToggleRight, Plus, Trash2, Shield, Pencil,
     FlaskConical, Eye, EyeOff, X, Check, AlertTriangle
@@ -211,7 +212,7 @@ const AdminFeatureFlags = ({ user }) => {
             {/* Flags Table */}
             {loading ? (
                 <div className="flex items-center justify-center h-48">
-                    <div className="w-6 h-6 border-2 border-gray-200 border-t-zinc-900 rounded-full animate-spin" />
+                    <InlineLoading size={24} />
                 </div>
             ) : flags.length === 0 ? (
                 <div className="text-center py-16 bg-white border border-gray-100 rounded-xl">

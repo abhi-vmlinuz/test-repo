@@ -2,6 +2,7 @@ import { useCallback, useEffect, useState } from 'react';
 import type { ReactNode } from 'react';
 import axios from 'axios';
 import { API, toast } from '../../App';
+import { InlineLoading } from '@/components/Loading';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -348,7 +349,7 @@ const AdminInfra = () => {
                         </span>
                     )}
                     <Button onClick={fetchAll} disabled={loading} variant="outline" size="sm">
-                        <RefreshCw className={`w-4 h-4 mr-2 ${loading ? 'animate-spin' : ''}`} />
+                        {loading ? <InlineLoading className="mr-2" /> : <RefreshCw className="w-4 h-4 mr-2" />}
                         Refresh
                     </Button>
                 </div>
@@ -623,7 +624,7 @@ const AdminInfra = () => {
                                     Show completed
                                 </label>
                                 <Button variant="ghost" size="icon" className="h-7 w-7" onClick={refreshDynamic} disabled={refreshing} title="Refresh pods">
-                                    <RefreshCw className={`w-3.5 h-3.5 ${refreshing ? 'animate-spin' : ''}`} />
+                                    {refreshing ? <InlineLoading size={14} /> : <RefreshCw className="w-3.5 h-3.5" />}
                                 </Button>
                             </div>
                         }
@@ -682,7 +683,7 @@ const AdminInfra = () => {
                             description="K3s control plane and workers"
                             actions={
                                 <Button variant="ghost" size="icon" className="h-7 w-7" onClick={refreshDynamic} disabled={refreshing} title="Refresh nodes">
-                                    <RefreshCw className={`w-3.5 h-3.5 ${refreshing ? 'animate-spin' : ''}`} />
+                                    {refreshing ? <InlineLoading size={14} /> : <RefreshCw className="w-3.5 h-3.5" />}
                                 </Button>
                             }
                         />
@@ -729,7 +730,7 @@ const AdminInfra = () => {
                             description="Isolation rules for the nexus namespace"
                             actions={
                                 <Button variant="ghost" size="icon" className="h-7 w-7" onClick={refreshDynamic} disabled={refreshing} title="Refresh network policies">
-                                    <RefreshCw className={`w-3.5 h-3.5 ${refreshing ? 'animate-spin' : ''}`} />
+                                    {refreshing ? <InlineLoading size={14} /> : <RefreshCw className="w-3.5 h-3.5" />}
                                 </Button>
                             }
                         />
