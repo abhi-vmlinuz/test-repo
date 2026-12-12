@@ -150,7 +150,8 @@ const AdminTeams = () => {
       ) : (
         <div className="grid gap-4 lg:grid-cols-2">
           {data.teams.map((team) => (
-            <M3eCard key={team.id} variant="outlined" className="m3e-card-tonal p-6">
+            <M3eCard key={team.id} variant="outlined" className="m3e-card-tonal">
+              <div className="p-6">
               <div className="flex items-start justify-between gap-3">
                 <div className="min-w-0">
                   <h2 className="truncate text-lg font-semibold">{team.name}</h2>
@@ -203,13 +204,15 @@ const AdminTeams = () => {
                   Delete
                 </M3eButton>
               </div>
+              </div>
             </M3eCard>
           ))}
         </div>
       )}
 
       {data.unassigned_users.length > 0 && (
-        <M3eCard variant="outlined" className="m3e-card-tonal p-6">
+        <M3eCard variant="outlined" className="m3e-card-tonal">
+          <div className="p-6">
           <h2 className="font-bold flex items-center gap-2 mb-4">
             <SymbolIcon name="group" className="text-[16px]" /> Unassigned users
           </h2>
@@ -230,6 +233,7 @@ const AdminTeams = () => {
                 </M3eButton>
               </div>
             ))}
+          </div>
           </div>
         </M3eCard>
       )}
