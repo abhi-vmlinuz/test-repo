@@ -191,18 +191,17 @@ const AdminTeams = () => {
 
               <div className="mt-4 flex flex-wrap items-center gap-1">
                 <M3eButton variant="text" size="small" onClick={() => { setEditTeam(team); setEditName(team.name); setEditMax(team.max_members); }}>
+                  <SymbolIcon name="edit" slot="icon" className="text-[16px]" />
                   Edit
                 </M3eButton>
                 <M3eButton variant="text" size="small" onClick={() => handleRegenerate(team)} disabled={busy}>
+                  <SymbolIcon name="refresh" slot="icon" className="text-[16px]" />
                   New code
                 </M3eButton>
-                <button
-                  onClick={() => handleDelete(team)}
-                  disabled={busy}
-                  className="rounded-full px-3 py-2 text-sm font-medium text-[var(--m3e-error)] transition-colors hover:bg-[var(--m3e-error-container)]/40 disabled:opacity-50"
-                >
+                <M3eButton variant="text" size="small" onClick={() => handleDelete(team)} disabled={busy}>
+                  <SymbolIcon name="delete" slot="icon" className="text-[16px]" />
                   Delete
-                </button>
+                </M3eButton>
               </div>
             </M3eCard>
           ))}

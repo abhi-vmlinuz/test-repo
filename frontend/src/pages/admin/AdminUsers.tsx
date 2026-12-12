@@ -192,7 +192,7 @@ const AdminUsers = ({ user: currentAdmin }) => {
             </div>
 
             {/* Users Table */}
-            <div className="overflow-visible rounded-2xl border border-[var(--m3e-outline-variant)] bg-[var(--m3e-surface)]">
+            <div className="overflow-visible rounded-2xl bg-[var(--m3e-surface-container-low)]">
                 <table className="w-full">
                     <thead className="border-b border-[var(--m3e-outline-variant)] bg-[var(--m3e-surface-container-low)]">
                         <tr>

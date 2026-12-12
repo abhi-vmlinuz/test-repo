@@ -1,16 +1,17 @@
 # Auto state (machine-written; do not edit)
 - host: fedora
-- time: 2026-12-12T11:15:41Z
+- time: 2026-12-12T11:18:15Z
 - branch: feat/teams-ui
-- head: 925966d fix(ui): consistent M3E buttons on the infra page
+- head: c4a5e25 docs(continuity): session handoff for the M3E migration
 ## Changed files (staged or unstaged)
-M  .continuity/DECISIONS.md
-M  .continuity/PROGRESS.md
-A  .continuity/sessions/2026-12-12-1644-fedora.md
+M  frontend/src/pages/admin/AdminImageRegistry.tsx
+M  frontend/src/pages/admin/AdminTeams.tsx
+M  frontend/src/pages/admin/AdminUsers.tsx
 ?? .hermes/
 ?? frontend/AGENTS.md
 ?? inspire/
 ## Recent commits
+c4a5e25 docs(continuity): session handoff for the M3E migration
 925966d fix(ui): consistent M3E buttons on the infra page
 694d5bf fix(ui): challenge tags/artifacts chips, registry build button, team rows
 187c348 feat(ui): contact form on the M3E primitives
@@ -18,4 +19,3 @@ A  .continuity/sessions/2026-12-12-1644-fedora.md
 486a4cf feat(ui): landing modules on M3E surface tokens
 040bd0b feat(ui): landing hero CTA and feature cards on M3E
 bae9897 feat(ui): landing navbar actions as M3E buttons
-76d764a feat(ui): landing shell on M3E surface tokens

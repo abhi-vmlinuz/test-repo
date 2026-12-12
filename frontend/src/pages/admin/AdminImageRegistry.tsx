@@ -6,6 +6,9 @@ import { Package, Settings, RefreshCw, Upload, Trash2, Check, AlertCircle, Link2
 import { Input } from '@/components/M3eCompat';
 import { Button } from '@/components/M3eCompat';
 import { Badge } from '@/components/M3eCompat';
+import Icon from '@/components/Icon';
+import { M3eBadge } from '@m3e/react/badge';
+import { M3eButton } from '@m3e/react/button';
 
 interface DockerImage {
     image: string;
@@ -460,16 +463,18 @@ const AdminImageRegistry = () => {
                         </div>
                     </div>
                     {ghcrConfig.connected && !isEditing && (
-                        <Badge className="bg-emerald-100 text-emerald-700" variant={undefined}>
-                            <Check className="w-3 h-3 mr-1" /> Connected
-                        </Badge>
+                        <M3eBadge style={{ '--m3e-badge-container-color': '#D7F5DC', '--m3e-badge-color': '#0A5220' } as React.CSSProperties}>
+                            <span className="flex items-center gap-1 font-semibold">
+                                <Icon name="check_circle" filled className="text-[14px]" /> Connected
+                            </span>
+                        </M3eBadge>
                     )}
                 </div>
 
                 {/* Saved Configuration View */}
                 {!isEditing && ghcrConfig.connected ? (
                     <div className="border border-gray-200 rounded-xl overflow-hidden">
-                        <div className="flex items-center justify-between p-4 bg-gray-50">
+                        <div className="flex items-center justify-between gap-4 p-5 bg-gray-50">
                             <div className="flex items-center gap-4">
                                 <div className="flex items-center gap-2">
                                     <span className="text-sm font-medium text-gray-500">
@@ -489,14 +494,10 @@ const AdminImageRegistry = () => {
                                 )}
                             </div>
                             <div className="flex items-center gap-2">
-                                <Button
-                                    variant="outline"
-                                    size="sm"
-                                    onClick={() => setIsEditing(true)}
-                                >
-                                    <Edit2 className="w-3.5 h-3.5 mr-1.5" />
+                                <M3eButton variant="outlined" onClick={() => setIsEditing(true)}>
+                                    <Icon name="edit" slot="icon" className="text-[16px]" />
                                     Edit
-                                </Button>
+                                </M3eButton>
                                 {!isLocalRegistry && (
                                     <a
                                         href={`https://github.com/${ghcrConfig.username}?tab=packages`}
@@ -510,7 +511,7 @@ const AdminImageRegistry = () => {
                                 )}
                             </div>
                         </div>
-                        <div className="p-3 bg-emerald-50 border-t border-emerald-100 flex items-center gap-2">
+                        <div className="px-5 py-3 bg-emerald-50 border-t border-emerald-100 flex items-center gap-2">
                             <Check className="w-4 h-4 text-emerald-600" />
                             <span className="text-sm text-emerald-700">Configuration active and working</span>
                         </div>
