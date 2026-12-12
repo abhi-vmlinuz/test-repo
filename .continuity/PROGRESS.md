@@ -20,7 +20,12 @@ now use the shared M3E `Loading`/`LoadingScreen`, and the challenge pod TTL
 renders an M3E progress bar that grows when the TTL is extended. The admin
 area is migrated too: `AdminLayout` uses `M3eNavRail`/`M3eNavItem`, and every
 admin page's spinners use the shared `Loading`/`InlineLoading` (no
-`animate-spin` left under `pages/admin`). Verified: `npm run build` passes, `tsc` clean on both touched files.
+`animate-spin` left under `pages/admin`). The participant pages and components
+follow: every loading spinner in App, Challenges, ChallengeDetail, Dashboard,
+Leaderboard, LoginPage, Profile, PublicProfile, ResetPasswordPage, VPNAccess
+and CodingArenaView now uses `Loading`/`InlineLoading` or `LoadingScreen` (the
+landing Hero's decorative `animate-spin-slow` is not a loader and stays).
+Verified: `npm run build` passes, `tsc` clean on both touched files.
 Bundle 1803 -> 2001 kB (+47 kB gzip) - tree-shaking still owed. Theme is now
 WHITE (`scheme="light"`, `data-theme="light"`, no dark class; verified in the
 browser: body #f3fcef, text #161d16, accent #006e2f; D-013). Remaining:

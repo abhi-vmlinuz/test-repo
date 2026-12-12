@@ -3,6 +3,7 @@ import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import axios from 'axios';
 import { motion } from 'framer-motion';
 import { API, toast } from '../App';
+import { Loading, InlineLoading } from '@/components/Loading';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
@@ -75,10 +76,7 @@ const ResetPasswordPage = () => {
     if (loading && !success) {
         return (
             <div className="min-h-screen bg-white flex items-center justify-center">
-                <div className="flex flex-col items-center gap-4">
-                    <Loader2 className="w-8 h-8 animate-spin text-zinc-600" />
-                    <p className="text-gray-500">Verifying reset link...</p>
-                </div>
+                <Loading label="Verifying reset link..." size={32} />
             </div>
         );
     }
@@ -209,7 +207,7 @@ const ResetPasswordPage = () => {
                         className="w-full h-11 bg-zinc-900 hover:bg-zinc-800 text-white"
                     >
                         {loading ? (
-                            <Loader2 className="w-4 h-4 animate-spin" />
+                            <InlineLoading />
                         ) : (
                             'Reset Password'
                         )}

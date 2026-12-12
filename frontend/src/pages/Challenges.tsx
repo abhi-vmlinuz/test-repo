@@ -3,6 +3,7 @@ import axios from 'axios';
 import { API, toast } from '../App';
 import { useNavigate } from 'react-router-dom';
 import Layout from '@/components/Layout';
+import { LoadingScreen } from '@/components/Loading';
 import { Card, CardContent } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { Input } from '@/components/ui/input';
@@ -164,12 +165,7 @@ const Challenges = ({ user, logout }) => {
 
   if (loading) {
     return (
-      <div className="min-h-screen bg-gray-50 flex items-center justify-center">
-        <div className="flex flex-col items-center gap-4">
-          <div className="w-12 h-12 bg-zinc-900 rounded-xl animate-spin" />
-          <p className="text-gray-500 font-mono text-sm">Loading Challenges...</p>
-        </div>
-      </div>
+      <LoadingScreen label="Loading Challenges..." />
     );
   }
 

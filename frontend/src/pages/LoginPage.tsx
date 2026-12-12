@@ -3,6 +3,7 @@ import { Link, useNavigate } from 'react-router-dom';
 import axios from 'axios';
 import { motion, AnimatePresence } from 'framer-motion';
 import { API, toast } from '../App';
+import { InlineLoading } from '@/components/Loading';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
@@ -343,7 +344,7 @@ const LoginPage = ({ setUser }) => {
                                                 disabled={loading}
                                                 className="flex-1 bg-zinc-900 hover:bg-zinc-800 text-white"
                                             >
-                                                {loading ? <Loader2 className="w-4 h-4 animate-spin" /> : 'Force Logout & Login'}
+                                                {loading ? <InlineLoading /> : 'Force Logout & Login'}
                                             </Button>
                                         </div>
                                     </>
@@ -388,7 +389,7 @@ const LoginPage = ({ setUser }) => {
                                             disabled={loading || otpCode.join('').length !== 6}
                                             className="w-full bg-zinc-900 hover:bg-zinc-800 text-white h-11"
                                         >
-                                            {loading ? <Loader2 className="w-4 h-4 animate-spin" /> : 'Verify & Login'}
+                                            {loading ? <InlineLoading /> : 'Verify & Login'}
                                         </Button>
 
                                         <button
@@ -622,7 +623,7 @@ const LoginPage = ({ setUser }) => {
                                         disabled={loading}
                                         className="w-full h-11 bg-zinc-900 text-white hover:bg-gray-800 rounded-lg font-medium shadow-lg shadow-zinc-900/5"
                                     >
-                                        {loading ? <div className="w-4 h-4 border-2 border-white/30 border-t-white rounded-full animate-spin" /> : (isLogin ? 'Sign In' : 'Create Account')}
+                                        {loading ? <InlineLoading /> : (isLogin ? 'Sign In' : 'Create Account')}
                                     </Button>
                                 </>
                             )}

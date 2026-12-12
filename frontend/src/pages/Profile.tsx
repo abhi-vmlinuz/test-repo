@@ -2,6 +2,7 @@ import { useState, useEffect } from 'react';
 import axios from 'axios';
 import { API, toast } from '../App';
 import Layout from '@/components/Layout';
+import { LoadingScreen, InlineLoading } from '@/components/Loading';
 import { Badge } from '@/components/ui/badge';
 import { User, Mail, Trophy, Target, Calendar, Award, Edit3, X, Shield, Zap, LogOut, Camera, Github, Twitter, Linkedin, Globe } from 'lucide-react';
 import { Button } from '@/components/ui/button';
@@ -191,12 +192,7 @@ const Profile = ({ user, logout, setUser }) => {
 
   if (loading) {
     return (
-      <div className="min-h-screen bg-white flex items-center justify-center">
-        <div className="flex flex-col items-center gap-4">
-          <div className="w-12 h-12 bg-zinc-900 rounded-xl animate-spin" />
-          <p className="text-gray-500 font-mono text-sm">Loading Identity...</p>
-        </div>
-      </div>
+      <LoadingScreen label="Loading Identity..." />
     );
   }
 
@@ -608,7 +604,7 @@ const Profile = ({ user, logout, setUser }) => {
                     <Camera className="w-8 h-8 text-white" />
                     <input type="file" className="hidden" accept="image/*" onChange={handleFileSelect} disabled={uploadingAvatar} />
                   </label>
-                  {uploadingAvatar && <div className="absolute inset-0 flex items-center justify-center"><div className="w-6 h-6 border-2 border-white/50 border-t-white rounded-full animate-spin"></div></div>}
+                  {uploadingAvatar && <div className="absolute inset-0 flex items-center justify-center"><InlineLoading size={24} /></div>}
                 </div>
                 <div className="text-center">
                   <p className="text-xs font-bold text-gray-400 uppercase tracking-widest mb-2">Profile Picture</p>
@@ -810,7 +806,7 @@ const Profile = ({ user, logout, setUser }) => {
                   >
                     {uploadingAvatar ? (
                       <div className="flex items-center gap-2">
-                        <div className="w-4 h-4 border-2 border-black/20 border-t-black rounded-full animate-spin" />
+                        <InlineLoading />
                         Saving...
                       </div>
                     ) : 'Save Portrait'}

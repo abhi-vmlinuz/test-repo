@@ -2,6 +2,7 @@ import { useState, useEffect } from 'react';
 import axios from 'axios';
 import { API, toast } from '../App';
 import Layout from '@/components/Layout';
+import { Loading, InlineLoading } from '@/components/Loading';
 import { Card, CardContent } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
@@ -192,10 +193,7 @@ const VPNAccess = ({ user, logout }) => {
     return (
       <Layout user={user} logout={logout}>
         <div className="flex items-center justify-center min-h-[60vh]">
-          <div className="flex flex-col items-center gap-4">
-            <div className="w-12 h-12 bg-zinc-900 border border-zinc-700 rounded-2xl animate-spin" />
-            <p className="text-gray-500 font-mono text-xs uppercase tracking-widest">Securing Connection...</p>
-          </div>
+          <Loading label="Securing Connection..." size={48} />
         </div>
       </Layout>
     );
@@ -260,7 +258,7 @@ const VPNAccess = ({ user, logout }) => {
                       onClick={handleRegenerateConfig}
                       className="text-zinc-500 hover:text-white transition-colors text-xs font-bold flex items-center gap-1.5 mb-2"
                     >
-                      <RefreshCw className={`w-3 h-3 ${regenerating ? 'animate-spin' : ''}`} />
+                      {regenerating ? <InlineLoading size={12} /> : <RefreshCw className="w-3 h-3" />}
                       REGENERATE KEYS
                     </button>
                     <div className="flex items-center gap-3">
@@ -270,7 +268,7 @@ const VPNAccess = ({ user, logout }) => {
                         variant="outline"
                         className="bg-zinc-800 hover:bg-zinc-700 text-zinc-100 border-zinc-700 font-bold px-5 py-6 rounded-2xl transition-all flex items-center gap-2"
                       >
-                        {loadingQR ? <RefreshCw className="w-4 h-4 animate-spin" /> : <QrCode className="w-4 h-4" />}
+                        {loadingQR ? <InlineLoading /> : <QrCode className="w-4 h-4" />}
                         {showQR ? 'HIDE QR' : 'QR CODE'}
                       </Button>
                       <Button
@@ -279,7 +277,7 @@ const VPNAccess = ({ user, logout }) => {
                         className="bg-white hover:bg-zinc-100 text-zinc-900 font-black px-8 py-6 rounded-2xl shadow-lg border-b-4 border-zinc-200 active:transform active:translate-y-1 active:border-b-0 transition-all flex items-center gap-3"
                       >
                         {downloading ? (
-                          <RefreshCw className="w-5 h-5 animate-spin" />
+                          <InlineLoading size={20} />
                         ) : (
                           <Download className="w-5 h-5" />
                         )}
@@ -346,8 +344,7 @@ const VPNAccess = ({ user, logout }) => {
                             exit={{ opacity: 0, scale: 0.9 }}
                             className="flex flex-col items-center"
                           >
-                            <div className="w-10 h-10 border-4 border-zinc-200 border-t-zinc-900 dark:border-zinc-700 dark:border-t-zinc-100 rounded-full animate-spin mb-3" />
-                            <p className="text-sm font-bold text-zinc-500 uppercase tracking-tight">PINGING GATEWAY...</p>
+                            <Loading label="PINGING GATEWAY..." size={40} className="mb-3" />
                           </motion.div>
                         ) : connectionTestResult === 'success' ? (
                           <motion.div

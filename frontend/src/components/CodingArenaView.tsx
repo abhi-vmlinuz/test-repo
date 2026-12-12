@@ -3,6 +3,7 @@ import axios from 'axios';
 import Editor from '@monaco-editor/react';
 import { API, toast } from '../App';
 import { renderMarkdown } from '@/lib/markdown';
+import { InlineLoading } from '@/components/Loading';
 import {
     Play,
     Cloud,
@@ -1171,7 +1172,7 @@ export default function CodingArenaView({ challenge, user, onRefreshChallenge }:
                             disabled={isRunning || isSubmitting}
                             className="flex-1 flex items-center justify-center gap-2 py-2 px-3 bg-white hover:bg-zinc-100 text-zinc-800 border border-zinc-300 rounded-lg text-xs font-semibold shadow-xs transition-all active:scale-95 disabled:opacity-50"
                         >
-                            <Play className={`w-3.5 h-3.5 fill-current text-zinc-700 ${isRunning ? 'animate-spin' : ''}`} />
+                            {isRunning ? <InlineLoading size={14} /> : <Play className="w-3.5 h-3.5 fill-current text-zinc-700" />}
                             <span>{isRunning ? 'Running...' : 'Run Code'}</span>
                         </button>
 

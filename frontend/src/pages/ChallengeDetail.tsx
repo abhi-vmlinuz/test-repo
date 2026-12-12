@@ -3,7 +3,7 @@ import axios from 'axios';
 import { API, toast } from '../App';
 import { useParams, useNavigate } from 'react-router-dom';
 import Layout from '@/components/Layout';
-import { LoadingScreen } from '@/components/Loading';
+import { LoadingScreen, InlineLoading } from '@/components/Loading';
 import { M3eLinearProgressIndicator } from '@m3e/react/progress-indicator';
 import { M3eLoadingIndicator } from '@m3e/react/loading-indicator';
 import { Card, CardContent } from '@/components/ui/card';
@@ -814,7 +814,7 @@ const ChallengeDetail = ({ user, logout }) => {
                     >
                       {startingDocker ? (
                         <>
-                          <RefreshCw className="w-4 h-4 mr-2 animate-spin" />
+                          <InlineLoading className="mr-2" />
                           Initializing...
                         </>
                       ) : (
@@ -1017,7 +1017,7 @@ const ChallengeDetail = ({ user, logout }) => {
                               className="bg-zinc-900 hover:bg-black text-white px-6 w-32"
                             >
                               {submittingQuestion === idx ? (
-                                <div className="w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin" />
+                                <InlineLoading />
                               ) : 'Submit'}
                             </Button>
                           </div>
@@ -1061,7 +1061,7 @@ const ChallengeDetail = ({ user, logout }) => {
                         data-testid="submit-flag-button"
                       >
                         {submitting ? (
-                          <div className="w-5 h-5 border-2 border-white border-t-transparent rounded-full animate-spin" />
+                          <InlineLoading />
                         ) : 'Submit Flag'}
                       </Button>
                     </div>
@@ -1337,7 +1337,7 @@ const ChallengeDetail = ({ user, logout }) => {
                 className="bg-zinc-900 text-white hover:bg-zinc-800"
                 disabled={startingTerminal}
               >
-                {startingTerminal ? <RefreshCw className="w-4 h-4 animate-spin mr-2" /> : <Play className="w-4 h-4 mr-2" />}
+                {startingTerminal ? <InlineLoading className="mr-2" /> : <Play className="w-4 h-4 mr-2" />}
                 Launch Environment
               </Button>
             </div>
