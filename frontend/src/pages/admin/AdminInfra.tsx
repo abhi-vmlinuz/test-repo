@@ -4,6 +4,7 @@ import axios from 'axios';
 import { API, toast } from '../../App';
 import { InlineLoading } from '@/components/Loading';
 import { M3eButton } from '@m3e/react/button';
+import Icon from '@/components/Icon';
 import { M3eSwitch } from '@m3e/react/switch';
 import {
     ServerCog, Gauge, Boxes, Network, HardDrive, ShieldCheck,
@@ -491,14 +492,10 @@ const AdminInfra = () => {
                                     Reconciler: every {config?.reconciler.reconcile_interval} · {config?.reconciler.max_workers} workers
                                     {config ? ` · namespace ${config.k3s_namespace}` : ''}
                                 </p>
-                                <Button
-                                    onClick={saveConfig}
-                                    disabled={saving === 'config'}
-                                    className="bg-zinc-900 hover:bg-black text-white"
-                                >
-                                    <Save className="w-4 h-4 mr-2" />
+                                <M3eButton variant="filled" onClick={saveConfig} disabled={saving === 'config'} className="shrink-0">
+                                    <Icon name="save" slot="icon" className="text-[16px]" />
                                     {saving === 'config' ? 'Saving...' : 'Save Config'}
-                                </Button>
+                                </M3eButton>
                             </div>
                         </>
                     ) : (
@@ -514,10 +511,10 @@ const AdminInfra = () => {
                     title="Cluster Capacity"
                     description={namespace ? `ResourceQuota and LimitRange in namespace ${namespace}` : 'ResourceQuota and LimitRange'}
                     actions={
-                        <Button variant="outline" size="sm" onClick={reconcile} disabled={saving === 'reconcile'}>
-                            <Play className="w-4 h-4 mr-2" />
+                        <M3eButton variant="outlined" onClick={reconcile} disabled={saving === 'reconcile'}>
+                            <Icon name="refresh" slot="icon" className="text-[16px]" />
                             {saving === 'reconcile' ? 'Triggering...' : 'Reconcile'}
-                        </Button>
+                        </M3eButton>
                     }
                 />
                 <CardContent className="space-y-8">
@@ -540,15 +537,14 @@ const AdminInfra = () => {
                                                 <Badge variant="outline" className="font-mono">{quota.name}</Badge>
                                                 <span className="text-xs text-gray-400">blank removes a key</span>
                                             </div>
-                                            <Button
-                                                size="sm"
-                                                variant="outline"
+                                            <M3eButton
+                                                variant="outlined"
                                                 onClick={() => saveQuota(quota.name)}
                                                 disabled={saving === `quota:${quota.name}`}
                                             >
-                                                <Save className="w-3.5 h-3.5 mr-1.5" />
+                                                <Icon name="save" slot="icon" className="text-[16px]" />
                                                 {saving === `quota:${quota.name}` ? 'Saving...' : 'Save'}
-                                            </Button>
+                                            </M3eButton>
                                         </div>
                                         <table className="w-full text-sm">
                                             <thead>
@@ -596,15 +592,14 @@ const AdminInfra = () => {
                                         <div key={limit.name} className="rounded-lg border border-gray-200">
                                             <div className="flex items-center justify-between px-4 py-3 border-b border-gray-100 bg-gray-50 rounded-t-lg">
                                                 <Badge variant="outline" className="font-mono">{limit.name}</Badge>
-                                                <Button
-                                                    size="sm"
-                                                    variant="outline"
+                                                <M3eButton
+                                                    variant="outlined"
                                                     onClick={() => saveLimitRange(limit.name)}
                                                     disabled={saving === `limit:${limit.name}`}
                                                 >
-                                                    <Save className="w-3.5 h-3.5 mr-1.5" />
+                                                    <Icon name="save" slot="icon" className="text-[16px]" />
                                                     {saving === `limit:${limit.name}` ? 'Saving...' : 'Save'}
-                                                </Button>
+                                                </M3eButton>
                                             </div>
                                             <div className="grid grid-cols-2 md:grid-cols-4 gap-4 p-4">
                                                 {([
