@@ -10,6 +10,7 @@ import Icon from '@/components/Icon';
 import { M3eDialog } from '@m3e/react/dialog';
 import { M3eButton } from '@m3e/react/button';
 import { M3eSwitch } from '@m3e/react/switch';
+import { M3eLinearProgressIndicator } from '@m3e/react/progress-indicator';
 
 interface DockerImage {
     image: string;
@@ -883,6 +884,11 @@ const AdminChallenges = () => {
                 <span slot="header" className="text-xl font-bold">
                     {editingChallenge ? 'Edit Challenge' : 'New Challenge'}
                 </span>
+                {saving && (
+                    <M3eLinearProgressIndicator
+                        style={{ '--m3e-linear-progress-indicator-thickness': '3px', marginBottom: '8px' } as CSSProperties}
+                    />
+                )}
                 <form onSubmit={handleSubmit} className="challenge-editor space-y-6 pt-2 w-full">
                             {/* Challenge Type Selector */}
                             <div className="rounded-2xl bg-[var(--m3e-surface-container-low)] p-5 space-y-4">
