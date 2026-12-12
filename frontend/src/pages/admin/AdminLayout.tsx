@@ -3,7 +3,7 @@ import { useNavigate, Link, Outlet, useLocation } from 'react-router-dom';
 import { toast } from '../../App';
 import {
     LayoutDashboard, Flag, FolderOpen, Users, FileText,
-    LogOut, Shield, ChevronRight, Menu, X, Zap, Cloud, Package, ServerCog
+    LogOut, Shield, ChevronRight, Menu, X, Zap, Cloud, Package, ServerCog, UsersRound
 } from 'lucide-react';
 import CreativeBackground from '../../components/CreativeBackground';
 import { M3eNavRail } from '@m3e/react/nav-rail';
@@ -27,6 +27,7 @@ const AdminLayout = ({ user, logout }) => {
         { id: 'challenges', icon: Flag, label: 'Challenges', path: '/admin/challenges' },
         { id: 'categories', icon: FolderOpen, label: 'Categories', path: '/admin/categories' },
         { id: 'users', icon: Users, label: 'Users', path: '/admin/users' },
+        { id: 'teams', icon: UsersRound, label: 'Teams', path: '/admin/teams' },
         { id: 'submissions', icon: FileText, label: 'Submissions', path: '/admin/submissions' },
         { id: 'registry', icon: Package, label: 'Image Registry', path: '/admin/registry' },
         { id: 'nexus', icon: Cloud, label: 'Nexus Engine', path: '/admin/nexus' },

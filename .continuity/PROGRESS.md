@@ -31,6 +31,11 @@ Component migration continues on top of the loaders: Challenges now uses
 PublicProfile's panels (header, activity, achievements, skill breakdown) and
 VPNAccess's Network Topology card and FAQ list are `M3eCard` too, with the
 public profile's skill bars on `M3eLinearProgressIndicator`.
+Teams frontend (contract: `teams-api-contract.md`, backend PR #25) is in:
+`/team` gate page (`TeamGate.tsx`) and admin Teams screen (`admin/AdminTeams.tsx`)
+built with `M3eCard`/`M3eButton`/`M3eBadge`/`M3eDialog`, a global
+`participantRoute` guard in `App.tsx` (team-less participants are redirected
+before any CTF route renders), and a Teams item in the admin nav rail.
 Verified: `npm run build` passes, `tsc` clean on both touched files.
 Bundle 1803 -> 2001 kB (+47 kB gzip) - tree-shaking still owed. Theme is now
 WHITE (`scheme="light"`, `data-theme="light"`, no dark class; verified in the

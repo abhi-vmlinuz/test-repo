@@ -16,6 +16,7 @@ import Leaderboard from '@/pages/Leaderboard';
 import Profile from '@/pages/Profile';
 import PublicProfile from '@/pages/PublicProfile';
 import ResetPasswordPage from '@/pages/ResetPasswordPage';
+import TeamGate from '@/pages/TeamGate';
 
 // Static/Info Pages
 import AboutUs from '@/pages/AboutUs';
@@ -38,6 +39,7 @@ import AdminSubmissions from '@/pages/admin/AdminSubmissions';
 import AdminNexus from '@/pages/admin/AdminNexus';
 import AdminInfra from '@/pages/admin/AdminInfra';
 import AdminImageRegistry from '@/pages/admin/AdminImageRegistry';
+import AdminTeams from '@/pages/admin/AdminTeams';
 import AdminActiveSessions from '@/pages/admin/AdminActiveSessions';
 import TerminalPage from '@/pages/TerminalPage';
 import VPNAccess from '@/pages/VPNAccess';
@@ -101,6 +103,14 @@ function App() {
   // Check if user is admin
   const isAdmin = user && ['admin', 'superadmin'].includes(user.role);
 
+  // Participants must be in a team before any CTF route. The backend enforces
+  // the same rule (403 TEAM_REQUIRED); this is only the UX half of it.
+  const participantRoute = (element) => {
+    if (!user) return <Navigate to="/login" />;
+    if (user.role === 'user' && !user.team_id) return <Navigate to="/team" />;
+    return element;
+  };
+
   if (loading) {
     return (
       <LoadingScreen label="Loading..." />
@@ -128,14 +138,15 @@ function App() {
             <Route path="/cookie" element={<Cookie />} />
 
             {/* Protected CTF routes */}
-            <Route path="/dashboard" element={user ? <Dashboard user={user} logout={logout} /> : <Navigate to="/login" />} />
-            <Route path="/challenges" element={user ? <Challenges user={user} logout={logout} /> : <Navigate to="/login" />} />
-            <Route path="/challenges/:id" element={user ? <ChallengeDetail user={user} logout={logout} /> : <Navigate to="/login" />} />
-            <Route path="/leaderboard" element={user ? <Leaderboard user={user} logout={logout} /> : <Navigate to="/login" />} />
-            <Route path="/profile" element={user ? <Profile user={user} logout={logout} setUser={setUser} /> : <Navigate to="/login" />} />
-            <Route path="/profile/:userId" element={user ? <PublicProfile user={user} logout={logout} /> : <Navigate to="/login" />} />
-            <Route path="/access" element={user ? <VPNAccess user={user} logout={logout} /> : <Navigate to="/login" />} />
-            <Route path="/terminal/:vmId" element={user ? <TerminalPage /> : <Navigate to="/login" />} />
+            <Route path="/team" element={user ? <TeamGate user={user} setUser={setUser} logout={logout} /> : <Navigate to="/login" />} />
+            <Route path="/dashboard" element={participantRoute(<Dashboard user={user} logout={logout} />)} />
+            <Route path="/challenges" element={participantRoute(<Challenges user={user} logout={logout} />)} />
+            <Route path="/challenges/:id" element={participantRoute(<ChallengeDetail user={user} logout={logout} />)} />
+            <Route path="/leaderboard" element={participantRoute(<Leaderboard user={user} logout={logout} />)} />
+            <Route path="/profile" element={participantRoute(<Profile user={user} logout={logout} setUser={setUser} />)} />
+            <Route path="/profile/:userId" element={participantRoute(<PublicProfile user={user} logout={logout} />)} />
+            <Route path="/access" element={participantRoute(<VPNAccess user={user} logout={logout} />)} />
+            <Route path="/terminal/:vmId" element={participantRoute(<TerminalPage />)} />
 
 
             {/* Admin routes */}
@@ -147,6 +158,7 @@ function App() {
               <Route path="challenges" element={<AdminChallenges />} />
               <Route path="categories" element={<AdminCategories />} />
               <Route path="users" element={<AdminUsers user={user} />} />
+              <Route path="teams" element={<AdminTeams />} />
               <Route path="submissions" element={<AdminSubmissions />} />
               <Route path="nexus" element={<AdminNexus user={user} logout={logout} />} />
               <Route path="infra" element={<AdminInfra />} />
