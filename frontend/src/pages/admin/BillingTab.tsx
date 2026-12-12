@@ -2,9 +2,7 @@ import { useState, useEffect } from 'react';
 import axios from 'axios';
 import { toast } from '../../App';
 import { Loading, InlineLoading } from '@/components/Loading';
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
-import { Button } from '@/components/ui/button';
-import { Badge } from '@/components/ui/badge';
+import { Card, CardContent, CardHeader, CardTitle, Button, Badge } from '@/components/M3eCompat';
 import {
     DollarSign, RefreshCw, Calendar, TrendingUp, TrendingDown,
     BarChart3, Clock, Layers, AlertTriangle, Server, HardDrive, CheckCircle
@@ -61,7 +59,7 @@ const BillingTab = ({ API }: BillingTabProps) => {
     }
 
     return (
-        <div className="space-y-6">
+        <div className="m3e-form-fields space-y-6">
             {/* Header */}
             <div className="flex items-center justify-between">
                 <div>

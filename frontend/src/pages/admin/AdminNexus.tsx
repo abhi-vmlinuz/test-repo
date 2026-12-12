@@ -2,10 +2,7 @@ import { useState, useEffect } from 'react';
 import axios from 'axios';
 import { API, toast } from '../../App';
 import { InlineLoading } from '@/components/Loading';
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
-import { Button } from '@/components/ui/button';
-import { Input } from '@/components/ui/input';
-import { Badge } from '@/components/ui/badge';
+import { Card, CardContent, CardHeader, CardTitle, Button, Input, Badge } from '@/components/M3eCompat';
 import {
     Server, DollarSign, Activity, Calculator, Trash2, RefreshCw,
     Cloud, Cpu, HardDrive, Network, Clock, TrendingUp,
@@ -267,7 +264,7 @@ const AdminNexus = () => {
     ];
 
     return (
-        <div className="space-y-8">
+        <div className="m3e-form-fields space-y-8">
             {/* Header */}
             <div className="flex items-center justify-between">
                 <div>
@@ -295,9 +292,9 @@ const AdminNexus = () => {
                     <button
                         key={tab.id}
                         onClick={() => setActiveTab(tab.id)}
-                        className={`flex items-center gap-2 px-4 py-2 text-sm font-medium rounded-md transition-colors ${activeTab === tab.id
-                            ? 'bg-white text-zinc-900 shadow-sm'
-                            : 'text-gray-500 hover:text-gray-700'
+                        className={`flex items-center gap-2 px-4 py-2 text-sm font-medium rounded-full transition-colors ${activeTab === tab.id
+                            ? 'bg-[var(--m3e-primary-container)] text-[var(--m3e-on-primary-container)] ring-1 ring-[var(--m3e-primary)]'
+                            : 'text-[var(--m3e-on-surface-variant)] hover:text-[var(--m3e-on-surface)]'
                             }`}
                     >
                         <tab.icon className="w-4 h-4" />
