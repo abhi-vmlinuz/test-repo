@@ -41,6 +41,13 @@ join by code (trim + uppercase), 409 duplicate join, 404 invalid code, admin
 list/create/rename/regenerate/resize/remove-member/add-member/delete, and 400
 when resizing below the member count; smoke-test users and team were removed
 afterwards. The frontend container now serves the built bundle.
+Navigation chrome reworked for Euphoria: the participant and admin shells use a
+collapsible M3E nav rail (272px expanded / 96px compact) with the page content
+in a large curved panel, the profile + sign-out cluster moved to the top right,
+and the background replaced with Expressive lime/sky/mustard shapes. Icons
+migrate to Material Symbols from the bundled variable font (`Icon.tsx`,
+`styles/material-symbols.css`, `public/fonts/`); the 10.8 MB variable font is
+committed as-is and should be subset before the event.
 Verified: `npm run build` passes, `tsc` clean on both touched files.
 Bundle 1803 -> 2001 kB (+47 kB gzip) - tree-shaking still owed. Theme is now
 WHITE (`scheme="light"`, `data-theme="light"`, no dark class; verified in the

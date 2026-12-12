@@ -1,83 +1,69 @@
 import { motion } from 'framer-motion';
-import { Shield, Lock, Binary, Cpu, Wifi, Database, Globe, Key } from 'lucide-react';
 
-const FloatingIcon = ({ icon: Icon, className, delay = 0, duration = 6 }) => (
-    <motion.div
-        className={`absolute ${className}`}
-        initial={{ opacity: 0 }}
-        animate={{
-            opacity: 1,
-            y: [0, -20, 0],
-            rotate: [0, 5, -5, 0],
-        }}
-        transition={{
-            opacity: { duration: 1 },
-            y: { duration: duration, repeat: Infinity, ease: "easeInOut", delay: delay },
-            rotate: { duration: duration * 1.5, repeat: Infinity, ease: "easeInOut", delay: delay },
-        }}
-    >
-        <Icon className="w-full h-full" strokeWidth={1} />
-    </motion.div>
+const drift = (delay = 0, duration = 20, distance = 24) => ({
+  animate: { y: [0, -distance, 0], x: [0, distance / 2, 0] },
+  transition: { duration, repeat: Infinity, ease: 'easeInOut' as const, delay },
+});
+
+const Asterisk = ({ className = '' }: { className?: string }) => (
+  <svg viewBox="0 0 24 24" className={className} fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round">
+    <path d="M12 4v16M5 8l14 8M19 8L5 16" />
+  </svg>
 );
 
-const CreativeBackground = () => {
-    return (
-        <div className="fixed inset-0 pointer-events-none overflow-hidden z-0 select-none">
-            {/* Large Watermark Icons - Subtle & Architectural */}
-            <FloatingIcon
-                icon={Shield}
-                className="top-[-10%] right-[-10%] w-[600px] h-[600px] text-zinc-900/[0.03]"
-                delay={0}
-                duration={10}
-            />
-            <FloatingIcon
-                icon={Lock}
-                className="bottom-[-10%] left-[-5%] w-[500px] h-[500px] text-zinc-900/[0.03]"
-                delay={2}
-                duration={12}
-            />
+/**
+ * Euphoria background: soft colour fields and geometric accents in the
+ * Material Expressive palette (lime, sky, mustard) instead of watermark icons.
+ */
+const CreativeBackground = () => (
+  <div className="fixed inset-0 pointer-events-none overflow-hidden z-0 select-none" aria-hidden>
+    {/* Soft colour fields */}
+    <motion.div
+      className="absolute -top-32 -right-24 w-[520px] h-[520px] rounded-full bg-[#C9F27A] opacity-60 blur-3xl"
+      {...drift(0, 22, 28)}
+    />
+    <motion.div
+      className="absolute top-[30%] -left-44 w-[460px] h-[460px] rounded-full bg-[#8FD3F4] opacity-50 blur-3xl"
+      {...drift(2, 26, 20)}
+    />
+    <motion.div
+      className="absolute -bottom-44 right-[12%] w-[480px] h-[480px] rounded-full bg-[#F6D365] opacity-50 blur-3xl"
+      {...drift(1, 24, 24)}
+    />
 
-            {/* Scattered Tech Elements - Medium size */}
-            <FloatingIcon
-                icon={Binary}
-                className="top-[15%] left-[25%] w-24 h-24 text-zinc-900/[0.04]"
-                delay={1}
-                duration={8}
-            />
-            <FloatingIcon
-                icon={Cpu}
-                className="bottom-[20%] right-[20%] w-32 h-32 text-zinc-900/[0.04]"
-                delay={3}
-                duration={9}
-            />
-            <FloatingIcon
-                icon={Database}
-                className="top-[40%] right-[10%] w-20 h-20 text-zinc-900/[0.04]"
-                delay={1.5}
-                duration={7}
-            />
+    {/* Crisp accents */}
+    <motion.div
+      className="absolute top-[14%] left-[16%] w-20 h-20 rounded-[1.75rem] bg-[#C9F27A] rotate-12"
+      {...drift(0.5, 18, 12)}
+    />
+    <motion.div
+      className="absolute top-[8%] right-[28%] w-14 h-14 rounded-full bg-[#C9F27A] flex items-center justify-center text-[#5F7D00]"
+      {...drift(1.5, 16, 10)}
+    >
+      <Asterisk className="w-7 h-7" />
+    </motion.div>
+    <motion.div
+      className="absolute bottom-[16%] right-[6%] w-16 h-16 rounded-full bg-[#F6D365]"
+      {...drift(2.5, 20, 14)}
+    />
+    <motion.div
+      className="absolute bottom-[38%] left-[42%] w-10 h-10 rounded-xl bg-[#8FD3F4] rotate-45"
+      {...drift(1, 19, 10)}
+    />
 
-            {/* Tiny Accents - Higher Opacity for detail */}
-            <FloatingIcon
-                icon={Wifi}
-                className="top-[10%] left-[5%] w-8 h-8 text-zinc-900/10"
-                delay={0.5}
-                duration={5}
-            />
-            <FloatingIcon
-                icon={Globe}
-                className="bottom-[10%] right-[40%] w-12 h-12 text-zinc-900/10"
-                delay={2.5}
-                duration={6}
-            />
-            <FloatingIcon
-                icon={Key}
-                className="top-[60%] left-[8%] w-10 h-10 text-zinc-900/10"
-                delay={4}
-                duration={7}
-            />
-        </div>
-    );
-};
+    {/* Squiggle */}
+    <motion.svg
+      className="absolute bottom-[10%] left-[8%] w-32 h-16 text-[#7C9CFF] opacity-70"
+      viewBox="0 0 120 40"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="6"
+      strokeLinecap="round"
+      {...drift(0.8, 21, 8)}
+    >
+      <path d="M4 30c12 0 12-20 24-20s12 20 24 20 12-20 24-20 12 20 24 20" />
+    </motion.svg>
+  </div>
+);
 
 export default CreativeBackground;
