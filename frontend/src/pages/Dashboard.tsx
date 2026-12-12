@@ -30,6 +30,18 @@ function useAnimatedNumber(target: number, duration = 900) {
   return value;
 }
 
+function AnimatedBar({ value, max, thickness = '6px' }: { value: number; max: number; thickness?: string }) {
+  const pct = useAnimatedNumber(max > 0 ? (value / max) * 100 : 0);
+  return (
+    <M3eLinearProgressIndicator
+      value={pct}
+      max={100}
+      style={{ '--m3e-linear-progress-indicator-thickness': thickness } as React.CSSProperties}
+    />
+  );
+}
+
+
 const DashboardSkeleton = () => (
   <div className="space-y-6">
     <div className="space-y-2">
@@ -66,6 +78,8 @@ const Dashboard = ({ user, logout }) => {
   const animatedProgress = useAnimatedNumber(
     stats && stats.total_challenges > 0 ? (stats.challenges_solved / stats.total_challenges) * 100 : 0
   );
+  const animatedScore = useAnimatedNumber(stats?.total_score ?? 0);
+  const animatedSolved = useAnimatedNumber(stats?.challenges_solved ?? 0);
   const [recentChallenges, setRecentChallenges] = useState([]);
   const [loading, setLoading] = useState(true);
   const [notifications, setNotifications] = useState([]);
@@ -215,8 +229,8 @@ const Dashboard = ({ user, logout }) => {
             {stats && (
               <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
                 <M3eCard variant="outlined">
-                  <div className="p-5">
-                    <div className="flex justify-between items-start mb-4">
+                  <div className="p-4">
+                    <div className="flex justify-between items-start mb-3">
                       <div className="p-2 rounded-lg" style={{ backgroundColor: 'var(--bg-tertiary)', border: '1px solid var(--border-light)' }}>
                         <Icon name="emoji_events" className="text-[16px]" style={{ color: 'var(--accent)' }} />
                       </div>
@@ -230,14 +244,14 @@ const Dashboard = ({ user, logout }) => {
                     </div>
                     <div>
                       <p className="text-xs font-medium uppercase tracking-widest mb-1" style={{ color: 'var(--text-muted)' }}>Total Score</p>
-                      <p className="text-2xl font-bold font-mono tracking-tight" style={{ color: 'var(--text-primary)' }}>{stats.total_score}</p>
+                      <p className="text-2xl font-bold font-mono tracking-tight" style={{ color: 'var(--text-primary)' }}>{Math.round(animatedScore)}</p>
                     </div>
                   </div>
                 </M3eCard>
 
                 <M3eCard variant="outlined">
-                  <div className="p-5">
-                    <div className="flex justify-between items-start mb-4">
+                  <div className="p-4">
+                    <div className="flex justify-between items-start mb-3">
                       <div className="p-2 rounded-lg" style={{ backgroundColor: 'var(--bg-tertiary)', border: '1px solid var(--border-light)' }}>
                         <Icon name="flag" className="text-[16px]" style={{ color: 'var(--accent)' }} />
                       </div>
@@ -247,14 +261,14 @@ const Dashboard = ({ user, logout }) => {
                     </div>
                     <div>
                       <p className="text-xs font-medium uppercase tracking-widest mb-1" style={{ color: 'var(--text-muted)' }}>Solved Challenges</p>
-                      <p className="text-2xl font-bold font-mono tracking-tight" style={{ color: 'var(--text-primary)' }}>{stats.challenges_solved}</p>
+                      <p className="text-2xl font-bold font-mono tracking-tight" style={{ color: 'var(--text-primary)' }}>{Math.round(animatedSolved)}</p>
                     </div>
                   </div>
                 </M3eCard>
 
                 <M3eCard variant="elevated">
-                  <div className="p-5">
-                    <div className="flex justify-between items-start mb-4">
+                  <div className="p-4">
+                    <div className="flex justify-between items-start mb-3">
                       <div className="p-2 rounded-lg" style={{ backgroundColor: 'var(--accent-subtle)', border: '1px solid var(--border-light)' }}>
                         <Icon name="target" className="text-[16px]" style={{ color: 'var(--accent)' }} />
                       </div>
@@ -301,11 +315,7 @@ const Dashboard = ({ user, logout }) => {
                           <span className="text-zinc-700 font-semibold">{cat.category}</span>
                           <span className="text-zinc-500 font-mono">{cat.solved} / {cat.total}</span>
                         </div>
-                        <M3eLinearProgressIndicator
-                          value={cat.solved}
-                          max={Math.max(cat.total, 1)}
-                          style={{ '--m3e-linear-progress-indicator-thickness': '6px' } as React.CSSProperties}
-                        />
+                        <AnimatedBar value={cat.solved} max={Math.max(cat.total, 1)} />
                       </div>
                     ))}
                     {(!stats?.category_stats || stats.category_stats.length === 0) && (
