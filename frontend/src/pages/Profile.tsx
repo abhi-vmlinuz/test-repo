@@ -3,6 +3,7 @@ import axios from 'axios';
 import { API, toast } from '../App';
 import Layout from '@/components/Layout';
 import { LoadingScreen, InlineLoading } from '@/components/Loading';
+import { M3eLinearProgressIndicator } from '@m3e/react/progress-indicator';
 import { Badge } from '@/components/ui/badge';
 import { User, Mail, Trophy, Target, Calendar, Award, Edit3, X, Shield, Zap, LogOut, Camera, Github, Twitter, Linkedin, Globe } from 'lucide-react';
 import { Button } from '@/components/ui/button';
@@ -361,14 +362,11 @@ const Profile = ({ user, logout, setUser }) => {
                       <span className="text-sm font-bold text-gray-700">{cat.category}</span>
                       <span className="text-xs font-mono text-gray-400">{cat.solved} / {cat.total}</span>
                     </div>
-                    <div className="h-3 bg-gray-100 rounded-full overflow-hidden">
-                      <motion.div
-                        initial={{ width: 0 }}
-                        animate={{ width: `${percentage}%` }}
-                        transition={{ duration: 1, delay: idx * 0.1 }}
-                        className={`h-full rounded-full ${percentage === 100 ? 'bg-emerald-500' : 'bg-zinc-900'}`}
-                      />
-                    </div>
+                    <M3eLinearProgressIndicator
+                      value={percentage}
+                      max={100}
+                      style={{ '--m3e-linear-progress-indicator-thickness': '12px' } as React.CSSProperties}
+                    />
                   </div>
                 );
               })}

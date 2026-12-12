@@ -25,6 +25,9 @@ follow: every loading spinner in App, Challenges, ChallengeDetail, Dashboard,
 Leaderboard, LoginPage, Profile, PublicProfile, ResetPasswordPage, VPNAccess
 and CodingArenaView now uses `Loading`/`InlineLoading` or `LoadingScreen` (the
 landing Hero's decorative `animate-spin-slow` is not a loader and stays).
+Component migration continues on top of the loaders: Challenges now uses
+`M3eCard`, `M3eFilterChipSet`/`M3eFilterChip` for the category filters and
+`M3eBadge`, and Profile's skill bars use `M3eLinearProgressIndicator`.
 Verified: `npm run build` passes, `tsc` clean on both touched files.
 Bundle 1803 -> 2001 kB (+47 kB gzip) - tree-shaking still owed. Theme is now
 WHITE (`scheme="light"`, `data-theme="light"`, no dark class; verified in the

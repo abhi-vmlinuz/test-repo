@@ -7,6 +7,9 @@ import { LoadingScreen } from '@/components/Loading';
 import { Card, CardContent } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { Input } from '@/components/ui/input';
+import { M3eCard } from '@m3e/react/card';
+import { M3eFilterChip, M3eFilterChipSet } from '@m3e/react/chips';
+import { M3eBadge } from '@m3e/react/badge';
 import { motion } from 'framer-motion';
 import { Globe, Key, Search, Binary, CheckCircle2, Container, Filter, Lightbulb, Trophy, X, Shield, Lock, Code, Database, Server, Terminal, Wifi, Bug, Fingerprint, Share2 } from 'lucide-react';
 
@@ -229,35 +232,31 @@ const Challenges = ({ user, logout }) => {
         </div>
 
         {/* Category Filters */}
-        <div className="flex items-center gap-2 overflow-x-auto pb-2 scrollbar-hide">
-          {/* All Button */}
-          <button
-            onClick={() => setSelectedCategory('all')}
-            className={`px-4 py-2.5 rounded-lg text-sm font-medium whitespace-nowrap transition-all border ${selectedCategory === 'all'
-              ? 'bg-zinc-900 text-white border-zinc-900 shadow-md'
-              : 'bg-white text-gray-600 border-gray-200 hover:border-gray-300 hover:bg-gray-50'
-              }`}
-          >
-            All Modules
-          </button>
+        <div className="overflow-x-auto pb-2 scrollbar-hide">
+          <M3eFilterChipSet>
+            <M3eFilterChip
+              value="all"
+              selected={selectedCategory === 'all'}
+              onClick={() => setSelectedCategory('all')}
+            >
+              All Modules
+            </M3eFilterChip>
 
-          {/* Categories */}
-          {categories.map((cat) => {
-            const Icon = iconMap[cat.icon] || Globe;
-            return (
-              <button
-                key={cat.id}
-                onClick={() => setSelectedCategory(cat.id)}
-                className={`px-4 py-2.5 rounded-lg text-sm font-medium whitespace-nowrap transition-all flex items-center gap-2 border ${selectedCategory === cat.id
-                  ? 'bg-zinc-900 text-white border-zinc-900 shadow-md'
-                  : 'bg-white text-gray-600 border-gray-200 hover:border-gray-300 hover:bg-gray-50'
-                  }`}
-              >
-                <Icon className="w-4 h-4" strokeWidth={1.5} />
-                {cat.name}
-              </button>
-            );
-          })}
+            {categories.map((cat) => {
+              const Icon = iconMap[cat.icon] || Globe;
+              return (
+                <M3eFilterChip
+                  key={cat.id}
+                  value={String(cat.id)}
+                  selected={selectedCategory === cat.id}
+                  onClick={() => setSelectedCategory(cat.id)}
+                >
+                  <Icon slot="icon" className="w-4 h-4" strokeWidth={1.5} />
+                  {cat.name}
+                </M3eFilterChip>
+              );
+            })}
+          </M3eFilterChipSet>
         </div>
 
         {/* Status & Difficulty Filters Row */}
@@ -383,9 +382,9 @@ const Challenges = ({ user, logout }) => {
           <h2 className="text-sm font-bold text-gray-400 uppercase tracking-wider">
             {selectedCategory === 'all' ? 'All Challenges' : categories.find(c => c.id === selectedCategory)?.name}
           </h2>
-          <Badge variant="outline" className="border-gray-200 text-gray-500 bg-white">
+          <M3eBadge>
             {filteredChallenges.length} Lab{filteredChallenges.length !== 1 ? 's' : ''}
-          </Badge>
+          </M3eBadge>
         </div>
 
         {/* Challenges Grid */}
@@ -402,14 +401,12 @@ const Challenges = ({ user, logout }) => {
                 animate={{ opacity: 1, y: 0 }}
                 transition={{ duration: 0.3, delay: index * 0.05 }}
               >
-                <Card
+                <M3eCard
+                  variant={isSolved ? 'filled' : 'outlined'}
                   onClick={() => navigate(`/challenges/${challenge.id}`)}
-                  className={`h-full bg-white border border-gray-200 rounded-xl cursor-pointer transition-all duration-300 group hover:border-zinc-300 hover:shadow-lg relative overflow-hidden ${isSolved ? 'bg-emerald-50/10' : ''}`}
+                  className="h-full cursor-pointer transition-all duration-300 group relative overflow-hidden"
                 >
-                  {/* Active Hover Gradient Border Effect */}
-                  <div className="absolute inset-0 border-2 border-transparent group-hover:border-zinc-900/10 rounded-xl pointer-events-none transition-colors duration-300"></div>
-
-                  <CardContent className="p-6 flex flex-col h-full">
+                  <div className="p-6 flex flex-col h-full">
                     {/* Card Header */}
                     <div className="flex items-start justify-between mb-5 relative group/header">
                       <div className={`w-12 h-12 rounded-xl flex items-center justify-center transition-colors ${isSolved ? 'bg-emerald-100 text-emerald-600' : 'bg-gray-100 text-zinc-600 group-hover:bg-zinc-900 group-hover:text-white'}`}>
@@ -472,8 +469,8 @@ const Challenges = ({ user, logout }) => {
                         <Container className="w-3 h-3" /> DOCKERIZED
                       </div>
                     )}
-                  </CardContent>
-                </Card>
+                  </div>
+                </M3eCard>
               </motion.div>
             );
           })}
