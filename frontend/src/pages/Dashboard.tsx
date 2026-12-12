@@ -12,6 +12,24 @@ import { M3eCircularProgressIndicator, M3eLinearProgressIndicator } from '@m3e/r
 import Layout from '@/components/Layout';
 import { Skeleton } from '@/components/Loading';
 
+/** Eases a number from 0 to its target whenever it mounts or the target changes. */
+function useAnimatedNumber(target: number, duration = 900) {
+  const [value, setValue] = useState(0);
+  useEffect(() => {
+    let raf = 0;
+    const start = performance.now();
+    const tick = (now: number) => {
+      const t = Math.min(1, (now - start) / duration);
+      const eased = 1 - Math.pow(1 - t, 3);
+      setValue(target * eased);
+      if (t < 1) raf = requestAnimationFrame(tick);
+    };
+    raf = requestAnimationFrame(tick);
+    return () => cancelAnimationFrame(raf);
+  }, [target, duration]);
+  return value;
+}
+
 const DashboardSkeleton = () => (
   <div className="space-y-6">
     <div className="space-y-2">
@@ -45,6 +63,9 @@ const DashboardSkeleton = () => (
 
 const Dashboard = ({ user, logout }) => {
   const [stats, setStats] = useState(null);
+  const animatedProgress = useAnimatedNumber(
+    stats && stats.total_challenges > 0 ? (stats.challenges_solved / stats.total_challenges) * 100 : 0
+  );
   const [recentChallenges, setRecentChallenges] = useState([]);
   const [loading, setLoading] = useState(true);
   const [notifications, setNotifications] = useState([]);
@@ -241,13 +262,13 @@ const Dashboard = ({ user, logout }) => {
                     <div className="flex flex-col items-center text-center">
                       <div className="relative flex items-center justify-center">
                         <M3eCircularProgressIndicator
-                          value={stats.total_challenges > 0 ? (stats.challenges_solved / stats.total_challenges) * 100 : 0}
+                          value={animatedProgress}
                           max={100}
                           style={{ '--m3e-circular-progress-indicator-size': '132px', width: '132px', height: '132px' } as React.CSSProperties}
                         />
                         <div className="absolute inset-0 flex flex-col items-center justify-center pointer-events-none">
                           <span className="text-3xl font-bold font-mono tracking-tight" style={{ color: 'var(--text-primary)' }}>
-                            {stats.total_challenges > 0 ? Math.round((stats.challenges_solved / stats.total_challenges) * 100) : 0}%
+                            {Math.round(animatedProgress)}%
                           </span>
                           <span className="text-[10px] font-medium uppercase tracking-widest" style={{ color: 'var(--text-muted)' }}>Global Progress</span>
                         </div>

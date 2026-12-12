@@ -868,8 +868,8 @@ const AdminChallenges = () => {
                 open={showModal}
                 onClosed={() => setShowModal(false)}
                 style={{
-                    '--m3e-dialog-min-width': 'min(860px, 94vw)',
-                    '--m3e-dialog-max-width': 'min(860px, 94vw)',
+                    '--m3e-dialog-min-width': 'min(720px, 94vw)',
+                    '--m3e-dialog-max-width': 'min(720px, 94vw)',
                     '--m3e-dialog-max-height': '90vh',
                     // Solid surface so the dialog separates from the page
                     // instead of blending into it.
