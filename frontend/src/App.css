@@ -111,24 +111,24 @@
    ============================================ */
 :root,
 [data-theme="dark"] {
-  --bg-primary: var(--md-sys-color-surface, #0e150e);
-  --bg-secondary: var(--md-sys-color-surface-container-low, #141b14);
-  --bg-tertiary: var(--md-sys-color-surface-container, #1a221a);
-  --text-primary: var(--md-sys-color-on-surface, #dce5d9);
-  --text-secondary: var(--md-sys-color-on-surface-variant, #bccbb9);
-  --text-tertiary: var(--md-sys-color-on-surface-variant, #bccbb9);
-  --text-muted: var(--md-sys-color-outline, #869585);
-  --border-light: var(--md-sys-color-outline-variant, #3d4a3f);
-  --border-medium: var(--md-sys-color-outline, #869585);
-  --accent: var(--md-sys-color-primary, #4be277);
+  --bg-primary: var(--md-sys-color-surface, #f3fcef);
+  --bg-secondary: var(--md-sys-color-surface-container-low, #edf6ea);
+  --bg-tertiary: var(--md-sys-color-surface-container, #e8f0e4);
+  --text-primary: var(--md-sys-color-on-surface, #161d16);
+  --text-secondary: var(--md-sys-color-on-surface-variant, #3d4a3d);
+  --text-tertiary: var(--md-sys-color-on-surface-variant, #3d4a3d);
+  --text-muted: var(--md-sys-color-outline, #6d7b6c);
+  --border-light: var(--md-sys-color-outline-variant, #bccbb9);
+  --border-medium: var(--md-sys-color-outline, #6d7b6c);
+  --accent: var(--md-sys-color-primary, #006e2f);
   --accent-light: var(--md-sys-color-primary-container, #22c55e);
-  --accent-subtle: color-mix(in srgb, var(--md-sys-color-primary, #4be277) 12%, transparent);
-  --success: var(--md-sys-color-primary, #4be277);
-  --success-light: color-mix(in srgb, var(--md-sys-color-primary, #4be277) 14%, transparent);
-  --warning: var(--md-sys-color-tertiary, #ffb5ab);
-  --warning-light: color-mix(in srgb, var(--md-sys-color-tertiary, #ffb5ab) 14%, transparent);
-  --error: var(--md-sys-color-error, #ffb4ab);
-  --error-light: color-mix(in srgb, var(--md-sys-color-error, #ffb4ab) 14%, transparent);
+  --accent-subtle: color-mix(in srgb, var(--md-sys-color-primary, #006e2f) 12%, transparent);
+  --success: var(--md-sys-color-primary, #006e2f);
+  --success-light: color-mix(in srgb, var(--md-sys-color-primary, #006e2f) 14%, transparent);
+  --warning: var(--md-sys-color-tertiary, #9e4036);
+  --warning-light: color-mix(in srgb, var(--md-sys-color-tertiary, #9e4036) 14%, transparent);
+  --error: var(--md-sys-color-error, #ba1a1a);
+  --error-light: color-mix(in srgb, var(--md-sys-color-error, #ba1a1a) 14%, transparent);
 }
 
 /* ============================================

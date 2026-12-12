@@ -12,8 +12,8 @@ import App from "@/App";
 
 ReactDOM.createRoot(document.getElementById("root")!).render(
     <React.StrictMode>
-        {/* Euphoria event theme: Doomsday-inspired palette derived from one seed color. */}
-        <M3eTheme color="#22C55E" scheme="dark" variant="fidelity" motion="expressive">
+        {/* Euphoria event theme: white surfaces with the Doomsday green accent. */}
+        <M3eTheme color="#22C55E" scheme="light" variant="fidelity" motion="expressive">
             <App />
         </M3eTheme>
     </React.StrictMode>

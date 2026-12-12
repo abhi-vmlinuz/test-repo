@@ -16,9 +16,10 @@ unused `ThemeToggle` component was deleted. `Layout.tsx` now uses
 `M3eNavRail`/`M3eNavItem`; `Dashboard.tsx` uses `M3eCard` and
 `M3eLinearProgressIndicator` for the stat row, global progress and category
 bars. Verified: `npm run build` passes, `tsc` clean on both touched files.
-Bundle 1803 -> 2001 kB (+47 kB gzip) - tree-shaking still owed. OUTSTANDING:
-the user wants a WHITE theme (no dark theme); the app is still `scheme="dark"`
-and must be flipped, then each page checked (landing page rework deferred).
+Bundle 1803 -> 2001 kB (+47 kB gzip) - tree-shaking still owed. Theme is now
+WHITE (`scheme="light"`, `data-theme="light"`, no dark class; verified in the
+browser: body #f3fcef, text #161d16, accent #006e2f; D-013). Remaining:
+per-page checks for hardcoded dark classes (landing page rework deferred).
 Plan at `.hermes/plans/2026-12-12_101500-euphoria-doomsday-ui.md`. Next:
 participant pages; the swatch lab at `frontend/lab.html` is temporary and must
 be removed before the PR.

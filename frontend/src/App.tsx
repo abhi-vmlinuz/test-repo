@@ -61,11 +61,10 @@ function App() {
 
   useEffect(() => {
     checkAuth();
-    // Euphoria event theme: dark M3E surfaces. The theme wrapper owns the palette;
-    // this attribute keeps the legacy dark-mode overrides in App.css/index.css active.
+    // Euphoria event theme: white surfaces with the Doomsday green accent.
     localStorage.removeItem('rlabz-theme');
-    document.documentElement.setAttribute('data-theme', 'dark');
-    document.documentElement.classList.add('dark');
+    document.documentElement.setAttribute('data-theme', 'light');
+    document.documentElement.classList.remove('dark');
   }, []);
 
   const checkAuth = async () => {

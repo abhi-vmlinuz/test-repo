@@ -91,4 +91,12 @@ Append-only. Newest at the bottom. Don't edit old entries; supersede them with a
 - Trade-off: the shadcn HSL bridge is static (Tailwind cannot consume a hex in `hsl(var(--x))`), so a future seed or variant change means updating those values too; the M3E theme import also adds ~47 kB gzip until tree-shaken.
 - Revisit if: M3E changes its theme API, the seed/variant changes, or the bundle cost is not paid down by the time the arena is themed.
 
+## D-013: The Euphoria theme renders on white surfaces (light scheme)
+- Date: 2026-12-12
+- Chose: `scheme="light"` on `<m3e-theme>` (same `#22C55E` seed, `fidelity` variant), `data-theme="light"` and no `dark` class on `<html>`, with the bridge tokens re-derived for light surfaces.
+- Over: keeping the dark Doomsday scheme, or restyling each page for light independently.
+- Because: the user asked for a white theme with no dark theme for the event UI; the light scheme keeps the Doomsday green as the accent. Measured contrast: on-surface/surface 16.36:1, primary/surface 6.11:1, error 6.15:1, tertiary 6.17:1.
+- Trade-off: `outline` on surface is 4.25:1 - fine for borders and large text, below 4.5:1 for small muted text; pages that hardcode dark classes (`bg-zinc-900`, `text-white`) still need per-page fixes.
+- Revisit if: participants report glare on the venue displays, or a page's hardcoded dark classes make it unreadable.
+
 
