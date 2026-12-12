@@ -890,6 +890,7 @@ const ChallengeDetail = ({ user, logout }) => {
                         <M3eCircularProgressIndicator
                           value={ttlElapsedPct}
                           max={100}
+                          variant={ttlElapsedPct >= 15 ? 'wavy' : 'flat'}
                           style={{ width: '64px', height: '64px' } as React.CSSProperties}
                         />
                         <span className="absolute inset-0 grid place-items-center text-[10px] font-bold font-mono" style={{ color: 'var(--text-primary)' }}>
@@ -900,17 +901,16 @@ const ChallengeDetail = ({ user, logout }) => {
                   </div>
 
                     {/* Action Buttons */}
-                    <div className="flex gap-2">
+                    <div className="flex flex-wrap items-center justify-end gap-2">
                       <M3eButton
                         variant="outlined"
                         onClick={handleStopDocker}
                         disabled={stoppingDocker}
-                        className="flex-1"
                       >
                         {stoppingDocker ? (
-                          <M3eLoadingIndicator style={{ '--m3e-loading-indicator-active-indicator-size': '16px', marginRight: '8px' } as React.CSSProperties} />
+                          <M3eLoadingIndicator style={{ '--m3e-loading-indicator-active-indicator-size': '16px' } as React.CSSProperties} />
                         ) : (
-                          <Square className="w-4 h-4 mr-2" />
+                          <Icon name="stop_circle" slot="icon" className="text-[16px]" />
                         )}
                         Stop Instance
                       </M3eButton>
@@ -919,12 +919,11 @@ const ChallengeDetail = ({ user, logout }) => {
                         variant="tonal"
                         onClick={handleExtendDocker}
                         disabled={extendingDocker}
-                        className="flex-1"
                       >
                         {extendingDocker ? (
-                          <M3eLoadingIndicator style={{ '--m3e-loading-indicator-active-indicator-size': '16px', marginRight: '8px' } as React.CSSProperties} />
+                          <M3eLoadingIndicator style={{ '--m3e-loading-indicator-active-indicator-size': '16px' } as React.CSSProperties} />
                         ) : (
-                          <Clock className="w-4 h-4 mr-2" />
+                          <Icon name="schedule" slot="icon" className="text-[16px]" />
                         )}
                         Extend +30m
                       </M3eButton>
