@@ -28,6 +28,9 @@ landing Hero's decorative `animate-spin-slow` is not a loader and stays).
 Component migration continues on top of the loaders: Challenges now uses
 `M3eCard`, `M3eFilterChipSet`/`M3eFilterChip` for the category filters and
 `M3eBadge`, and Profile's skill bars use `M3eLinearProgressIndicator`.
+PublicProfile's panels (header, activity, achievements, skill breakdown) and
+VPNAccess's Network Topology card and FAQ list are `M3eCard` too, with the
+public profile's skill bars on `M3eLinearProgressIndicator`.
 Verified: `npm run build` passes, `tsc` clean on both touched files.
 Bundle 1803 -> 2001 kB (+47 kB gzip) - tree-shaking still owed. Theme is now
 WHITE (`scheme="light"`, `data-theme="light"`, no dark class; verified in the

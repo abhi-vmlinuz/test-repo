@@ -1,10 +1,13 @@
 
 import { useState, useEffect } from 'react';
+import type { CSSProperties } from 'react';
 import axios from 'axios';
 import { useParams, useNavigate } from 'react-router-dom';
 import { API, toast } from '../App';
 import Layout from '@/components/Layout';
 import { LoadingScreen } from '@/components/Loading';
+import { M3eCard } from '@m3e/react/card';
+import { M3eLinearProgressIndicator } from '@m3e/react/progress-indicator';
 import { Badge } from '@/components/ui/badge';
 import { Trophy, Calendar, Target, Shield, Zap, Award, Github, Twitter, Linkedin, Globe, MapPin, User, ArrowLeft } from 'lucide-react';
 import { motion } from 'framer-motion';
@@ -146,7 +149,7 @@ const PublicProfile = ({ user, logout }) => {
                 </button>
 
                 {/* Profile Header */}
-                <div className="bg-white rounded-2xl border border-gray-200 shadow-sm overflow-hidden p-4 sm:p-8 relative">
+                <M3eCard variant="outlined" className="overflow-hidden p-4 sm:p-8 relative">
                     <div className="absolute top-0 left-0 w-full h-24 sm:h-32 bg-gradient-to-r from-zinc-900 via-gray-800 to-zinc-900"></div>
 
                     <div className="relative flex flex-col md:flex-row items-center md:items-end gap-4 sm:gap-6 pt-10 sm:pt-16 -mb-2">
@@ -227,7 +230,7 @@ const PublicProfile = ({ user, logout }) => {
                             })}
                         </div>
                     </div>
-                </div>
+                </M3eCard>
 
                 {/* Content Grid */}
                 <div className="flex flex-col lg:grid lg:grid-cols-3 gap-6 sm:gap-8 w-full">
@@ -235,16 +238,16 @@ const PublicProfile = ({ user, logout }) => {
                     {/* Left Col: Activity & Achievements */}
                     <div className="lg:col-span-2 space-y-6 sm:space-y-8 w-full overflow-hidden">
                         {/* Activity Calendar */}
-                        <div className="bg-white rounded-2xl border border-gray-200 shadow-sm p-4 sm:p-6 w-full">
+                        <M3eCard variant="outlined" className="p-4 sm:p-6 w-full">
                             <h3 className="text-lg font-bold text-zinc-900 mb-6 flex items-center gap-2">
                                 <Calendar className="w-5 h-5 text-gray-500" />
                                 Activity Log
                             </h3>
                             <ActivityCalendar data={profile.activity} />
-                        </div>
+                        </M3eCard>
 
                         {/* Achievements */}
-                        <div className="bg-white rounded-2xl border border-gray-200 shadow-sm p-4 sm:p-6 w-full max-w-full overflow-hidden">
+                        <M3eCard variant="outlined" className="p-4 sm:p-6 w-full max-w-full overflow-hidden">
                             <h3 className="text-lg font-bold text-zinc-900 mb-6 flex items-center gap-2">
                                 <Trophy className="w-5 h-5 text-yellow-500" />
                                 Achievements
@@ -268,13 +271,13 @@ const PublicProfile = ({ user, logout }) => {
                                     </div>
                                 ))}
                             </div>
-                        </div>
+                        </M3eCard>
                     </div>
 
                     {/* Right Col: Stats Breakdown */}
                     <div className="flex flex-col space-y-6 sm:space-y-8 w-full max-w-full overflow-hidden">
                         {/* Category Progress */}
-                        <div className="bg-white rounded-2xl border border-gray-200 shadow-sm p-4 sm:p-6 w-full max-w-full">
+                        <M3eCard variant="outlined" className="p-4 sm:p-6 w-full max-w-full">
                             <h3 className="text-lg font-bold text-zinc-900 mb-6 flex items-center gap-2">
                                 <Target className="w-5 h-5 text-red-500" />
                                 Skill Breakdown
@@ -288,17 +291,16 @@ const PublicProfile = ({ user, logout }) => {
                                                 <span className="text-sm font-bold text-gray-700">{cat.category}</span>
                                                 <span className="text-xs font-mono text-gray-500">{cat.solved}/{cat.total}</span>
                                             </div>
-                                            <div className="h-2 bg-gray-100 rounded-full overflow-hidden">
-                                                <div
-                                                    className="h-full bg-zinc-900 rounded-full transition-all duration-1000 ease-out"
-                                                    style={{ width: `${percentage}%` }}
-                                                />
-                                            </div>
+                                            <M3eLinearProgressIndicator
+                                                value={percentage}
+                                                max={100}
+                                                style={{ '--m3e-linear-progress-indicator-thickness': '8px' } as CSSProperties}
+                                            />
                                         </div>
                                     );
                                 })}
                             </div>
-                        </div>
+                        </M3eCard>
 
                         {/* Overall Completion */}
                         <div className="bg-zinc-900 text-white rounded-2xl shadow-xl p-6 sm:p-8 text-center relative overflow-hidden w-full">

@@ -3,7 +3,7 @@ import axios from 'axios';
 import { API, toast } from '../App';
 import Layout from '@/components/Layout';
 import { Loading, InlineLoading } from '@/components/Loading';
-import { Card, CardContent } from '@/components/ui/card';
+import { M3eCard } from '@m3e/react/card';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { motion, AnimatePresence } from 'framer-motion';
@@ -558,13 +558,13 @@ Move-Item -Path "$env:USERPROFILE\\Downloads\\<username>.conf" \\
 
             {/* Detailed Stats */}
             {/* Detailed Stats */}
-            <Card className="rounded-3xl border-zinc-200 dark:border-zinc-800 shadow-sm overflow-hidden bg-white dark:bg-zinc-900">
+            <M3eCard variant="outlined" className="overflow-hidden">
               <div className="bg-zinc-50 dark:bg-zinc-800/50 px-6 py-4 border-b border-zinc-100 dark:border-zinc-800">
                 <h3 className="text-xs font-black text-zinc-900 dark:text-zinc-100 uppercase tracking-widest flex items-center gap-2 leading-none">
                   <Globe className="w-3 h-3 text-zinc-500 dark:text-zinc-400" /> Network Topology
                 </h3>
               </div>
-              <CardContent className="p-6">
+              <div className="p-6">
                 <div className="space-y-5">
                   <div className="flex justify-between items-center text-sm">
                     <span className="text-zinc-500 dark:text-zinc-400 font-medium tracking-tight">VPN Range</span>
@@ -589,8 +589,8 @@ Move-Item -Path "$env:USERPROFILE\\Downloads\\<username>.conf" \\
                     </div>
                   </div>
                 </div>
-              </CardContent>
-            </Card>
+              </div>
+            </M3eCard>
 
             {/* Quick Setup Guide - GUI */}
             <div className="bg-zinc-900 rounded-[2.5rem] p-8 text-white relative overflow-hidden">
@@ -629,9 +629,10 @@ Move-Item -Path "$env:USERPROFILE\\Downloads\\<username>.conf" \\
 
           <div className="space-y-4">
             {faqs.map((faq, index) => (
-              <div
+              <M3eCard
                 key={index}
-                className={`group border rounded-3xl transition-all duration-300 ${showFAQ === index ? 'bg-zinc-50 dark:bg-zinc-900/50 border-zinc-200 dark:border-zinc-800 shadow-sm' : 'bg-white dark:bg-zinc-900 border-zinc-100 dark:border-zinc-800 hover:border-zinc-200 dark:hover:border-zinc-700'}`}
+                variant={showFAQ === index ? 'filled' : 'outlined'}
+                className="group transition-all duration-300"
               >
                 <button
                   onClick={() => setShowFAQ(showFAQ === index ? null : index)}
@@ -656,7 +657,7 @@ Move-Item -Path "$env:USERPROFILE\\Downloads\\<username>.conf" \\
                     </motion.div>
                   )}
                 </AnimatePresence>
-              </div>
+              </M3eCard>
             ))}
           </div>
         </div>
