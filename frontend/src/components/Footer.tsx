@@ -1,3 +1,4 @@
+import { M3eButton } from '@m3e/react/button';
 import { useRef } from 'react';
 import { Link } from 'react-router-dom';
 import { Shield, Mail, Twitter, Github, Linkedin, MessageCircle, Terminal, Command } from 'lucide-react';
@@ -118,14 +119,14 @@ const Footer = () => {
                             </h2>
                             <div className="flex gap-4">
                                 <Link to="/login">
-                                    <button className="px-8 py-4 bg-white text-zinc-950 rounded-full font-bold text-lg hover:bg-zinc-200 transition-colors">
+                                    <M3eButton variant="filled">
                                         Start Hacking
-                                    </button>
+                                    </M3eButton>
                                 </Link>
                                 <a href="mailto:contact@rajagiri.edu">
-                                    <button className="px-8 py-4 border border-zinc-800 rounded-full font-bold text-lg hover:bg-zinc-900 transition-colors">
+                                    <M3eButton variant="outlined">
                                         Contact Sales
-                                    </button>
+                                    </M3eButton>
                                 </a>
                             </div>
                         </div>
