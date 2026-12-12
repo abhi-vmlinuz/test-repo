@@ -36,6 +36,11 @@ Teams frontend (contract: `teams-api-contract.md`, backend PR #25) is in:
 built with `M3eCard`/`M3eButton`/`M3eBadge`/`M3eDialog`, a global
 `participantRoute` guard in `App.tsx` (team-less participants are redirected
 before any CTF route renders), and a Teams item in the admin nav rail.
+Verified end-to-end against a rebuilt backend: team gate 403 on CTF routes,
+join by code (trim + uppercase), 409 duplicate join, 404 invalid code, admin
+list/create/rename/regenerate/resize/remove-member/add-member/delete, and 400
+when resizing below the member count; smoke-test users and team were removed
+afterwards. The frontend container now serves the built bundle.
 Verified: `npm run build` passes, `tsc` clean on both touched files.
 Bundle 1803 -> 2001 kB (+47 kB gzip) - tree-shaking still owed. Theme is now
 WHITE (`scheme="light"`, `data-theme="light"`, no dark class; verified in the
