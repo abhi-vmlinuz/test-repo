@@ -1,9 +1,19 @@
 import { useState, useEffect } from 'react';
+import type { CSSProperties } from 'react';
 import axios from 'axios';
 import { API, toast } from '../../App';
-import { Search, Shield, Ban, RotateCcw, ChevronDown, Crown, UserCog, X, Trash2 } from 'lucide-react';
-import { Badge } from '@/components/ui/badge';
+import { Search, Ban, RotateCcw, Crown, UserCog, X, Trash2 } from 'lucide-react';
 import { Input } from '@/components/ui/input';
+import Icon from '@/components/Icon';
+import { M3eBadge } from '@m3e/react/badge';
+import { M3eButton } from '@m3e/react/button';
+import { M3eDialog } from '@m3e/react/dialog';
+import { M3eIconButton } from '@m3e/react/icon-button';
+
+const badgeStyle = (bg: string, fg: string): CSSProperties => ({
+    '--m3e-badge-container-color': bg,
+    '--m3e-badge-color': fg,
+} as CSSProperties);
 
 const AdminUsers = ({ user: currentAdmin }) => {
     const [users, setUsers] = useState([]);
@@ -47,11 +57,11 @@ const AdminUsers = ({ user: currentAdmin }) => {
     const getRoleBadge = (role) => {
         switch (role) {
             case 'superadmin':
-                return <Badge className="bg-purple-100 text-purple-700" variant={undefined}><Crown className="w-3 h-3 mr-1" />Superadmin</Badge>;
+                return <M3eBadge style={badgeStyle('#F3E8FF', '#5B21B6')}>Superadmin</M3eBadge>;
             case 'admin':
-                return <Badge className="bg-indigo-100 text-indigo-700" variant={undefined}><Shield className="w-3 h-3 mr-1" />Admin</Badge>;
+                return <M3eBadge style={badgeStyle('#E0E7FF', '#3730A3')}>Admin</M3eBadge>;
             default:
-                return <Badge className="bg-gray-100 text-gray-600" variant={undefined}>User</Badge>;
+                return <M3eBadge style={badgeStyle('#F1F3F1', '#4A534A')}>User</M3eBadge>;
         }
     };
 
@@ -164,14 +174,14 @@ const AdminUsers = ({ user: currentAdmin }) => {
             {/* Header */}
             <div className="flex items-center justify-between mb-8">
                 <div>
-                    <h1 className="text-3xl font-bold text-gray-900">Users</h1>
-                    <p className="text-gray-500 mt-1">{users.length} registered users</p>
+                    <h1 className="text-3xl font-bold text-[var(--m3e-on-surface)]">Users</h1>
+                    <p className="mt-1 text-[var(--m3e-on-surface-variant)]">{users.length} registered users</p>
                 </div>
             </div>
 
             {/* Search */}
             <div className="relative mb-6">
-                <Search className="absolute left-4 top-1/2 -translate-y-1/2 w-5 h-5 text-gray-400" />
+                <Search className="absolute left-4 top-1/2 -translate-y-1/2 w-5 h-5 text-[var(--m3e-on-surface-variant)]" />
                 <Input
                     type="text"
                     placeholder="Search by username or email..."
@@ -182,87 +192,82 @@ const AdminUsers = ({ user: currentAdmin }) => {
             </div>
 
             {/* Users Table */}
-            <div className="bg-white rounded-2xl border border-gray-100 overflow-visible">
+            <div className="overflow-visible rounded-2xl border border-[var(--m3e-outline-variant)] bg-[var(--m3e-surface)]">
                 <table className="w-full">
-                    <thead className="bg-gray-50 border-b border-gray-100">
+                    <thead className="border-b border-[var(--m3e-outline-variant)] bg-[var(--m3e-surface-container-low)]">
                         <tr>
-                            <th className="text-left px-6 py-4 text-sm font-semibold text-gray-600">User</th>
-                            <th className="text-left px-6 py-4 text-sm font-semibold text-gray-600">Role</th>
-                            <th className="text-left px-6 py-4 text-sm font-semibold text-gray-600">Score</th>
-                            <th className="text-left px-6 py-4 text-sm font-semibold text-gray-600">Status</th>
-                            <th className="text-left px-6 py-4 text-sm font-semibold text-gray-600">Joined</th>
-                            <th className="text-right px-6 py-4 text-sm font-semibold text-gray-600">Actions</th>
+                            <th className="text-left px-6 py-4 text-sm font-semibold text-[var(--m3e-on-surface-variant)]">User</th>
+                            <th className="text-left px-6 py-4 text-sm font-semibold text-[var(--m3e-on-surface-variant)]">Role</th>
+                            <th className="text-left px-6 py-4 text-sm font-semibold text-[var(--m3e-on-surface-variant)]">Score</th>
+                            <th className="text-left px-6 py-4 text-sm font-semibold text-[var(--m3e-on-surface-variant)]">Status</th>
+                            <th className="text-left px-6 py-4 text-sm font-semibold text-[var(--m3e-on-surface-variant)]">Joined</th>
+                            <th className="text-right px-6 py-4 text-sm font-semibold text-[var(--m3e-on-surface-variant)]">Actions</th>
                         </tr>
                     </thead>
                     <tbody>
                         {filteredUsers.map(u => (
-                            <tr key={u.id} className="border-b border-gray-50 hover:bg-gray-50">
+                            <tr key={u.id} className="border-b border-[var(--m3e-outline-variant)]/50 last:border-0 hover:bg-[var(--m3e-surface-container-low)]">
                                 <td className="px-6 py-4">
                                     <div className="flex items-center gap-3">
-                                        <div className="w-10 h-10 bg-gray-200 rounded-full flex items-center justify-center font-bold text-gray-500">
+                                        <div className="flex h-10 w-10 items-center justify-center rounded-full bg-[var(--m3e-secondary-container)] font-bold text-[var(--m3e-on-secondary-container)]">
                                             {u.username.substring(0, 2).toUpperCase()}
                                         </div>
                                         <div>
-                                            <p className="font-medium text-gray-900">{u.username}</p>
-                                            <p className="text-xs text-gray-400">{u.email}</p>
+                                            <p className="font-medium text-[var(--m3e-on-surface)]">{u.username}</p>
+                                            <p className="text-xs text-[var(--m3e-on-surface-variant)]">{u.email}</p>
                                         </div>
                                     </div>
                                 </td>
                                 <td className="px-6 py-4">
                                     {getRoleBadge(u.role || 'user')}
                                 </td>
-                                <td className="px-6 py-4 font-mono font-bold text-gray-900">{u.score || 0}</td>
+                                <td className="px-6 py-4 font-mono font-bold text-[var(--m3e-on-surface)]">{u.score || 0}</td>
                                 <td className="px-6 py-4">
                                     {u.is_banned ? (
-                                        <Badge className="bg-red-100 text-red-700" variant={undefined}>Banned</Badge>
+                                        <M3eBadge style={badgeStyle('#FFDAD6', '#8C1D18')}>Banned</M3eBadge>
                                     ) : (
-                                        <Badge className="bg-emerald-100 text-emerald-700" variant={undefined}>Active</Badge>
+                                        <M3eBadge style={badgeStyle('#D7F5DC', '#0A5220')}>Active</M3eBadge>
                                     )}
                                 </td>
-                                <td className="px-6 py-4 text-sm text-gray-500">
+                                <td className="px-6 py-4 text-sm text-[var(--m3e-on-surface-variant)]">
                                     {u.created_at ? new Date(u.created_at).toLocaleDateString() : '—'}
                                 </td>
                                 <td className="px-6 py-4">
-                                    <div className="flex items-center justify-end gap-2">
-                                        <button
-                                            onClick={() => viewUserDetail(u.id)}
-                                            className="px-3 py-1.5 text-sm text-indigo-600 hover:bg-indigo-50 rounded-lg transition-colors"
-                                        >
+                                    <div className="flex items-center justify-end gap-1">
+                                        <M3eButton variant="text" onClick={() => viewUserDetail(u.id)}>
                                             View
-                                        </button>
+                                        </M3eButton>
                                         <div className="relative dropdown-container">
-                                            <button
+                                            <M3eIconButton
+                                                variant="standard"
                                                 onClick={(e) => toggleDropdown(u.id, e)}
-                                                className={`p-2 rounded-lg transition-colors ${openDropdown === u.id
-                                                    ? 'bg-gray-200 text-gray-700'
-                                                    : 'text-gray-400 hover:bg-gray-100'
-                                                    }`}
+                                                aria-label={`Actions for ${u.username}`}
+                                                selected={openDropdown === u.id}
                                             >
-                                                <ChevronDown className={`w-4 h-4 transition-transform ${openDropdown === u.id ? 'rotate-180' : ''
-                                                    }`} />
-                                            </button>
+                                                <Icon name="more_vert" className="text-[20px]" />
+                                            </M3eIconButton>
                                             {openDropdown === u.id && (
-                                                <div className="absolute right-0 top-full mt-1 bg-white border border-gray-200 rounded-xl shadow-lg py-2 w-48 z-50">
+                                                <div className="absolute right-0 top-full mt-1 z-50 w-52 rounded-xl border border-[var(--m3e-outline-variant)] bg-[var(--m3e-surface-container)] py-2 shadow-lg">
                                                     <button
                                                         onClick={() => handleBanToggle(u)}
-                                                        className="w-full text-left px-4 py-2 text-sm hover:bg-gray-50 flex items-center gap-2"
+                                                        className="flex w-full items-center gap-2 px-4 py-2 text-left text-sm text-[var(--m3e-on-surface)] hover:bg-[var(--m3e-surface-container-high)]"
                                                     >
                                                         <Ban className="w-4 h-4" />
                                                         {u.is_banned ? 'Unban User' : 'Ban User'}
                                                     </button>
                                                     <button
                                                         onClick={() => handleResetProgress(u)}
-                                                        className="w-full text-left px-4 py-2 text-sm hover:bg-gray-50 flex items-center gap-2 text-red-600"
+                                                        className="flex w-full items-center gap-2 px-4 py-2 text-left text-sm text-[var(--m3e-error)] hover:bg-[var(--m3e-error-container)]/40"
                                                     >
                                                         <RotateCcw className="w-4 h-4" />
                                                         Reset Progress
                                                     </button>
                                                     {currentAdmin?.role === 'superadmin' && u.role !== 'superadmin' && (
                                                         <>
-                                                            <hr className="my-2 border-gray-100" />
+                                                            <hr className="my-2 border-[var(--m3e-outline-variant)]" />
                                                             <button
                                                                 onClick={() => handleRoleChange(u, u.role === 'admin' ? 'user' : 'admin')}
-                                                                className="w-full text-left px-4 py-2 text-sm hover:bg-gray-50 flex items-center gap-2"
+                                                                className="flex w-full items-center gap-2 px-4 py-2 text-left text-sm text-[var(--m3e-on-surface)] hover:bg-[var(--m3e-surface-container-high)]"
                                                             >
                                                                 <UserCog className="w-4 h-4" />
                                                                 {u.role === 'admin' ? 'Remove Admin' : 'Make Admin'}
@@ -273,10 +278,10 @@ const AdminUsers = ({ user: currentAdmin }) => {
                                                     {/* Delete Option - Restricted */}
                                                     {(currentAdmin?.role === 'superadmin' || u.role === 'user') && u.role !== 'superadmin' && (
                                                         <>
-                                                            <hr className="my-2 border-gray-100" />
+                                                            <hr className="my-2 border-[var(--m3e-outline-variant)]" />
                                                             <button
                                                                 onClick={() => handleDeleteUser(u)}
-                                                                className="w-full text-left px-4 py-2 text-sm hover:bg-red-50 flex items-center gap-2 text-red-600 font-medium"
+                                                                className="flex w-full items-center gap-2 px-4 py-2 text-left text-sm font-medium text-[var(--m3e-error)] hover:bg-[var(--m3e-error-container)]/40"
                                                             >
                                                                 <Trash2 className="w-4 h-4" />
                                                                 Delete User
@@ -301,64 +306,67 @@ const AdminUsers = ({ user: currentAdmin }) => {
             </div>
 
             {/* User Detail Modal */}
-            {
-                showUserDetail && selectedUser && (
-                    <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-8">
-                        <div className="bg-white rounded-2xl w-full max-w-2xl max-h-[80vh] overflow-y-auto">
-                            <div className="border-b border-gray-100 px-6 py-4 flex items-center justify-between">
-                                <div className="flex items-center gap-4">
-                                    <div className="w-12 h-12 bg-gray-200 rounded-full flex items-center justify-center font-bold text-gray-500">
-                                        {selectedUser.username.substring(0, 2).toUpperCase()}
-                                    </div>
-                                    <div>
-                                        <h2 className="text-xl font-bold text-gray-900">{selectedUser.username}</h2>
-                                        <p className="text-gray-400">{selectedUser.email}</p>
-                                    </div>
+            <M3eDialog
+                open={showUserDetail && !!selectedUser}
+                onClosed={() => setShowUserDetail(false)}
+                style={{
+                    '--m3e-dialog-min-width': 'min(640px, 94vw)',
+                    '--m3e-dialog-max-width': 'min(640px, 94vw)',
+                    '--m3e-dialog-max-height': '85vh',
+                    '--m3e-dialog-container-color': '#FAF7FD',
+                    '--m3e-dialog-header-container-color': '#FAF7FD',
+                    '--m3e-dialog-shape': '28px',
+                } as CSSProperties}
+            >
+                {selectedUser && (
+                    <>
+                        <div slot="header" className="flex items-center gap-4">
+                            <div className="flex h-12 w-12 items-center justify-center rounded-full bg-[var(--m3e-secondary-container)] font-bold text-[var(--m3e-on-secondary-container)]">
+                                {selectedUser.username.substring(0, 2).toUpperCase()}
+                            </div>
+                            <div>
+                                <h2 className="text-xl font-bold text-[var(--m3e-on-surface)]">{selectedUser.username}</h2>
+                                <p className="text-sm text-[var(--m3e-on-surface-variant)]">{selectedUser.email}</p>
+                            </div>
+                        </div>
+
+                        <div className="space-y-6 py-2">
+                            {/* Stats */}
+                            <div className="grid grid-cols-3 gap-4">
+                                <div className="rounded-2xl bg-[var(--m3e-surface-container-low)] p-4 text-center">
+                                    <p className="text-2xl font-bold text-[var(--m3e-on-surface)]">{selectedUser.score || 0}</p>
+                                    <p className="text-xs text-[var(--m3e-on-surface-variant)]">Total Score</p>
                                 </div>
-                                <button
-                                    onClick={() => setShowUserDetail(false)}
-                                    className="p-2 hover:bg-gray-100 rounded-lg"
-                                >
-                                    <X className="w-5 h-5" />
-                                </button>
+                                <div className="rounded-2xl bg-[var(--m3e-surface-container-low)] p-4 text-center">
+                                    <p className="text-2xl font-bold text-[var(--m3e-on-surface)]">{selectedUser.solved_challenges?.length || 0}</p>
+                                    <p className="text-xs text-[var(--m3e-on-surface-variant)]">Solved</p>
+                                </div>
+                                <div className="rounded-2xl bg-[var(--m3e-surface-container-low)] p-4 text-center">
+                                    <p className="text-2xl font-bold capitalize text-[var(--m3e-on-surface)]">{selectedUser.role || 'user'}</p>
+                                    <p className="text-xs text-[var(--m3e-on-surface-variant)]">Role</p>
+                                </div>
                             </div>
 
-                            <div className="p-6">
-                                {/* Stats */}
-                                <div className="grid grid-cols-3 gap-4 mb-6">
-                                    <div className="bg-gray-50 rounded-xl p-4 text-center">
-                                        <p className="text-2xl font-bold text-gray-900">{selectedUser.score || 0}</p>
-                                        <p className="text-xs text-gray-400">Total Score</p>
-                                    </div>
-                                    <div className="bg-gray-50 rounded-xl p-4 text-center">
-                                        <p className="text-2xl font-bold text-gray-900">{selectedUser.solved_challenges?.length || 0}</p>
-                                        <p className="text-xs text-gray-400">Solved</p>
-                                    </div>
-                                    <div className="bg-gray-50 rounded-xl p-4 text-center">
-                                        <p className="text-2xl font-bold text-gray-900 capitalize">{selectedUser.role || 'user'}</p>
-                                        <p className="text-xs text-gray-400">Role</p>
-                                    </div>
-                                </div>
-
-                                {/* Solved Challenges */}
-                                <h3 className="font-semibold text-gray-900 mb-4">Solved Challenges</h3>
+                            {/* Solved Challenges */}
+                            <div>
+                                <h3 className="mb-4 font-semibold text-[var(--m3e-on-surface)]">Solved Challenges</h3>
                                 {selectedUser.solved_challenges?.length > 0 ? (
                                     <div className="space-y-2">
                                         {selectedUser.solved_challenges.map((progress, idx) => (
-                                            <div key={idx} className="flex items-center justify-between py-2 px-4 bg-gray-50 rounded-lg">
-                                                <span className="text-gray-900">{progress.challenge_title}</span>
-                                                <span className="font-mono text-sm text-gray-500">+{progress.score_earned} pts</span>
+                                            <div key={idx} className="flex items-center justify-between rounded-lg bg-[var(--m3e-surface-container-low)] px-4 py-2">
+                                                <span className="text-[var(--m3e-on-surface)]">{progress.challenge_title}</span>
+                                                <span className="font-mono text-sm text-[var(--m3e-on-surface-variant)]">+{progress.score_earned} pts</span>
                                             </div>
                                         ))}
                                     </div>
                                 ) : (
-                                    <p className="text-gray-400 text-center py-8">No challenges solved yet</p>
+                                    <p className="py-8 text-center text-[var(--m3e-on-surface-variant)]">No challenges solved yet</p>
                                 )}
                             </div>
                         </div>
-                    </div>
-                )
-            }
+                    </>
+                )}
+            </M3eDialog>
         </div >
     );
 };
