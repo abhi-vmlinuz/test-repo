@@ -1,7 +1,7 @@
 import GenericPage from '@/components/GenericPage';
-import { Input } from '@/components/ui/input';
+import { Input, Button } from '@/components/M3eCompat';
 import { Textarea } from '@/components/ui/textarea';
-import { Button } from '@/components/ui/button';
+
 import { Mail, MessageSquare } from 'lucide-react';
 
 const Contact = () => {
