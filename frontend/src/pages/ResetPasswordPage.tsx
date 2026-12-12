@@ -4,8 +4,8 @@ import axios from 'axios';
 import { motion } from 'framer-motion';
 import { API, toast } from '../App';
 import { Loading, InlineLoading } from '@/components/Loading';
-import { Button } from '@/components/ui/button';
-import { Input } from '@/components/ui/input';
+import { Button } from '@/components/M3eCompat';
+import { Input } from '@/components/M3eCompat';
 import { Label } from '@/components/ui/label';
 import { ArrowLeft, Eye, EyeOff, Lock, CheckCircle, XCircle, Loader2 } from 'lucide-react';
 
