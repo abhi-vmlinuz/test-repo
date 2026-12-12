@@ -9,6 +9,7 @@ import { M3eCircularProgressIndicator, M3eLinearProgressIndicator } from '@m3e/r
 import { M3eLoadingIndicator } from '@m3e/react/loading-indicator';
 import { M3eFormField } from '@m3e/react/form-field';
 import { M3eButton } from '@m3e/react/button';
+import { M3eDialog } from '@m3e/react/dialog';
 import { Card, CardContent } from '@/components/M3eCompat';
 import { Button } from '@/components/M3eCompat';
 import { Input } from '@/components/M3eCompat';
@@ -1327,49 +1328,41 @@ const ChallengeDetail = ({ user, logout }) => {
 
       </div>
       {/* OS Picker Modal */}
-      {showOsModal && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 backdrop-blur-sm p-4">
-          <motion.div
-            initial={{ opacity: 0, scale: 0.9 }}
-            animate={{ opacity: 1, scale: 1 }}
-            className="bg-white rounded-xl shadow-2xl max-w-md w-full overflow-hidden border border-zinc-200"
-          >
-            <div className="p-6 border-b border-zinc-100">
-              <h3 className="text-xl font-bold text-zinc-900">Start Terminal Environment</h3>
-              <p className="text-sm text-zinc-500 mt-1">Select an operating system to launch.</p>
-            </div>
+      <M3eDialog
+        open={showOsModal}
+        onClosed={() => setShowOsModal(false)}
+        style={{ '--m3e-dialog-min-width': 'min(480px, 92vw)', '--m3e-dialog-max-width': 'min(480px, 92vw)' } as React.CSSProperties}
+      >
+        <span slot="header" className="text-xl font-bold">Start Terminal Environment</span>
+        <p className="text-sm -mt-2 mb-4" style={{ color: 'var(--text-muted)' }}>Select an operating system to launch.</p>
 
-            <div className="p-6 space-y-4">
-              <div className="flex items-center gap-3 p-4 rounded-lg border border-zinc-200">
-                <div className="w-10 h-10 rounded-full flex items-center justify-center bg-zinc-100 text-zinc-600">
-                  <Terminal className="w-5 h-5" />
-                </div>
-                <div>
-                  <p className="font-bold text-zinc-900">Browser Attackbox</p>
-                  <p className="text-xs text-zinc-500">The platform spins up a Linux environment you reach through a browser terminal.</p>
-                </div>
-              </div>
-
-              <div className="bg-amber-50 border border-amber-100 rounded-lg p-3 flex gap-3 text-sm text-amber-800">
-                <Lightbulb className="w-5 h-5 flex-shrink-0 text-amber-600" />
-                <p>Challenge files are mounted at <code>/artifacts</code> when the environment starts.</p>
-              </div>
-            </div>
-
-            <div className="p-4 bg-zinc-50 border-t border-zinc-100 flex justify-end gap-3">
-              <Button variant="ghost" onClick={() => setShowOsModal(false)}>Cancel</Button>
-              <Button
-                onClick={handleStartTerminal}
-                className="bg-zinc-900 text-white hover:bg-zinc-800"
-                disabled={startingTerminal}
-              >
-                {startingTerminal ? <InlineLoading className="mr-2" /> : <Play className="w-4 h-4 mr-2" />}
-                Launch Environment
-              </Button>
-            </div>
-          </motion.div>
+        <div className="flex items-center gap-3 p-4 rounded-xl" style={{ backgroundColor: 'var(--bg-tertiary)', border: '1px solid var(--border-light)' }}>
+          <div className="w-10 h-10 rounded-full flex items-center justify-center shrink-0" style={{ backgroundColor: 'var(--accent-subtle)', color: 'var(--accent)' }}>
+            <Icon name="terminal" className="text-[20px]" />
+          </div>
+          <div>
+            <p className="font-bold" style={{ color: 'var(--text-primary)' }}>Browser Attackbox</p>
+            <p className="text-xs" style={{ color: 'var(--text-muted)' }}>The platform spins up a Linux environment you reach through a browser terminal.</p>
+          </div>
         </div>
-      )}
+
+        <div className="mt-4 rounded-xl p-3 flex gap-3 text-sm" style={{ backgroundColor: 'var(--warning-light)', color: 'var(--warning)' }}>
+          <Icon name="lightbulb" className="text-[20px] shrink-0" />
+          <p>Challenge files are mounted at <code className="font-mono">/artifacts</code> when the environment starts.</p>
+        </div>
+
+        <div slot="actions" className="flex justify-end gap-2">
+          <M3eButton variant="text" onClick={() => setShowOsModal(false)}>Cancel</M3eButton>
+          <M3eButton variant="filled" onClick={handleStartTerminal} disabled={startingTerminal}>
+            {startingTerminal ? (
+              <InlineLoading />
+            ) : (
+              <Icon name="play_arrow" slot="icon" className="text-[16px]" />
+            )}
+            Launch Environment
+          </M3eButton>
+        </div>
+      </M3eDialog>
 
     </Layout>
   );
