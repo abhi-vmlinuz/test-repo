@@ -777,9 +777,9 @@ const AdminChallenges = () => {
             </div>
 
             {/* Challenges Table */}
-            <div className="overflow-hidden overflow-x-auto rounded-2xl border border-[var(--m3e-outline-variant)] bg-[var(--m3e-surface)]">
+            <div className="overflow-hidden overflow-x-auto rounded-2xl border border-[var(--m3e-outline-variant)] bg-[var(--app-surface-1)]">
                 <table className="w-full min-w-[900px]">
-                    <thead className="border-b border-[var(--m3e-outline-variant)] bg-[var(--m3e-surface-container-low)]">
+                    <thead className="border-b border-[var(--m3e-outline-variant)] bg-[var(--app-surface-2)]">
                         <tr>
                             <th className="text-left px-6 py-4 text-sm font-semibold text-[var(--m3e-on-surface-variant)]">Title</th>
                             <th className="text-left px-6 py-4 text-sm font-semibold text-[var(--m3e-on-surface-variant)]">Author</th>
@@ -793,7 +793,7 @@ const AdminChallenges = () => {
                     </thead>
                     <tbody>
                         {filteredChallenges.map(challenge => (
-                            <tr key={challenge.id} className="border-b border-[var(--m3e-outline-variant)]/50 last:border-0 hover:bg-[var(--m3e-surface-container-low)]">
+                            <tr key={challenge.id} className="border-b border-[var(--m3e-outline-variant)]/40 last:border-0 hover:bg-[var(--app-surface-2)]">
                                 <td className="px-6 py-4">
                                     <p className="font-medium text-[var(--m3e-on-surface)]">{challenge.title}</p>
                                     <p className="max-w-xs truncate text-xs text-[var(--m3e-on-surface-variant)]">{challenge.description.substring(0, 50)}...</p>

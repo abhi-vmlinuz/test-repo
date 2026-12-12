@@ -150,11 +150,11 @@ const AdminTeams = () => {
       ) : (
         <div className="grid gap-4 lg:grid-cols-2">
           {data.teams.map((team) => (
-            <M3eCard key={team.id} variant="outlined" className="p-5">
+            <M3eCard key={team.id} variant="outlined" className="m3e-card-tonal p-5">
               <div className="flex items-start justify-between gap-3">
                 <div className="min-w-0">
-                  <h2 className="font-bold truncate">{team.name}</h2>
-                  <div className="flex items-center gap-2 mt-1">
+                  <h2 className="truncate text-lg font-semibold">{team.name}</h2>
+                  <div className="mt-1 flex items-center gap-2">
                     <SymbolIcon name="key" className="text-[14px] text-muted-foreground" />
                     <span className="font-mono text-sm tracking-widest">{team.code}</span>
                     <button onClick={() => copyCode(team.code)} className="text-muted-foreground hover:text-foreground" title="Copy code">
@@ -162,20 +162,25 @@ const AdminTeams = () => {
                     </button>
                   </div>
                 </div>
-                <M3eBadge>{team.members.length}/{team.max_members}</M3eBadge>
+                <span className={`rounded-full px-2.5 py-0.5 text-xs font-medium ${team.members.length >= team.max_members
+                  ? 'bg-[var(--m3e-error-container)] text-[var(--m3e-on-error-container)]'
+                  : 'bg-[var(--app-surface-2)] text-[var(--m3e-on-surface-variant)]'
+                  }`}>
+                  {team.members.length}/{team.max_members}
+                </span>
               </div>
 
-              <div className="mt-4 space-y-1">
+              <div className="mt-4 space-y-1.5">
                 {team.members.length === 0 && <p className="text-xs text-muted-foreground">No members yet.</p>}
                 {team.members.map((member) => (
-                  <div key={member.id} className="flex items-center justify-between text-sm border-b border-border/60 py-1 last:border-0">
+                  <div key={member.id} className="flex items-center justify-between rounded-lg bg-[var(--app-surface-1)] px-3 py-2 text-sm">
                     <div className="min-w-0">
                       <span className="font-medium">{member.name}</span>
-                      <span className="text-xs text-muted-foreground ml-2">{member.email}</span>
+                      <span className="ml-2 text-xs text-muted-foreground">{member.email}</span>
                     </div>
                     <button
                       onClick={() => handleRemoveMember(team, member)}
-                      className="text-muted-foreground hover:text-destructive"
+                      className="shrink-0 text-muted-foreground hover:text-destructive"
                       title="Remove from team"
                     >
                       <SymbolIcon name="person_remove" className="text-[16px]" />
@@ -184,16 +189,20 @@ const AdminTeams = () => {
                 ))}
               </div>
 
-              <div className="mt-4 flex flex-wrap gap-2">
+              <div className="mt-4 flex flex-wrap items-center gap-1">
                 <M3eButton variant="text" size="small" onClick={() => { setEditTeam(team); setEditName(team.name); setEditMax(team.max_members); }}>
-                  <SymbolIcon name="edit" slot="icon" className="text-[14px]" /> Edit
+                  Edit
                 </M3eButton>
                 <M3eButton variant="text" size="small" onClick={() => handleRegenerate(team)} disabled={busy}>
-                  <SymbolIcon name="refresh" slot="icon" className="text-[14px]" /> New code
+                  New code
                 </M3eButton>
-                <M3eButton variant="text" size="small" onClick={() => handleDelete(team)} disabled={busy}>
-                  <SymbolIcon name="delete" slot="icon" className="text-[14px]" /> Delete
-                </M3eButton>
+                <button
+                  onClick={() => handleDelete(team)}
+                  disabled={busy}
+                  className="rounded-full px-3 py-2 text-sm font-medium text-[var(--m3e-error)] transition-colors hover:bg-[var(--m3e-error-container)]/40 disabled:opacity-50"
+                >
+                  Delete
+                </button>
               </div>
             </M3eCard>
           ))}
@@ -201,7 +210,7 @@ const AdminTeams = () => {
       )}
 
       {data.unassigned_users.length > 0 && (
-        <M3eCard variant="outlined" className="p-5">
+        <M3eCard variant="outlined" className="m3e-card-tonal p-5">
           <h2 className="font-bold flex items-center gap-2 mb-3">
             <SymbolIcon name="group" className="text-[16px]" /> Unassigned users
           </h2>

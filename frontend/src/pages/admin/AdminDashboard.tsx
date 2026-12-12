@@ -39,10 +39,10 @@ const AdminDashboard = () => {
     }
 
     const statCards = [
-        { label: 'Total Users', value: stats?.total_users || 0, icon: 'group', color: 'bg-blue-500' },
-        { label: 'Challenges', value: stats?.total_challenges || 0, icon: 'flag', color: 'bg-emerald-500' },
-        { label: 'Categories', value: stats?.total_categories || 0, icon: 'folder_open', color: 'bg-purple-500' },
-        { label: 'Submissions', value: stats?.correct_submissions || 0, icon: 'check_circle', color: 'bg-amber-500' },
+        { label: 'Total Users', value: stats?.total_users || 0, icon: 'group', color: 'bg-[var(--m3e-primary-container)] text-[var(--m3e-on-primary-container)]' },
+        { label: 'Challenges', value: stats?.total_challenges || 0, icon: 'flag', color: 'bg-[var(--m3e-secondary-container)] text-[var(--m3e-on-secondary-container)]' },
+        { label: 'Categories', value: stats?.total_categories || 0, icon: 'folder_open', color: 'bg-[var(--m3e-tertiary-container)] text-[var(--m3e-on-tertiary-container)]' },
+        { label: 'Submissions', value: stats?.correct_submissions || 0, icon: 'check_circle', color: 'bg-[var(--m3e-surface-container-highest)] text-[var(--m3e-on-surface)]' },
     ];
 
     return (
@@ -58,11 +58,11 @@ const AdminDashboard = () => {
                 {statCards.map((stat, idx) => {
                     const iconName = stat.icon;
                     return (
-                        <M3eCard key={idx} variant="outlined" className="p-6">
+                        <M3eCard key={idx} variant="outlined" className="m3e-card-tonal p-6">
                             <div className="mb-4 flex items-center justify-between">
                                 <span className="text-sm text-[var(--m3e-on-surface-variant)]">{stat.label}</span>
                                 <div className={`flex h-10 w-10 items-center justify-center rounded-xl ${stat.color}`}>
-                                    <SymbolIcon name={iconName} className="text-[20px] text-white" />
+                                    <SymbolIcon name={iconName} className="text-[20px]" />
                                 </div>
                             </div>
                             <div className="text-3xl font-bold text-[var(--m3e-on-surface)]">{stat.value}</div>
@@ -74,7 +74,7 @@ const AdminDashboard = () => {
             {/* Two Column Layout */}
             <div className="grid grid-cols-1 gap-8 lg:grid-cols-2">
                 {/* Top Users */}
-                <M3eCard variant="outlined" className="p-6">
+                <M3eCard variant="outlined" className="m3e-card-tonal p-6">
                     <div className="mb-6 flex items-center justify-between">
                         <h2 className="text-lg font-semibold text-[var(--m3e-on-surface)]">Top Users</h2>
                         <SymbolIcon name="military_tech" className="text-[20px] text-amber-500" />
@@ -106,7 +106,7 @@ const AdminDashboard = () => {
                 </M3eCard>
 
                 {/* Recent Activity */}
-                <M3eCard variant="outlined" className="p-6">
+                <M3eCard variant="outlined" className="m3e-card-tonal p-6">
                     <div className="mb-6 flex items-center justify-between">
                         <h2 className="text-lg font-semibold text-[var(--m3e-on-surface)]">Recent Solves</h2>
                         <SymbolIcon name="monitoring" className="text-[20px] text-emerald-500" />
@@ -135,7 +135,7 @@ const AdminDashboard = () => {
             </div>
 
             {/* Platform health */}
-            <div className="mt-8 rounded-2xl bg-[var(--m3e-inverse-surface)] p-6 text-[var(--m3e-inverse-on-surface)]">
+            <div className="mt-8 rounded-2xl bg-[#1C1B1F] p-6 text-[#F4EFF4]">
                 <div className="flex items-center justify-between">
                     <div>
                         <h3 className="font-semibold">Platform Health</h3>

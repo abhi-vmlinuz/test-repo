@@ -527,3 +527,22 @@ m3e-dialog {
 .m3e-form-fields textarea::placeholder {
     color: #79747e !important;
 }
+
+/* ── App surface steps ─────────────────────────────────────────────────────
+   The generated M3E light surfaces are all near-white, so containers vanish
+   inside the page panel. These explicit steps give rows and cards a visible
+   tonal difference (M3E container hierarchy) without depending on the theme
+   generator's exact values. */
+:root {
+    --app-surface-1: rgba(28, 27, 31, 0.035);
+    --app-surface-2: rgba(28, 27, 31, 0.06);
+    --app-surface-3: rgba(28, 27, 31, 0.09);
+}
+
+/* A tonal M3E card: the container is one step darker than the page surface
+   and the outline is dropped, which is how M3E groups content. */
+.m3e-card-tonal {
+    --m3e-outlined-card-container-color: var(--app-surface-1);
+    --m3e-outlined-card-outline-color: transparent;
+    --m3e-filled-card-container-color: var(--app-surface-1);
+}
