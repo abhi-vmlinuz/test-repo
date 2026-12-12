@@ -37,7 +37,7 @@ export const Modules = () => {
     const y = useTransform(scrollYProgress, [0, 1], [0, -50]);
 
     return (
-        <section id="modules" ref={containerRef} className="py-32 bg-white relative overflow-hidden">
+        <section id="modules" ref={containerRef} className="py-32 bg-[var(--m3e-surface)] relative overflow-hidden">
             {/* Technical Grid Background */}
             <div className="absolute inset-0 bg-[linear-gradient(to_right,#8080800a_1px,transparent_1px),linear-gradient(to_bottom,#8080800a_1px,transparent_1px)] bg-[size:24px_24px]"></div>
             <div className="absolute inset-0 bg-[radial-gradient(circle_800px_at_100%_200px,#eef2ff,transparent)]"></div>
@@ -49,7 +49,7 @@ export const Modules = () => {
                         title="Training Modules"
                         className="mb-0"
                     />
-                    <p className="text-xl text-gray-500 mt-6 leading-relaxed">
+                    <p className="text-xl text-[var(--m3e-on-surface-variant)] mt-6 leading-relaxed">
                         Don't just learn usage. Learn exploits. Our labs are built on actual CVEs and real-world infrastructure vulnerabilities.
                     </p>
                 </div>
@@ -65,14 +65,14 @@ export const Modules = () => {
                     <div className="flex flex-col gap-8 lg:gap-12">
                         {features.filter((_, i) => i % 2 === 0).map((feature, i) => (
                             <TiltCard key={i} className="relative group perspective-1000">
-                                <div className="absolute inset-0 bg-gradient-to-tr from-gray-50 to-white rounded-3xl border border-gray-100 shadow-2xl shadow-gray-200/50 transition-all duration-300 group-hover:shadow-blue-200/50"></div>
+                                <div className="absolute inset-0 bg-gradient-to-tr from-[var(--app-surface-1)] to-[var(--m3e-surface)] rounded-3xl border border-[var(--m3e-outline-variant)] shadow-2xl shadow-gray-200/50 transition-all duration-300 group-hover:shadow-blue-200/50"></div>
 
                                 <div className="relative p-10 h-full flex flex-col items-start transform-style-3d">
                                     <div className={`w-14 h-14 rounded-2xl flex items-center justify-center mb-8 ${feature.color} text-white shadow-lg group-hover:scale-110 transition-transform duration-300`}>
                                         <feature.icon size={24} />
                                     </div>
-                                    <h3 className="text-2xl font-bold text-gray-900 mb-4 group-hover:text-blue-600 transition-colors">{feature.title}</h3>
-                                    <p className="text-gray-500 leading-relaxed font-medium">
+                                    <h3 className="text-2xl font-bold text-[var(--m3e-on-surface)] mb-4 group-hover:text-blue-600 transition-colors">{feature.title}</h3>
+                                    <p className="text-[var(--m3e-on-surface-variant)] leading-relaxed font-medium">
                                         {feature.desc}
                                     </p>
                                 </div>
@@ -84,14 +84,14 @@ export const Modules = () => {
                     <motion.div style={{ y }} className="flex flex-col gap-8 lg:gap-12 mt-0 md:mt-24">
                         {features.filter((_, i) => i % 2 !== 0).map((feature, i) => (
                             <TiltCard key={i} className="relative group perspective-1000">
-                                <div className="absolute inset-0 bg-gradient-to-tr from-gray-50 to-white rounded-3xl border border-gray-100 shadow-2xl shadow-gray-200/50 transition-all duration-300 group-hover:shadow-blue-200/50"></div>
+                                <div className="absolute inset-0 bg-gradient-to-tr from-[var(--app-surface-1)] to-[var(--m3e-surface)] rounded-3xl border border-[var(--m3e-outline-variant)] shadow-2xl shadow-gray-200/50 transition-all duration-300 group-hover:shadow-blue-200/50"></div>
 
                                 <div className="relative p-10 h-full flex flex-col items-start transform-style-3d">
                                     <div className={`w-14 h-14 rounded-2xl flex items-center justify-center mb-8 ${feature.color} text-white shadow-lg group-hover:scale-110 transition-transform duration-300`}>
                                         <feature.icon size={24} />
                                     </div>
-                                    <h3 className="text-2xl font-bold text-gray-900 mb-4 group-hover:text-blue-600 transition-colors">{feature.title}</h3>
-                                    <p className="text-gray-500 leading-relaxed font-medium">
+                                    <h3 className="text-2xl font-bold text-[var(--m3e-on-surface)] mb-4 group-hover:text-blue-600 transition-colors">{feature.title}</h3>
+                                    <p className="text-[var(--m3e-on-surface-variant)] leading-relaxed font-medium">
                                         {feature.desc}
                                     </p>
                                 </div>
