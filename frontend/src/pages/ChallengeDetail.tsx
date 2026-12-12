@@ -841,19 +841,9 @@ const ChallengeDetail = ({ user, logout }) => {
                     <Button
                       onClick={handleStartDocker}
                       disabled={startingDocker}
-                      className="bg-gray-900 hover:bg-gray-800 text-white font-semibold px-8 py-6 rounded-xl w-full sm:w-auto shadow-lg disabled:bg-gray-400"
+                      className="w-full sm:w-auto"
                     >
-                      {startingDocker ? (
-                        <>
-                          <InlineLoading className="mr-2" />
-                          Initializing...
-                        </>
-                      ) : (
-                        <>
-                          <Terminal className="w-4 h-4 mr-2" />
-                          Start Instance
-                        </>
-                      )}
+                      {startingDocker ? 'Initializing...' : 'Start Instance'}
                     </Button>
                   </div>
                 ) : (
@@ -1224,9 +1214,8 @@ const ChallengeDetail = ({ user, logout }) => {
                 ) : (
                   <Button
                     onClick={handleOpenTerminalModal}
-                    className="w-full bg-emerald-600 hover:bg-emerald-500 text-white font-bold border-0 shadow-lg shadow-emerald-900/20"
+                    className="w-full"
                   >
-                    <Play className="w-4 h-4 mr-2 fill-current" />
                     Launch Terminal
                   </Button>
                 )}

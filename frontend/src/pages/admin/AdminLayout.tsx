@@ -182,7 +182,7 @@ const AdminLayout = ({ user, logout }) => {
                 style={{ '--rail': `${railWidth}px` } as CSSProperties}
             >
                 <div className="py-4 px-4 sm:px-6 lg:py-3 lg:pl-0">
-                    <div className="bg-[var(--m3e-surface)] border border-[var(--m3e-outline-variant)] shadow-[0_10px_50px_rgba(22,29,22,0.08)] rounded-[2rem] lg:rounded-tl-[3rem] lg:rounded-bl-[3rem] min-h-[calc(100vh-1.5rem)] p-4 sm:p-6 lg:p-8">
+                    <div className="bg-[#FDF8FD] border border-[var(--m3e-outline-variant)] shadow-[0_10px_50px_rgba(22,29,22,0.08)] rounded-[2rem] lg:rounded-tl-[3rem] lg:rounded-bl-[3rem] min-h-[calc(100vh-1.5rem)] p-4 sm:p-6 lg:p-8">
                         <div className="p-2 lg:p-4 max-w-[1600px] mx-auto">
                             <Outlet />
                         </div>
