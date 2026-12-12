@@ -488,9 +488,9 @@ m3e-dialog {
 /* ── Challenge editor: M3E-filled form fields ───────────────────────────────
    The dialog has no M3E text-field element, so native inputs are styled like
    Material filled fields (rounded top, bottom outline, tonal surface). */
-.challenge-editor input:not([type='checkbox']):not([type='radio']):not([type='file']):not(.tag-entry),
-.challenge-editor textarea,
-.challenge-editor select {
+.m3e-form-fields input:not([type='checkbox']):not([type='radio']):not([type='file']):not(.tag-entry),
+.m3e-form-fields textarea,
+.m3e-form-fields select {
     height: 3rem;
     width: 100%;
     border: 0 !important;
@@ -505,25 +505,25 @@ m3e-dialog {
     transition: background-color 0.15s, border-color 0.15s;
 }
 
-.challenge-editor textarea {
+.m3e-form-fields textarea {
     height: auto;
     min-height: 7rem;
     padding: 0.75rem 1rem !important;
 }
 
-.challenge-editor input:not([type='checkbox']):not([type='radio']):not([type='file']):not(.tag-entry):hover,
-.challenge-editor textarea:hover,
-.challenge-editor select:hover {
+.m3e-form-fields input:not([type='checkbox']):not([type='radio']):not([type='file']):not(.tag-entry):hover,
+.m3e-form-fields textarea:hover,
+.m3e-form-fields select:hover {
     background: #e6e0e9 !important;
 }
 
-.challenge-editor input:not([type='checkbox']):not([type='radio']):not([type='file']):not(.tag-entry):focus,
-.challenge-editor textarea:focus,
-.challenge-editor select:focus {
+.m3e-form-fields input:not([type='checkbox']):not([type='radio']):not([type='file']):not(.tag-entry):focus,
+.m3e-form-fields textarea:focus,
+.m3e-form-fields select:focus {
     border-bottom: 2px solid #6750a4 !important;
 }
 
-.challenge-editor input::placeholder,
-.challenge-editor textarea::placeholder {
+.m3e-form-fields input::placeholder,
+.m3e-form-fields textarea::placeholder {
     color: #79747e !important;
 }

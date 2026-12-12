@@ -888,7 +888,7 @@ const AdminChallenges = () => {
                         style={{ '--m3e-linear-progress-indicator-thickness': '3px', marginBottom: '8px' } as CSSProperties}
                     />
                 )}
-                <form onSubmit={handleSubmit} className="challenge-editor space-y-6 pt-2 w-full">
+                <form onSubmit={handleSubmit} className="m3e-form-fields space-y-6 pt-2 w-full">
                             {/* Challenge Type Selector */}
                             <div className="rounded-2xl bg-[var(--m3e-surface-container-low)] p-5 space-y-4">
                                 <label className="block text-base font-semibold text-[var(--m3e-on-surface)]">Challenge Type</label>
