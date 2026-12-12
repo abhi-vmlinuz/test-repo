@@ -62,6 +62,7 @@ const ChallengeDetail = ({ user, logout }) => {
   // terminal being open: the pod can be running while the terminal is closed.
   const [attackboxSession, setAttackboxSession] = useState<any>(null);
   const [attackboxRemaining, setAttackboxRemaining] = useState({ mins: 0, secs: 0 });
+  const attackboxTotalRef = useRef(0);
 
   const refreshAttackboxSession = async () => {
     try {
@@ -105,9 +106,11 @@ const ChallengeDetail = ({ user, logout }) => {
   // Countdown for the AttackBox, same as the lab instance timer.
   useEffect(() => {
     if (!attackboxSession?.expires_at) return;
+    attackboxTotalRef.current = 0;
     const tick = () => {
       const diff = new Date(attackboxSession.expires_at).getTime() - Date.now();
       const total = Math.max(0, Math.floor(diff / 1000));
+      attackboxTotalRef.current = Math.max(attackboxTotalRef.current, total);
       setAttackboxRemaining({ mins: Math.floor(total / 60), secs: total % 60 });
       if (diff <= 0) {
         setAttackboxSession(null);
@@ -284,6 +287,9 @@ const ChallengeDetail = ({ user, logout }) => {
   const ttlTotalSecs = Math.max(1, Math.round(ttlTotalRef.current / 1000));
   const ttlRemainingSecs = remainingTime.mins * 60 + remainingTime.secs;
   const ttlElapsedPct = Math.min(100, Math.max(0, 100 - (ttlRemainingSecs / ttlTotalSecs) * 100));
+  const attackboxTotalSecs = Math.max(1, attackboxTotalRef.current);
+  const attackboxRemainingSecs = attackboxRemaining.mins * 60 + attackboxRemaining.secs;
+  const attackboxElapsedPct = Math.min(100, Math.max(0, 100 - (attackboxRemainingSecs / attackboxTotalSecs) * 100));
   const ttlSessionRef = useRef<string | null>(null);
 
   useEffect(() => {
@@ -889,7 +895,7 @@ const ChallengeDetail = ({ user, logout }) => {
                                   className="absolute inset-x-0 bottom-0 transition-[height] duration-700 ease-out"
                                   style={{ height: `${ttlElapsedPct}%`, backgroundColor: 'color-mix(in srgb, var(--accent) 35%, transparent)' }}
                                 >
-                                  {ttlElapsedPct >= 25 && (
+                                  {ttlElapsedPct >= 15 && (
                                     <>
                                       <span className="ttl-wave" />
                                       <span className="ttl-wave ttl-wave-2" />
@@ -904,7 +910,7 @@ const ChallengeDetail = ({ user, logout }) => {
                             <div className="text-xs" style={{ color: 'var(--text-muted)' }}>
                               <p className="uppercase tracking-wider text-[10px] font-semibold">Session used</p>
                               <p className="font-mono text-sm" style={{ color: 'var(--text-primary)' }}>{remainingTime.mins}m {remainingTime.secs}s left</p>
-                              <p className="mt-0.5">{ttlElapsedPct >= 25 ? 'Wave active' : 'Warming up'}</p>
+                              <p className="mt-0.5">{ttlElapsedPct >= 15 ? 'Wave active' : 'Warming up'}</p>
                             </div>
                           </div>
                         </div>
@@ -1111,11 +1117,12 @@ const ChallengeDetail = ({ user, logout }) => {
         {terminalVmId && (
           <div className="h-[calc(100vh-6rem)] sticky top-20 flex flex-col gap-2">
             {attackboxSession?.expires_at && (
-              <div className={`flex items-center justify-between rounded-lg border px-3 py-1.5 text-xs ${
+              <div className={`rounded-lg border px-3 py-1.5 text-xs ${
                 attackboxRemaining.mins < 5
                   ? 'border-red-300 bg-red-50 text-red-700'
                   : 'border-zinc-200 bg-white text-zinc-600'
               }`}>
+                <div className="flex items-center justify-between">
                 <span className="font-medium">
                   AttackBox · {attackboxRemaining.mins}m {String(attackboxRemaining.secs).padStart(2, '0')}s left
                 </span>
@@ -1131,6 +1138,12 @@ const ChallengeDetail = ({ user, logout }) => {
                     Extend opens in {attackboxRemaining.mins - EXTEND_WINDOW_MINUTES}m
                   </span>
                 )}
+                </div>
+                <M3eLinearProgressIndicator
+                  value={attackboxElapsedPct}
+                  max={100}
+                  style={{ '--m3e-linear-progress-indicator-thickness': '4px', marginTop: '6px' } as React.CSSProperties}
+                />
               </div>
             )}
             <div className="flex-1 min-h-0">
