@@ -1,15 +1,15 @@
 # Auto state (machine-written; do not edit)
 - host: fedora
-- time: 2026-12-12T11:30:48Z
+- time: 2026-12-12T11:33:15Z
 - branch: feat/teams-ui
-- head: 86fa882 fix(ui): align action buttons and give the admin lists room to breathe
+- head: a8c2664 fix(ui): use the real surface tokens and stop icons stacking above button labels
 ## Changed files (staged or unstaged)
-M  frontend/src/components/M3eCompat.tsx
-M  frontend/src/pages/admin/AdminUsers.tsx
+M  frontend/src/pages/admin/AdminTeams.tsx
 ?? .hermes/
 ?? frontend/AGENTS.md
 ?? inspire/
 ## Recent commits
+a8c2664 fix(ui): use the real surface tokens and stop icons stacking above button labels
 86fa882 fix(ui): align action buttons and give the admin lists room to breathe
 c791778 fix(ui): tidy badges, button icons and surfaces across admin pages
 c4a5e25 docs(continuity): session handoff for the M3E migration
@@ -17,4 +17,3 @@ c4a5e25 docs(continuity): session handoff for the M3E migration
 694d5bf fix(ui): challenge tags/artifacts chips, registry build button, team rows
 187c348 feat(ui): contact form on the M3E primitives
 895e5f9 feat(ui): terminal header controls as M3E icon buttons
-486a4cf feat(ui): landing modules on M3E surface tokens

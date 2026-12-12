@@ -209,13 +209,13 @@ const AdminTeams = () => {
       )}
 
       {data.unassigned_users.length > 0 && (
-        <M3eCard variant="outlined" className="m3e-card-tonal p-5">
-          <h2 className="font-bold flex items-center gap-2 mb-3">
+        <M3eCard variant="outlined" className="m3e-card-tonal p-6">
+          <h2 className="font-bold flex items-center gap-2 mb-4">
             <SymbolIcon name="group" className="text-[16px]" /> Unassigned users
           </h2>
           <div className="grid sm:grid-cols-2 gap-2">
             {data.unassigned_users.map((user) => (
-              <div key={user.id} className="flex items-center justify-between rounded-xl border border-border/60 px-3 py-2 text-sm">
+              <div key={user.id} className="flex items-center justify-between gap-3 rounded-xl bg-[var(--app-surface-2)] px-4 py-2.5 text-sm transition-colors hover:bg-[var(--app-surface-1)]">
                 <div className="min-w-0">
                   <div className="font-medium truncate">{user.name}</div>
                   <div className="text-xs text-muted-foreground truncate">{user.email}</div>
@@ -225,6 +225,7 @@ const AdminTeams = () => {
                   size="small"
                   onClick={() => { setAssignUser(user.id); setAssignTeam(data.teams[0]?.id || ''); setAssignOpen(true); }}
                 >
+                  <SymbolIcon name="person_add" slot="icon" className="text-[16px]" />
                   Assign
                 </M3eButton>
               </div>
