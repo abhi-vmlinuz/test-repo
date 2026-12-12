@@ -1,9 +1,11 @@
 import { useEffect, useRef, useState } from 'react';
+import type { CSSProperties } from 'react';
 import { Terminal } from '@xterm/xterm';
 import { FitAddon } from '@xterm/addon-fit';
 import { WebLinksAddon } from '@xterm/addon-web-links';
 import '@xterm/xterm/css/xterm.css';
 import { Maximize2, Minimize2, X, RefreshCw, ExternalLink } from 'lucide-react';
+import { M3eBadge } from '@m3e/react/badge';
 
 interface TerminalComponentProps {
     vmId?: string;
@@ -265,9 +267,16 @@ const TerminalComponent = ({
                         <div className={`w-2 h-2 rounded-full ${status === 'connected' ? 'bg-emerald-500 animate-pulse' :
                             status === 'connecting' ? 'bg-amber-500' : 'bg-red-500'
                             }`} />
-                        <span className="text-xs font-mono text-zinc-300 font-medium">
-                            {status === 'connected' ? 'kali@nexus:~' : `Status: ${status}`}
-                        </span>
+                        <M3eBadge
+                            style={{
+                                '--m3e-badge-container-color': status === 'connected' ? '#0F2E1B' : status === 'connecting' ? '#332B00' : '#3A1212',
+                                '--m3e-badge-color': status === 'connected' ? '#6EE7A0' : status === 'connecting' ? '#F5D060' : '#FCA5A5',
+                            } as CSSProperties}
+                        >
+                            <span className="font-mono">
+                                {status === 'connected' ? 'kali@nexus:~' : `Status: ${status}`}
+                            </span>
+                        </M3eBadge>
                     </div>
                     <div className="flex items-center gap-1">
                         <button
