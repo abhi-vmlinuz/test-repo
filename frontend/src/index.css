@@ -476,3 +476,11 @@ code {
     --sidebar-border: 110 15% 76%;
     --sidebar-ring: 146 100% 22%;
 }
+
+/* Keep M3E dialog motion quick and single-stage */
+m3e-dialog {
+  --m3e-motion-duration-short: 100ms;
+  --m3e-motion-duration-medium: 150ms;
+  --m3e-motion-duration-long: 200ms;
+  --m3e-motion-duration-extra-long: 250ms;
+}

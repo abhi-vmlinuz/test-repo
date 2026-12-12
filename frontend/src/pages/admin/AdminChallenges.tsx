@@ -1,4 +1,5 @@
 import { useState, useEffect } from 'react';
+import type { CSSProperties } from 'react';
 import axios from 'axios';
 import { API, toast } from '../../App';
 import { InlineLoading } from '@/components/Loading';
@@ -8,6 +9,7 @@ import { Input } from '@/components/ui/input';
 import Icon from '@/components/Icon';
 import { M3eDialog } from '@m3e/react/dialog';
 import { M3eButton } from '@m3e/react/button';
+import { M3eSwitch } from '@m3e/react/switch';
 
 interface DockerImage {
     image: string;
@@ -862,7 +864,15 @@ const AdminChallenges = () => {
             </div>
 
             {/* Create/Edit Modal */}
-            <M3eDialog open={showModal} onClosed={() => setShowModal(false)}>
+            <M3eDialog
+                open={showModal}
+                onClosed={() => setShowModal(false)}
+                style={{
+                    '--m3e-dialog-min-width': 'min(860px, 94vw)',
+                    '--m3e-dialog-max-width': 'min(860px, 94vw)',
+                    '--m3e-dialog-max-height': '90vh',
+                } as CSSProperties}
+            >
                 <span slot="header" className="text-xl font-bold">
                     {editingChallenge ? 'Edit Challenge' : 'New Challenge'}
                 </span>
@@ -1320,15 +1330,10 @@ const AdminChallenges = () => {
                                             <p className="text-xs text-gray-400">Enable if challenge has a main flag to submit</p>
                                         </div>
                                     </div>
-                                    <label className="relative inline-flex items-center cursor-pointer">
-                                        <input
-                                            type="checkbox"
-                                            checked={formData.has_main_flag}
-                                            onChange={(e) => setFormData(prev => ({ ...prev, has_main_flag: e.target.checked }))}
-                                            className="sr-only peer"
-                                        />
-                                        <div className="w-11 h-6 bg-gray-200 peer-focus:outline-none peer-focus:ring-4 peer-focus:ring-indigo-300 rounded-full peer peer-checked:after:translate-x-full rtl:peer-checked:after:-translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:start-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-indigo-600"></div>
-                                    </label>
+<M3eSwitch
+    checked={formData.has_main_flag}
+    onChange={(e: Event) => setFormData(prev => ({ ...prev, has_main_flag: (e.target as HTMLInputElement).checked }))}
+/>
                                 </div>
 
                                 {/* Main Flag field - only show if toggle is on */}
@@ -1356,35 +1361,25 @@ const AdminChallenges = () => {
                                             <p className="text-xs text-gray-400">Enable for challenges that need a live machine</p>
                                         </div>
                                     </div>
-                                    <label className="relative inline-flex items-center cursor-pointer">
-                                        <input
-                                            type="checkbox"
-                                            checked={formData.has_docker}
-                                            onChange={(e) => {
-                                                const isChecked = e.target.checked;
-                                                setFormData(prev => ({ ...prev, has_docker: isChecked }));
-
-                                                // Re-check image warning when enabling Docker
-                                                // Use lenient matching: compare just image names (without registry/tag)
-                                                if (isChecked && formData.docker_image && formData.docker_image.trim()) {
-                                                    const normalizeImageName = (url: string) => {
-                                                        const noTag = url.split(':')[0];
-                                                        const parts = noTag.split('/');
-                                                        return parts[parts.length - 1].toLowerCase();
-                                                    };
-                                                    const targetImageName = normalizeImageName(formData.docker_image);
-                                                    const imageExists = dockerImages.some(
-                                                        img => normalizeImageName(img.image) === targetImageName
-                                                    );
-                                                    setImageNotFoundWarning(!imageExists);
-                                                } else if (!isChecked) {
-                                                    setImageNotFoundWarning(false);
-                                                }
-                                            }}
-                                            className="sr-only peer"
-                                        />
-                                        <div className="w-11 h-6 bg-gray-200 peer-focus:outline-none peer-focus:ring-4 peer-focus:ring-gray-300 rounded-full peer peer-checked:after:translate-x-full rtl:peer-checked:after:-translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:start-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-gray-900"></div>
-                                    </label>
+<M3eSwitch
+    checked={formData.has_docker}
+    onChange={(e: Event) => {
+        const isChecked = (e.target as HTMLInputElement).checked;
+        setFormData(prev => ({ ...prev, has_docker: isChecked }));
+        if (isChecked && formData.docker_image && formData.docker_image.trim()) {
+            const normalizeImageName = (url: string) => {
+                const noTag = url.split(':')[0];
+                const parts = noTag.split('/');
+                return parts[parts.length - 1].toLowerCase();
+            };
+            const targetImageName = normalizeImageName(formData.docker_image);
+            const imageExists = dockerImages.some(img => normalizeImageName(img.image) === targetImageName);
+            setImageNotFoundWarning(!imageExists);
+        } else if (!isChecked) {
+            setImageNotFoundWarning(false);
+        }
+    }}
+/>
                                 </div>
 
                                 {/* AttackBox opt-out: keep curiosity from spawning pods */}
@@ -1393,15 +1388,10 @@ const AdminChallenges = () => {
                                         <h3 className="font-medium text-gray-700">Allow AttackBox</h3>
                                         <p className="text-xs text-gray-400">Students can launch a Kali terminal for this challenge</p>
                                     </div>
-                                    <label className="relative inline-flex items-center cursor-pointer">
-                                        <input
-                                            type="checkbox"
-                                            checked={formData.allow_attackbox}
-                                            onChange={(e) => setFormData(prev => ({ ...prev, allow_attackbox: e.target.checked }))}
-                                            className="sr-only peer"
-                                        />
-                                        <div className="w-11 h-6 bg-gray-200 peer-focus:outline-none peer-focus:ring-4 peer-focus:ring-gray-300 rounded-full peer peer-checked:after:translate-x-full rtl:peer-checked:after:-translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:start-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-gray-900"></div>
-                                    </label>
+<M3eSwitch
+    checked={formData.allow_attackbox}
+    onChange={(e: Event) => setFormData(prev => ({ ...prev, allow_attackbox: (e.target as HTMLInputElement).checked }))}
+/>
                                 </div>
 
                                 {/* Docker fields - only show if toggle is on */}
@@ -1893,7 +1883,7 @@ const AdminChallenges = () => {
                                         </button>
                                     </div>
                                     {formData.questions.map((q, idx) => (
-                                        <div key={idx} className="bg-white rounded-lg p-4 border border-gray-200 space-y-3">
+                                        <div key={idx} className="bg-[var(--m3e-surface-container-low)] rounded-xl p-4 border border-[var(--m3e-outline-variant)] space-y-3">
                                             <div className="flex items-center justify-between">
                                                 <span className="text-sm font-medium text-gray-600">Question {idx + 1}</span>
                                                 <button
@@ -2142,7 +2132,7 @@ const AdminChallenges = () => {
                             </div>
 
                             {/* Submit */}
-                            <div className="flex justify-end gap-3 pt-4 border-t border-gray-200">
+                            <div className="flex items-center justify-end gap-3 pt-4 pb-3 border-t border-gray-200 sticky bottom-0 z-10 bg-[var(--m3e-dialog-container-color)]">
                                 <M3eButton variant="text" type="button" onClick={() => setShowModal(false)}>
                                     Cancel
                                 </M3eButton>
