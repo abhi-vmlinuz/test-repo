@@ -9,6 +9,7 @@ import { M3eCircularProgressIndicator, M3eLinearProgressIndicator } from '@m3e/r
 import { M3eLoadingIndicator } from '@m3e/react/loading-indicator';
 import { M3eFormField } from '@m3e/react/form-field';
 import { M3eButton } from '@m3e/react/button';
+import { M3eIconButton } from '@m3e/react/icon-button';
 import { M3eDialog } from '@m3e/react/dialog';
 import { Card, CardContent } from '@/components/M3eCompat';
 import { Button } from '@/components/M3eCompat';
@@ -697,13 +698,9 @@ const ChallengeDetail = ({ user, logout }) => {
     return (
       <Layout user={user} logout={logout} fullWidth>
         <div className="mb-2.5 px-1">
-          <button
-            onClick={() => navigate('/challenges')}
-            className="text-gray-500 hover:text-zinc-900 flex items-center gap-1.5 text-xs font-medium transition-colors group"
-          >
-            <ArrowLeft className="w-3.5 h-3.5 transition-transform group-hover:-translate-x-1" />
+          <M3eButton variant="text" onClick={() => navigate('/challenges')}>
             Back to Challenges
-          </button>
+          </M3eButton>
         </div>
         <CodingArenaView challenge={challenge} user={user} onRefreshChallenge={fetchChallenge} />
       </Layout>
@@ -714,13 +711,9 @@ const ChallengeDetail = ({ user, logout }) => {
     <Layout user={user} logout={logout}>
       {/* Breadcrumbs / Back */}
       <div className="mb-6">
-        <button
-          onClick={() => navigate('/challenges')}
-          className="text-gray-500 hover:text-zinc-900 flex items-center gap-2 text-sm font-medium transition-colors group"
-        >
-          <ArrowLeft className="w-4 h-4 transition-transform group-hover:-translate-x-1" />
+        <M3eButton variant="text" onClick={() => navigate('/challenges')}>
           Back to Challenges
-        </button>
+        </M3eButton>
       </div>
 
       <div className={`${terminalVmId ? '-mx-6 lg:-mx-10 px-6 lg:px-6 grid grid-cols-1 lg:grid-cols-2 gap-4' : 'grid lg:grid-cols-12 gap-8'} relative`}>
@@ -872,15 +865,15 @@ const ChallengeDetail = ({ user, logout }) => {
                                 >
                                   {dockerInstance.target_ip}
                                 </p>
-                                <button
+                                <M3eButton
+                                  variant="text"
                                   onClick={() => {
                                     navigator.clipboard.writeText(dockerInstance.target_ip);
                                     toast.success('IP copied!');
                                   }}
-                                  className="text-gray-400 hover:text-gray-600 text-xs"
                                 >
                                   Copy
-                                </button>
+                                </M3eButton>
                               </>
                             ) : (
                               <div className="flex items-center gap-2" style={{ color: 'var(--warning)' }}>
@@ -1124,12 +1117,9 @@ const ChallengeDetail = ({ user, logout }) => {
                   AttackBox · {attackboxRemaining.mins}m {String(attackboxRemaining.secs).padStart(2, '0')}s left
                 </span>
                 {attackboxRemaining.mins < EXTEND_WINDOW_MINUTES ? (
-                  <button
-                    onClick={handleExtendAttackbox}
-                    className="font-semibold text-emerald-700 hover:text-emerald-900 underline"
-                  >
+                  <M3eButton variant="text" onClick={handleExtendAttackbox}>
                     Extend +30m
-                  </button>
+                  </M3eButton>
                 ) : (
                   <span className="text-zinc-400" title={`Extend opens in the last ${EXTEND_WINDOW_MINUTES} minutes`}>
                     Extend opens in {attackboxRemaining.mins - EXTEND_WINDOW_MINUTES}m
@@ -1257,16 +1247,16 @@ const ChallengeDetail = ({ user, logout }) => {
                             }}
                           >
                             <span className="font-bold text-sm text-gray-700">Hint #{index + 1}</span>
-                            <button
-                              className="p-1.5 rounded-md hover:bg-gray-100 transition-colors text-gray-400 group-hover:text-gray-600"
-                              title={isVisible ? 'Hide hint' : 'Show hint'}
+                            <M3eIconButton
+                              variant="standard"
+                              aria-label={isVisible ? 'Hide hint' : 'Show hint'}
                             >
                               {isVisible ? (
                                 <EyeOff className="w-4 h-4" />
                               ) : (
                                 <Eye className="w-4 h-4" />
                               )}
-                            </button>
+                            </M3eIconButton>
                           </div>
 
                           {isVisible && (
