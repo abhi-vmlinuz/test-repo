@@ -99,4 +99,10 @@ Append-only. Newest at the bottom. Don't edit old entries; supersede them with a
 - Trade-off: `outline` on surface is 4.25:1 - fine for borders and large text, below 4.5:1 for small muted text; pages that hardcode dark classes (`bg-zinc-900`, `text-white`) still need per-page fixes.
 - Revisit if: participants report glare on the venue displays, or a page's hardcoded dark classes make it unreadable.
 
-
+## D-014: One team per user, joined by code, enforced server-side
+- Date: 2026-12-12
+- Chose: a `ctf_teams` table (name, unique 6-char code, maxMembers default 4) plus `users."teamId"`; participants join with the code at check-in and cannot leave; admins can create/rename/delete teams, regenerate codes, and move or remove members (audited). The team gate lives in `get_current_user`, not only in the UI.
+- Over: one shared account per team (no per-user progress), or a client-side route guard only.
+- Because: the event needs per-participant progress/attendance while the leaderboard is per team, and a UI-only gate can be bypassed with curl. Codes exclude 0/O/1/I because they are read aloud and typed by hand.
+- Trade-off: every participant must have an account and join before playing; existing team-less accounts are gated until an admin assigns them.
+- Revisit if: teams need to merge/split during the event, or participants must self-create teams.

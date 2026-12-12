@@ -1197,6 +1197,20 @@ CREATE TABLE public.ctf_public_progress (
 
 
 --
+-- Name: ctf_teams; Type: TABLE; Schema: public; Owner: -
+--
+
+CREATE TABLE public.ctf_teams (
+    id text NOT NULL,
+    name text NOT NULL,
+    code text NOT NULL,
+    "maxMembers" integer DEFAULT 4 NOT NULL,
+    "createdAt" timestamp(3) without time zone DEFAULT CURRENT_TIMESTAMP NOT NULL,
+    "updatedAt" timestamp(3) without time zone DEFAULT CURRENT_TIMESTAMP NOT NULL
+);
+
+
+--
 -- Name: ctf_user_notifications; Type: TABLE; Schema: public; Owner: -
 --
 
@@ -2409,7 +2423,8 @@ CREATE TABLE public.users (
     social_links jsonb DEFAULT '{}'::jsonb,
     google_avatar text,
     github_avatar text,
-    "lmsOnboarded" boolean DEFAULT false NOT NULL
+    "lmsOnboarded" boolean DEFAULT false NOT NULL,
+    "teamId" text
 );
 
 
