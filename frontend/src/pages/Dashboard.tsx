@@ -3,9 +3,8 @@ import axios from 'axios';
 import { API, toast } from '../App';
 import { useNavigate, Link } from 'react-router-dom';
 import { motion } from 'framer-motion';
-import {
-  Trophy, Flag, Zap, Award, TrendingUp, Bell, Terminal, Shield, ArrowRight, Target
-} from 'lucide-react';
+import Icon from '@/components/Icon';
+import { M3eBadge } from '@m3e/react/badge';
 import { Badge } from '@/components/ui/badge';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { M3eCard } from '@m3e/react/card';
@@ -121,7 +120,7 @@ const Dashboard = ({ user, logout }) => {
               onClick={() => setShowNotifications(!showNotifications)}
               className="w-9 h-9 bg-white border border-gray-200 text-gray-500 rounded-lg flex items-center justify-center hover:bg-gray-50 hover:text-zinc-900 transition-all active:scale-95"
             >
-              <Bell className="w-4 h-4" />
+              <Icon name="notifications" className="text-[16px]" />
               {unreadCount > 0 && <span className="absolute top-2 right-2.5 w-1.5 h-1.5 bg-red-500 rounded-full border border-white" />}
             </button>
             {showNotifications && (
@@ -133,7 +132,7 @@ const Dashboard = ({ user, logout }) => {
                 <div className="max-h-64 overflow-y-auto">
                   {notifications.length === 0 ? (
                     <div className="p-8 text-center">
-                      <Bell className="w-8 h-8 text-gray-200 mx-auto mb-2" />
+                      <Icon name="notifications" className="text-[32px] text-gray-200 mx-auto mb-2 block" />
                       <p className="text-sm text-gray-400">All caught up</p>
                     </div>
                   ) : notifications.map(n => (
@@ -165,12 +164,14 @@ const Dashboard = ({ user, logout }) => {
                   <div className="p-5">
                     <div className="flex justify-between items-start mb-4">
                       <div className="p-2 rounded-lg" style={{ backgroundColor: 'var(--bg-tertiary)', border: '1px solid var(--border-light)' }}>
-                        <Trophy className="w-4 h-4" style={{ color: 'var(--accent)' }} />
+                        <Icon name="emoji_events" className="text-[16px]" style={{ color: 'var(--accent)' }} />
                       </div>
                       {stats.rank && (
-                        <div className="px-2 py-1 rounded text-[10px] font-bold uppercase tracking-wide flex items-center gap-1" style={{ backgroundColor: 'var(--warning-light)', border: '1px solid var(--border-light)', color: 'var(--warning)' }}>
-                          <Award className="w-3 h-3" /> Rank #{stats.rank}
-                        </div>
+                        <M3eBadge style={{ '--m3e-badge-container-color': 'var(--warning-light)', '--m3e-badge-color': 'var(--warning)' } as React.CSSProperties}>
+                          <span className="flex items-center gap-1">
+                            <Icon name="military_tech" className="text-[13px]" /> Rank #{stats.rank}
+                          </span>
+                        </M3eBadge>
                       )}
                     </div>
                     <div>
@@ -184,7 +185,7 @@ const Dashboard = ({ user, logout }) => {
                   <div className="p-5">
                     <div className="flex justify-between items-start mb-4">
                       <div className="p-2 rounded-lg" style={{ backgroundColor: 'var(--bg-tertiary)', border: '1px solid var(--border-light)' }}>
-                        <Flag className="w-4 h-4" style={{ color: 'var(--accent)' }} />
+                        <Icon name="flag" className="text-[16px]" style={{ color: 'var(--accent)' }} />
                       </div>
                       <div className="px-2 py-1 rounded text-[10px] font-bold uppercase tracking-wide" style={{ backgroundColor: 'var(--bg-tertiary)', border: '1px solid var(--border-light)', color: 'var(--text-secondary)' }}>
                         {stats.total_challenges} Total
@@ -201,7 +202,7 @@ const Dashboard = ({ user, logout }) => {
                   <div className="p-5">
                     <div className="flex justify-between items-start mb-4">
                       <div className="p-2 rounded-lg" style={{ backgroundColor: 'var(--accent-subtle)', border: '1px solid var(--border-light)' }}>
-                        <Target className="w-4 h-4" style={{ color: 'var(--accent)' }} />
+                        <Icon name="target" className="text-[16px]" style={{ color: 'var(--accent)' }} />
                       </div>
                     </div>
                     <div>
@@ -229,7 +230,7 @@ const Dashboard = ({ user, logout }) => {
                 <CardHeader className="px-6 py-4 border-b border-gray-100">
                   <div className="flex justify-between items-center">
                     <CardTitle className="text-sm font-bold text-zinc-900 uppercase tracking-wide flex items-center gap-2">
-                      <TrendingUp className="w-4 h-4" /> Category Skill
+                      <Icon name="trending_up" className="text-[16px]" /> Category Skill
                     </CardTitle>
                   </div>
                 </CardHeader>
@@ -260,10 +261,10 @@ const Dashboard = ({ user, logout }) => {
                 <CardHeader className="px-6 py-4 border-b border-gray-100">
                   <div className="flex justify-between items-center">
                     <CardTitle className="text-sm font-bold text-zinc-900 uppercase tracking-wide flex items-center gap-2">
-                      <Terminal className="w-4 h-4" /> Deployments
+                      <Icon name="terminal" className="text-[16px]" /> Deployments
                     </CardTitle>
                     <Link to="/challenges" className="text-xs font-medium text-gray-500 hover:text-zinc-900 transition-colors flex items-center gap-1 group">
-                      View All <ArrowRight className="w-3 h-3 transition-transform group-hover:translate-x-0.5" />
+                      View All <Icon name="arrow_forward" className="text-[12px] transition-transform group-hover:translate-x-0.5" />
                     </Link>
                   </div>
                 </CardHeader>
@@ -274,7 +275,7 @@ const Dashboard = ({ user, logout }) => {
                         <div className="flex justify-between items-start">
                           <div className="flex gap-3.5">
                             <div className="w-9 h-9 rounded-lg bg-gray-50 border border-gray-100 flex items-center justify-center group-hover:border-zinc-200 transition-colors">
-                              <Shield className="w-4 h-4 text-gray-400 group-hover:text-zinc-900 transition-colors" />
+                              <Icon name="shield" className="text-[16px] text-gray-400 group-hover:text-zinc-900 transition-colors" />
                             </div>
                             <div>
                               <h4 className="font-semibold text-sm text-zinc-900 group-hover:text-blue-600 transition-colors">{challenge.title}</h4>
@@ -288,7 +289,7 @@ const Dashboard = ({ user, logout }) => {
                       </div>
                     )) : (
                       <div className="p-8 text-center">
-                        <Terminal className="w-8 h-8 text-gray-200 mx-auto mb-2" />
+                        <Icon name="terminal" className="text-[32px] text-gray-200 mx-auto mb-2 block" />
                         <p className="text-sm text-gray-400">No active deployments</p>
                       </div>
                     )}
@@ -344,7 +345,7 @@ const Dashboard = ({ user, logout }) => {
                 ) : (
                   <div className="text-center">
                     <div className="w-16 h-16 bg-gray-50 rounded-full flex items-center justify-center mx-auto mb-3">
-                      <TrendingUp className="w-6 h-6 text-gray-300" />
+                      <Icon name="trending_up" className="text-[24px] text-gray-300" />
                     </div>
                     <p className="text-xs text-gray-400">Solve challenges to generate your matrix</p>
                   </div>
@@ -356,7 +357,7 @@ const Dashboard = ({ user, logout }) => {
             <div className="mx-1">
               <div className="bg-gradient-to-br from-zinc-900 to-zinc-950 rounded-xl p-6 text-white relative overflow-hidden ring-1 ring-zinc-800">
                 <div className="absolute top-0 right-0 p-4">
-                  <Zap className="w-24 h-24 text-white opacity-[0.03] transform rotate-12 -translate-y-4 translate-x-4" />
+                  <Icon name="bolt" className="text-[96px] text-white opacity-[0.03] transform rotate-12 -translate-y-4 translate-x-4" />
                 </div>
                 <h3 className="text-lg font-bold mb-2 text-white">Pro Access</h3>
                 <p className="text-zinc-400 text-xs leading-relaxed mb-6 max-w-[200px]">Unlock private instances, advanced analytics, and exclusive CTF challenges.</p>
