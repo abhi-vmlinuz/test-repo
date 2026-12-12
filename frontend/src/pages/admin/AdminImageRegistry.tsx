@@ -3,9 +3,9 @@ import axios from 'axios';
 import { API, toast } from '../../App';
 import { Loading, InlineLoading } from '@/components/Loading';
 import { Package, Settings, RefreshCw, Upload, Trash2, Check, AlertCircle, Link2, Eye, EyeOff, Server, Box, Edit2, ExternalLink, X, FileText, FolderOpen, GitBranch, Layers } from 'lucide-react';
-import { Input } from '@/components/ui/input';
-import { Button } from '@/components/ui/button';
-import { Badge } from '@/components/ui/badge';
+import { Input } from '@/components/M3eCompat';
+import { Button } from '@/components/M3eCompat';
+import { Badge } from '@/components/M3eCompat';
 
 interface DockerImage {
     image: string;
@@ -435,7 +435,7 @@ const AdminImageRegistry = () => {
     }
 
     return (
-        <div className="p-8 max-w-7xl mx-auto">
+        <div className="m3e-form-fields p-8 max-w-7xl mx-auto">
             {/* Header */}
             <div className="mb-8 flex items-center justify-between">
                 <div>
