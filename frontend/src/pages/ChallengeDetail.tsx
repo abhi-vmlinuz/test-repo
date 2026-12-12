@@ -6,6 +6,8 @@ import Layout from '@/components/Layout';
 import { LoadingScreen, InlineLoading } from '@/components/Loading';
 import { M3eLinearProgressIndicator } from '@m3e/react/progress-indicator';
 import { M3eLoadingIndicator } from '@m3e/react/loading-indicator';
+import { M3eFormField } from '@m3e/react/form-field';
+import { M3eButton } from '@m3e/react/button';
 import { Card, CardContent } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -1005,21 +1007,20 @@ const ChallengeDetail = ({ user, logout }) => {
 
                         {!isQuestionSolved && (
                           <div className="flex gap-3 pl-12">
-                            <Input
-                              placeholder="Answer..."
-                              value={questionInputs[idx] || ''}
-                              onChange={(e) => setQuestionInputs(prev => ({ ...prev, [idx]: e.target.value }))}
-                              className="bg-gray-50 border-gray-200"
-                            />
-                            <Button
+                            <M3eFormField variant="outlined" className="flex-1">
+                              <input
+                                placeholder="Answer..."
+                                value={questionInputs[idx] || ''}
+                                onChange={(e) => setQuestionInputs(prev => ({ ...prev, [idx]: e.target.value }))}
+                                className="w-full bg-transparent px-3 py-3 text-sm outline-none"
+                              />
+                            </M3eFormField>
+                            <M3eButton
                               onClick={() => handleSubmitQuestion(idx)}
                               disabled={submittingQuestion === idx || !questionInputs[idx]?.trim()}
-                              className="bg-zinc-900 hover:bg-black text-white px-6 w-32"
                             >
-                              {submittingQuestion === idx ? (
-                                <InlineLoading />
-                              ) : 'Submit'}
-                            </Button>
+                              {submittingQuestion === idx ? <InlineLoading /> : 'Submit'}
+                            </M3eButton>
                           </div>
                         )}
                       </CardContent>
@@ -1041,30 +1042,26 @@ const ChallengeDetail = ({ user, logout }) => {
                   </div>
                 </div>
                 <div className="p-8">
-                  <form onSubmit={handleSubmitFlag} className="relative">
-                    <div className="relative">
-                      <div className="absolute inset-y-0 left-0 pl-4 flex items-center pointer-events-none">
-                        <Flag className="w-5 h-5 text-gray-400" />
-                      </div>
-                      <Input
+                  <form onSubmit={handleSubmitFlag} className="flex flex-col sm:flex-row gap-3 items-stretch">
+                    <M3eFormField variant="outlined" className="flex-1">
+                      <input
                         placeholder="CTF{...}"
                         value={flagInput}
                         onChange={(e) => setFlagInput(e.target.value)}
                         disabled={isSolved || submitting}
-                        className="pl-12 h-16 bg-gray-50 border-gray-200 rounded-xl font-mono text-lg transition-all focus:ring-2 focus:ring-zinc-900/10 focus:border-zinc-900"
+                        className="w-full bg-transparent px-4 py-4 font-mono text-lg outline-none disabled:opacity-60"
                         data-testid="flag-input"
                       />
-                      <Button
-                        type="submit"
-                        disabled={isSolved || submitting || !flagInput.trim()}
-                        className="absolute right-2 top-2 bottom-2 h-auto px-6 bg-zinc-900 hover:bg-black text-white rounded-lg font-bold"
-                        data-testid="submit-flag-button"
-                      >
-                        {submitting ? (
-                          <InlineLoading />
-                        ) : 'Submit Flag'}
-                      </Button>
-                    </div>
+                    </M3eFormField>
+                    <M3eButton
+                      onClick={(e) => { e.preventDefault(); handleSubmitFlag(e); }}
+                      disabled={isSolved || submitting || !flagInput.trim()}
+                      data-testid="submit-flag-button"
+                    >
+                      {submitting ? (
+                        <InlineLoading />
+                      ) : 'Submit Flag'}
+                    </M3eButton>
                     {submitResult === 'correct' && (
                       <motion.p initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} className="text-emerald-600 font-bold mt-3 pl-4 flex items-center gap-2">
                         <CheckCircle2 className="w-4 h-4" /> Flag Accepted! Well done.

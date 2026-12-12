@@ -58,7 +58,10 @@ the blurred background fields no longer animate (they repainted every frame and
 made the rail feel laggy). `Skeleton` wraps `m3e-skeleton` and the Dashboard
 loading state now shows a skeleton layout. Material Symbols also replaced Lucide
 on Leaderboard, Profile, PublicProfile, VPNAccess, TeamGate, AdminDashboard,
-AdminTeams, AdminCategories, AdminSubmissions and AdminActiveSessions.
+AdminTeams, AdminCategories, AdminSubmissions and AdminActiveSessions. The
+collapse toggle now sits at the top-left of the rail (matching the reference),
+the decorative squiggle was dropped from the background, and ChallengeDetail's
+answer/flag inputs use `m3e-form-field` with `M3eButton` submit buttons.
 Verified: `npm run build` passes, `tsc` clean on both touched files.
 Bundle 1803 -> 2001 kB (+47 kB gzip) - tree-shaking still owed. Theme is now
 WHITE (`scheme="light"`, `data-theme="light"`, no dark class; verified in the

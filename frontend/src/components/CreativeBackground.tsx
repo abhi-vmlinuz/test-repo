@@ -48,18 +48,6 @@ const CreativeBackground = () => (
       {...drift(1, 19, 10)}
     />
 
-    {/* Squiggle */}
-    <motion.svg
-      className="absolute bottom-[10%] left-[8%] w-32 h-16 text-[#7C9CFF] opacity-70"
-      viewBox="0 0 120 40"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth="6"
-      strokeLinecap="round"
-      {...drift(0.8, 21, 8)}
-    >
-      <path d="M4 30c12 0 12-20 24-20s12 20 24 20 12-20 24-20 12 20 24 20" />
-    </motion.svg>
   </div>
 );
 
