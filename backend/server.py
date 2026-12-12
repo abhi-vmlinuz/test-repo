@@ -1319,10 +1319,11 @@ async def login(credentials: UserLogin, request: Request):
             """
             SELECT u.id, u.name, u.email, u.password,
                    u."ctfScore" as score, u."isLocked" as is_banned,
-                   u.avatar_url,
+                   u.avatar_url, u."teamId" as team_id, t.name as team_name,
                    r.type as role_type
             FROM users u
             JOIN "Role" r ON u."roleId" = r.id
+            LEFT JOIN ctf_teams t ON t.id = u."teamId"
             WHERE LOWER(u.email) = LOWER($1)
         """,
             credentials.email,
@@ -1408,6 +1409,8 @@ async def login(credentials: UserLogin, request: Request):
                 "role_type": user[
                     "role_type"
                 ],  # Include actual role type for LMS integration
+                "team_id": user.get("team_id"),
+                "team_name": user.get("team_name"),
                 "avatar_url": user["avatar_url"],
             },
         }
@@ -2203,6 +2206,8 @@ async def register(user_data: UserRegister):
                 "email": user_data.email,
                 "score": 0,
                 "role": "user",
+                "team_id": None,
+                "team_name": None,
             },
         }
 
