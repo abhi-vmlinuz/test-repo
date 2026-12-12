@@ -1,252 +1,286 @@
-import { useState, useEffect } from 'react';
+import { Fragment, useCallback, useEffect, useMemo, useState } from 'react';
 import axios from 'axios';
 import { API, toast } from '../App';
 import Layout from '@/components/Layout';
 import { LoadingScreen } from '@/components/Loading';
-import { Badge } from '@/components/ui/badge';
-import { motion } from 'framer-motion';
 import SymbolIcon from '@/components/Icon';
-import { Trophy, Medal, Award, Calendar, Clock, User } from 'lucide-react';
-import { useNavigate } from 'react-router-dom';
+
+// Shapes from the teams API (backend/server.py, D-012).
+type Member = { id: string; name: string; score: number; solved: number };
+type Team = {
+  rank: number;
+  id: string;
+  name: string;
+  score: number;
+  solved: number;
+  last_solve: string | null;
+  members: Member[];
+};
+type Board = { frozen: boolean; frozen_at: string | null; teams: Team[] };
+type Stats = {
+  frozen: boolean;
+  frozen_at: string | null;
+  active_teams: number;
+  total_solves: number;
+  first_bloods: number;
+  category_solves: { category: string; solves: number }[];
+};
+
+const POLL_MS = 10000;
+
+// Stable pastel per team, so a team keeps its color between refreshes.
+const TEAM_COLORS = [
+  { bg: '#E3F0FF', fg: '#0B4A8F' },
+  { bg: '#E7F0E7', fg: '#33452F' },
+  { bg: '#FFE7A8', fg: '#6B4E00' },
+  { bg: '#FFDAD6', fg: '#8C1D18' },
+  { bg: '#F3E8FF', fg: '#5B21B6' },
+  { bg: '#D7F5DC', fg: '#0A5220' },
+  { bg: '#FFEBE0', fg: '#7A3A00' },
+  { bg: '#E0F2F1', fg: '#004D40' },
+];
+
+const teamColor = (id: string) => {
+  const hash = [...(id || '')].reduce((sum, ch) => sum + ch.charCodeAt(0), 0);
+  return TEAM_COLORS[hash % TEAM_COLORS.length];
+};
+
+const formatScore = (score: number) => `${(score || 0).toLocaleString()} pts`;
+
+const formatTime = (iso: string | null) => {
+  if (!iso) return '-';
+  const date = new Date(iso);
+  if (Number.isNaN(date.getTime())) return '-';
+  return date.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+};
+
+const RANK_STYLE = [
+  { border: '#F59E0B', bg: 'rgba(245, 158, 11, 0.10)' },
+  { border: '#9CA3AF', bg: 'rgba(156, 163, 175, 0.10)' },
+  { border: '#D97706', bg: 'rgba(217, 119, 6, 0.08)' },
+];
+
+const StatTile = ({ label, value }: { label: string; value: string | number }) => (
+  <div className="rounded-2xl bg-zinc-100/70 px-5 py-4">
+    <div className="text-xs font-medium text-zinc-500">{label}</div>
+    <div className="mt-1 text-3xl font-semibold tracking-tight text-zinc-900">
+      {typeof value === 'number' ? value.toLocaleString() : value}
+    </div>
+  </div>
+);
 
 const Leaderboard = ({ user, logout }) => {
-  const [leaderboard, setLeaderboard] = useState([]);
+  const [board, setBoard] = useState<Board>({ frozen: false, frozen_at: null, teams: [] });
+  const [stats, setStats] = useState<Stats | null>(null);
   const [loading, setLoading] = useState(true);
-  const [timeFilter, setTimeFilter] = useState('all');
-  const navigate = useNavigate();
+  const [search, setSearch] = useState('');
+  const [expanded, setExpanded] = useState<Record<string, boolean>>({});
+  const [lastUpdated, setLastUpdated] = useState<Date | null>(null);
+
+  const fetchBoard = useCallback(async (silent = false) => {
+    const [teamsRes, statsRes] = await Promise.allSettled([
+      axios.get(`${API}/leaderboard/teams`),
+      axios.get(`${API}/leaderboard/stats`),
+    ]);
+    if (teamsRes.status === 'fulfilled') {
+      setBoard(teamsRes.value.data);
+    } else if (!silent) {
+      toast.error('Failed to load the scoreboard');
+    }
+    if (statsRes.status === 'fulfilled') {
+      setStats(statsRes.value.data);
+    }
+    setLastUpdated(new Date());
+    setLoading(false);
+  }, []);
 
   useEffect(() => {
-    fetchLeaderboard();
-  }, [timeFilter]);
+    fetchBoard();
+    const timer = setInterval(() => fetchBoard(true), POLL_MS);
+    return () => clearInterval(timer);
+  }, [fetchBoard]);
 
-  const fetchLeaderboard = async () => {
-    setLoading(true);
-    try {
-      const periodMap = { 'all': 'all', 'month': 'month', 'week': 'week' };
-      const response = await axios.get(`${API}/leaderboard?limit=50&period=${periodMap[timeFilter]}`);
-      setLeaderboard(response.data);
-    } catch (error) {
-      toast.error('Failed to load leaderboard');
-    } finally {
-      setLoading(false);
-    }
-  };
+  const toggleExpanded = (id: string) =>
+    setExpanded((prev) => ({ ...prev, [id]: !prev[id] }));
 
-  // Find current user's rank
-  const userRank = leaderboard.findIndex(p => p.id === user.id) + 1;
-  const userScore = leaderboard.find(p => p.id === user.id)?.score || 0;
-
-  const handleViewProfile = (userId: string) => {
-    navigate(`/profile/${userId}`);
-  };
-
-  // Avatar component
-  const UserAvatar = ({ player, size = 'md', className = '' }) => {
-    const sizeClasses = {
-      sm: 'w-8 h-8 text-xs',
-      md: 'w-10 h-10 text-sm',
-      lg: 'w-16 h-16 text-xl',
-      xl: 'w-20 h-20 text-2xl'
-    };
-
-    if (player?.avatar_url) {
-      return (
-        <img
-          src={player.avatar_url}
-          alt={player.username}
-          className={`${sizeClasses[size]} rounded-full object-cover ${className}`}
-        />
-      );
-    }
-
-    return (
-      <div className={`${sizeClasses[size]} rounded-full flex items-center justify-center font-bold ${className}`}>
-        {player?.username?.substring(0, 2).toUpperCase() || '??'}
-      </div>
+  const filteredTeams = useMemo(() => {
+    const query = search.trim().toLowerCase();
+    if (!query) return board.teams;
+    return board.teams.filter(
+      (team) =>
+        team.name.toLowerCase().includes(query) ||
+        team.members.some((member) => member.name.toLowerCase().includes(query)),
     );
-  };
+  }, [board.teams, search]);
 
   if (loading) {
-    return (
-      <LoadingScreen label="Calculating Rankings..." />
-    );
+    return <LoadingScreen label="Loading the scoreboard..." />;
   }
 
   return (
     <Layout user={user} logout={logout}>
-      <div className="space-y-8 pb-8 px-4 sm:px-0">
+      <div className="space-y-6 pb-10">
         {/* Header */}
-        <div className="flex flex-col md:flex-row justify-between items-end gap-6">
-          <div>
-            <h1 className="text-4xl font-extrabold text-zinc-900 mb-2 tracking-tight">Global Rankings</h1>
-            <p className="text-lg text-gray-500">Top hackers competing for dominance on RLabZ.</p>
-          </div>
-
-          {/* Time Filter Toggle */}
-          <div className="bg-gray-100 p-1 rounded-xl flex items-center">
-            {['all', 'month', 'week'].map((filter) => (
-              <button
-                key={filter}
-                onClick={() => setTimeFilter(filter)}
-                className={`px-4 py-2 rounded-lg text-sm font-semibold transition-all capitalize ${timeFilter === filter
-                  ? 'bg-white text-zinc-900 shadow-sm'
-                  : 'text-gray-500 hover:text-gray-900'
-                  }`}
-              >
-                {filter === 'all' ? 'All Time' : filter === 'week' ? 'This Week' : 'This Month'}
-              </button>
-            ))}
-          </div>
+        <div>
+          <h1 className="text-3xl font-bold tracking-tight text-zinc-900">Live Scoreboard</h1>
+          <p className="mt-1 text-sm text-zinc-500">
+            Ranked team standings, live solves and event metrics.
+            {lastUpdated && (
+              <span className="ml-2 text-zinc-400">
+                Updated {lastUpdated.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' })} · refreshes every {POLL_MS / 1000}s
+              </span>
+            )}
+          </p>
         </div>
 
-        <div className="grid lg:grid-cols-4 gap-8 min-h-[500px] mb-8">
-          {/* Your Rank Card */}
-          <div className="lg:col-span-1 order-2 lg:order-1">
-            <div className="bg-zinc-900 rounded-2xl p-6 sm:p-8 text-white shadow-xl relative overflow-hidden lg:sticky lg:top-24">
-              {/* Background Effects */}
-              <div className="absolute top-0 right-0 w-32 h-32 bg-white/5 rounded-full blur-3xl -translate-y-1/2 translate-x-1/2"></div>
-              <div className="absolute bottom-0 left-0 w-24 h-24 bg-blue-500/20 rounded-full blur-2xl translate-y-1/2 -translate-x-1/2"></div>
-
-              <h3 className="text-xs font-bold text-gray-400 uppercase tracking-widest mb-6">Your Standing</h3>
-
-              <div className="flex items-baseline gap-2 mb-2">
-                <span className="text-5xl font-black font-mono tracking-tight text-white">#{userRank > 0 ? userRank : '-'}</span>
-              </div>
-
-              <div className="mb-8">
-                <div className="text-2xl font-bold text-gray-200">{userScore.toLocaleString()}</div>
-                <div className="text-xs text-gray-500 font-medium uppercase tracking-wide">
-                  {timeFilter === 'all' ? 'Total Points' : timeFilter === 'week' ? 'Points This Week' : 'Points This Month'}
-                </div>
-              </div>
-
-              <div className="py-4 border-t border-white/10 flex items-center gap-3">
-                <div className="w-8 h-8 rounded-full bg-emerald-500/20 flex items-center justify-center text-emerald-400">
-                  <SymbolIcon name="trending_up" className="text-[16px]" />
-                </div>
-                <div className="text-sm text-gray-300 leading-tight">
-                  <span className="block font-semibold text-white">Keep going!</span>
-                  Top 10 is within reach.
-                </div>
-              </div>
+        {/* Frozen notice: the board stops counting new solves until it is unfrozen. */}
+        {board.frozen && (
+          <div className="flex items-center gap-3 rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-amber-800">
+            <SymbolIcon name="lock" className="text-[20px]" />
+            <div className="text-sm">
+              <span className="font-semibold">Scoreboard frozen</span>
+              {board.frozen_at ? ` at ${formatTime(board.frozen_at)}` : ''} - final results may
+              differ from the standings below.
             </div>
           </div>
+        )}
 
-          {/* Leaderboard Content */}
-          <div className="lg:col-span-3 order-1 lg:order-2 space-y-8">
-
-            {/* Top 3 Podium */}
-            {leaderboard.length >= 3 && (
-              <div className="grid grid-cols-3 gap-2 sm:gap-4 items-end mb-8 pt-12 sm:pt-8">
-                {/* 2nd Place */}
-                <motion.div
-                  initial={{ opacity: 0, y: 20 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  transition={{ delay: 0.2 }}
-                  className="bg-white border border-gray-100 rounded-xl sm:rounded-2xl p-3 sm:p-6 text-center shadow-sm relative pt-10 sm:pt-12 cursor-pointer hover:shadow-md transition-shadow"
-                  onClick={() => handleViewProfile(leaderboard[1]?.id)}
-                >
-                  <div className="absolute -top-4 sm:-top-6 left-1/2 -translate-x-1/2">
-                    <div className="w-8 h-8 sm:w-12 sm:h-12 bg-gray-200 rounded-full flex items-center justify-center border-2 sm:border-4 border-white shadow-sm font-bold text-gray-500 text-sm sm:text-lg">2</div>
-                  </div>
-                  <UserAvatar player={leaderboard[1]} size="md" className="mx-auto mb-2 sm:mb-3 bg-gray-100 text-gray-600" />
-                  <div className="font-bold text-xs sm:text-base text-gray-900 truncate px-1">{leaderboard[1]?.username}</div>
-                  <div className="font-mono text-gray-500 text-xs sm:text-sm font-medium">{leaderboard[1]?.score} pts</div>
-                </motion.div>
-
-                {/* 1st Place */}
-                <motion.div
-                  initial={{ opacity: 0, y: 20 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  className="bg-gradient-to-b from-yellow-50 to-white border border-yellow-100 rounded-xl sm:rounded-2xl p-4 sm:p-8 text-center shadow-md relative pt-12 sm:pt-16 z-10 transform -translate-y-2 sm:-translate-y-4 cursor-pointer hover:shadow-lg transition-shadow"
-                  onClick={() => handleViewProfile(leaderboard[0]?.id)}
-                >
-                  <div className="absolute -top-6 sm:-top-8 left-1/2 -translate-x-1/2">
-                    <div className="relative">
-                      <SymbolIcon name="military_tech" className="text-[20px] text-yellow-500 absolute -top-5 sm:-top-8 left-1/2 -translate-x-1/2" />
-                      <div className="w-10 h-10 sm:w-16 sm:h-16 bg-yellow-400 rounded-full flex items-center justify-center border-2 sm:border-4 border-white shadow-md font-bold text-white text-lg sm:text-2xl">1</div>
-                    </div>
-                  </div>
-                  <UserAvatar player={leaderboard[0]} size="lg" className="mx-auto mb-2 sm:mb-3 bg-yellow-100 text-yellow-600 border border-yellow-200" />
-                  <div className="font-bold text-sm sm:text-lg text-gray-900 truncate px-1">{leaderboard[0]?.username}</div>
-                  <div className="font-mono text-yellow-600 font-bold text-base sm:text-xl">{leaderboard[0]?.score} pts</div>
-                  <Badge className="mt-1 sm:mt-2 text-xs sm:text-sm bg-yellow-400 text-black border-0 hover:bg-yellow-500" variant={undefined}>Champion</Badge>
-                </motion.div>
-
-                {/* 3rd Place */}
-                <motion.div
-                  initial={{ opacity: 0, y: 20 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  transition={{ delay: 0.3 }}
-                  className="bg-white border border-orange-100 rounded-xl sm:rounded-2xl p-3 sm:p-6 text-center shadow-sm relative pt-10 sm:pt-12 cursor-pointer hover:shadow-md transition-shadow"
-                  onClick={() => handleViewProfile(leaderboard[2]?.id)}
-                >
-                  <div className="absolute -top-4 sm:-top-6 left-1/2 -translate-x-1/2">
-                    <div className="w-8 h-8 sm:w-12 sm:h-12 bg-orange-200 rounded-full flex items-center justify-center border-2 sm:border-4 border-white shadow-sm font-bold text-orange-700 text-sm sm:text-lg">3</div>
-                  </div>
-                  <UserAvatar player={leaderboard[2]} size="md" className="mx-auto mb-2 sm:mb-3 bg-orange-50 text-orange-500" />
-                  <div className="font-bold text-xs sm:text-base text-gray-900 truncate px-1">{leaderboard[2]?.username}</div>
-                  <div className="font-mono text-gray-500 text-xs sm:text-sm font-medium">{leaderboard[2]?.score} pts</div>
-                </motion.div>
+        {/* Stats */}
+        {stats && (
+          <div className="space-y-3">
+            <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
+              <StatTile label="Active Teams" value={stats.active_teams} />
+              <StatTile label="Total Solves" value={stats.total_solves} />
+              <StatTile label="First Bloods" value={stats.first_bloods} />
+            </div>
+            {stats.category_solves.length > 0 && (
+              <div className="flex flex-wrap gap-2">
+                {stats.category_solves.map((cat) => (
+                  <span
+                    key={cat.category}
+                    className="inline-flex items-center gap-2 rounded-full border border-zinc-200 bg-white px-3 py-1 text-xs text-zinc-600"
+                  >
+                    {cat.category}
+                    <span className="font-mono font-semibold text-zinc-900">{cat.solves}</span>
+                  </span>
+                ))}
               </div>
             )}
-
-            {/* Full List */}
-            <div className="bg-white border border-gray-200 rounded-2xl shadow-sm overflow-hidden">
-              <div className="grid grid-cols-12 gap-4 p-4 border-b border-gray-100 bg-gray-50/50 text-xs font-bold text-gray-500 uppercase tracking-wider">
-                <div className="col-span-2 md:col-span-1 text-center">Rank</div>
-                <div className="col-span-7 md:col-span-8">User</div>
-                <div className="col-span-3 text-right">Score</div>
-              </div>
-              <div className="divide-y divide-gray-50">
-                {leaderboard.map((player, index) => {
-                  const rank = index + 1;
-                  const isCurrentUser = player.id === user.id;
-
-                  return (
-                    <div
-                      key={player.id}
-                      className={`grid grid-cols-12 gap-4 p-4 items-center transition-colors hover:bg-gray-50 cursor-pointer ${isCurrentUser ? 'bg-blue-50/30' : ''}`}
-                      onClick={() => handleViewProfile(player.id)}
-                    >
-                      <div className="col-span-2 md:col-span-1 text-center font-mono font-bold text-gray-400">
-                        #{rank}
-                      </div>
-                      <div className="col-span-7 md:col-span-8 flex items-center gap-4">
-                        <div className="hidden sm:block">
-                          {player.avatar_url ? (
-                            <img
-                              src={player.avatar_url}
-                              alt={player.username}
-                              className="w-10 h-10 rounded-full object-cover"
-                            />
-                          ) : (
-                            <div className={`w-10 h-10 rounded-full flex items-center justify-center text-sm font-bold border ${isCurrentUser ? 'bg-zinc-900 text-white border-zinc-900' : 'bg-white text-gray-600 border-gray-100'}`}>
-                              {player.username.substring(0, 2).toUpperCase()}
-                            </div>
-                          )}
-                        </div>
-                        <div>
-                          <div className={`font-semibold text-sm ${isCurrentUser ? 'text-blue-700' : 'text-zinc-900'}`}>
-                            {player.username}
-                            {isCurrentUser && <span className="ml-2 text-[10px] bg-blue-100 text-blue-700 px-1.5 py-0.5 rounded-full font-bold">YOU</span>}
-                          </div>
-                        </div>
-                      </div>
-                      <div className="col-span-3 text-right font-mono font-bold text-zinc-900">
-                        {player.score.toLocaleString()}
-                      </div>
-                    </div>
-                  );
-                })}
-              </div>
-            </div>
           </div>
+        )}
+
+        {/* Search */}
+        <div className="relative">
+          <SymbolIcon
+            name="search"
+            className="pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 text-[20px] text-zinc-400"
+          />
+          <input
+            value={search}
+            onChange={(e) => setSearch(e.target.value)}
+            placeholder="Search teams or members"
+            className="h-12 w-full rounded-full border border-zinc-200 bg-white pl-12 pr-4 text-sm text-zinc-800 shadow-sm placeholder:text-zinc-400 focus:border-zinc-400 focus:outline-none"
+          />
         </div>
+
+        {/* Standings */}
+        <div className="overflow-hidden rounded-2xl border border-zinc-200 bg-white">
+          <table className="w-full text-sm">
+            <thead>
+              <tr className="border-b border-zinc-100 text-left text-[11px] font-semibold uppercase tracking-wider text-zinc-400">
+                <th className="w-16 px-4 py-3">Rank</th>
+                <th className="px-4 py-3">Team</th>
+                <th className="hidden px-4 py-3 text-center sm:table-cell">Members</th>
+                <th className="hidden px-4 py-3 text-center md:table-cell">Solves</th>
+                <th className="hidden px-4 py-3 text-right md:table-cell">Last solve</th>
+                <th className="px-4 py-3 text-right">Score</th>
+              </tr>
+            </thead>
+            <tbody>
+              {filteredTeams.length === 0 && (
+                <tr>
+                  <td colSpan={6} className="px-4 py-16 text-center text-zinc-400">
+                    {search ? 'No team matches your search' : 'No teams yet'}
+                  </td>
+                </tr>
+              )}
+              {filteredTeams.map((team) => {
+                const isMine = user?.team_id && team.id === user.team_id;
+                const style = RANK_STYLE[team.rank - 1];
+                const color = teamColor(team.id);
+                const isOpen = Boolean(expanded[team.id]);
+                return (
+                  <Fragment key={team.id}>
+                    <tr
+                      key={team.id}
+                      onClick={() => toggleExpanded(team.id)}
+                      className={`cursor-pointer border-b border-zinc-50 transition-colors hover:bg-zinc-50 ${isMine ? 'bg-blue-50/40' : ''}`}
+                      style={style ? { backgroundColor: style.bg } : undefined}
+                    >
+                      <td className="px-4 py-3">
+                        <span className="flex items-center gap-2">
+                          {style && (
+                            <span className="inline-block h-6 w-1 rounded-full" style={{ backgroundColor: style.border }} />
+                          )}
+                          <span className="font-mono font-semibold text-zinc-500">{team.rank}</span>
+                        </span>
+                      </td>
+                      <td className="px-4 py-3">
+                        <span className="inline-flex items-center gap-2">
+                          <span
+                            className="rounded-md px-2 py-0.5 text-xs font-semibold"
+                            style={{ backgroundColor: color.bg, color: color.fg }}
+                          >
+                            {team.name}
+                          </span>
+                          {isMine && (
+                            <span className="rounded-full bg-blue-100 px-1.5 py-0.5 text-[10px] font-bold text-blue-700">YOU</span>
+                          )}
+                        </span>
+                      </td>
+                      <td className="hidden px-4 py-3 text-center text-zinc-500 sm:table-cell">{team.members.length}</td>
+                      <td className="hidden px-4 py-3 text-center text-zinc-500 md:table-cell">{team.solved}</td>
+                      <td className="hidden px-4 py-3 text-right font-mono text-xs text-zinc-400 md:table-cell">
+                        {formatTime(team.last_solve)}
+                      </td>
+                      <td className="px-4 py-3 text-right font-mono font-semibold text-zinc-900">{formatScore(team.score)}</td>
+                    </tr>
+                    {isOpen && (
+                      <tr key={`${team.id}-members`} className="border-b border-zinc-100 bg-zinc-50/50">
+                        <td />
+                        <td colSpan={5} className="px-4 py-3">
+                          <div className="text-[11px] font-semibold uppercase tracking-wider text-zinc-400 mb-2">
+                            Members
+                          </div>
+                          <div className="grid gap-1.5 sm:grid-cols-2 lg:grid-cols-3">
+                            {team.members.map((member) => (
+                              <div
+                                key={member.id}
+                                className="flex items-center justify-between rounded-lg border border-zinc-100 bg-white px-3 py-1.5"
+                              >
+                                <span className="truncate text-zinc-700">{member.name}</span>
+                                <span className="ml-2 shrink-0 font-mono text-xs text-zinc-500">
+                                  {formatScore(member.score)} · {member.solved}✓
+                                </span>
+                              </div>
+                            ))}
+                          </div>
+                        </td>
+                      </tr>
+                    )}
+                  </Fragment>
+                );
+              })}
+            </tbody>
+          </table>
+        </div>
+
+        <p className="text-center text-xs text-zinc-400">
+          Click a team to see each member's score. Ties are broken by who reached the score first.
+        </p>
       </div>
     </Layout>
   );
 };
 
 export default Leaderboard;
-
