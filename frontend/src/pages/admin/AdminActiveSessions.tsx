@@ -5,6 +5,8 @@ import { API, toast } from '../../App';
 import { Loading, InlineLoading } from '@/components/Loading';
 import SymbolIcon from '@/components/Icon';
 import { motion, AnimatePresence } from 'framer-motion';
+import { M3eButton } from '@m3e/react/button';
+import { M3eIconButton } from '@m3e/react/icon-button';
 
 interface Session {
     id: string;
@@ -68,37 +70,33 @@ const AdminActiveSessions = () => {
         <div className="space-y-6 animate-in fade-in duration-500">
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
                 <div>
-                    <h1 className="text-2xl font-bold tracking-tight text-zinc-900 flex items-center gap-3">
-                        <SymbolIcon name="shield" className="text-[32px] text-black" />
+                    <h1 className="flex items-center gap-3 text-2xl font-bold tracking-tight text-[var(--m3e-on-surface)]">
+                        <SymbolIcon name="shield" className="text-[32px]" />
                         Active Sessions
                     </h1>
-                    <p className="text-slate-500 mt-1">
+                    <p className="mt-1 text-[var(--m3e-on-surface-variant)]">
                         Monitor and manage active user sessions. Superadmin access only.
                     </p>
                 </div>
                 <div className="flex items-center gap-3">
-                    <span className="flex items-center gap-2 px-4 py-2 bg-zinc-100 text-zinc-700 text-sm font-medium rounded-full border border-zinc-200">
+                    <span className="flex items-center gap-2 rounded-full border border-[var(--m3e-outline-variant)] bg-[var(--m3e-surface-container-low)] px-4 py-2 text-sm font-medium text-[var(--m3e-on-surface-variant)]">
                         <SymbolIcon name="group" className="text-[16px]" />
                         {sessions.length} Active Users
                     </span>
-                    <button
-                        onClick={fetchSessions}
-                        className="p-2.5 text-gray-500 hover:text-zinc-900 hover:bg-gray-100 rounded-xl transition-all border border-transparent hover:border-gray-200"
-                        title="Refresh"
-                    >
-                        <SymbolIcon name="monitor" className="text-[20px]" />
-                    </button>
+                    <M3eIconButton variant="standard" onClick={fetchSessions} aria-label="Refresh sessions">
+                        <SymbolIcon name="refresh" className="text-[20px]" />
+                    </M3eIconButton>
                 </div>
             </div>
 
             {/* Search Bar */}
             <div className="relative group">
-                <div className="absolute inset-y-0 left-0 pl-4 flex items-center pointer-events-none">
-                    <SymbolIcon name="search" className="text-[20px] text-gray-400 group-focus-within:text-zinc-800 transition-colors" />
+                <div className="pointer-events-none absolute inset-y-0 left-0 flex items-center pl-4">
+                    <SymbolIcon name="search" className="text-[20px] text-[var(--m3e-on-surface-variant)] transition-colors group-focus-within:text-[var(--m3e-on-surface)]" />
                 </div>
                 <input
                     type="text"
-                    className="block w-full pl-11 pr-4 py-3.5 bg-white border border-gray-200 rounded-xl text-zinc-900 placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-zinc-900/10 focus:border-zinc-900 transition-all shadow-sm group-hover:shadow-md"
+                    className="block w-full rounded-2xl border border-[var(--m3e-outline-variant)] bg-[var(--m3e-surface-container-low)] py-3.5 pl-11 pr-4 text-[var(--m3e-on-surface)] placeholder:text-[var(--m3e-on-surface-variant)] transition-all focus:border-[var(--m3e-primary)] focus:outline-none"
                     placeholder="Search by user, email, or IP address..."
                     value={search}
                     onChange={(e) => setSearch(e.target.value)}
@@ -106,18 +104,18 @@ const AdminActiveSessions = () => {
             </div>
 
             {/* Table Card */}
-            <div className="bg-white border border-gray-200 rounded-xl shadow-sm overflow-hidden flex flex-col">
+            <div className="flex flex-col overflow-hidden rounded-2xl border border-[var(--m3e-outline-variant)] bg-[var(--m3e-surface)]">
                 <div className="overflow-x-auto">
-                    <table className="w-full text-left border-collapse">
+                    <table className="w-full border-collapse text-left">
                         <thead>
-                            <tr className="bg-gray-50 border-b border-gray-100 text-xs uppercase tracking-wider text-gray-500 font-medium">
+                            <tr className="border-b border-[var(--m3e-outline-variant)] bg-[var(--m3e-surface-container-low)] text-xs uppercase tracking-wider text-[var(--m3e-on-surface-variant)]">
                                 <th className="px-6 py-4 font-semibold">User Identity</th>
                                 <th className="px-6 py-4 font-semibold">Network Info</th>
                                 <th className="px-6 py-4 font-semibold">Timestamps</th>
-                                <th className="px-6 py-4 font-semibold text-right">Actions</th>
+                                <th className="px-6 py-4 text-right font-semibold">Actions</th>
                             </tr>
                         </thead>
-                        <tbody className="divide-y divide-gray-100">
+                        <tbody className="divide-y divide-[var(--m3e-outline-variant)]/50">
                             <AnimatePresence mode="popLayout">
                                 {loading ? (
                                     <tr>
@@ -126,9 +124,9 @@ const AdminActiveSessions = () => {
                                         </td>
                                     </tr>
                                 ) : filteredSessions.length === 0 ? (
-                                    <tr className="bg-gray-50">
+                                    <tr className="bg-[var(--m3e-surface-container-low)]">
                                         <td colSpan={4} className="px-6 py-12 text-center">
-                                            <p className="text-gray-500 font-medium">No active sessions found matching your search.</p>
+                                            <p className="font-medium text-[var(--m3e-on-surface-variant)]">No active sessions found matching your search.</p>
                                         </td>
                                     </tr>
                                 ) : (
@@ -140,7 +138,7 @@ const AdminActiveSessions = () => {
                                             animate={{ opacity: 1, y: 0 }}
                                             exit={{ opacity: 0, scale: 0.95 }}
                                             transition={{ duration: 0.2 }}
-                                            className="group hover:bg-gray-50 transition-colors"
+                                            className="group transition-colors hover:bg-[var(--m3e-surface-container-low)]"
                                         >
                                             <td className="px-6 py-4">
                                                 <div className="flex items-center gap-4">
@@ -154,8 +152,8 @@ const AdminActiveSessions = () => {
                                                         <div className="absolute -bottom-1 -right-1 w-3 h-3 bg-green-500 border-2 border-white rounded-full"></div>
                                                     </div>
                                                     <div>
-                                                        <div className="font-semibold text-zinc-900">{session.user_name || 'Unknown'}</div>
-                                                        <div className="text-xs text-gray-500 font-mono mt-0.5">{session.user_email}</div>
+                                                        <div className="font-semibold text-[var(--m3e-on-surface)]">{session.user_name || 'Unknown'}</div>
+                                                        <div className="mt-0.5 font-mono text-xs text-[var(--m3e-on-surface-variant)]">{session.user_email}</div>
                                                     </div>
                                                 </div>
                                             </td>
@@ -186,14 +184,9 @@ const AdminActiveSessions = () => {
                                                 </div>
                                             </td>
                                             <td className="px-6 py-4 text-right">
-                                                <button
-                                                    onClick={() => handleLogout(session.id)}
-                                                    className="inline-flex items-center gap-2 px-3 py-1.5 text-xs font-medium text-red-600 bg-red-50 hover:bg-red-100 rounded-lg transition-colors border border-red-100 hover:border-red-200"
-                                                    title="Force logout this user"
-                                                >
-                                                    <SymbolIcon name="delete" className="text-[14px]" />
+                                                <M3eButton variant="outlined" onClick={() => handleLogout(session.id)}>
                                                     Terminate
-                                                </button>
+                                                </M3eButton>
                                             </td>
                                         </motion.tr>
                                     ))

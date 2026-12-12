@@ -1,14 +1,15 @@
 # Auto state (machine-written; do not edit)
 - host: fedora
-- time: 2026-12-12T09:47:21Z
+- time: 2026-12-12T09:50:43Z
 - branch: feat/teams-ui
-- head: e4d196a feat(admin): migrate the categories page to M3E
+- head: 977aa91 feat(admin): migrate the submissions page to M3E
 ## Changed files (staged or unstaged)
-M  frontend/src/pages/admin/AdminSubmissions.tsx
+M  frontend/src/pages/admin/AdminActiveSessions.tsx
 ?? .hermes/
 ?? frontend/AGENTS.md
 ?? inspire/
 ## Recent commits
+977aa91 feat(admin): migrate the submissions page to M3E
 e4d196a feat(admin): migrate the categories page to M3E
 0b9a930 feat(ui): animate the dashboard category bars and tighten the stat cards
 ac76281 feat(admin): migrate the users page to M3E
@@ -16,4 +17,3 @@ ac76281 feat(admin): migrate the users page to M3E
 7f8371b feat(ui): dashboard global progress ring, drop the pro upsell
 15d0dc5 feat(admin): migrate the challenge list to M3E
 983275a docs(continuity): record the fonts and admin M3E pass
-590614b feat(ui): show an M3E progress bar while saving a challenge
