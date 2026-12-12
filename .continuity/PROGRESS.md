@@ -4,6 +4,21 @@ _Rewrite this file each session. Don't let it grow forever._
 
 ## Last known state
 
+2026-12-12 (this machine): Euphoria event theme foundation landed on
+`feat/euphoria-doomsday-theme` (commit 2e9bd8c). `@m3e/web`, `@m3e/react` and
+`@m3e/icons` are installed; `<M3eTheme color="#22C55E" scheme="dark"
+variant="fidelity" motion="expressive">` wraps the app in `main.tsx`; the M3
+color roles are bridged onto the legacy `--bg-primary`/`--text-primary` and
+shadcn HSL tokens (with static fallbacks, because the theme variables only
+exist inside the theme subtree - `body` and portals are outside it). The forced
+light theme in `App.tsx` is gone, and the unused `ThemeToggle` component was
+deleted. Verified: `npm run build` passes, body renders `#0e150e` with
+`#dce5d9` text in the browser. Bundle went 1803 -> 2001 kB (+47 kB gzip) from
+the M3E import - a tree-shaking pass is still owed. Plan lives at
+`.hermes/plans/2026-12-12_101500-euphoria-doomsday-ui.md`. Next: Phase 2
+(shared chrome), then the participant pages; the swatch lab at
+`frontend/lab.html` is temporary and must be removed before the PR.
+
 2026-12-06 (this machine), latest: challenge descriptions now render as
 markdown in ChallengeDetail (shared lib/markdown.ts, PR #19). The Linux
 challenge was split: "Anthem" and "Server log" are separate challenges with

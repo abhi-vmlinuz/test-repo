@@ -82,3 +82,13 @@ Append-only. Newest at the bottom. Don't edit old entries; supersede them with a
 - Because: the JVM needs ~512 MB of address space to initialize even with the D-010 caps (measured: fails at 256 MB, works at 512 MB). A 128 MB limit would make every Java submission a fake compile error. Judge0's MAX_MEMORY_LIMIT is 512 MB, so this is also its ceiling.
 - Trade-off: Java submissions occupy more of the sandbox's memory budget than other languages.
 - Revisit if: the judge moves to a JDK with a smaller footprint, or isolate switches to RSS accounting instead of address space.
+
+## D-012: The Euphoria theme is M3E, seeded from one Doomsday color, bridged onto the legacy tokens
+- Date: 2026-12-12
+- Chose: use Material 3 Expressive (`@m3e/web` + `@m3e/react`) as the event design system, driven by `<m3e-theme color="#22C55E" scheme="dark" variant="fidelity">`, and bridge its `--md-sys-color-*` roles onto the existing `--bg-primary`/`--text-primary` and shadcn HSL tokens instead of rewriting every page.
+- Over: a hand-written one-off theme, a full MUI/@material/web component migration, or restyling each page independently.
+- Because: `frontend/AGENTS.md` requires the event theme to be additive, not a destructive rewrite; the token bridge makes 20+ legacy pages follow the palette for free, and `fidelity` kept the seed green readable on graphite (on-surface/surface 14.35:1, primary/surface 10.99:1) where `expressive` pushed primary to a near-white green.
+- Trade-off: the shadcn HSL bridge is static (Tailwind cannot consume a hex in `hsl(var(--x))`), so a future seed or variant change means updating those values too; the M3E theme import also adds ~47 kB gzip until tree-shaken.
+- Revisit if: M3E changes its theme API, the seed/variant changes, or the bundle cost is not paid down by the time the arena is themed.
+
+
