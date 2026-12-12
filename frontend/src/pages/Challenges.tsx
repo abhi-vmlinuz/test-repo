@@ -11,23 +11,23 @@ import { M3eCard } from '@m3e/react/card';
 import { M3eFilterChip, M3eFilterChipSet } from '@m3e/react/chips';
 import { M3eBadge } from '@m3e/react/badge';
 import { motion } from 'framer-motion';
-import { Globe, Key, Search, Binary, CheckCircle2, Container, Filter, Lightbulb, Trophy, X, Shield, Lock, Code, Database, Server, Terminal, Wifi, Bug, Fingerprint, Share2 } from 'lucide-react';
+import SymbolIcon from '@/components/Icon';
 
-const iconMap: Record<string, any> = {
-  'Globe': Globe,
-  'Key': Key,
-  'Search': Search,
-  'Binary': Binary,
-  'Lightbulb': Lightbulb,
-  'Shield': Shield,
-  'Lock': Lock,
-  'Code': Code,
-  'Database': Database,
-  'Server': Server,
-  'Terminal': Terminal,
-  'Wifi': Wifi,
-  'Bug': Bug,
-  'Fingerprint': Fingerprint
+const iconMap: Record<string, string> = {
+  'Globe': 'public',
+  'Key': 'key',
+  'Search': 'search',
+  'Binary': 'data_object',
+  'Lightbulb': 'lightbulb',
+  'Shield': 'shield',
+  'Lock': 'lock',
+  'Code': 'code',
+  'Database': 'database',
+  'Server': 'dns',
+  'Terminal': 'terminal',
+  'Wifi': 'wifi',
+  'Bug': 'bug_report',
+  'Fingerprint': 'fingerprint'
 };
 
 const Challenges = ({ user, logout }) => {
@@ -195,7 +195,7 @@ const Challenges = ({ user, logout }) => {
             className="absolute left-5 top-1/2 -translate-y-1/2 p-1 rounded-lg hover:bg-gray-100 transition-colors z-10"
             tabIndex={-1}
           >
-            <Search className="w-5 h-5 text-gray-400 group-focus-within:text-zinc-900 transition-colors" />
+            <SymbolIcon name="search" className="text-[20px] text-gray-400 group-focus-within:text-zinc-900 transition-colors" />
           </button>
 
           <input
@@ -220,7 +220,7 @@ const Challenges = ({ user, logout }) => {
                 className="p-1.5 rounded-lg hover:bg-gray-100 text-gray-400 hover:text-gray-600 transition-colors"
                 title="Clear search (Esc)"
               >
-                <X className="w-5 h-5" />
+                <SymbolIcon name="close" className="text-[20px]" />
               </button>
             )}
             {!searchQuery && (
@@ -243,7 +243,7 @@ const Challenges = ({ user, logout }) => {
             </M3eFilterChip>
 
             {categories.map((cat) => {
-              const Icon = iconMap[cat.icon] || Globe;
+              const iconName = iconMap[cat.icon] || 'public';
               return (
                 <M3eFilterChip
                   key={cat.id}
@@ -251,7 +251,7 @@ const Challenges = ({ user, logout }) => {
                   selected={selectedCategory === cat.id}
                   onClick={() => setSelectedCategory(cat.id)}
                 >
-                  <Icon slot="icon" className="w-4 h-4" strokeWidth={1.5} />
+                  <SymbolIcon slot="icon" name={iconName} className="text-[16px]" />
                   {cat.name}
                 </M3eFilterChip>
               );
@@ -291,7 +291,7 @@ const Challenges = ({ user, logout }) => {
                   : 'text-gray-500 hover:text-gray-700'
                   }`}
               >
-                <CheckCircle2 className="w-3 h-3" />
+                <SymbolIcon name="check_circle" className="text-[12px]" />
                 Solved
               </button>
             </div>
@@ -363,7 +363,7 @@ const Challenges = ({ user, logout }) => {
                   : 'text-gray-500 hover:text-gray-700'
                   }`}
               >
-                <Container className="w-3 h-3" />
+                <SymbolIcon name="deployed_code" className="text-[12px]" />
                 Docker
               </button>
             </div>
@@ -391,7 +391,7 @@ const Challenges = ({ user, logout }) => {
         <div className="grid md:grid-cols-2 xl:grid-cols-3 gap-6">
           {filteredChallenges.map((challenge, index) => {
             const category = categories.find(c => c.id === challenge.category_id);
-            const Icon = category ? iconMap[category.icon] || Globe : Globe;
+            const iconName = category ? iconMap[category.icon] || 'public' : 'public';
             const isSolved = solvedChallenges.has(challenge.id);
 
             return (
@@ -410,7 +410,7 @@ const Challenges = ({ user, logout }) => {
                     {/* Card Header */}
                     <div className="flex items-start justify-between mb-5 relative group/header">
                       <div className={`w-12 h-12 rounded-xl flex items-center justify-center transition-colors ${isSolved ? 'bg-emerald-100 text-emerald-600' : 'bg-gray-100 text-zinc-600 group-hover:bg-zinc-900 group-hover:text-white'}`}>
-                        {isSolved ? <CheckCircle2 className="w-6 h-6" /> : <Icon className="w-6 h-6" strokeWidth={1.5} />}
+                        {isSolved ? <SymbolIcon name="check_circle" className="text-[24px]" /> : <SymbolIcon name={iconName} className="text-[24px]" />}
                       </div>
 
                       <div className="flex items-center gap-2">
@@ -420,7 +420,7 @@ const Challenges = ({ user, logout }) => {
                           className="opacity-0 group-hover/header:opacity-100 transition-opacity p-1.5 rounded-full hover:bg-gray-100 text-gray-400 hover:text-zinc-900 z-10"
                           title="Share Challenge"
                         >
-                          <Share2 className="w-4 h-4" />
+                          <SymbolIcon name="share" className="text-[16px]" />
                         </button>
 
                         <Badge variant="outline" className={`${getDifficultyStyle(challenge.difficulty)} px-2.5 py-1 text-[10px] uppercase font-bold tracking-wide border`}>
@@ -466,7 +466,7 @@ const Challenges = ({ user, logout }) => {
                     {/* Docker Badge if applicable */}
                     {(challenge.docker_image || challenge.has_docker) && (
                       <div className="absolute top-4 right-1/2 translate-x-1/2 opacity-0 group-hover:opacity-100 transition-opacity bg-blue-50 text-blue-600 text-[10px] font-bold px-2 py-1 rounded-full border border-blue-100 flex items-center gap-1">
-                        <Container className="w-3 h-3" /> DOCKERIZED
+                        <SymbolIcon name="deployed_code" className="text-[12px]" /> DOCKERIZED
                       </div>
                     )}
                   </div>
@@ -479,7 +479,7 @@ const Challenges = ({ user, logout }) => {
         {filteredChallenges.length === 0 && (
           <div className="text-center py-20 border-2 border-dashed border-gray-100 rounded-2xl bg-gray-50/50">
             <div className="w-16 h-16 bg-white rounded-full flex items-center justify-center mx-auto mb-4 shadow-sm border border-gray-100">
-              <Search className="w-8 h-8 text-gray-300" />
+              <SymbolIcon name="search" className="text-[32px] text-gray-300" />
             </div>
             <h3 className="text-lg font-semibold text-gray-900">No challenges found</h3>
             <p className="text-gray-500">Try adjusting your filters or search query.</p>

@@ -49,7 +49,8 @@ migrate to Material Symbols from the bundled variable font (`Icon.tsx`,
 `styles/material-symbols.css`, `public/fonts/`); the 10.8 MB variable font is
 committed as-is and should be subset before the event. Dashboard is the first
 page fully converted to `Icon` (Material Symbols) with its rank chip as an
-`M3eBadge` coloured through the badge CSS custom properties.
+`M3eBadge` coloured through the badge CSS custom properties. Challenges follows:
+its category icon map now resolves Material Symbols names through `Icon`.
 Verified: `npm run build` passes, `tsc` clean on both touched files.
 Bundle 1803 -> 2001 kB (+47 kB gzip) - tree-shaking still owed. Theme is now
 WHITE (`scheme="light"`, `data-theme="light"`, no dark class; verified in the
