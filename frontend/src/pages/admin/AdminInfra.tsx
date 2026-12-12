@@ -3,14 +3,49 @@ import type { ReactNode } from 'react';
 import axios from 'axios';
 import { API, toast } from '../../App';
 import { InlineLoading } from '@/components/Loading';
-import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
-import { Button } from '@/components/ui/button';
-import { Input } from '@/components/ui/input';
-import { Badge } from '@/components/ui/badge';
+import { M3eButton } from '@m3e/react/button';
+import { M3eSwitch } from '@m3e/react/switch';
 import {
     ServerCog, Gauge, Boxes, Network, HardDrive, ShieldCheck,
     RefreshCw, Save, Play, AlertTriangle, Pause,
 } from 'lucide-react';
+
+// Local M3E-styled primitives: this page's layout uses cards everywhere and
+// M3E has no card-with-header API matching it, so the shells are kept while
+// the visual language comes from M3E surface tokens.
+const Card = ({ className = '', children, ...props }: any) => (
+    <div className={`rounded-2xl border border-[var(--m3e-outline-variant)] bg-[var(--m3e-surface)] ${className}`} {...props}>
+        {children}
+    </div>
+);
+const CardHeader = ({ className = '', children }: any) => (
+    <div className={`flex flex-col gap-1 p-5 ${className}`}>{children}</div>
+);
+const CardTitle = ({ className = '', children }: any) => (
+    <h3 className={`text-base font-semibold text-[var(--m3e-on-surface)] ${className}`}>{children}</h3>
+);
+const CardDescription = ({ className = '', children }: any) => (
+    <p className={`text-xs text-[var(--m3e-on-surface-variant)] ${className}`}>{children}</p>
+);
+const CardContent = ({ className = '', children }: any) => (
+    <div className={`p-5 pt-0 ${className}`}>{children}</div>
+);
+const Button = ({ variant = 'default', children, ...props }: any) => (
+    <M3eButton
+        variant={variant === 'outline' ? 'outlined' : variant === 'ghost' || variant === 'text' ? 'text' : 'filled'}
+        {...props}
+    >
+        {children}
+    </M3eButton>
+);
+const Input = (props: any) => <input {...props} />;
+// m3e-badge has no tone API; the existing semantic colors are kept on a
+// token-based shell so Ready/NotReady stay distinguishable.
+const Badge = ({ className = '', children, ...props }: any) => (
+    <span className={`inline-flex items-center rounded-full px-2 py-0.5 text-[11px] font-medium ${className}`} {...props}>
+        {children}
+    </span>
+);
 
 // Shapes match the nexus-engine admin API
 // (nexus-engine/internal/api/{admin,cluster}.go).
@@ -330,7 +365,7 @@ const AdminInfra = () => {
     const visiblePods = showCompletedPods ? pods : activePods;
 
     return (
-        <div className="space-y-8">
+        <div className="m3e-form-fields space-y-8">
             <div className="flex items-center justify-between">
                 <div>
                     <h1 className="text-3xl font-bold text-zinc-900 flex items-center gap-3">
@@ -445,16 +480,10 @@ const AdminInfra = () => {
                                         <p className="text-sm font-medium text-gray-700">Pause spawns</p>
                                         <p className="text-xs text-gray-400">Stops new sessions immediately</p>
                                     </div>
-                                    <button
-                                        type="button"
-                                        role="switch"
-                                        aria-checked={spawnsPaused}
-                                        aria-label="Pause spawns"
-                                        onClick={() => patchDraft({ spawns_paused: !spawnsPaused })}
-                                        className={`relative inline-flex h-5 w-9 shrink-0 items-center rounded-full border-2 border-transparent transition-colors ${spawnsPaused ? 'bg-amber-500' : 'bg-gray-200'}`}
-                                    >
-                                        <span className={`pointer-events-none block h-4 w-4 rounded-full bg-white shadow transition-transform ${spawnsPaused ? 'translate-x-4' : 'translate-x-0'}`} />
-                                    </button>
+                                    <M3eSwitch
+                                        checked={spawnsPaused}
+                                        onChange={(e: Event) => patchDraft({ spawns_paused: (e.target as HTMLInputElement).checked })}
+                                    />
                                 </div>
                             </div>
                             <div className="flex items-center justify-between gap-4 pt-2 border-t border-gray-100">
