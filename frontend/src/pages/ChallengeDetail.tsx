@@ -840,7 +840,8 @@ const ChallengeDetail = ({ user, logout }) => {
                 ) : (
                   <div className="space-y-4">
                     <div className="bg-gray-50 rounded-lg border border-gray-200 p-4">
-                      <div className="grid grid-cols-2 gap-4">
+                      <div className="flex items-center justify-between gap-4">
+                        <div className="grid grid-cols-2 gap-4 flex-1 min-w-0">
                         <div>
                           <p className="text-gray-500 text-xs uppercase mb-1">Target IP</p>
                           <div className="flex items-center gap-2">
@@ -883,39 +884,33 @@ const ChallengeDetail = ({ user, logout }) => {
                               ({remainingTime.mins}m {remainingTime.secs}s)
                             </span>
                           </div>
-                          <div className="mt-3 flex items-center gap-4">
-                            <div className="relative w-20 h-20 shrink-0">
-                              <M3eCircularProgressIndicator
-                                value={ttlElapsedPct}
-                                max={100}
-                                style={{ width: '80px', height: '80px' } as React.CSSProperties}
-                              />
-                              <div className="absolute inset-[9px] rounded-full overflow-hidden" style={{ backgroundColor: 'var(--bg-tertiary)' }}>
-                                <div
-                                  className="absolute inset-x-0 bottom-0 transition-[height] duration-700 ease-out"
-                                  style={{ height: `${ttlElapsedPct}%`, backgroundColor: 'color-mix(in srgb, var(--accent) 35%, transparent)' }}
-                                >
-                                  {ttlElapsedPct >= 15 && (
-                                    <>
-                                      <span className="ttl-wave" />
-                                      <span className="ttl-wave ttl-wave-2" />
-                                    </>
-                                  )}
-                                </div>
-                              </div>
-                              <span className="absolute inset-0 grid place-items-center text-[11px] font-bold font-mono" style={{ color: 'var(--text-primary)' }}>
-                                {Math.round(ttlElapsedPct)}%
-                              </span>
-                            </div>
-                            <div className="text-xs" style={{ color: 'var(--text-muted)' }}>
-                              <p className="uppercase tracking-wider text-[10px] font-semibold">Session used</p>
-                              <p className="font-mono text-sm" style={{ color: 'var(--text-primary)' }}>{remainingTime.mins}m {remainingTime.secs}s left</p>
-                              <p className="mt-0.5">{ttlElapsedPct >= 15 ? 'Wave active' : 'Warming up'}</p>
-                            </div>
-                          </div>
                         </div>
                       </div>
+                      <div className="relative w-16 h-16 shrink-0">
+                        <M3eCircularProgressIndicator
+                          value={ttlElapsedPct}
+                          max={100}
+                          style={{ width: '64px', height: '64px' } as React.CSSProperties}
+                        />
+                        <div className="absolute inset-[7px] rounded-full overflow-hidden" style={{ backgroundColor: 'var(--bg-tertiary)' }}>
+                          <div
+                            className="absolute inset-x-0 bottom-0 transition-[height] duration-700 ease-out"
+                            style={{ height: `${ttlElapsedPct}%`, backgroundColor: 'color-mix(in srgb, var(--accent) 35%, transparent)' }}
+                          >
+                            {ttlElapsedPct >= 15 && (
+                              <>
+                                <span className="ttl-wave" />
+                                <span className="ttl-wave ttl-wave-2" />
+                              </>
+                            )}
+                          </div>
+                        </div>
+                        <span className="absolute inset-0 grid place-items-center text-[10px] font-bold font-mono" style={{ color: 'var(--text-primary)' }}>
+                          {Math.round(ttlElapsedPct)}%
+                        </span>
+                      </div>
                     </div>
+                  </div>
 
                     {/* Action Buttons */}
                     <div className="flex gap-2">
