@@ -225,21 +225,21 @@ code {
 }
 
 ::-webkit-scrollbar-track {
-    background: #fafafa;
+    background: hsl(var(--background));
 }
 
 ::-webkit-scrollbar-thumb {
-    background: #d4d4d4;
+    background: hsl(var(--border));
     border-radius: 4px;
 }
 
 ::-webkit-scrollbar-thumb:hover {
-    background: #a3a3a3;
+    background: hsl(var(--muted-foreground));
 }
 
 /* Selection color */
 ::selection {
-    background: rgba(0, 0, 0, 0.1);
+    background: hsl(var(--primary) / 0.25);
     color: inherit;
 }
 
@@ -435,4 +435,43 @@ code {
 
 .markdown-body a:hover {
     color: #1d4ed8 !important;
+}
+
+/* ==============================================
+   Euphoria event theme bridge (Doomsday, M3E fidelity)
+   Maps the shadcn/Material HSL tokens onto the derived
+   dark palette. Static values on purpose: Tailwind's
+   hsl(var(--x)) cannot consume a hex custom property,
+   and the event theme is fixed for the event.
+   Update these if the M3E seed/variant changes.
+   ============================================== */
+:root,
+[data-theme="dark"] {
+    --background: 120 20% 7%;
+    --foreground: 105 19% 87%;
+    --card: 120 15% 9%;
+    --card-foreground: 105 19% 87%;
+    --popover: 120 13% 12%;
+    --popover-foreground: 105 19% 87%;
+    --primary: 137 72% 59%;
+    --primary-foreground: 142 100% 11%;
+    --secondary: 120 13% 12%;
+    --secondary-foreground: 105 19% 87%;
+    --muted: 120 13% 12%;
+    --muted-foreground: 116 7% 55%;
+    --accent: 120 13% 12%;
+    --accent-foreground: 105 19% 87%;
+    --destructive: 0 84% 60%;
+    --destructive-foreground: 0 0% 98%;
+    --border: 129 10% 26%;
+    --input: 129 10% 26%;
+    --ring: 137 72% 59%;
+    --sidebar-background: 120 20% 7%;
+    --sidebar-foreground: 105 19% 87%;
+    --sidebar-primary: 137 72% 59%;
+    --sidebar-primary-foreground: 142 100% 11%;
+    --sidebar-accent: 120 13% 12%;
+    --sidebar-accent-foreground: 105 19% 87%;
+    --sidebar-border: 129 10% 26%;
+    --sidebar-ring: 137 72% 59%;
 }

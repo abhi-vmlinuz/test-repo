@@ -104,6 +104,34 @@
 }
 
 /* ============================================
+   Euphoria event theme bridge
+   Maps the M3E Material 3 color roles (set by
+   <m3e-theme> in main.tsx) onto the legacy
+   RLabZ tokens every page already consumes.
+   ============================================ */
+:root,
+[data-theme="dark"] {
+  --bg-primary: var(--md-sys-color-surface, #0e150e);
+  --bg-secondary: var(--md-sys-color-surface-container-low, #141b14);
+  --bg-tertiary: var(--md-sys-color-surface-container, #1a221a);
+  --text-primary: var(--md-sys-color-on-surface, #dce5d9);
+  --text-secondary: var(--md-sys-color-on-surface-variant, #bccbb9);
+  --text-tertiary: var(--md-sys-color-on-surface-variant, #bccbb9);
+  --text-muted: var(--md-sys-color-outline, #869585);
+  --border-light: var(--md-sys-color-outline-variant, #3d4a3f);
+  --border-medium: var(--md-sys-color-outline, #869585);
+  --accent: var(--md-sys-color-primary, #4be277);
+  --accent-light: var(--md-sys-color-primary-container, #22c55e);
+  --accent-subtle: color-mix(in srgb, var(--md-sys-color-primary, #4be277) 12%, transparent);
+  --success: var(--md-sys-color-primary, #4be277);
+  --success-light: color-mix(in srgb, var(--md-sys-color-primary, #4be277) 14%, transparent);
+  --warning: var(--md-sys-color-tertiary, #ffb5ab);
+  --warning-light: color-mix(in srgb, var(--md-sys-color-tertiary, #ffb5ab) 14%, transparent);
+  --error: var(--md-sys-color-error, #ffb4ab);
+  --error-light: color-mix(in srgb, var(--md-sys-color-error, #ffb4ab) 14%, transparent);
+}
+
+/* ============================================
    CRITICAL: Dark Mode Text Color Overrides
    These MUST be directly after [data-theme="dark"]
    to override Tailwind's gray text classes
