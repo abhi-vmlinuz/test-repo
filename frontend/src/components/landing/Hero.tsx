@@ -2,7 +2,7 @@ import { useRef } from 'react';
 import { motion, useScroll, useTransform } from 'framer-motion';
 import { Shield, Terminal, Cpu, Lock, ArrowRight, Activity, Bug, Biohazard, Gamepad2, Skull, Eye } from 'lucide-react';
 import { FloatingElement } from './FloatingElement';
-import { RainbowButton } from '@/components/ui/rainbow-button';
+import { M3eButton } from '@m3e/react/button';
 import { Link } from 'react-router-dom';
 
 export const Hero = () => {
@@ -321,9 +321,9 @@ export const Hero = () => {
 
                     <div className="shrink-0">
                         <Link to="/login">
-                            <RainbowButton className="h-10 px-5 text-sm gap-2 shadow-lg">
-                                Start Hacking <ArrowRight className="w-4 h-4" />
-                            </RainbowButton>
+                            <M3eButton variant="filled">
+                                Start Hacking
+                            </M3eButton>
                         </Link>
                     </div>
                 </div>

@@ -67,7 +67,7 @@ export const Features = () => {
                                 hidden: { opacity: 0, y: 20 },
                                 visible: { opacity: 1, y: 0 }
                             }}
-                            className={`group relative bg-white/50 backdrop-blur-sm p-8 rounded-[2rem] border border-gray-200/60 shadow-sm hover:shadow-2xl hover:shadow-blue-500/10 transition-all duration-500 hover:-translate-y-1 overflow-hidden
+                            className={`group relative m3e-card-tonal p-8 rounded-[2rem] border border-[var(--m3e-outline-variant)] hover:shadow-2xl hover:shadow-blue-500/10 transition-all duration-500 hover:-translate-y-1 overflow-hidden
                             ${i === 0 || i === 3 || i === 4 ? 'md:col-span-2' : 'md:col-span-1'}`}
                         >
                             <div className="absolute inset-0 bg-gradient-to-br from-white via-white to-blue-50 opacity-0 group-hover:opacity-100 transition-opacity duration-500"></div>
@@ -75,18 +75,18 @@ export const Features = () => {
 
                             <div className="relative z-10 h-full flex flex-col justify-between">
                                 <div>
-                                    <div className="w-14 h-14 bg-white rounded-2xl flex items-center justify-center text-zinc-900 border border-gray-100 shadow-sm mb-6 group-hover:scale-110 group-hover:border-blue-100 group-hover:text-blue-600 transition-all duration-300">
+                                    <div className="w-14 h-14 bg-[var(--app-surface-2)] rounded-2xl flex items-center justify-center text-[var(--m3e-on-surface)] border border-[var(--m3e-outline-variant)] shadow-sm mb-6 group-hover:scale-110 group-hover:border-blue-100 group-hover:text-blue-600 transition-all duration-300">
                                         <feature.icon size={26} strokeWidth={1.5} />
                                     </div>
-                                    <h3 className="text-2xl font-bold text-gray-900 mb-3 tracking-tight">{feature.title}</h3>
-                                    <p className="text-gray-500 leading-relaxed font-medium">
+                                    <h3 className="text-2xl font-bold text-[var(--m3e-on-surface)] mb-3 tracking-tight">{feature.title}</h3>
+                                    <p className="text-[var(--m3e-on-surface-variant)] leading-relaxed font-medium">
                                         {feature.desc}
                                     </p>
                                 </div>
 
                                 {(i === 0 || i === 3 || i === 4) && (
                                     <div className="mt-8 hidden md:block">
-                                        <div className="h-1 w-12 bg-gray-100 rounded-full overflow-hidden">
+                                        <div className="h-1 w-12 bg-[var(--app-surface-2)] rounded-full overflow-hidden">
                                             <div className="h-full bg-blue-500 w-0 group-hover:w-full transition-all duration-700 ease-out"></div>
                                         </div>
                                     </div>
