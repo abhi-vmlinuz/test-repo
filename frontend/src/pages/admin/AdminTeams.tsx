@@ -150,7 +150,7 @@ const AdminTeams = () => {
       ) : (
         <div className="grid gap-4 lg:grid-cols-2">
           {data.teams.map((team) => (
-            <M3eCard key={team.id} variant="outlined" className="m3e-card-tonal p-5">
+            <M3eCard key={team.id} variant="outlined" className="m3e-card-tonal p-6">
               <div className="flex items-start justify-between gap-3">
                 <div className="min-w-0">
                   <h2 className="truncate text-lg font-semibold">{team.name}</h2>
@@ -173,7 +173,7 @@ const AdminTeams = () => {
               <div className="mt-4 space-y-1.5">
                 {team.members.length === 0 && <p className="text-xs text-muted-foreground">No members yet.</p>}
                 {team.members.map((member) => (
-                  <div key={member.id} className="flex items-center justify-between gap-3 rounded-lg bg-[var(--app-surface-1)] px-3 py-2 text-sm">
+                  <div key={member.id} className="flex items-center justify-between gap-3 rounded-lg bg-[var(--app-surface-2)] px-4 py-2.5 text-sm">
                     <div className="min-w-0">
                       <span className="font-medium">{member.name}</span>
                       <span className="ml-2 truncate text-xs text-muted-foreground">{member.email}</span>

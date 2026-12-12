@@ -192,9 +192,9 @@ const AdminUsers = ({ user: currentAdmin }) => {
             </div>
 
             {/* Users Table */}
-            <div className="overflow-visible rounded-2xl bg-[var(--m3e-surface-container-low)]">
+            <div className="overflow-visible rounded-2xl bg-[var(--m3e-surface-container)]">
                 <table className="w-full">
-                    <thead className="border-b border-[var(--m3e-outline-variant)] bg-[var(--m3e-surface-container-low)]">
+                    <thead className="border-b border-[var(--m3e-outline-variant)]/60">
                         <tr>
                             <th className="text-left px-6 py-4 text-sm font-semibold text-[var(--m3e-on-surface-variant)]">User</th>
                             <th className="text-left px-6 py-4 text-sm font-semibold text-[var(--m3e-on-surface-variant)]">Role</th>
@@ -206,7 +206,7 @@ const AdminUsers = ({ user: currentAdmin }) => {
                     </thead>
                     <tbody>
                         {filteredUsers.map(u => (
-                            <tr key={u.id} className="border-b border-[var(--m3e-outline-variant)]/50 last:border-0 hover:bg-[var(--m3e-surface-container-low)]">
+                            <tr key={u.id} className="border-b border-[var(--m3e-outline-variant)]/40 last:border-0 hover:bg-[var(--m3e-surface-container-high)]">
                                 <td className="px-6 py-4">
                                     <div className="flex items-center gap-3">
                                         <div className="flex h-10 w-10 items-center justify-center rounded-full bg-[var(--m3e-secondary-container)] font-bold text-[var(--m3e-on-secondary-container)]">

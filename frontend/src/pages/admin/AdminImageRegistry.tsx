@@ -1019,21 +1019,15 @@ const AdminImageRegistry = () => {
                             </button>
                         </div>
                         {imagesTab === 'images' && orphanCount > 0 && (
-                            <Button
-                                variant="outline"
-                                size="sm"
-                                onClick={cleanupOrphans}
-                                disabled={loading}
-                                className="border-amber-300 text-amber-700 hover:bg-amber-50"
-                            >
-                                <Trash2 className="w-4 h-4 mr-2" />
+                            <M3eButton variant="outlined" onClick={cleanupOrphans} disabled={loading}>
+                                <Icon name="delete_sweep" slot="icon" className="text-[16px]" />
                                 Clean {orphanCount} Orphan{orphanCount > 1 ? 's' : ''}
-                            </Button>
+                            </M3eButton>
                         )}
-                        <Button variant="outline" size="sm" onClick={fetchImages} disabled={loading}>
-                            {loading ? <InlineLoading className="mr-2" /> : <RefreshCw className="w-4 h-4 mr-2" />}
+                        <M3eButton variant="outlined" onClick={fetchImages} disabled={loading}>
+                            {loading ? <span slot="icon"><InlineLoading /></span> : <Icon name="refresh" slot="icon" className="text-[16px]" />}
                             Refresh
-                        </Button>
+                        </M3eButton>
                     </div>
                 </div>
 
