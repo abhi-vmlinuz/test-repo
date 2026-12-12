@@ -9,6 +9,7 @@ import { Input } from '@/components/ui/input';
 import Icon from '@/components/Icon';
 import { M3eDialog } from '@m3e/react/dialog';
 import { M3eButton } from '@m3e/react/button';
+import { M3eIconButton } from '@m3e/react/icon-button';
 import { M3eSwitch } from '@m3e/react/switch';
 import { M3eLinearProgressIndicator } from '@m3e/react/progress-indicator';
 
@@ -755,21 +756,17 @@ const AdminChallenges = () => {
             {/* Header */}
             <div className="flex items-center justify-between mb-8">
                 <div>
-                    <h1 className="text-3xl font-bold text-gray-900">Challenges</h1>
-                    <p className="text-gray-500 mt-1">{challenges.length} challenges total</p>
+                    <h1 className="text-3xl font-bold text-[var(--m3e-on-surface)]">Challenges</h1>
+                    <p className="mt-1 text-[var(--m3e-on-surface-variant)]">{challenges.length} challenges total</p>
                 </div>
-                <button
-                    onClick={openCreateModal}
-                    className="flex items-center gap-2 px-4 py-2 bg-gray-900 text-white rounded-xl hover:bg-gray-800 transition-colors"
-                >
-                    <Plus className="w-5 h-5" />
+                <M3eButton variant="filled" onClick={openCreateModal}>
                     New Challenge
-                </button>
+                </M3eButton>
             </div>
 
             {/* Search */}
             <div className="relative mb-6">
-                <Search className="absolute left-4 top-1/2 -translate-y-1/2 w-5 h-5 text-gray-400" />
+                <Search className="absolute left-4 top-1/2 -translate-y-1/2 w-5 h-5 text-[var(--m3e-on-surface-variant)]" />
                 <Input
                     type="text"
                     placeholder="Search challenges..."
@@ -780,31 +777,31 @@ const AdminChallenges = () => {
             </div>
 
             {/* Challenges Table */}
-            <div className="bg-white rounded-2xl border border-gray-200 overflow-hidden overflow-x-auto">
+            <div className="overflow-hidden overflow-x-auto rounded-2xl border border-[var(--m3e-outline-variant)] bg-[var(--m3e-surface)]">
                 <table className="w-full min-w-[900px]">
-                    <thead className="bg-gray-50 border-b border-gray-200">
+                    <thead className="border-b border-[var(--m3e-outline-variant)] bg-[var(--m3e-surface-container-low)]">
                         <tr>
-                            <th className="text-left px-6 py-4 text-sm font-semibold text-gray-600">Title</th>
-                            <th className="text-left px-6 py-4 text-sm font-semibold text-gray-600">Author</th>
-                            <th className="text-left px-6 py-4 text-sm font-semibold text-gray-600">Category</th>
-                            <th className="text-left px-6 py-4 text-sm font-semibold text-gray-600">Difficulty</th>
-                            <th className="text-left px-6 py-4 text-sm font-semibold text-gray-600">Points</th>
-                            <th className="text-left px-6 py-4 text-sm font-semibold text-gray-600">Docker</th>
-                            <th className="text-left px-6 py-4 text-sm font-semibold text-gray-600">Status</th>
-                            <th className="text-right px-6 py-4 text-sm font-semibold text-gray-600">Actions</th>
+                            <th className="text-left px-6 py-4 text-sm font-semibold text-[var(--m3e-on-surface-variant)]">Title</th>
+                            <th className="text-left px-6 py-4 text-sm font-semibold text-[var(--m3e-on-surface-variant)]">Author</th>
+                            <th className="text-left px-6 py-4 text-sm font-semibold text-[var(--m3e-on-surface-variant)]">Category</th>
+                            <th className="text-left px-6 py-4 text-sm font-semibold text-[var(--m3e-on-surface-variant)]">Difficulty</th>
+                            <th className="text-left px-6 py-4 text-sm font-semibold text-[var(--m3e-on-surface-variant)]">Points</th>
+                            <th className="text-left px-6 py-4 text-sm font-semibold text-[var(--m3e-on-surface-variant)]">Docker</th>
+                            <th className="text-left px-6 py-4 text-sm font-semibold text-[var(--m3e-on-surface-variant)]">Status</th>
+                            <th className="text-right px-6 py-4 text-sm font-semibold text-[var(--m3e-on-surface-variant)]">Actions</th>
                         </tr>
                     </thead>
                     <tbody>
                         {filteredChallenges.map(challenge => (
-                            <tr key={challenge.id} className="border-b border-gray-50 hover:bg-gray-50">
+                            <tr key={challenge.id} className="border-b border-[var(--m3e-outline-variant)]/50 last:border-0 hover:bg-[var(--m3e-surface-container-low)]">
                                 <td className="px-6 py-4">
-                                    <p className="font-medium text-gray-900">{challenge.title}</p>
-                                    <p className="text-xs text-gray-400 truncate max-w-xs">{challenge.description.substring(0, 50)}...</p>
+                                    <p className="font-medium text-[var(--m3e-on-surface)]">{challenge.title}</p>
+                                    <p className="max-w-xs truncate text-xs text-[var(--m3e-on-surface-variant)]">{challenge.description.substring(0, 50)}...</p>
                                 </td>
-                                <td className="px-6 py-4 text-sm text-gray-600">
-                                    {challenge.author || <span className="text-gray-300 italic">—</span>}
+                                <td className="px-6 py-4 text-sm text-[var(--m3e-on-surface-variant)]">
+                                    {challenge.author || <span className="italic opacity-50">—</span>}
                                 </td>
-                                <td className="px-6 py-4 text-sm text-gray-600">
+                                <td className="px-6 py-4 text-sm text-[var(--m3e-on-surface-variant)]">
                                     {getCategoryName(challenge.category_id)}
                                 </td>
                                 <td className="px-6 py-4">
@@ -812,44 +809,46 @@ const AdminChallenges = () => {
                                         {challenge.difficulty}
                                     </Badge>
                                 </td>
-                                <td className="px-6 py-4 font-mono text-gray-900">
+                                <td className="px-6 py-4 font-mono text-[var(--m3e-on-surface)]">
                                     {challenge.total_points ?? (challenge.points + (challenge.questions?.reduce((sum: number, q: { points?: number }) => sum + (q.points || 0), 0) || 0))}
                                 </td>
                                 <td className="px-6 py-4">
                                     {(challenge.docker_image || challenge.has_docker || challenge.is_multi_container || challenge.challenge_pack_id) ? (
-                                        <span className="flex items-center gap-1 text-indigo-600 text-sm">
+                                        <span className="flex items-center gap-1 text-sm text-[var(--m3e-primary)]">
                                             <Container className="w-4 h-4" />
                                             {challenge.is_multi_container ? 'Pack' : 'Yes'}
                                         </span>
                                     ) : (
-                                        <span className="text-gray-400 text-sm">No</span>
+                                        <span className="text-sm text-[var(--m3e-on-surface-variant)]">No</span>
                                     )}
                                 </td>
                                 <td className="px-6 py-4">
                                     {challenge.is_published !== false ? (
-                                        <span className="flex items-center gap-1 text-emerald-600 text-sm">
+                                        <span className="flex items-center gap-1 text-sm text-[var(--m3e-primary)]">
                                             <Eye className="w-4 h-4" /> Published
                                         </span>
                                     ) : (
-                                        <span className="flex items-center gap-1 text-gray-400 text-sm">
+                                        <span className="flex items-center gap-1 text-sm text-[var(--m3e-on-surface-variant)]">
                                             <EyeOff className="w-4 h-4" /> Draft
                                         </span>
                                     )}
                                 </td>
                                 <td className="px-6 py-4">
-                                    <div className="flex items-center justify-end gap-2">
-                                        <button
+                                    <div className="flex items-center justify-end gap-1">
+                                        <M3eIconButton
+                                            variant="standard"
                                             onClick={() => openEditModal(challenge)}
-                                            className="p-2 text-gray-400 hover:text-gray-900 hover:bg-gray-100 rounded-lg transition-colors"
+                                            aria-label={`Edit ${challenge.title}`}
                                         >
-                                            <Edit2 className="w-4 h-4" />
-                                        </button>
-                                        <button
+                                            <Icon name="edit" className="text-[20px]" />
+                                        </M3eIconButton>
+                                        <M3eIconButton
+                                            variant="standard"
                                             onClick={() => handleDelete(challenge)}
-                                            className="p-2 text-gray-400 hover:text-red-600 hover:bg-red-50 rounded-lg transition-colors"
+                                            aria-label={`Delete ${challenge.title}`}
                                         >
-                                            <Trash2 className="w-4 h-4" />
-                                        </button>
+                                            <Icon name="delete" className="text-[20px]" />
+                                        </M3eIconButton>
                                     </div>
                                 </td>
                             </tr>
@@ -858,7 +857,7 @@ const AdminChallenges = () => {
                 </table>
 
                 {filteredChallenges.length === 0 && (
-                    <div className="text-center py-12 text-gray-400">
+                    <div className="py-12 text-center text-[var(--m3e-on-surface-variant)]">
                         No challenges found
                     </div>
                 )}
