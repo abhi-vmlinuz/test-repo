@@ -871,12 +871,19 @@ const AdminChallenges = () => {
                     '--m3e-dialog-min-width': 'min(860px, 94vw)',
                     '--m3e-dialog-max-width': 'min(860px, 94vw)',
                     '--m3e-dialog-max-height': '90vh',
+                    // Solid surface so the dialog separates from the page
+                    // instead of blending into it.
+                    '--m3e-dialog-container-color': '#FAF7FD',
+                    '--m3e-dialog-header-container-color': '#FAF7FD',
+                    '--m3e-dialog-color': '#1C1B1F',
+                    '--m3e-dialog-scrim-opacity': '0.45',
+                    '--m3e-dialog-shape': '28px',
                 } as CSSProperties}
             >
                 <span slot="header" className="text-xl font-bold">
                     {editingChallenge ? 'Edit Challenge' : 'New Challenge'}
                 </span>
-                <form onSubmit={handleSubmit} className="space-y-6 pt-2 w-full max-h-[68vh] overflow-y-auto pr-2">
+                <form onSubmit={handleSubmit} className="challenge-editor space-y-6 pt-2 w-full">
                             {/* Challenge Type Selector */}
                             <div className="rounded-2xl bg-[var(--m3e-surface-container-low)] p-5 space-y-4">
                                 <label className="block text-base font-semibold text-[var(--m3e-on-surface)]">Challenge Type</label>
@@ -1965,7 +1972,7 @@ const AdminChallenges = () => {
                                     <input
                                         type="text"
                                         placeholder="Add tag..."
-                                        className="w-28 rounded-full border border-[var(--m3e-outline)] bg-transparent px-3 py-1 text-sm text-[var(--m3e-on-surface)] placeholder:text-[var(--m3e-on-surface-variant)] focus:border-[var(--m3e-primary)] focus:outline-none"
+                                        className="tag-entry w-28 rounded-full border border-[var(--m3e-outline)] bg-transparent px-3 py-1 text-sm text-[var(--m3e-on-surface)] placeholder:text-[var(--m3e-on-surface-variant)] focus:border-[var(--m3e-primary)] focus:outline-none"
                                         onKeyDown={(e) => {
                                             if (e.key === 'Enter' || e.key === ',') {
                                                 e.preventDefault();
