@@ -4,8 +4,8 @@ import axios from 'axios';
 import { motion, AnimatePresence } from 'framer-motion';
 import { API, toast } from '../App';
 import { InlineLoading } from '@/components/Loading';
-import { Button } from '@/components/ui/button';
-import { Input } from '@/components/ui/input';
+import { Button } from '@/components/M3eCompat';
+import { Input } from '@/components/M3eCompat';
 import { Label } from '@/components/ui/label';
 import {
     ArrowLeft, Eye, EyeOff, Mail, Lock, User,
@@ -543,7 +543,7 @@ const LoginPage = ({ setUser }) => {
                             exit={{ opacity: 0, y: -10 }}
                             transition={{ duration: 0.2 }}
                             onSubmit={showForgotPassword ? handleForgotPassword : handleSubmit}
-                            className="space-y-5"
+                            className="m3e-form-fields space-y-5"
                         >
                             {/* Form Fields */}
                             {showForgotPassword ? (

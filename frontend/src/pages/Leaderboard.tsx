@@ -1,9 +1,12 @@
 import { Fragment, useCallback, useEffect, useMemo, useState } from 'react';
+import type { CSSProperties } from 'react';
 import axios from 'axios';
 import { API, toast } from '../App';
 import Layout from '@/components/Layout';
 import { LoadingScreen } from '@/components/Loading';
 import SymbolIcon from '@/components/Icon';
+import { M3eBadge } from '@m3e/react/badge';
+import { M3eCard } from '@m3e/react/card';
 
 // Shapes from the teams API (backend/server.py, D-012).
 type Member = { id: string; name: string; score: number; solved: number };
@@ -61,12 +64,12 @@ const RANK_STYLE = [
 ];
 
 const StatTile = ({ label, value }: { label: string; value: string | number }) => (
-  <div className="rounded-2xl bg-zinc-100/70 px-5 py-4">
+  <M3eCard variant="outlined" className="m3e-card-tonal px-5 py-4">
     <div className="text-xs font-medium text-zinc-500">{label}</div>
     <div className="mt-1 text-3xl font-semibold tracking-tight text-zinc-900">
       {typeof value === 'number' ? value.toLocaleString() : value}
     </div>
-  </div>
+  </M3eCard>
 );
 
 const Leaderboard = ({ user, logout }) => {
@@ -234,7 +237,14 @@ const Leaderboard = ({ user, logout }) => {
                             {team.name}
                           </span>
                           {isMine && (
-                            <span className="rounded-full bg-blue-100 px-1.5 py-0.5 text-[10px] font-bold text-blue-700">YOU</span>
+                            <M3eBadge
+                              style={{
+                                '--m3e-badge-container-color': '#DDE7FF',
+                                '--m3e-badge-color': '#0B3A8F',
+                              } as CSSProperties}
+                            >
+                              YOU
+                            </M3eBadge>
                           )}
                         </span>
                       </td>

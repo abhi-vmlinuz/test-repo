@@ -1,3 +1,4 @@
+import { forwardRef } from 'react';
 import { M3eButton } from '@m3e/react/button';
 
 /**
@@ -39,7 +40,10 @@ export const Button = ({ variant = 'default', children, ...props }: any) => (
     </M3eButton>
 );
 
-export const Input = (props: any) => <input {...props} />;
+export const Input = forwardRef<HTMLInputElement, any>((props, ref) => (
+    <input ref={ref} {...props} />
+));
+Input.displayName = 'Input';
 
 /**
  * m3e-badge has no tone API, so a className keeps its semantic colors while a
