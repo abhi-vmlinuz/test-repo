@@ -9,10 +9,10 @@ import { M3eCircularProgressIndicator, M3eLinearProgressIndicator } from '@m3e/r
 import { M3eLoadingIndicator } from '@m3e/react/loading-indicator';
 import { M3eFormField } from '@m3e/react/form-field';
 import { M3eButton } from '@m3e/react/button';
-import { Card, CardContent } from '@/components/ui/card';
-import { Button } from '@/components/ui/button';
-import { Input } from '@/components/ui/input';
-import { Badge } from '@/components/ui/badge';
+import { Card, CardContent } from '@/components/M3eCompat';
+import { Button } from '@/components/M3eCompat';
+import { Input } from '@/components/M3eCompat';
+import { Badge } from '@/components/M3eCompat';
 import { Alert, AlertDescription } from '@/components/ui/alert';
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from '@/components/ui/accordion';
 import { ArrowLeft, Flag, Lightbulb, Play, CheckCircle2, Container, Sparkles, HelpCircle, Send, Terminal, Hash, ChevronRight, Trophy, X, RefreshCw, Square, Clock, FileText, Download, Paperclip, Eye, EyeOff, Share2 } from 'lucide-react';
