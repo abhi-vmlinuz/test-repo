@@ -283,8 +283,9 @@ const ChallengeDetail = ({ user, logout }) => {
   // The participant session API exposes expires_at but no start time, so the
   // lab's elapsed share is measured against the standard 60-minute session.
   const SESSION_DEFAULT_SECONDS = 3600;
+  const ttlTotalRef = useRef(0);
   const ttlRemainingSecs = remainingTime.mins * 60 + remainingTime.secs;
-  const ttlTotalSecs = Math.max(SESSION_DEFAULT_SECONDS, ttlRemainingSecs);
+  const ttlTotalSecs = Math.max(SESSION_DEFAULT_SECONDS, ttlTotalRef.current);
   const ttlElapsedPct = Math.min(100, Math.max(0, 100 - (ttlRemainingSecs / ttlTotalSecs) * 100));
   // AttackBox exposes created_at + expires_at, so its total comes from the API.
   const attackboxTotalSecs =
@@ -304,6 +305,19 @@ const ChallengeDetail = ({ user, logout }) => {
       ttlSessionRef.current = dockerInstance.session_id;
     }
   }, [dockerInstance?.session_id, dockerInstance?.expires_at]);
+
+  // Seed the session length once per instance from the API expiry. Extensions
+  // grow it in step with expires_at so the ring moves back instead of resetting.
+  useEffect(() => {
+    if (!dockerInstance?.expires_at) {
+      ttlTotalRef.current = 0;
+      return;
+    }
+    if (ttlTotalRef.current === 0) {
+      const remaining = Math.max(0, (new Date(dockerInstance.expires_at).getTime() - Date.now()) / 1000);
+      ttlTotalRef.current = Math.max(SESSION_DEFAULT_SECONDS, remaining);
+    }
+  }, [dockerInstance?.expires_at]);
 
   // Timer to update remaining time with seconds
   useEffect(() => {
@@ -609,6 +623,11 @@ const ChallengeDetail = ({ user, logout }) => {
       // Backend now returns expires_at directly
       const newExpiresAt = response.data.expires_at;
       if (newExpiresAt) {
+        const previousExpiry = dockerInstance.expires_at ? new Date(dockerInstance.expires_at).getTime() : 0;
+        const addedSeconds = previousExpiry
+          ? Math.max(0, (new Date(newExpiresAt).getTime() - previousExpiry) / 1000)
+          : 1800;
+        ttlTotalRef.current += addedSeconds;
         setDockerInstance(prev => ({ ...prev, expires_at: newExpiresAt }));
         toast.success('Extended by 30 minutes');
       } else {
