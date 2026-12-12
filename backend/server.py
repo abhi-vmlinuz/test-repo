@@ -3267,6 +3267,19 @@ async def _leaderboard_frozen_at(conn) -> Optional[str]:
     return val or None
 
 
+def _freeze_timestamp(frozen_at: Optional[str]) -> Optional[datetime]:
+    """Parse the stored freeze timestamp into a naive UTC datetime."""
+    if not frozen_at:
+        return None
+    try:
+        ts = datetime.fromisoformat(frozen_at)
+    except ValueError:
+        return None
+    if ts.tzinfo is not None:
+        ts = ts.astimezone(timezone.utc).replace(tzinfo=None)
+    return ts
+
+
 @api_router.get("/leaderboard/teams")
 async def get_team_leaderboard(limit: int = 100):
     """Team ranking: sum of member scores, expandable member breakdown.
@@ -3278,14 +3291,7 @@ async def get_team_leaderboard(limit: int = 100):
     pool = await Database.get_pool()
     async with pool.acquire() as conn:
         frozen_at = await _leaderboard_frozen_at(conn)
-        freeze_ts = None
-        if frozen_at:
-            try:
-                freeze_ts = datetime.fromisoformat(frozen_at)
-                if freeze_ts.tzinfo is not None:
-                    freeze_ts = freeze_ts.astimezone(timezone.utc).replace(tzinfo=None)
-            except ValueError:
-                freeze_ts = None
+        freeze_ts = _freeze_timestamp(frozen_at)
 
         rows = await conn.fetch(
             """
@@ -3350,6 +3356,61 @@ async def get_team_leaderboard(limit: int = 100):
                 "members": sorted(t["members"], key=lambda m: -m["score"]),
             }
             for i, t in enumerate(teams)
+        ],
+    }
+
+
+@api_router.get("/leaderboard/stats")
+async def get_leaderboard_stats():
+    """Headline numbers for the scoreboard tiles.
+
+    Solve-based numbers respect the scoreboard freeze like the ranking does;
+    team membership is structural and stays live. Active pod count is not
+    exposed here: it comes from the engine's admin API, not participant data.
+    """
+    pool = await Database.get_pool()
+    async with pool.acquire() as conn:
+        frozen_at = await _leaderboard_frozen_at(conn)
+        freeze_ts = _freeze_timestamp(frozen_at)
+
+        active_teams = await conn.fetchval(
+            """
+            SELECT COUNT(*) FROM ctf_teams t
+            WHERE EXISTS (SELECT 1 FROM users u WHERE u."teamId" = t.id)
+            """
+        )
+        totals = await conn.fetchrow(
+            """
+            SELECT COUNT(*) AS total_solves,
+                   COUNT(DISTINCT p."challengeId") AS first_bloods
+            FROM ctf_public_progress p
+            WHERE p.solved
+              AND ($1::timestamp IS NULL OR p."solvedAt" <= $1::timestamp)
+            """,
+            freeze_ts,
+        )
+        by_category = await conn.fetch(
+            """
+            SELECT c.name AS category, COUNT(p.id) AS solves
+            FROM ctf_public_progress p
+            JOIN ctf_public_challenges ch ON ch.id = p."challengeId"
+            JOIN ctf_categories c ON c.id = ch."categoryId"
+            WHERE p.solved
+              AND ($1::timestamp IS NULL OR p."solvedAt" <= $1::timestamp)
+            GROUP BY c.name
+            ORDER BY solves DESC, c.name
+            """,
+            freeze_ts,
+        )
+
+    return {
+        "frozen": bool(frozen_at),
+        "frozen_at": frozen_at,
+        "active_teams": int(active_teams or 0),
+        "total_solves": int(totals["total_solves"] or 0),
+        "first_bloods": int(totals["first_bloods"] or 0),
+        "category_solves": [
+            {"category": r["category"], "solves": int(r["solves"])} for r in by_category
         ],
     }
 
