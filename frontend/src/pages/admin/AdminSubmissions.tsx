@@ -1,7 +1,8 @@
 import { useState, useEffect } from 'react';
 import axios from 'axios';
 import { API, toast } from '../../App';
-import { Search, CheckCircle2, XCircle, Filter } from 'lucide-react';
+import SymbolIcon from '@/components/Icon';
+import { Search, Filter } from 'lucide-react';
 import { Badge } from '@/components/ui/badge';
 import { Input } from '@/components/ui/input';
 
@@ -98,12 +99,12 @@ const AdminSubmissions = () => {
                                 <td className="px-6 py-4">
                                     {sub.solved ? (
                                         <span className="flex items-center gap-1 text-emerald-600">
-                                            <CheckCircle2 className="w-4 h-4" />
+                                            <SymbolIcon name="check_circle" className="text-[16px]" />
                                             Solved
                                         </span>
                                     ) : (
                                         <span className="flex items-center gap-1 text-gray-400">
-                                            <XCircle className="w-4 h-4" />
+                                            <SymbolIcon name="cancel" className="text-[16px]" />
                                             In Progress
                                         </span>
                                     )}

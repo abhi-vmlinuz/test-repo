@@ -10,7 +10,38 @@ import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { M3eCard } from '@m3e/react/card';
 import { M3eLinearProgressIndicator } from '@m3e/react/progress-indicator';
 import Layout from '@/components/Layout';
-import { LoadingScreen } from '@/components/Loading';
+import { Skeleton } from '@/components/Loading';
+
+const DashboardSkeleton = () => (
+  <div className="space-y-6">
+    <div className="space-y-2">
+      <Skeleton width={240} height={28} />
+      <Skeleton width={340} height={14} />
+    </div>
+    <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
+      {[0, 1, 2].map((i) => (
+        <div key={i} className="rounded-2xl border border-gray-100 p-5 space-y-4">
+          <div className="flex items-center justify-between">
+            <Skeleton width={36} height={36} />
+            <Skeleton width={84} height={20} />
+          </div>
+          <Skeleton width="60%" height={12} />
+          <Skeleton width="35%" height={26} />
+        </div>
+      ))}
+    </div>
+    <div className="grid gap-4 lg:grid-cols-2">
+      {[0, 1].map((i) => (
+        <div key={i} className="rounded-2xl border border-gray-100 p-5 space-y-3">
+          <Skeleton width="40%" height={16} />
+          {[0, 1, 2, 3].map((j) => (
+            <Skeleton key={j} height={12} />
+          ))}
+        </div>
+      ))}
+    </div>
+  </div>
+);
 
 const Dashboard = ({ user, logout }) => {
   const [stats, setStats] = useState(null);
@@ -97,7 +128,9 @@ const Dashboard = ({ user, logout }) => {
 
   if (loading) {
     return (
-      <LoadingScreen label="Initializing Secure Environment..." />
+      <Layout user={user} logout={logout}>
+        <DashboardSkeleton />
+      </Layout>
     );
   }
 

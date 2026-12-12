@@ -7,11 +7,8 @@ import { M3eCard } from '@m3e/react/card';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { motion, AnimatePresence } from 'framer-motion';
-import {
-  Download, Shield, Wifi, WifiOff, RefreshCw, CheckCircle2,
-  Terminal, Globe, Lock, Zap, HelpCircle, ChevronDown, ChevronUp,
-  Copy, ExternalLink, Monitor, Activity, Server, ArrowRight, ShieldCheck, XCircle, QrCode
-} from 'lucide-react';
+import SymbolIcon from '@/components/Icon';
+import { Shield, CheckCircle2, Zap, ChevronUp, ExternalLink, ArrowRight, XCircle } from 'lucide-react';
 import QRCode from 'qrcode';
 
 // VPN API is proxied through nginx at /api/vpn/ -> Nexus Engine
@@ -207,7 +204,7 @@ const VPNAccess = ({ user, logout }) => {
         <div className="flex flex-col md:flex-row md:items-end justify-between gap-6 border-b border-zinc-100 dark:border-zinc-800 pb-8">
           <div>
             <div className="flex items-center gap-2 text-zinc-400 dark:text-zinc-500 mb-2">
-              <ShieldCheck className="w-4 h-4" />
+              <SymbolIcon name="verified_user" className="text-[16px]" />
               <span className="text-xs font-bold uppercase tracking-widest leading-none">Security & Access</span>
             </div>
             <h1 className="text-4xl font-black text-zinc-900 dark:text-white tracking-tight leading-none">Network Access</h1>
@@ -258,7 +255,7 @@ const VPNAccess = ({ user, logout }) => {
                       onClick={handleRegenerateConfig}
                       className="text-zinc-500 hover:text-white transition-colors text-xs font-bold flex items-center gap-1.5 mb-2"
                     >
-                      {regenerating ? <InlineLoading size={12} /> : <RefreshCw className="w-3 h-3" />}
+                      {regenerating ? <InlineLoading size={12} /> : <SymbolIcon name="refresh" className="text-[12px]" />}
                       REGENERATE KEYS
                     </button>
                     <div className="flex items-center gap-3">
@@ -268,7 +265,7 @@ const VPNAccess = ({ user, logout }) => {
                         variant="outline"
                         className="bg-zinc-800 hover:bg-zinc-700 text-zinc-100 border-zinc-700 font-bold px-5 py-6 rounded-2xl transition-all flex items-center gap-2"
                       >
-                        {loadingQR ? <InlineLoading /> : <QrCode className="w-4 h-4" />}
+                        {loadingQR ? <InlineLoading /> : <SymbolIcon name="qr_code" className="text-[16px]" />}
                         {showQR ? 'HIDE QR' : 'QR CODE'}
                       </Button>
                       <Button
@@ -279,7 +276,7 @@ const VPNAccess = ({ user, logout }) => {
                         {downloading ? (
                           <InlineLoading size={20} />
                         ) : (
-                          <Download className="w-5 h-5" />
+                          <SymbolIcon name="download" className="text-[20px]" />
                         )}
                         DOWNLOAD CONFIG
                       </Button>
@@ -307,7 +304,7 @@ const VPNAccess = ({ user, logout }) => {
                   {/* Left Column: Connection Details */}
                   <div className="space-y-6">
                     <h3 className="text-xs font-black text-zinc-400 dark:text-zinc-500 uppercase tracking-widest flex items-center gap-2">
-                      <Server className="w-3 h-3" /> Endpoint Metadata
+                      <SymbolIcon name="dns" className="text-[12px]" /> Endpoint Metadata
                     </h3>
 
                     <div className="space-y-4">
@@ -315,7 +312,7 @@ const VPNAccess = ({ user, logout }) => {
                         <div className="flex justify-between items-center mb-1">
                           <label className="text-[10px] font-bold text-zinc-400 dark:text-zinc-500 uppercase tracking-wider">Internal Virtual IP</label>
                           <button onClick={() => copyToClipboard(vpnStatus?.vpn_ip || '0.0.0.0', 'IP')} className="opacity-0 group-hover:opacity-100 transition-opacity">
-                            <Copy className="w-3 h-3 text-zinc-400 hover:text-zinc-900 dark:hover:text-zinc-100" />
+                            <SymbolIcon name="content_copy" className="text-[12px] text-zinc-400 hover:text-zinc-900 dark:hover:text-zinc-100" />
                           </button>
                         </div>
                         <p className="text-xl font-mono font-bold text-zinc-900 dark:text-white tracking-tight">{vpnStatus?.vpn_ip || '0.0.0.0'}</p>
@@ -331,7 +328,7 @@ const VPNAccess = ({ user, logout }) => {
                   {/* Right Column: Connection Test (User Requested) */}
                   <div className="space-y-6">
                     <h3 className="text-xs font-black text-zinc-400 dark:text-zinc-500 uppercase tracking-widest flex items-center gap-2">
-                      <Activity className="w-3 h-3" /> Connection Status
+                      <SymbolIcon name="monitoring" className="text-[12px]" /> Connection Status
                     </h3>
 
                     <div className="bg-zinc-50 dark:bg-zinc-900/50 rounded-3xl border border-zinc-100 dark:border-zinc-800 p-6 flex flex-col items-center justify-center text-center space-y-4 min-h-[160px]">
@@ -354,7 +351,7 @@ const VPNAccess = ({ user, logout }) => {
                             className="flex flex-col items-center"
                           >
                             <div className="w-12 h-12 bg-emerald-100 dark:bg-emerald-950/30 rounded-full flex items-center justify-center mb-3">
-                              <Wifi className="w-6 h-6 text-emerald-600 dark:text-emerald-400" />
+                              <SymbolIcon name="wifi" className="text-[24px] text-emerald-600 dark:text-emerald-400" />
                             </div>
                             <Badge variant="default" className="bg-emerald-500 text-white border-0 font-bold mb-1">RECENT HANDSHAKE</Badge>
                             <p className="text-[10px] text-emerald-600 dark:text-emerald-400 font-bold">
@@ -371,7 +368,7 @@ const VPNAccess = ({ user, logout }) => {
                             className="flex flex-col items-center"
                           >
                             <div className="w-12 h-12 bg-red-100 dark:bg-red-950/30 rounded-full flex items-center justify-center mb-3">
-                              <WifiOff className="w-6 h-6 text-red-600 dark:text-red-400" />
+                              <SymbolIcon name="wifi_off" className="text-[24px] text-red-600 dark:text-red-400" />
                             </div>
                             <Badge variant="destructive" className="bg-red-500 text-white border-0 font-bold mb-1">NOT DETECTED</Badge>
                             <p className="text-[10px] text-red-600 dark:text-red-400 font-bold">VERIFY CLIENT CONFIG</p>
@@ -384,7 +381,7 @@ const VPNAccess = ({ user, logout }) => {
                             className="flex flex-col items-center"
                           >
                             <div className="w-12 h-12 bg-zinc-200 dark:bg-zinc-800 rounded-full flex items-center justify-center mb-3">
-                              <Activity className="w-6 h-6 text-zinc-400 dark:text-zinc-600" />
+                              <SymbolIcon name="monitoring" className="text-[24px] text-zinc-400 dark:text-zinc-600" />
                             </div>
                             <p className="text-xs text-zinc-400 dark:text-zinc-500 font-medium max-w-[140px] mb-4">Click below to verify your tunnel status</p>
                           </motion.div>
@@ -413,11 +410,11 @@ const VPNAccess = ({ user, logout }) => {
               className="bg-zinc-50 border border-zinc-200 rounded-[2rem] p-8 flex flex-col md:flex-row items-center gap-8 relative overflow-hidden group"
             >
               <div className="absolute top-0 right-0 p-8 opacity-5 group-hover:opacity-10 transition-opacity">
-                <Terminal className="w-32 h-32 text-zinc-900" />
+                <SymbolIcon name="terminal" className="text-[128px] text-zinc-900" />
               </div>
 
               <div className="w-20 h-20 bg-white dark:bg-zinc-900 rounded-3xl flex items-center justify-center border border-zinc-200 dark:border-zinc-800 shadow-sm flex-shrink-0">
-                <Monitor className="w-10 h-10 text-zinc-900 dark:text-white" />
+                <SymbolIcon name="monitor" className="text-[40px] text-zinc-900 dark:text-white" />
               </div>
 
               <div className="flex-1 text-center md:text-left">
@@ -438,11 +435,11 @@ const VPNAccess = ({ user, logout }) => {
             {/* CLI Connection Guide */}
             <div className="bg-white dark:bg-zinc-900 rounded-[2.5rem] p-8 border-2 border-zinc-200 dark:border-zinc-800 relative overflow-hidden">
               <div className="absolute top-0 right-0 p-4 opacity-5">
-                <Terminal className="w-12 h-12 text-zinc-900 dark:text-white" />
+                <SymbolIcon name="terminal" className="text-[48px] text-zinc-900 dark:text-white" />
               </div>
 
               <h3 className="text-lg font-black text-zinc-900 dark:text-white mb-6 flex items-center gap-2">
-                <Terminal className="w-4 h-4 text-zinc-500 dark:text-zinc-400" /> CLI Connection
+                <SymbolIcon name="terminal" className="text-[16px] text-zinc-500 dark:text-zinc-400" /> CLI Connection
               </h3>
 
               <div className="space-y-6">
@@ -467,7 +464,7 @@ sudo wg-quick up <username>`}
                       onClick={() => copyToClipboard(`sudo cp ~/Downloads/${user?.username || 'your_username'}.conf /etc/wireguard/${user?.username || 'your_username'}.conf\nsudo wg-quick up ${user?.username || 'your_username'}`, 'Linux commands')}
                       className="flex items-center gap-1.5 text-[10px] text-zinc-400 dark:text-zinc-500 hover:text-zinc-900 dark:hover:text-zinc-100 transition-colors font-bold uppercase tracking-wider"
                     >
-                      <Copy className="w-3 h-3" /> COPY
+                      <SymbolIcon name="content_copy" className="text-[12px]" /> COPY
                     </button>
                   </div>
                 </div>
@@ -493,7 +490,7 @@ sudo wg-quick up <username>`}
                       onClick={() => copyToClipboard(`brew install wireguard-tools\nsudo mkdir -p /usr/local/etc/wireguard\nsudo cp ~/Downloads/${user?.username || 'your_username'}.conf /usr/local/etc/wireguard/${user?.username || 'your_username'}.conf\nsudo wg-quick up ${user?.username || 'your_username'}`, 'macOS commands')}
                       className="flex items-center gap-1.5 text-[10px] text-zinc-400 dark:text-zinc-500 hover:text-zinc-900 dark:hover:text-zinc-100 transition-colors font-bold uppercase tracking-wider"
                     >
-                      <Copy className="w-3 h-3" /> COPY
+                      <SymbolIcon name="content_copy" className="text-[12px]" /> COPY
                     </button>
                   </div>
                 </div>
@@ -520,7 +517,7 @@ Move-Item -Path "$env:USERPROFILE\\Downloads\\<username>.conf" \\
                       onClick={() => copyToClipboard(`Move-Item -Path "$env:USERPROFILE\\\\Downloads\\\\${user?.username || 'your_username'}.conf" -Destination "$env:APPDATA\\\\WireGuard\\\\Configs\\\\${user?.username || 'your_username'}.conf"`, 'Windows commands')}
                       className="flex items-center gap-1.5 text-[10px] text-zinc-400 dark:text-zinc-500 hover:text-zinc-900 dark:hover:text-zinc-100 transition-colors font-bold uppercase tracking-wider"
                     >
-                      <Copy className="w-3 h-3" /> COPY
+                      <SymbolIcon name="content_copy" className="text-[12px]" /> COPY
                     </button>
                   </div>
                 </div>
@@ -561,7 +558,7 @@ Move-Item -Path "$env:USERPROFILE\\Downloads\\<username>.conf" \\
             <M3eCard variant="outlined" className="overflow-hidden">
               <div className="bg-zinc-50 dark:bg-zinc-800/50 px-6 py-4 border-b border-zinc-100 dark:border-zinc-800">
                 <h3 className="text-xs font-black text-zinc-900 dark:text-zinc-100 uppercase tracking-widest flex items-center gap-2 leading-none">
-                  <Globe className="w-3 h-3 text-zinc-500 dark:text-zinc-400" /> Network Topology
+                  <SymbolIcon name="public" className="text-[12px] text-zinc-500 dark:text-zinc-400" /> Network Topology
                 </h3>
               </div>
               <div className="p-6">
@@ -584,7 +581,7 @@ Move-Item -Path "$env:USERPROFILE\\Downloads\\<username>.conf" \\
                   </div>
                   <div className="pt-4 mt-4 border-t border-zinc-100 dark:border-zinc-800">
                     <div className="flex items-start gap-3 text-[10px] text-zinc-400 dark:text-zinc-500 leading-relaxed font-medium">
-                      <Lock className="w-4 h-4 mt-0.5 flex-shrink-0" />
+                      <SymbolIcon name="lock" className="text-[16px] mt-0.5 flex-shrink-0" />
                       <span>End-to-end encryption enforced via <span className="font-bold text-zinc-500 dark:text-zinc-400">ChaCha20/Poly1305</span>.</span>
                     </div>
                   </div>
@@ -595,11 +592,11 @@ Move-Item -Path "$env:USERPROFILE\\Downloads\\<username>.conf" \\
             {/* Quick Setup Guide - GUI */}
             <div className="bg-zinc-900 rounded-[2.5rem] p-8 text-white relative overflow-hidden">
               <div className="absolute top-0 right-0 p-4 opacity-10">
-                <Monitor className="w-12 h-12 text-white" />
+                <SymbolIcon name="monitor" className="text-[48px] text-white" />
               </div>
 
               <h3 className="text-lg font-black text-white mb-6 flex items-center gap-2">
-                <Monitor className="w-4 h-4 text-zinc-500" /> GUI Setup
+                <SymbolIcon name="monitor" className="text-[16px] text-zinc-500" /> GUI Setup
               </h3>
 
               <div className="space-y-8 relative">
@@ -624,7 +621,7 @@ Move-Item -Path "$env:USERPROFILE\\Downloads\\<username>.conf" \\
         {/* FAQ Section */}
         <div className="max-w-4xl pt-10 border-t border-zinc-100 dark:border-zinc-800">
           <h3 className="text-2xl font-black text-zinc-900 dark:text-white mb-8 flex items-center gap-3">
-            <HelpCircle className="w-6 h-6 text-zinc-300 dark:text-zinc-700" /> Infrastructure Q&A
+            <SymbolIcon name="help" className="text-[24px] text-zinc-300 dark:text-zinc-700" /> Infrastructure Q&A
           </h3>
 
           <div className="space-y-4">
@@ -640,7 +637,7 @@ Move-Item -Path "$env:USERPROFILE\\Downloads\\<username>.conf" \\
                 >
                   <span className="font-bold text-zinc-800 dark:text-zinc-100 underline decoration-zinc-100 dark:decoration-zinc-800 underline-offset-8 decoration-2">{faq.question}</span>
                   <div className={`p-2 rounded-xl transition-all ${showFAQ === index ? 'bg-zinc-900 dark:bg-white text-white dark:text-zinc-900 rotate-180' : 'bg-zinc-50 dark:bg-zinc-800 text-zinc-400 dark:text-zinc-600 group-hover:bg-zinc-100 dark:group-hover:bg-zinc-700'}`}>
-                    <ChevronDown className="w-4 h-4" />
+                    <SymbolIcon name="expand_more" className="text-[16px]" />
                   </div>
                 </button>
                 <AnimatePresence>

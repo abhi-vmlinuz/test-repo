@@ -51,6 +51,14 @@ committed as-is and should be subset before the event. Dashboard is the first
 page fully converted to `Icon` (Material Symbols) with its rank chip as an
 `M3eBadge` coloured through the badge CSS custom properties. Challenges follows:
 its category icon map now resolves Material Symbols names through `Icon`.
+Rail polish: the logo is hidden for now, the rail width is driven through the
+M3E custom properties so labels no longer clip, transitions run at 200 ms with
+the M3 emphasis curve, the content panel dropped its large backdrop blur, and
+the blurred background fields no longer animate (they repainted every frame and
+made the rail feel laggy). `Skeleton` wraps `m3e-skeleton` and the Dashboard
+loading state now shows a skeleton layout. Material Symbols also replaced Lucide
+on Leaderboard, Profile, PublicProfile, VPNAccess, TeamGate, AdminDashboard,
+AdminTeams, AdminCategories, AdminSubmissions and AdminActiveSessions.
 Verified: `npm run build` passes, `tsc` clean on both touched files.
 Bundle 1803 -> 2001 kB (+47 kB gzip) - tree-shaking still owed. Theme is now
 WHITE (`scheme="light"`, `data-theme="light"`, no dark class; verified in the

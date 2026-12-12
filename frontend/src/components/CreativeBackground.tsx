@@ -19,16 +19,13 @@ const CreativeBackground = () => (
   <div className="fixed inset-0 pointer-events-none overflow-hidden z-0 select-none" aria-hidden>
     {/* Soft colour fields */}
     <motion.div
-      className="absolute -top-32 -right-24 w-[520px] h-[520px] rounded-full bg-[#C9F27A] opacity-60 blur-3xl"
-      {...drift(0, 22, 28)}
+      className="absolute -top-32 -right-24 w-[520px] h-[520px] rounded-full bg-[#C9F27A] opacity-60 blur-2xl"
     />
     <motion.div
-      className="absolute top-[30%] -left-44 w-[460px] h-[460px] rounded-full bg-[#8FD3F4] opacity-50 blur-3xl"
-      {...drift(2, 26, 20)}
+      className="absolute top-[30%] -left-44 w-[460px] h-[460px] rounded-full bg-[#8FD3F4] opacity-50 blur-2xl"
     />
     <motion.div
-      className="absolute -bottom-44 right-[12%] w-[480px] h-[480px] rounded-full bg-[#F6D365] opacity-50 blur-3xl"
-      {...drift(1, 24, 24)}
+      className="absolute -bottom-44 right-[12%] w-[480px] h-[480px] rounded-full bg-[#F6D365] opacity-50 blur-2xl"
     />
 
     {/* Crisp accents */}

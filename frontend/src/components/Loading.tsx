@@ -1,4 +1,5 @@
 import { M3eLoadingIndicator } from '@m3e/react/loading-indicator';
+import { M3eSkeleton } from '@m3e/react/skeleton';
 
 interface LoadingProps {
   label?: string;
@@ -36,4 +37,32 @@ export const LoadingScreen = ({ label = 'Loading...' }: { label?: string }) => (
   >
     <Loading label={label} size={48} />
   </div>
+);
+
+interface SkeletonProps {
+  width?: number | string;
+  height?: number | string;
+  shape?: 'rounded' | 'circular' | 'square' | 'auto';
+  animation?: 'pulse' | 'wave' | 'none';
+  className?: string;
+  style?: React.CSSProperties;
+}
+
+/** M3E skeleton placeholder that keeps the layout stable while content loads. */
+export const Skeleton = ({
+  width = '100%',
+  height = 16,
+  shape = 'rounded',
+  animation = 'wave',
+  className = '',
+  style,
+}: SkeletonProps) => (
+  <M3eSkeleton
+    shape={shape}
+    animation={animation}
+    className={className}
+    style={{ display: 'block', ...style } as React.CSSProperties}
+  >
+    <div style={{ width, height }} />
+  </M3eSkeleton>
 );

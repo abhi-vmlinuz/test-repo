@@ -5,7 +5,8 @@ import Layout from '@/components/Layout';
 import { LoadingScreen } from '@/components/Loading';
 import { Badge } from '@/components/ui/badge';
 import { motion } from 'framer-motion';
-import { Trophy, Medal, Award, TrendingUp, Calendar, Clock, Crown, User } from 'lucide-react';
+import SymbolIcon from '@/components/Icon';
+import { Trophy, Medal, Award, Calendar, Clock, User } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 
 const Leaderboard = ({ user, logout }) => {
@@ -121,7 +122,7 @@ const Leaderboard = ({ user, logout }) => {
 
               <div className="py-4 border-t border-white/10 flex items-center gap-3">
                 <div className="w-8 h-8 rounded-full bg-emerald-500/20 flex items-center justify-center text-emerald-400">
-                  <TrendingUp className="w-4 h-4" />
+                  <SymbolIcon name="trending_up" className="text-[16px]" />
                 </div>
                 <div className="text-sm text-gray-300 leading-tight">
                   <span className="block font-semibold text-white">Keep going!</span>
@@ -162,7 +163,7 @@ const Leaderboard = ({ user, logout }) => {
                 >
                   <div className="absolute -top-6 sm:-top-8 left-1/2 -translate-x-1/2">
                     <div className="relative">
-                      <Crown className="w-5 h-5 sm:w-8 sm:h-8 text-yellow-500 absolute -top-5 sm:-top-8 left-1/2 -translate-x-1/2" fill="currentColor" />
+                      <SymbolIcon name="military_tech" className="text-[20px] text-yellow-500 absolute -top-5 sm:-top-8 left-1/2 -translate-x-1/2" />
                       <div className="w-10 h-10 sm:w-16 sm:h-16 bg-yellow-400 rounded-full flex items-center justify-center border-2 sm:border-4 border-white shadow-md font-bold text-white text-lg sm:text-2xl">1</div>
                     </div>
                   </div>

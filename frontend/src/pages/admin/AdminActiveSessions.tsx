@@ -3,7 +3,7 @@ import { useState, useEffect } from 'react';
 import axios from 'axios';
 import { API, toast } from '../../App';
 import { Loading, InlineLoading } from '@/components/Loading';
-import { Shield, Trash2, Search, Monitor, Globe, Clock, Calendar, Users } from 'lucide-react';
+import SymbolIcon from '@/components/Icon';
 import { motion, AnimatePresence } from 'framer-motion';
 
 interface Session {
@@ -69,7 +69,7 @@ const AdminActiveSessions = () => {
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
                 <div>
                     <h1 className="text-2xl font-bold tracking-tight text-zinc-900 flex items-center gap-3">
-                        <Shield className="w-8 h-8 text-black" />
+                        <SymbolIcon name="shield" className="text-[32px] text-black" />
                         Active Sessions
                     </h1>
                     <p className="text-slate-500 mt-1">
@@ -78,7 +78,7 @@ const AdminActiveSessions = () => {
                 </div>
                 <div className="flex items-center gap-3">
                     <span className="flex items-center gap-2 px-4 py-2 bg-zinc-100 text-zinc-700 text-sm font-medium rounded-full border border-zinc-200">
-                        <Users className="w-4 h-4" />
+                        <SymbolIcon name="group" className="text-[16px]" />
                         {sessions.length} Active Users
                     </span>
                     <button
@@ -86,7 +86,7 @@ const AdminActiveSessions = () => {
                         className="p-2.5 text-gray-500 hover:text-zinc-900 hover:bg-gray-100 rounded-xl transition-all border border-transparent hover:border-gray-200"
                         title="Refresh"
                     >
-                        <Monitor className="w-5 h-5" />
+                        <SymbolIcon name="monitor" className="text-[20px]" />
                     </button>
                 </div>
             </div>
@@ -94,7 +94,7 @@ const AdminActiveSessions = () => {
             {/* Search Bar */}
             <div className="relative group">
                 <div className="absolute inset-y-0 left-0 pl-4 flex items-center pointer-events-none">
-                    <Search className="h-5 w-5 text-gray-400 group-focus-within:text-zinc-800 transition-colors" />
+                    <SymbolIcon name="search" className="text-[20px] text-gray-400 group-focus-within:text-zinc-800 transition-colors" />
                 </div>
                 <input
                     type="text"
@@ -162,13 +162,13 @@ const AdminActiveSessions = () => {
                                             <td className="px-6 py-4">
                                                 <div className="space-y-1.5">
                                                     <div className="flex items-center gap-2 text-sm text-zinc-700">
-                                                        <Globe className="w-3.5 h-3.5 text-gray-400" />
+                                                        <SymbolIcon name="public" className="text-[14px] text-gray-400" />
                                                         <span className="font-mono bg-zinc-100 border border-zinc-200 px-1.5 py-0.5 rounded text-xs text-zinc-600">
                                                             {session.ip_address}
                                                         </span>
                                                     </div>
                                                     <div className="text-xs text-gray-400 truncate max-w-[200px] flex items-center gap-2" title={session.user_agent}>
-                                                        <Monitor className="w-3.5 h-3.5" />
+                                                        <SymbolIcon name="monitor" className="text-[14px]" />
                                                         {session.user_agent.split(')')[0] + ')'}
                                                     </div>
                                                 </div>
@@ -176,11 +176,11 @@ const AdminActiveSessions = () => {
                                             <td className="px-6 py-4">
                                                 <div className="space-y-1.5">
                                                     <div className="flex items-center gap-2 text-xs text-zinc-600" title="Last Active">
-                                                        <Clock className="w-3.5 h-3.5 text-amber-500" />
+                                                        <SymbolIcon name="schedule" className="text-[14px] text-amber-500" />
                                                         <span className="font-medium">Active:</span> {new Date(session.last_activity_at).toLocaleTimeString()}
                                                     </div>
                                                     <div className="flex items-center gap-2 text-xs text-gray-400" title="Login Time">
-                                                        <Calendar className="w-3.5 h-3.5" />
+                                                        <SymbolIcon name="calendar_month" className="text-[14px]" />
                                                         <span>Login:</span> {new Date(session.created_at).toLocaleString()}
                                                     </div>
                                                 </div>
@@ -191,7 +191,7 @@ const AdminActiveSessions = () => {
                                                     className="inline-flex items-center gap-2 px-3 py-1.5 text-xs font-medium text-red-600 bg-red-50 hover:bg-red-100 rounded-lg transition-colors border border-red-100 hover:border-red-200"
                                                     title="Force logout this user"
                                                 >
-                                                    <Trash2 className="w-3.5 h-3.5" />
+                                                    <SymbolIcon name="delete" className="text-[14px]" />
                                                     Terminate
                                                 </button>
                                             </td>

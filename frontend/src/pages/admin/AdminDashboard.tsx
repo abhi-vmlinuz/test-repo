@@ -1,10 +1,8 @@
 import { useState, useEffect } from 'react';
 import axios from 'axios';
 import { API, toast } from '../../App';
-import {
-    Users, Flag, FolderOpen, FileText, TrendingUp, Activity,
-    Award, CheckCircle2
-} from 'lucide-react';
+import SymbolIcon from '@/components/Icon';
+import { Users, Flag, FolderOpen, FileText, TrendingUp } from 'lucide-react';
 
 const AdminDashboard = () => {
     const [stats, setStats] = useState(null);
@@ -41,10 +39,10 @@ const AdminDashboard = () => {
     }
 
     const statCards = [
-        { label: 'Total Users', value: stats?.total_users || 0, icon: Users, color: 'bg-blue-500' },
-        { label: 'Challenges', value: stats?.total_challenges || 0, icon: Flag, color: 'bg-emerald-500' },
-        { label: 'Categories', value: stats?.total_categories || 0, icon: FolderOpen, color: 'bg-purple-500' },
-        { label: 'Submissions', value: stats?.correct_submissions || 0, icon: CheckCircle2, color: 'bg-amber-500' },
+        { label: 'Total Users', value: stats?.total_users || 0, icon: 'group', color: 'bg-blue-500' },
+        { label: 'Challenges', value: stats?.total_challenges || 0, icon: 'flag', color: 'bg-emerald-500' },
+        { label: 'Categories', value: stats?.total_categories || 0, icon: 'folder_open', color: 'bg-purple-500' },
+        { label: 'Submissions', value: stats?.correct_submissions || 0, icon: 'check_circle', color: 'bg-amber-500' },
     ];
 
     return (
@@ -58,13 +56,13 @@ const AdminDashboard = () => {
             {/* Stats Grid */}
             <div className="grid grid-cols-4 gap-6 mb-8">
                 {statCards.map((stat, idx) => {
-                    const Icon = stat.icon;
+                    const iconName = stat.icon;
                     return (
                         <div key={idx} className="bg-white rounded-2xl p-6 border border-gray-100 shadow-sm">
                             <div className="flex items-center justify-between mb-4">
                                 <span className="text-sm text-gray-500">{stat.label}</span>
                                 <div className={`w-10 h-10 ${stat.color} rounded-xl flex items-center justify-center`}>
-                                    <Icon className="w-5 h-5 text-white" />
+                                    <SymbolIcon name={iconName} className="text-[20px] text-white" />
                                 </div>
                             </div>
                             <div className="text-3xl font-bold text-gray-900">{stat.value}</div>
@@ -79,7 +77,7 @@ const AdminDashboard = () => {
                 <div className="bg-white rounded-2xl p-6 border border-gray-100 shadow-sm">
                     <div className="flex items-center justify-between mb-6">
                         <h2 className="text-lg font-semibold text-gray-900">Top Users</h2>
-                        <Award className="w-5 h-5 text-amber-500" />
+                        <SymbolIcon name="military_tech" className="text-[20px] text-amber-500" />
                     </div>
                     <div className="space-y-4">
                         {stats?.top_users?.length > 0 ? (
@@ -111,14 +109,14 @@ const AdminDashboard = () => {
                 <div className="bg-white rounded-2xl p-6 border border-gray-100 shadow-sm">
                     <div className="flex items-center justify-between mb-6">
                         <h2 className="text-lg font-semibold text-gray-900">Recent Solves</h2>
-                        <Activity className="w-5 h-5 text-emerald-500" />
+                        <SymbolIcon name="monitoring" className="text-[20px] text-emerald-500" />
                     </div>
                     <div className="space-y-4">
                         {stats?.recent_solves?.length > 0 ? (
                             stats.recent_solves.map((solve, idx) => (
                                 <div key={idx} className="flex items-center justify-between">
                                     <div className="flex items-center gap-3">
-                                        <CheckCircle2 className="w-5 h-5 text-emerald-500" />
+                                        <SymbolIcon name="check_circle" className="text-[20px] text-emerald-500" />
                                         <div>
                                             <p className="font-medium text-gray-900">{solve.username}</p>
                                             <p className="text-xs text-gray-400">solved {solve.challenge_title}</p>

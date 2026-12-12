@@ -1,7 +1,7 @@
 import { useState, useEffect } from 'react';
 import axios from 'axios';
 import { API, toast } from '../../App';
-import { Plus, Edit2, Trash2, Save, X } from 'lucide-react';
+import SymbolIcon from '@/components/Icon';
 import { Input } from '@/components/ui/input';
 
 const AVAILABLE_ICONS = [
@@ -121,7 +121,7 @@ const AdminCategories = () => {
                     onClick={openCreateModal}
                     className="flex items-center gap-2 px-4 py-2 bg-indigo-600 text-white rounded-xl hover:bg-indigo-700 transition-colors"
                 >
-                    <Plus className="w-5 h-5" />
+                    <SymbolIcon name="add" className="text-[20px]" />
                     New Category
                 </button>
             </div>
@@ -144,13 +144,13 @@ const AdminCategories = () => {
                                     onClick={() => openEditModal(category)}
                                     className="p-2 text-gray-400 hover:text-indigo-600 hover:bg-indigo-50 rounded-lg transition-colors"
                                 >
-                                    <Edit2 className="w-4 h-4" />
+                                    <SymbolIcon name="edit" className="text-[16px]" />
                                 </button>
                                 <button
                                     onClick={() => handleDelete(category)}
                                     className="p-2 text-gray-400 hover:text-red-600 hover:bg-red-50 rounded-lg transition-colors"
                                 >
-                                    <Trash2 className="w-4 h-4" />
+                                    <SymbolIcon name="delete" className="text-[16px]" />
                                 </button>
                             </div>
                         </div>
@@ -180,7 +180,7 @@ const AdminCategories = () => {
                                 {editingCategory ? 'Edit Category' : 'New Category'}
                             </h2>
                             <button onClick={() => setShowModal(false)} className="p-2 hover:bg-gray-100 rounded-lg">
-                                <X className="w-5 h-5" />
+                                <SymbolIcon name="close" className="text-[20px]" />
                             </button>
                         </div>
 
@@ -260,7 +260,7 @@ const AdminCategories = () => {
                                     type="submit"
                                     className="flex items-center gap-2 px-6 py-2 bg-indigo-600 text-white rounded-xl hover:bg-indigo-700 transition-colors"
                                 >
-                                    <Save className="w-4 h-4" />
+                                    <SymbolIcon name="save" className="text-[16px]" />
                                     {editingCategory ? 'Save Changes' : 'Create Category'}
                                 </button>
                             </div>

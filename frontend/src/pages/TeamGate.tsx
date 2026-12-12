@@ -8,7 +8,7 @@ import { M3eButton } from '@m3e/react/button';
 import { M3eBadge } from '@m3e/react/badge';
 import { M3eLinearProgressIndicator } from '@m3e/react/progress-indicator';
 import type { CSSProperties } from 'react';
-import { LogOut, Users, ArrowRight, KeyRound } from 'lucide-react';
+import SymbolIcon from '@/components/Icon';
 
 /**
  * Participant team gate.
@@ -94,7 +94,7 @@ const TeamGate = ({ user, setUser, logout }) => {
               <div>
                 <h2 className="text-xl font-bold">{team.name}</h2>
                 <div className="flex items-center gap-2 mt-1">
-                  <KeyRound className="w-3.5 h-3.5 text-muted-foreground" />
+                  <SymbolIcon name="key" className="text-[14px] text-muted-foreground" />
                   <span className="font-mono text-sm tracking-widest">{team.code}</span>
                 </div>
               </div>
@@ -111,7 +111,7 @@ const TeamGate = ({ user, setUser, logout }) => {
 
             <div className="mt-5 space-y-2">
               <div className="text-xs font-bold uppercase tracking-wider text-muted-foreground flex items-center gap-2">
-                <Users className="w-3.5 h-3.5" /> Members
+                <SymbolIcon name="group" className="text-[14px]" /> Members
               </div>
               {members.map((member) => (
                 <div key={member.id} className="flex items-center justify-between text-sm border-b border-border/60 py-1.5 last:border-0">
@@ -124,7 +124,7 @@ const TeamGate = ({ user, setUser, logout }) => {
             <div className="mt-6 flex flex-col gap-2">
               <M3eButton variant="filled" onClick={() => navigate('/dashboard')}>
                 Continue to dashboard
-                <ArrowRight slot="icon" className="w-4 h-4" />
+                <SymbolIcon name="arrow_forward" slot="icon" className="text-[16px]" />
               </M3eButton>
             </div>
           </M3eCard>
@@ -160,7 +160,7 @@ const TeamGate = ({ user, setUser, logout }) => {
 
         <div className="mt-4 flex justify-center">
           <M3eButton variant="text" onClick={logout}>
-            <LogOut slot="icon" className="w-4 h-4" />
+            <SymbolIcon name="logout" slot="icon" className="text-[16px]" />
             Log out
           </M3eButton>
         </div>

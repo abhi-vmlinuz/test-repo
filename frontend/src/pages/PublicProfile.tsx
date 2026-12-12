@@ -9,7 +9,8 @@ import { LoadingScreen } from '@/components/Loading';
 import { M3eCard } from '@m3e/react/card';
 import { M3eLinearProgressIndicator } from '@m3e/react/progress-indicator';
 import { Badge } from '@/components/ui/badge';
-import { Trophy, Calendar, Target, Shield, Zap, Award, Github, Twitter, Linkedin, Globe, MapPin, User, ArrowLeft } from 'lucide-react';
+import SymbolIcon from '@/components/Icon';
+import { Globe, Shield, Zap, Github, Twitter, Linkedin, MapPin } from 'lucide-react';
 import { motion } from 'framer-motion';
 
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip';
@@ -114,7 +115,7 @@ const PublicProfile = ({ user, logout }) => {
         return (
             <Layout user={user} logout={logout}>
                 <div className="flex flex-col items-center justify-center min-h-[60vh] text-center max-w-md mx-auto">
-                    <User className="w-16 h-16 text-gray-200 mb-4" />
+                    <SymbolIcon name="person" className="text-[64px] text-gray-200 mb-4" />
                     <h2 className="text-xl font-bold text-zinc-900 mb-2">User Not Found</h2>
                     <p className="text-gray-500 mb-6">The user profile you are looking for does not exist or may have been removed.</p>
                     <button
@@ -144,7 +145,7 @@ const PublicProfile = ({ user, logout }) => {
                     onClick={() => navigate(-1)}
                     className="flex items-center gap-2 text-sm font-medium text-gray-500 hover:text-zinc-900 transition-colors"
                 >
-                    <ArrowLeft className="w-4 h-4" />
+                    <SymbolIcon name="arrow_back" className="text-[16px]" />
                     Back
                 </button>
 
@@ -223,7 +224,7 @@ const PublicProfile = ({ user, logout }) => {
                                         ) : Icon ? (
                                             <Icon className="w-5 h-5 text-gray-600" />
                                         ) : (
-                                            <Globe className="w-5 h-5 text-gray-600" />
+                                            <SymbolIcon name="public" className="text-[20px] text-gray-600" />
                                         )}
                                     </a>
                                 );
@@ -240,7 +241,7 @@ const PublicProfile = ({ user, logout }) => {
                         {/* Activity Calendar */}
                         <M3eCard variant="outlined" className="p-4 sm:p-6 w-full">
                             <h3 className="text-lg font-bold text-zinc-900 mb-6 flex items-center gap-2">
-                                <Calendar className="w-5 h-5 text-gray-500" />
+                                <SymbolIcon name="calendar_month" className="text-[20px] text-gray-500" />
                                 Activity Log
                             </h3>
                             <ActivityCalendar data={profile.activity} />
@@ -249,7 +250,7 @@ const PublicProfile = ({ user, logout }) => {
                         {/* Achievements */}
                         <M3eCard variant="outlined" className="p-4 sm:p-6 w-full max-w-full overflow-hidden">
                             <h3 className="text-lg font-bold text-zinc-900 mb-6 flex items-center gap-2">
-                                <Trophy className="w-5 h-5 text-yellow-500" />
+                                <SymbolIcon name="emoji_events" className="text-[20px] text-yellow-500" />
                                 Achievements
                             </h3>
                             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 sm:gap-4">
@@ -262,7 +263,7 @@ const PublicProfile = ({ user, logout }) => {
                                             }`}
                                     >
                                         <div className={`p-1.5 sm:p-2 rounded-lg ${achievement.earned ? 'bg-white/10' : 'bg-gray-200'}`}>
-                                            <Award className="w-4 h-4 sm:w-5 sm:h-5" />
+                                            <SymbolIcon name="military_tech" className="text-[16px]" />
                                         </div>
                                         <div className="min-w-0">
                                             <div className="font-bold text-xs sm:text-sm truncate">{achievement.name}</div>
@@ -279,7 +280,7 @@ const PublicProfile = ({ user, logout }) => {
                         {/* Category Progress */}
                         <M3eCard variant="outlined" className="p-4 sm:p-6 w-full max-w-full">
                             <h3 className="text-lg font-bold text-zinc-900 mb-6 flex items-center gap-2">
-                                <Target className="w-5 h-5 text-red-500" />
+                                <SymbolIcon name="target" className="text-[20px] text-red-500" />
                                 Skill Breakdown
                             </h3>
                             <div className="space-y-5">

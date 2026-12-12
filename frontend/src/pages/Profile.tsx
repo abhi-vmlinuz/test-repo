@@ -5,7 +5,8 @@ import Layout from '@/components/Layout';
 import { LoadingScreen, InlineLoading } from '@/components/Loading';
 import { M3eLinearProgressIndicator } from '@m3e/react/progress-indicator';
 import { Badge } from '@/components/ui/badge';
-import { User, Mail, Trophy, Target, Calendar, Award, Edit3, X, Shield, Zap, LogOut, Camera, Github, Twitter, Linkedin, Globe } from 'lucide-react';
+import SymbolIcon from '@/components/Icon';
+import { Zap, Github, Twitter, Linkedin } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
@@ -207,25 +208,25 @@ const Profile = ({ user, logout, setUser }) => {
       name: 'First Blood',
       description: 'Solve your first challenge',
       earned: stats?.challenges_solved > 0,
-      icon: Shield
+      icon: 'shield'
     },
     {
       name: 'Getting Started',
       description: 'Earn 100 points',
       earned: user.score >= 100,
-      icon: Zap
+      icon: 'bolt'
     },
     {
       name: 'Halfway There',
       description: 'Complete 50% of challenges',
       earned: completionPercentage >= 50,
-      icon: Award
+      icon: 'military_tech'
     },
     {
       name: 'Master Hacker',
       description: 'Complete all challenges',
       earned: completionPercentage === 100,
-      icon: Trophy
+      icon: 'emoji_events'
     }
   ];
 
@@ -291,7 +292,7 @@ const Profile = ({ user, logout, setUser }) => {
                   {user.social_links.website && (
                     <a href={user.social_links.website} target="_blank" rel="noopener noreferrer"
                       className="p-2 bg-white/10 rounded-lg hover:bg-white/20 transition-colors">
-                      <Globe className="w-4 h-4 text-gray-400" />
+                      <SymbolIcon name="public" className="text-[16px] text-gray-400" />
                     </a>
                   )}
                   {user.social_links.instagram && (
@@ -305,7 +306,7 @@ const Profile = ({ user, logout, setUser }) => {
 
               <div className="w-full pt-4 sm:pt-8 border-t border-white/10">
                 <div className="flex items-center justify-center gap-2 sm:gap-3 mb-1 sm:mb-2">
-                  <Trophy className="w-6 h-6 sm:w-8 sm:h-8 text-yellow-400" fill="currentColor" />
+                  <SymbolIcon name="emoji_events" className="text-[24px] text-yellow-400" />
                   <span className="text-3xl sm:text-5xl font-black font-mono tracking-tighter" data-testid="profile-score">
                     {user.score}
                   </span>
@@ -329,14 +330,14 @@ const Profile = ({ user, logout, setUser }) => {
                   onClick={() => setShowEditModal(true)}
                   className="flex items-center justify-center gap-2 w-full py-3 px-4 bg-white text-black hover:bg-gray-100 rounded-xl transition-all font-bold text-sm"
                 >
-                  <Edit3 className="w-4 h-4" />
+                  <SymbolIcon name="edit" className="text-[16px]" />
                   Edit Profile
                 </button>
                 <button
                   onClick={logout}
                   className="flex items-center justify-center gap-2 w-full py-3 px-4 bg-red-500/10 text-red-400 hover:bg-red-500/20 border border-red-500/20 rounded-xl transition-all font-bold text-sm"
                 >
-                  <LogOut className="w-4 h-4" />
+                  <SymbolIcon name="logout" className="text-[16px]" />
                   Sign Out
                 </button>
               </div>
@@ -350,7 +351,7 @@ const Profile = ({ user, logout, setUser }) => {
           {/* Category Progress */}
           <div className="bg-white rounded-2xl border border-gray-200 shadow-sm p-4 sm:p-8">
             <h3 className="text-lg font-bold text-zinc-900 mb-6 uppercase tracking-wide flex items-center gap-2">
-              <Target className="w-5 h-5 text-zinc-900" />
+              <SymbolIcon name="target" className="text-[20px] text-zinc-900" />
               Skill Proficiency
             </h3>
             <div className="space-y-6">
@@ -377,7 +378,7 @@ const Profile = ({ user, logout, setUser }) => {
           {stats?.activity && (
             <div className="bg-white rounded-2xl border border-gray-200 shadow-sm p-4 sm:p-8 w-full max-w-full overflow-hidden">
               <h3 className="text-lg font-bold text-zinc-900 mb-6 uppercase tracking-wide flex items-center gap-2">
-                <Calendar className="w-5 h-5 text-zinc-900" />
+                <SymbolIcon name="calendar_month" className="text-[20px] text-zinc-900" />
                 Activity Log
               </h3>
               <TooltipProvider delayDuration={100}>
@@ -444,7 +445,7 @@ const Profile = ({ user, logout, setUser }) => {
           {/* Achievements */}
           <div className="bg-white rounded-2xl border border-gray-200 shadow-sm p-4 sm:p-8 w-full max-w-full overflow-hidden">
             <h3 className="text-lg font-bold text-zinc-900 mb-6 uppercase tracking-wide flex items-center gap-2">
-              <Award className="w-5 h-5 text-zinc-900" />
+              <SymbolIcon name="military_tech" className="text-[20px] text-zinc-900" />
               Achievements
             </h3>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 sm:gap-4">
@@ -457,7 +458,7 @@ const Profile = ({ user, logout, setUser }) => {
                     }`}
                 >
                   <div className={`p-1.5 sm:p-2 rounded-lg ${achievement.earned ? 'bg-white/10' : 'bg-gray-200'}`}>
-                    <achievement.icon className="w-5 h-5 sm:w-6 sm:h-6" />
+                    <SymbolIcon name={achievement.icon} className="text-[20px] sm:text-[24px]" />
                   </div>
                   <div className="min-w-0">
                     <p className={`font-bold text-xs sm:text-sm ${achievement.earned ? 'text-white' : 'text-gray-500'} truncate`}>{achievement.name}</p>
@@ -471,20 +472,20 @@ const Profile = ({ user, logout, setUser }) => {
           {/* Account Details */}
           <div className="bg-white rounded-2xl border border-gray-200 shadow-sm p-4 sm:p-8">
             <h3 className="text-lg font-bold text-zinc-900 mb-6 uppercase tracking-wide flex items-center gap-2">
-              <User className="w-5 h-5 text-zinc-900" />
+              <SymbolIcon name="person" className="text-[20px] text-zinc-900" />
               Account Data
             </h3>
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4 sm:gap-6">
               <div className="p-4 bg-gray-50 rounded-xl border border-gray-100">
                 <div className="flex items-center gap-3 mb-2">
-                  <Mail className="w-4 h-4 text-gray-400" />
+                  <SymbolIcon name="mail" className="text-[16px] text-gray-400" />
                   <p className="text-xs font-bold text-gray-500 uppercase">Email Address</p>
                 </div>
                 <p className="text-gray-900 font-medium pl-7">{user.email}</p>
               </div>
               <div className="p-4 bg-gray-50 rounded-xl border border-gray-100">
                 <div className="flex items-center gap-3 mb-2">
-                  <Calendar className="w-4 h-4 text-gray-400" />
+                  <SymbolIcon name="calendar_month" className="text-[16px] text-gray-400" />
                   <p className="text-xs font-bold text-gray-500 uppercase">Member Since</p>
                 </div>
                 <p className="text-gray-900 font-medium pl-7">
@@ -504,7 +505,7 @@ const Profile = ({ user, logout, setUser }) => {
           {/* Connected Accounts */}
           <div className="bg-white rounded-2xl border border-gray-200 shadow-sm p-4 sm:p-8">
             <h3 className="text-lg font-bold text-zinc-900 mb-6 uppercase tracking-wide flex items-center gap-2">
-              <Shield className="w-5 h-5 text-zinc-900" />
+              <SymbolIcon name="shield" className="text-[20px] text-zinc-900" />
               Connected Accounts
             </h3>
             <div className="space-y-4">
@@ -581,7 +582,7 @@ const Profile = ({ user, logout, setUser }) => {
                 onClick={() => setShowEditModal(false)}
                 className="p-2 hover:bg-gray-200 rounded-full transition-colors"
               >
-                <X className="w-5 h-5 text-gray-500" />
+                <SymbolIcon name="close" className="text-[20px] text-gray-500" />
               </button>
             </div>
 
@@ -599,7 +600,7 @@ const Profile = ({ user, logout, setUser }) => {
                     )}
                   </div>
                   <label className="absolute inset-0 flex items-center justify-center bg-black/40 opacity-0 group-hover:opacity-100 transition-opacity rounded-full cursor-pointer">
-                    <Camera className="w-8 h-8 text-white" />
+                    <SymbolIcon name="photo_camera" className="text-[32px] text-white" />
                     <input type="file" className="hidden" accept="image/*" onChange={handleFileSelect} disabled={uploadingAvatar} />
                   </label>
                   {uploadingAvatar && <div className="absolute inset-0 flex items-center justify-center"><InlineLoading size={24} /></div>}
@@ -690,7 +691,7 @@ const Profile = ({ user, logout, setUser }) => {
                     </div>
                     <div className="relative">
                       <div className="absolute left-3 top-1/2 -translate-y-1/2 w-5 h-5 flex items-center justify-center">
-                        <Globe className="w-4 h-4 text-gray-400" />
+                        <SymbolIcon name="public" className="text-[16px] text-gray-400" />
                       </div>
                       <Input
                         value={editForm.social_links?.website || ''}
@@ -753,7 +754,7 @@ const Profile = ({ user, logout, setUser }) => {
                   onClick={() => setCropImage(null)}
                   className="p-2 hover:bg-white/10 rounded-full transition-colors text-white"
                 >
-                  <X className="w-5 h-5" />
+                  <SymbolIcon name="close" className="text-[20px]" />
                 </button>
               </div>
 

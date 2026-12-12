@@ -48,13 +48,14 @@ const Layout = ({ user, children, logout, fullWidth = false }: LayoutProps) => {
     const railWidth = railExpanded ? RAIL_EXPANDED : RAIL_COMPACT;
 
     const navList = (expanded: boolean) => (
-        <M3eNavRail mode={expanded ? 'expanded' : 'compact'} style={{ width: '100%' }}>
+        <M3eNavRail mode={expanded ? 'expanded' : 'compact'} style={{ width: '100%', '--m3e-nav-rail-expanded-width': '100%', '--m3e-nav-rail-compact-width': '100%' } as CSSProperties}>
             {navItems.map((item) => {
                 const active = isActive(item.path);
                 return (
                     <M3eNavItem
                         key={item.id}
                         selected={active}
+                        title={item.label}
                         onClick={(event: Event) => go(event, item.path)}
                     >
                         <Icon slot="icon" name={item.icon} filled={active} className="text-[22px]" />
@@ -112,18 +113,10 @@ const Layout = ({ user, children, logout, fullWidth = false }: LayoutProps) => {
 
             {/* Navigation rail - desktop, collapsible */}
             <aside
-                className="fixed left-0 top-0 bottom-0 z-40 hidden lg:flex flex-col gap-3 py-5 transition-[width] duration-300 ease-out"
+                className="fixed left-0 top-0 bottom-0 z-40 hidden lg:flex flex-col gap-3 py-5 transition-[width] duration-200 ease-[cubic-bezier(0.2,0,0,1)]"
                 style={{ width: railWidth }}
             >
-                <div className="flex items-center justify-between px-4">
-                    <Link to="/" className="flex items-center gap-2.5 min-w-0">
-                        <img src="/logo.png" alt="RLabZ" className="w-8 h-8 object-contain shrink-0" />
-                        {railExpanded && (
-                            <span className="text-lg font-bold tracking-tight truncate" style={{ color: 'var(--text-primary)' }}>
-                                RLabZ
-                            </span>
-                        )}
-                    </Link>
+                <div className={`flex items-center ${railExpanded ? 'justify-end' : 'justify-center'} px-4`}>
                     <button
                         onClick={() => setRailExpanded((value) => !value)}
                         className="p-1.5 rounded-full hover:bg-black/5 transition-colors shrink-0"
@@ -186,11 +179,11 @@ const Layout = ({ user, children, logout, fullWidth = false }: LayoutProps) => {
 
             {/* Main content - curved panel beside the rail */}
             <main
-                className="relative z-10 min-h-screen pt-[76px] lg:pt-3 lg:pr-3 transition-[margin] duration-300 ease-out lg:ml-[var(--rail)]"
+                className="relative z-10 min-h-screen pt-[76px] lg:pt-3 lg:pr-3 transition-[margin] duration-200 ease-[cubic-bezier(0.2,0,0,1)] will-change-[margin-left] lg:ml-[var(--rail)]"
                 style={{ '--rail': `${railWidth}px` } as CSSProperties}
             >
                 <div className={fullWidth ? 'p-0 sm:p-2' : 'py-4 px-4 sm:px-6 lg:py-3 lg:pl-0'}>
-                    <div className={`bg-white/75 backdrop-blur-xl border border-white/70 shadow-[0_10px_50px_rgba(22,29,22,0.08)] rounded-[2rem] lg:rounded-tl-[3rem] lg:rounded-bl-[3rem] min-h-[calc(100vh-1.5rem)] ${fullWidth ? 'p-0' : 'p-4 sm:p-6 lg:p-8'}`}>
+                    <div className={`bg-white/90 border border-white/70 shadow-[0_10px_50px_rgba(22,29,22,0.08)] rounded-[2rem] lg:rounded-tl-[3rem] lg:rounded-bl-[3rem] min-h-[calc(100vh-1.5rem)] ${fullWidth ? 'p-0' : 'p-4 sm:p-6 lg:p-8'}`}>
                         {children}
                     </div>
                 </div>

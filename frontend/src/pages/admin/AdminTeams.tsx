@@ -6,7 +6,7 @@ import { M3eCard } from '@m3e/react/card';
 import { M3eButton } from '@m3e/react/button';
 import { M3eBadge } from '@m3e/react/badge';
 import { M3eDialog } from '@m3e/react/dialog';
-import { Copy, KeyRound, Pencil, Plus, RefreshCw, Trash2, UserMinus, UserPlus, Users } from 'lucide-react';
+import SymbolIcon from '@/components/Icon';
 
 const inputClass =
   'w-full rounded-xl border border-border bg-transparent px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-primary';
@@ -133,11 +133,11 @@ const AdminTeams = () => {
         </div>
         <div className="flex gap-2">
           <M3eButton variant="outlined" onClick={() => setAssignOpen(true)}>
-            <UserPlus slot="icon" className="w-4 h-4" />
+            <SymbolIcon name="person_add" slot="icon" className="text-[16px]" />
             Assign user
           </M3eButton>
           <M3eButton variant="filled" onClick={() => setCreateOpen(true)}>
-            <Plus slot="icon" className="w-4 h-4" />
+            <SymbolIcon name="add" slot="icon" className="text-[16px]" />
             New team
           </M3eButton>
         </div>
@@ -155,10 +155,10 @@ const AdminTeams = () => {
                 <div className="min-w-0">
                   <h2 className="font-bold truncate">{team.name}</h2>
                   <div className="flex items-center gap-2 mt-1">
-                    <KeyRound className="w-3.5 h-3.5 text-muted-foreground" />
+                    <SymbolIcon name="key" className="text-[14px] text-muted-foreground" />
                     <span className="font-mono text-sm tracking-widest">{team.code}</span>
                     <button onClick={() => copyCode(team.code)} className="text-muted-foreground hover:text-foreground" title="Copy code">
-                      <Copy className="w-3.5 h-3.5" />
+                      <SymbolIcon name="content_copy" className="text-[14px]" />
                     </button>
                   </div>
                 </div>
@@ -178,7 +178,7 @@ const AdminTeams = () => {
                       className="text-muted-foreground hover:text-destructive"
                       title="Remove from team"
                     >
-                      <UserMinus className="w-4 h-4" />
+                      <SymbolIcon name="person_remove" className="text-[16px]" />
                     </button>
                   </div>
                 ))}
@@ -186,13 +186,13 @@ const AdminTeams = () => {
 
               <div className="mt-4 flex flex-wrap gap-2">
                 <M3eButton variant="text" size="small" onClick={() => { setEditTeam(team); setEditName(team.name); setEditMax(team.max_members); }}>
-                  <Pencil slot="icon" className="w-3.5 h-3.5" /> Edit
+                  <SymbolIcon name="edit" slot="icon" className="text-[14px]" /> Edit
                 </M3eButton>
                 <M3eButton variant="text" size="small" onClick={() => handleRegenerate(team)} disabled={busy}>
-                  <RefreshCw slot="icon" className="w-3.5 h-3.5" /> New code
+                  <SymbolIcon name="refresh" slot="icon" className="text-[14px]" /> New code
                 </M3eButton>
                 <M3eButton variant="text" size="small" onClick={() => handleDelete(team)} disabled={busy}>
-                  <Trash2 slot="icon" className="w-3.5 h-3.5" /> Delete
+                  <SymbolIcon name="delete" slot="icon" className="text-[14px]" /> Delete
                 </M3eButton>
               </div>
             </M3eCard>
@@ -203,7 +203,7 @@ const AdminTeams = () => {
       {data.unassigned_users.length > 0 && (
         <M3eCard variant="outlined" className="p-5">
           <h2 className="font-bold flex items-center gap-2 mb-3">
-            <Users className="w-4 h-4" /> Unassigned users
+            <SymbolIcon name="group" className="text-[16px]" /> Unassigned users
           </h2>
           <div className="grid sm:grid-cols-2 gap-2">
             {data.unassigned_users.map((user) => (
