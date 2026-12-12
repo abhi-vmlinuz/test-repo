@@ -340,6 +340,24 @@ class CodingSubmitRequest(BaseModel):
     language: str = "c"
 
 
+class TeamJoinRequest(BaseModel):
+    code: str
+
+
+class TeamCreate(BaseModel):
+    name: str
+    max_members: int = 4
+
+
+class TeamUpdate(BaseModel):
+    name: Optional[str] = None
+    max_members: Optional[int] = None
+
+
+class TeamMemberAssign(BaseModel):
+    user_id: str
+
+
 class FlagSubmit(BaseModel):
     challenge_id: str
     flag: str
@@ -388,6 +406,14 @@ class StudentChallengeCreate(BaseModel):
 
 def generate_uuid() -> str:
     return str(uuid.uuid4())
+
+
+# Team codes are read aloud and typed by hand at check-in: no 0/O or 1/I.
+TEAM_CODE_ALPHABET = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789"
+
+
+def generate_team_code() -> str:
+    return "".join(secrets.choice(TEAM_CODE_ALPHABET) for _ in range(6))
 
 
 def slugify(text: str) -> str:
@@ -1124,6 +1150,7 @@ async def serve_upload_via_api(file_path: str):
 
 
 async def get_current_user(
+    request: Request,
     credentials: HTTPAuthorizationCredentials = Depends(security),
 ) -> dict:
     """Get current authenticated user from LMS database"""
@@ -1140,9 +1167,11 @@ async def get_current_user(
                        u."isActive", u."isLocked" as is_banned,
                        u.avatar_url, u."createdAt" as created_at,
                        u.google_id, u.github_id, u.bio, u.social_links,
+                       u."teamId" as team_id, t.name as team_name,
                        r.type as role_type
                 FROM users u
                 JOIN "Role" r ON u."roleId" = r.id
+                LEFT JOIN ctf_teams t ON t.id = u."teamId"
                 WHERE u.id::text = $1
             """,
                 user_id,
@@ -1182,16 +1211,34 @@ async def get_current_user(
                 "STUDENT": "student",
                 "CTF_USER": "user",
             }
+            role = role_map.get(user["role_type"], "user")
+
+            # Team gate: participants must join a team before using the
+            # platform (the event runs in teams). Enforced here, not only in
+            # the UI, so the API cannot be bypassed. Admins are exempt, and
+            # auth/team endpoints must stay reachable for joining to work.
+            if role == "user" and not user.get("team_id"):
+                path = request.url.path
+                if not (
+                    path.startswith("/api/auth") or path.startswith("/api/teams")
+                ):
+                    raise HTTPException(
+                        status_code=403,
+                        detail="TEAM_REQUIRED: join a team first",
+                    )
+
             return {
                 "id": user["id"],
                 "name": user["name"],
                 "username": user["name"],  # Alias for frontend compatibility
                 "email": user["email"],
                 "score": user["score"] or 0,
-                "role": role_map.get(user["role_type"], "user"),
+                "role": role,
                 "role_type": user["role_type"],  # Include for LMS integration
                 "is_active": user["isActive"],
                 "avatar_url": user["avatar_url"],
+                "team_id": user.get("team_id"),
+                "team_name": user.get("team_name"),
                 "created_at": user["created_at"].isoformat()
                 if user["created_at"]
                 else None,
@@ -1207,13 +1254,20 @@ async def get_current_user(
 
 
 async def get_current_user_optional(
+    request: Request,
     credentials: Optional[HTTPAuthorizationCredentials] = Depends(security_optional),
 ) -> Optional[dict]:
     """Optional authentication for public pages"""
     if not credentials:
         return None
     try:
-        return await get_current_user(credentials)
+        return await get_current_user(request, credentials)
+    except HTTPException as exc:
+        # Do not swallow the team gate: a logged-in user without a team must
+        # not reach the API just because an endpoint allows anonymous access.
+        if exc.status_code == 403 and str(exc.detail).startswith("TEAM_REQUIRED"):
+            raise
+        return None
     except:
         return None
 
@@ -1793,6 +1847,298 @@ async def reset_avatar(current_user: dict = Depends(get_current_user)):
         )
 
         return {"avatar_url": new_avatar}
+
+
+# ===========================================
+# TEAMS (participant joining + admin management)
+# ===========================================
+
+
+@api_router.get("/teams/me")
+async def get_my_team(current_user: dict = Depends(get_current_user)):
+    """The current user's team and its members (empty when not in a team)."""
+    pool = await Database.get_pool()
+    async with pool.acquire() as conn:
+        team = await conn.fetchrow(
+            """
+            SELECT t.id, t.name, t.code, t."maxMembers"
+            FROM ctf_teams t
+            JOIN users u ON u."teamId" = t.id
+            WHERE u.id::text = $1
+            """,
+            current_user["id"],
+        )
+        if not team:
+            return {"team": None, "members": []}
+        members = await conn.fetch(
+            'SELECT id, name, email FROM users WHERE "teamId" = $1 ORDER BY "createdAt"',
+            team["id"],
+        )
+        return {
+            "team": {
+                "id": team["id"],
+                "name": team["name"],
+                "code": team["code"],
+                "max_members": team["maxMembers"],
+            },
+            "members": [dict(m) for m in members],
+        }
+
+
+@api_router.post("/teams/join")
+async def join_team(
+    req: TeamJoinRequest, current_user: dict = Depends(get_current_user)
+):
+    """Join a team with the code handed out at check-in.
+
+    One team per user and no leaving - an admin moves a user if needed.
+    """
+    code = (req.code or "").strip().upper()
+    if not code:
+        raise HTTPException(status_code=400, detail="Team code required")
+
+    pool = await Database.get_pool()
+    async with pool.acquire() as conn:
+        async with conn.transaction():
+            me = await conn.fetchrow(
+                'SELECT "teamId" FROM users WHERE id::text = $1 FOR UPDATE',
+                current_user["id"],
+            )
+            if me and me["teamId"]:
+                raise HTTPException(status_code=409, detail="You are already in a team")
+            # FOR UPDATE serializes concurrent joins to the same team so the
+            # capacity check cannot be raced past.
+            team = await conn.fetchrow(
+                'SELECT id, name, "maxMembers" FROM ctf_teams WHERE code = $1 FOR UPDATE',
+                code,
+            )
+            if not team:
+                raise HTTPException(status_code=404, detail="Invalid team code")
+            member_count = await conn.fetchval(
+                'SELECT COUNT(*) FROM users WHERE "teamId" = $1', team["id"]
+            )
+            if member_count >= team["maxMembers"]:
+                raise HTTPException(status_code=409, detail="This team is full")
+            await conn.execute(
+                'UPDATE users SET "teamId" = $1, "updatedAt" = NOW() WHERE id::text = $2',
+                team["id"],
+                current_user["id"],
+            )
+    return {"success": True, "team": {"id": team["id"], "name": team["name"]}}
+
+
+# ---- admin team management ----
+
+
+@api_router.get("/admin/teams")
+async def admin_list_teams(admin: dict = Depends(require_admin)):
+    """All teams with their members, plus users not in any team."""
+    pool = await Database.get_pool()
+    async with pool.acquire() as conn:
+        teams = await conn.fetch(
+            'SELECT id, name, code, "maxMembers", "createdAt" FROM ctf_teams ORDER BY name'
+        )
+        members = await conn.fetch(
+            'SELECT id, name, email, "teamId" FROM users WHERE "teamId" IS NOT NULL ORDER BY name'
+        )
+        unassigned = await conn.fetch(
+            'SELECT id, name, email FROM users WHERE "teamId" IS NULL AND "isActive" = true ORDER BY name'
+        )
+    by_team: Dict[str, List[dict]] = {}
+    for m in members:
+        by_team.setdefault(m["teamId"], []).append(
+            {"id": m["id"], "name": m["name"], "email": m["email"]}
+        )
+    return {
+        "teams": [
+            {
+                "id": t["id"],
+                "name": t["name"],
+                "code": t["code"],
+                "max_members": t["maxMembers"],
+                "created_at": t["createdAt"].isoformat() if t["createdAt"] else None,
+                "members": by_team.get(t["id"], []),
+            }
+            for t in teams
+        ],
+        "unassigned_users": [dict(u) for u in unassigned],
+    }
+
+
+@api_router.post("/admin/teams")
+async def admin_create_team(data: TeamCreate, admin: dict = Depends(require_admin)):
+    name = (data.name or "").strip()
+    if not name:
+        raise HTTPException(status_code=400, detail="Team name required")
+    max_members = max(1, min(int(data.max_members or 4), 20))
+    team_id = generate_uuid()
+    code = generate_team_code()
+    pool = await Database.get_pool()
+    async with pool.acquire() as conn:
+        try:
+            await conn.execute(
+                """
+                INSERT INTO ctf_teams (id, name, code, "maxMembers", "createdAt", "updatedAt")
+                VALUES ($1, $2, $3, $4, NOW(), NOW())
+                """,
+                team_id,
+                name,
+                code,
+                max_members,
+            )
+        except asyncpg.UniqueViolationError:
+            raise HTTPException(
+                status_code=409, detail="A team with that name already exists"
+            )
+        await _record_admin_audit(
+            conn, admin["id"], "team.create", "team", team_id, {"name": name}
+        )
+    return {"id": team_id, "name": name, "code": code, "max_members": max_members}
+
+
+@api_router.put("/admin/teams/{team_id}")
+async def admin_update_team(
+    team_id: str, data: TeamUpdate, admin: dict = Depends(require_admin)
+):
+    pool = await Database.get_pool()
+    async with pool.acquire() as conn:
+        team = await conn.fetchrow(
+            'SELECT id, name, "maxMembers" FROM ctf_teams WHERE id::text = $1', team_id
+        )
+        if not team:
+            raise HTTPException(status_code=404, detail="Team not found")
+        name = (data.name or "").strip() if data.name is not None else team["name"]
+        if not name:
+            raise HTTPException(status_code=400, detail="Team name required")
+        max_members = team["maxMembers"]
+        if data.max_members is not None:
+            count = await conn.fetchval(
+                'SELECT COUNT(*) FROM users WHERE "teamId" = $1', team_id
+            )
+            max_members = max(1, min(int(data.max_members), 20))
+            if max_members < count:
+                raise HTTPException(
+                    status_code=400,
+                    detail=f"Team has {count} member(s); max_members cannot be lower",
+                )
+        try:
+            await conn.execute(
+                'UPDATE ctf_teams SET name = $1, "maxMembers" = $2, "updatedAt" = NOW() WHERE id::text = $3',
+                name,
+                max_members,
+                team_id,
+            )
+        except asyncpg.UniqueViolationError:
+            raise HTTPException(
+                status_code=409, detail="A team with that name already exists"
+            )
+        await _record_admin_audit(
+            conn, admin["id"], "team.update", "team", team_id,
+            {"name": name, "max_members": max_members},
+        )
+    return {"success": True}
+
+
+@api_router.delete("/admin/teams/{team_id}")
+async def admin_delete_team(team_id: str, admin: dict = Depends(require_admin)):
+    pool = await Database.get_pool()
+    async with pool.acquire() as conn:
+        async with conn.transaction():
+            team = await conn.fetchrow(
+                'SELECT id, name FROM ctf_teams WHERE id::text = $1', team_id
+            )
+            if not team:
+                raise HTTPException(status_code=404, detail="Team not found")
+            await conn.execute(
+                'UPDATE users SET "teamId" = NULL, "updatedAt" = NOW() WHERE "teamId" = $1',
+                team_id,
+            )
+            await conn.execute('DELETE FROM ctf_teams WHERE id::text = $1', team_id)
+            await _record_admin_audit(
+                conn, admin["id"], "team.delete", "team", team_id,
+                {"name": team["name"]},
+            )
+    return {"success": True}
+
+
+@api_router.post("/admin/teams/{team_id}/regenerate-code")
+async def admin_regenerate_team_code(
+    team_id: str, admin: dict = Depends(require_admin)
+):
+    code = generate_team_code()
+    pool = await Database.get_pool()
+    async with pool.acquire() as conn:
+        res = await conn.execute(
+            'UPDATE ctf_teams SET code = $1, "updatedAt" = NOW() WHERE id::text = $2',
+            code,
+            team_id,
+        )
+        if res == "UPDATE 0":
+            raise HTTPException(status_code=404, detail="Team not found")
+        await _record_admin_audit(
+            conn, admin["id"], "team.code.regenerate", "team", team_id
+        )
+    return {"code": code}
+
+
+@api_router.post("/admin/teams/{team_id}/members")
+async def admin_add_team_member(
+    team_id: str, data: TeamMemberAssign, admin: dict = Depends(require_admin)
+):
+    """Assign a user to a team. Admins can move a user between teams."""
+    pool = await Database.get_pool()
+    async with pool.acquire() as conn:
+        async with conn.transaction():
+            team = await conn.fetchrow(
+                'SELECT id, name, "maxMembers" FROM ctf_teams WHERE id::text = $1 FOR UPDATE',
+                team_id,
+            )
+            if not team:
+                raise HTTPException(status_code=404, detail="Team not found")
+            user = await conn.fetchrow(
+                'SELECT id, "teamId" FROM users WHERE id::text = $1', data.user_id
+            )
+            if not user:
+                raise HTTPException(status_code=404, detail="User not found")
+            if str(user["teamId"] or "") == team_id:
+                return {"success": True, "message": "Already in this team"}
+            count = await conn.fetchval(
+                'SELECT COUNT(*) FROM users WHERE "teamId" = $1', team_id
+            )
+            if count >= team["maxMembers"]:
+                raise HTTPException(status_code=409, detail="This team is full")
+            await conn.execute(
+                'UPDATE users SET "teamId" = $1, "updatedAt" = NOW() WHERE id::text = $2',
+                team_id,
+                data.user_id,
+            )
+            await _record_admin_audit(
+                conn, admin["id"], "team.member.add", "team", team_id,
+                {"user_id": data.user_id, "from_team": user["teamId"]},
+            )
+    return {"success": True}
+
+
+@api_router.delete("/admin/teams/{team_id}/members/{user_id}")
+async def admin_remove_team_member(
+    team_id: str, user_id: str, admin: dict = Depends(require_admin)
+):
+    pool = await Database.get_pool()
+    async with pool.acquire() as conn:
+        res = await conn.execute(
+            'UPDATE users SET "teamId" = NULL, "updatedAt" = NOW() WHERE id::text = $1 AND "teamId"::text = $2',
+            user_id,
+            team_id,
+        )
+        if res == "UPDATE 0":
+            raise HTTPException(
+                status_code=404, detail="User is not in this team"
+            )
+        await _record_admin_audit(
+            conn, admin["id"], "team.member.remove", "team", team_id,
+            {"user_id": user_id},
+        )
+    return {"success": True}
 
 
 # ===========================================
@@ -8609,6 +8955,24 @@ async def startup():
                 logger.debug(
                     f"Multi-container pack columns already exist or migration skipped: {e}"
                 )
+
+            # Migration: teams (one team per user, joined by code)
+            try:
+                await conn.execute("""
+                    CREATE TABLE IF NOT EXISTS ctf_teams (
+                        id text PRIMARY KEY,
+                        name text UNIQUE NOT NULL,
+                        code text UNIQUE NOT NULL,
+                        "maxMembers" integer NOT NULL DEFAULT 4,
+                        "createdAt" timestamp(3) without time zone NOT NULL DEFAULT CURRENT_TIMESTAMP,
+                        "updatedAt" timestamp(3) without time zone NOT NULL DEFAULT CURRENT_TIMESTAMP
+                    );
+                    ALTER TABLE users ADD COLUMN IF NOT EXISTS "teamId" text;
+                    CREATE INDEX IF NOT EXISTS users_teamId_idx ON users ("teamId");
+                """)
+                logger.info("Teams migration complete")
+            except Exception as e:
+                logger.debug(f"Teams migration skipped: {e}")
 
             # Migration: Add author column for challenge builder name
             try:
