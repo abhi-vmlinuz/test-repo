@@ -527,25 +527,3 @@ m3e-dialog {
 .m3e-form-fields textarea::placeholder {
     color: #79747e !important;
 }
-
-/* Liquid wave inside the pod TTL ring (starts once a quarter of the session is used) */
-.ttl-wave {
-  position: absolute;
-  left: -60%;
-  width: 220%;
-  aspect-ratio: 1;
-  top: -190%;
-  border-radius: 43%;
-  background: color-mix(in srgb, var(--accent) 45%, transparent);
-  animation: ttl-wave-spin 5s linear infinite;
-  pointer-events: none;
-}
-.ttl-wave-2 {
-  border-radius: 47%;
-  background: color-mix(in srgb, var(--accent) 25%, transparent);
-  animation-duration: 7.5s;
-  animation-direction: reverse;
-}
-@keyframes ttl-wave-spin {
-  to { transform: rotate(360deg); }
-}

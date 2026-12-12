@@ -892,19 +892,6 @@ const ChallengeDetail = ({ user, logout }) => {
                           max={100}
                           style={{ width: '64px', height: '64px' } as React.CSSProperties}
                         />
-                        <div className="absolute inset-[7px] rounded-full overflow-hidden" style={{ backgroundColor: 'var(--bg-tertiary)' }}>
-                          <div
-                            className="absolute inset-x-0 bottom-0 transition-[height] duration-700 ease-out"
-                            style={{ height: `${ttlElapsedPct}%`, backgroundColor: 'color-mix(in srgb, var(--accent) 35%, transparent)' }}
-                          >
-                            {ttlElapsedPct >= 15 && (
-                              <>
-                                <span className="ttl-wave" />
-                                <span className="ttl-wave ttl-wave-2" />
-                              </>
-                            )}
-                          </div>
-                        </div>
                         <span className="absolute inset-0 grid place-items-center text-[10px] font-bold font-mono" style={{ color: 'var(--text-primary)' }}>
                           {Math.round(ttlElapsedPct)}%
                         </span>
@@ -1137,6 +1124,7 @@ const ChallengeDetail = ({ user, logout }) => {
                 <M3eLinearProgressIndicator
                   value={attackboxElapsedPct}
                   max={100}
+                  variant={attackboxElapsedPct >= 15 ? 'wavy' : 'flat'}
                   style={{ '--m3e-linear-progress-indicator-thickness': '4px', marginTop: '6px' } as React.CSSProperties}
                 />
               </div>
