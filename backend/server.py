@@ -3255,6 +3255,144 @@ async def get_leaderboard(limit: int = 100, period: str = "all"):
 
 
 # ===========================================
+# PUBLIC CTF: TEAM LEADERBOARD
+# ===========================================
+
+
+async def _leaderboard_frozen_at(conn) -> Optional[str]:
+    """The scoreboard freeze timestamp, or None when the board is live."""
+    val = await conn.fetchval(
+        "SELECT value FROM admin_settings WHERE key = 'leaderboard_frozen_at' LIMIT 1"
+    )
+    return val or None
+
+
+@api_router.get("/leaderboard/teams")
+async def get_team_leaderboard(limit: int = 100):
+    """Team ranking: sum of member scores, expandable member breakdown.
+
+    When the scoreboard is frozen (admin toggle), only solves before the
+    freeze timestamp count, so the public board cannot be used to copy
+    last-minute flags.
+    """
+    pool = await Database.get_pool()
+    async with pool.acquire() as conn:
+        frozen_at = await _leaderboard_frozen_at(conn)
+        freeze_ts = None
+        if frozen_at:
+            try:
+                freeze_ts = datetime.fromisoformat(frozen_at)
+                if freeze_ts.tzinfo is not None:
+                    freeze_ts = freeze_ts.astimezone(timezone.utc).replace(tzinfo=None)
+            except ValueError:
+                freeze_ts = None
+
+        rows = await conn.fetch(
+            """
+            SELECT t.id AS team_id, t.name AS team_name,
+                   u.id AS user_id, u.name AS user_name, u.email,
+                   COALESCE(SUM(p."scoreEarned") FILTER (WHERE p.solved), 0) AS score,
+                   COUNT(p.id) FILTER (WHERE p.solved) AS solved,
+                   MAX(p."solvedAt") FILTER (WHERE p.solved) AS last_solve
+            FROM ctf_teams t
+            JOIN users u ON u."teamId" = t.id
+            LEFT JOIN ctf_public_progress p ON p."userId" = u.id
+                AND ($1::timestamp IS NULL OR p."solvedAt" <= $1::timestamp)
+            GROUP BY t.id, t.name, u.id, u.name, u.email
+            """,
+            freeze_ts,
+        )
+
+    by_team: Dict[str, dict] = {}
+    for r in rows:
+        team = by_team.setdefault(
+            r["team_id"],
+            {
+                "id": r["team_id"],
+                "name": r["team_name"],
+                "score": 0,
+                "solved": 0,
+                "last_solve": None,
+                "members": [],
+            },
+        )
+        team["score"] += int(r["score"] or 0)
+        team["solved"] += int(r["solved"] or 0)
+        last = r["last_solve"]
+        if last and (team["last_solve"] is None or last > team["last_solve"]):
+            team["last_solve"] = last
+        team["members"].append(
+            {
+                "id": r["user_id"],
+                "name": r["user_name"] or (r["email"] or "").split("@")[0],
+                "score": int(r["score"] or 0),
+                "solved": int(r["solved"] or 0),
+            }
+        )
+
+    teams = sorted(
+        by_team.values(),
+        key=lambda t: (
+            -t["score"],
+            t["last_solve"] or datetime.max,
+            t["name"].lower(),
+        ),
+    )[:limit]
+
+    return {
+        "frozen": bool(frozen_at),
+        "frozen_at": frozen_at,
+        "teams": [
+            {
+                "rank": i + 1,
+                **t,
+                "last_solve": t["last_solve"].isoformat() if t["last_solve"] else None,
+                "members": sorted(t["members"], key=lambda m: -m["score"]),
+            }
+            for i, t in enumerate(teams)
+        ],
+    }
+
+
+@api_router.get("/admin/leaderboard/freeze")
+async def admin_get_leaderboard_freeze(admin: dict = Depends(require_admin)):
+    pool = await Database.get_pool()
+    async with pool.acquire() as conn:
+        frozen_at = await _leaderboard_frozen_at(conn)
+    return {"frozen": bool(frozen_at), "frozen_at": frozen_at}
+
+
+@api_router.post("/admin/leaderboard/freeze")
+async def admin_set_leaderboard_freeze(
+    body: dict = Body(...), admin: dict = Depends(require_admin)
+):
+    """Freeze or unfreeze the public scoreboard (display only)."""
+    frozen = bool(body.get("frozen", True))
+    value = datetime.now(timezone.utc).isoformat() if frozen else ""
+    pool = await Database.get_pool()
+    async with pool.acquire() as conn:
+        existing = await conn.fetchrow(
+            "SELECT id FROM admin_settings WHERE key = 'leaderboard_frozen_at'"
+        )
+        if existing:
+            await conn.execute(
+                "UPDATE admin_settings SET value = $1, updated_at = NOW() WHERE key = 'leaderboard_frozen_at'",
+                value,
+            )
+        else:
+            await conn.execute(
+                "INSERT INTO admin_settings (id, key, value) VALUES ($1, 'leaderboard_frozen_at', $2)",
+                str(uuid.uuid4()),
+                value,
+            )
+        await _record_admin_audit(
+            conn, admin["id"], "leaderboard.freeze", "leaderboard", "global",
+            {"frozen": frozen, "frozen_at": value or None},
+        )
+    return {"frozen": frozen, "frozen_at": value or None}
+
+
+# ===========================================
 # PUBLIC CTF: USER STATS
 # ===========================================
 
