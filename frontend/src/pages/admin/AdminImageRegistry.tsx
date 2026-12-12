@@ -800,19 +800,10 @@ const AdminImageRegistry = () => {
                             <Button
                                 onClick={handleBuildUpload}
                                 disabled={buildProgress === 'uploading' || buildProgress === 'building' || buildProgress === 'pushing' || !ghcrConfig.connected || !buildFile || !buildName}
-                                className="bg-blue-600 hover:bg-blue-700"
                             >
-                                {buildProgress === 'uploading' || buildProgress === 'building' || buildProgress === 'pushing' ? (
-                                    <>
-                                        <InlineLoading className="mr-2" />
-                                        {buildProgress === 'uploading' ? 'Uploading...' : buildProgress === 'building' ? 'Building...' : 'Pushing...'}
-                                    </>
-                                ) : (
-                                    <>
-                                        <Server className="w-4 h-4 mr-2" />
-                                        Build & Push Image
-                                    </>
-                                )}
+                                {buildProgress === 'uploading' || buildProgress === 'building' || buildProgress === 'pushing'
+                                    ? (buildProgress === 'uploading' ? 'Uploading...' : buildProgress === 'building' ? 'Building...' : 'Pushing...')
+                                    : 'Build & Push Image'}
                             </Button>
                             {(buildProgress === 'done' || buildProgress === 'error') && (
                                 <Button variant="outline" onClick={resetBuild}>

@@ -173,14 +173,14 @@ const AdminTeams = () => {
               <div className="mt-4 space-y-1.5">
                 {team.members.length === 0 && <p className="text-xs text-muted-foreground">No members yet.</p>}
                 {team.members.map((member) => (
-                  <div key={member.id} className="flex items-center justify-between rounded-lg bg-[var(--app-surface-1)] px-3 py-2 text-sm">
+                  <div key={member.id} className="flex items-center justify-between gap-3 rounded-lg bg-[var(--app-surface-1)] px-3 py-2 text-sm">
                     <div className="min-w-0">
                       <span className="font-medium">{member.name}</span>
-                      <span className="ml-2 text-xs text-muted-foreground">{member.email}</span>
+                      <span className="ml-2 truncate text-xs text-muted-foreground">{member.email}</span>
                     </div>
                     <button
                       onClick={() => handleRemoveMember(team, member)}
-                      className="shrink-0 text-muted-foreground hover:text-destructive"
+                      className="shrink-0 rounded-full p-1 text-muted-foreground hover:bg-[var(--app-surface-2)] hover:text-destructive"
                       title="Remove from team"
                     >
                       <SymbolIcon name="person_remove" className="text-[16px]" />

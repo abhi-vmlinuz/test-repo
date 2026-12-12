@@ -950,19 +950,19 @@ const ChallengeDetail = ({ user, logout }) => {
               animate={{ opacity: 1, y: 0 }}
               className="mt-8 bg-white rounded-2xl border border-gray-200 shadow-lg overflow-hidden"
             >
-              <div className="bg-white px-8 py-5 border-b border-gray-100 flex items-center justify-between">
+              <div className="flex items-center justify-between border-b border-[var(--m3e-outline-variant)] bg-[var(--m3e-surface)] px-8 py-5">
                 <div className="flex items-center gap-2">
-                  <div className="p-2 bg-indigo-50 rounded-lg">
-                    <Paperclip className="w-5 h-5 text-indigo-600" />
+                  <div className="rounded-lg bg-[var(--m3e-secondary-container)] p-2">
+                    <Paperclip className="w-5 h-5 text-[var(--m3e-on-secondary-container)]" />
                   </div>
-                  <h2 className="text-lg font-bold text-zinc-900 uppercase tracking-wide">Challenge Artifacts</h2>
+                  <h2 className="text-lg font-semibold text-[var(--m3e-on-surface)]">Challenge artifacts</h2>
                 </div>
-                <Badge variant="outline" className="bg-indigo-50 text-indigo-700 border-indigo-100">
-                  {artifacts.length} {artifacts.length === 1 ? 'FILE' : 'FILES'}
-                </Badge>
+                <span className="rounded-md border border-[var(--m3e-outline-variant)] px-2 py-0.5 font-mono text-[11px] text-[var(--m3e-on-surface-variant)]">
+                  {artifacts.length} {artifacts.length === 1 ? 'file' : 'files'}
+                </span>
               </div>
-              <div className="p-8 bg-white">
-                <p className="text-sm text-gray-500 mb-6 font-medium">
+              <div className="bg-[var(--m3e-surface)] p-8">
+                <p className="mb-6 text-sm font-medium text-[var(--m3e-on-surface-variant)]">
                   The following files are provided for this challenge. Download them to analyze and find the flag.
                 </p>
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
@@ -1300,21 +1300,21 @@ const ChallengeDetail = ({ user, logout }) => {
             )}
 
             {/* Tags Card */}
-            <div className="bg-white rounded-2xl border border-gray-200 shadow-sm p-6">
-              <h3 className="text-xs font-bold text-gray-400 uppercase tracking-widest mb-4">Challenge Tags</h3>
-              <div className="flex flex-wrap gap-2">
+            <div className="rounded-2xl border border-[var(--m3e-outline-variant)] bg-[var(--m3e-surface)] p-6">
+              <h3 className="mb-4 text-xs font-semibold uppercase tracking-wider text-[var(--m3e-on-surface-variant)]">Challenge tags</h3>
+              <div className="flex flex-wrap gap-1.5">
                 {challenge.category_name && (
-                  <Badge variant="secondary" className="bg-gray-100 text-gray-600 hover:bg-gray-200">
+                  <span className="rounded-md border border-[var(--m3e-outline-variant)] px-2 py-0.5 font-mono text-[11px] text-[var(--m3e-on-surface-variant)]">
                     {challenge.category_name}
-                  </Badge>
+                  </span>
                 )}
-                <Badge variant="secondary" className="bg-gray-100 text-gray-600 hover:bg-gray-200">
-                  {challenge.difficulty}
-                </Badge>
+                <span className="rounded-md border border-[var(--m3e-outline-variant)] px-2 py-0.5 font-mono text-[11px] text-[var(--m3e-on-surface-variant)]">
+                  {challenge.difficulty ? challenge.difficulty[0].toUpperCase() + challenge.difficulty.slice(1) : 'Unknown'}
+                </span>
                 {(challenge.docker_image || challenge.has_docker || challenge.is_multi_container) && (
-                  <Badge variant="secondary" className="bg-gray-100 text-gray-600 hover:bg-gray-200">
+                  <span className="rounded-md border border-[var(--m3e-outline-variant)] px-2 py-0.5 font-mono text-[11px] text-[var(--m3e-on-surface-variant)]">
                     Lab
-                  </Badge>
+                  </span>
                 )}
               </div>
             </div>
