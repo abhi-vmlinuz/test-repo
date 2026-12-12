@@ -62,7 +62,6 @@ const ChallengeDetail = ({ user, logout }) => {
   // terminal being open: the pod can be running while the terminal is closed.
   const [attackboxSession, setAttackboxSession] = useState<any>(null);
   const [attackboxRemaining, setAttackboxRemaining] = useState({ mins: 0, secs: 0 });
-  const attackboxTotalRef = useRef(0);
 
   const refreshAttackboxSession = async () => {
     try {
@@ -106,11 +105,9 @@ const ChallengeDetail = ({ user, logout }) => {
   // Countdown for the AttackBox, same as the lab instance timer.
   useEffect(() => {
     if (!attackboxSession?.expires_at) return;
-    attackboxTotalRef.current = 0;
     const tick = () => {
       const diff = new Date(attackboxSession.expires_at).getTime() - Date.now();
       const total = Math.max(0, Math.floor(diff / 1000));
-      attackboxTotalRef.current = Math.max(attackboxTotalRef.current, total);
       setAttackboxRemaining({ mins: Math.floor(total / 60), secs: total % 60 });
       if (diff <= 0) {
         setAttackboxSession(null);
@@ -283,11 +280,17 @@ const ChallengeDetail = ({ user, logout }) => {
 
   // Tracks the longest TTL seen for the current pod so the progress bar shows
   // remaining time as a fraction of the TTL, and grows when the TTL is extended.
-  const ttlTotalRef = useRef(0);
-  const ttlTotalSecs = Math.max(1, Math.round(ttlTotalRef.current / 1000));
+  // The participant session API exposes expires_at but no start time, so the
+  // lab's elapsed share is measured against the standard 60-minute session.
+  const SESSION_DEFAULT_SECONDS = 3600;
   const ttlRemainingSecs = remainingTime.mins * 60 + remainingTime.secs;
+  const ttlTotalSecs = Math.max(SESSION_DEFAULT_SECONDS, ttlRemainingSecs);
   const ttlElapsedPct = Math.min(100, Math.max(0, 100 - (ttlRemainingSecs / ttlTotalSecs) * 100));
-  const attackboxTotalSecs = Math.max(1, attackboxTotalRef.current);
+  // AttackBox exposes created_at + expires_at, so its total comes from the API.
+  const attackboxTotalSecs =
+    attackboxSession?.created_at && attackboxSession?.expires_at
+      ? Math.max(60, (new Date(attackboxSession.expires_at).getTime() - new Date(attackboxSession.created_at).getTime()) / 1000)
+      : SESSION_DEFAULT_SECONDS;
   const attackboxRemainingSecs = attackboxRemaining.mins * 60 + attackboxRemaining.secs;
   const attackboxElapsedPct = Math.min(100, Math.max(0, 100 - (attackboxRemainingSecs / attackboxTotalSecs) * 100));
   const ttlSessionRef = useRef<string | null>(null);
@@ -295,12 +298,10 @@ const ChallengeDetail = ({ user, logout }) => {
   useEffect(() => {
     if (!dockerInstance?.session_id || !dockerInstance?.expires_at) {
       ttlSessionRef.current = null;
-      ttlTotalRef.current = 0;
       return;
     }
     if (ttlSessionRef.current !== dockerInstance.session_id) {
       ttlSessionRef.current = dockerInstance.session_id;
-      ttlTotalRef.current = Math.max(0, new Date(dockerInstance.expires_at).getTime() - Date.now());
     }
   }, [dockerInstance?.session_id, dockerInstance?.expires_at]);
 
@@ -310,7 +311,6 @@ const ChallengeDetail = ({ user, logout }) => {
 
     const calculateTime = () => {
       const diff = new Date(dockerInstance.expires_at).getTime() - Date.now();
-      ttlTotalRef.current = Math.max(ttlTotalRef.current, diff);
       const totalSecs = Math.max(0, Math.floor(diff / 1000));
       const mins = Math.floor(totalSecs / 60);
       const secs = totalSecs % 60;
