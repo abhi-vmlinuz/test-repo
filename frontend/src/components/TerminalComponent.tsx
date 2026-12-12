@@ -6,6 +6,7 @@ import { WebLinksAddon } from '@xterm/addon-web-links';
 import '@xterm/xterm/css/xterm.css';
 import { Maximize2, Minimize2, X, RefreshCw, ExternalLink } from 'lucide-react';
 import { M3eBadge } from '@m3e/react/badge';
+import { M3eIconButton } from '@m3e/react/icon-button';
 
 interface TerminalComponentProps {
     vmId?: string;
@@ -279,42 +280,46 @@ const TerminalComponent = ({
                         </M3eBadge>
                     </div>
                     <div className="flex items-center gap-1">
-                        <button
+                        <M3eIconButton
+                            variant="standard"
                             onClick={handleReload}
-                            className="p-1.5 text-zinc-400 hover:text-zinc-100 hover:bg-zinc-800 rounded-md transition-colors"
-                            title="Reload Connection"
+                            aria-label="Reload connection"
+                            style={{ color: '#e4e4e7' }}
                         >
                             <RefreshCw className="w-3.5 h-3.5" />
-                        </button>
+                        </M3eIconButton>
 
                         {vmId && (
-                            <button
+                            <M3eIconButton
+                                variant="standard"
                                 onClick={() => window.open(`/terminal/${vmId}`, '_blank')}
-                                className="p-1.5 text-zinc-400 hover:text-zinc-100 hover:bg-zinc-800 rounded-md transition-colors"
-                                title="Open in New Tab"
+                                aria-label="Open in new tab"
+                                style={{ color: '#e4e4e7' }}
                             >
                                 <ExternalLink className="w-3.5 h-3.5" />
-                            </button>
+                            </M3eIconButton>
                         )}
 
                         {onToggleFullscreen && (
-                            <button
+                            <M3eIconButton
+                                variant="standard"
                                 onClick={onToggleFullscreen}
-                                className="p-1.5 text-zinc-400 hover:text-zinc-100 hover:bg-zinc-800 rounded-md transition-colors"
-                                title={isFullscreen ? "Exit Fullscreen" : "Fullscreen"}
+                                aria-label={isFullscreen ? "Exit fullscreen" : "Fullscreen"}
+                                style={{ color: '#e4e4e7' }}
                             >
                                 {isFullscreen ? <Minimize2 className="w-3.5 h-3.5" /> : <Maximize2 className="w-3.5 h-3.5" />}
-                            </button>
+                            </M3eIconButton>
                         )}
 
                         {onClose && (
-                            <button
+                            <M3eIconButton
+                                variant="standard"
                                 onClick={onClose}
-                                className="p-1.5 text-zinc-400 hover:text-red-400 hover:bg-red-950/50 rounded-md transition-colors"
-                                title="Destroy Pod & Close Terminal"
+                                aria-label="Destroy pod and close terminal"
+                                style={{ color: '#fca5a5' }}
                             >
                                 <X className="w-3.5 h-3.5" />
-                            </button>
+                            </M3eIconButton>
                         )}
                     </div>
                 </div>
