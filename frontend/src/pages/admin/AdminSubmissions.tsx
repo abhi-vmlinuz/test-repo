@@ -1,10 +1,15 @@
 import { useState, useEffect } from 'react';
+import type { CSSProperties } from 'react';
 import axios from 'axios';
 import { API, toast } from '../../App';
 import SymbolIcon from '@/components/Icon';
-import { Search, Filter } from 'lucide-react';
-import { Badge } from '@/components/ui/badge';
-import { Input } from '@/components/ui/input';
+import { M3eBadge } from '@m3e/react/badge';
+import { M3eFilterChip, M3eFilterChipSet } from '@m3e/react/chips';
+
+const badgeStyle = (bg: string, fg: string): CSSProperties => ({
+    '--m3e-badge-container-color': bg,
+    '--m3e-badge-color': fg,
+} as CSSProperties);
 
 const AdminSubmissions = () => {
     const [submissions, setSubmissions] = useState([]);
@@ -53,69 +58,62 @@ const AdminSubmissions = () => {
             {/* Header */}
             <div className="flex items-center justify-between mb-8">
                 <div>
-                    <h1 className="text-3xl font-bold text-gray-900">Submissions</h1>
-                    <p className="text-gray-500 mt-1">User progress and solve history</p>
+                    <h1 className="text-3xl font-bold text-[var(--m3e-on-surface)]">Submissions</h1>
+                    <p className="mt-1 text-[var(--m3e-on-surface-variant)]">User progress and solve history</p>
                 </div>
             </div>
 
             {/* Filters */}
-            <div className="flex gap-2 mb-6">
-                {['all', 'correct', 'incorrect'].map(f => (
-                    <button
-                        key={f}
-                        onClick={() => setFilter(f)}
-                        className={`px-4 py-2 rounded-xl text-sm font-medium transition-colors ${filter === f
-                            ? 'bg-gray-900 text-white'
-                            : 'bg-gray-100 text-gray-600 hover:bg-gray-200'
-                            }`}
-                    >
-                        {f === 'all' ? 'All' : f === 'correct' ? 'Solved' : 'In Progress'}
-                    </button>
-                ))}
+            <div className="mb-6">
+                <M3eFilterChipSet>
+                    {['all', 'correct', 'incorrect'].map(f => (
+                        <M3eFilterChip
+                            key={f}
+                            selected={filter === f}
+                            onClick={() => setFilter(f)}
+                        >
+                            {f === 'all' ? 'All' : f === 'correct' ? 'Solved' : 'In Progress'}
+                        </M3eFilterChip>
+                    ))}
+                </M3eFilterChipSet>
             </div>
 
             {/* Submissions Table */}
-            <div className="bg-white rounded-2xl border border-gray-100 overflow-hidden">
+            <div className="overflow-hidden rounded-2xl border border-[var(--m3e-outline-variant)] bg-[var(--m3e-surface)]">
                 <table className="w-full">
-                    <thead className="bg-gray-50 border-b border-gray-100">
+                    <thead className="border-b border-[var(--m3e-outline-variant)] bg-[var(--m3e-surface-container-low)]">
                         <tr>
-                            <th className="text-left px-6 py-4 text-sm font-semibold text-gray-600">User</th>
-                            <th className="text-left px-6 py-4 text-sm font-semibold text-gray-600">Challenge</th>
-                            <th className="text-left px-6 py-4 text-sm font-semibold text-gray-600">Status</th>
-                            <th className="text-left px-6 py-4 text-sm font-semibold text-gray-600">Points</th>
-                            <th className="text-left px-6 py-4 text-sm font-semibold text-gray-600">Hints Used</th>
-                            <th className="text-left px-6 py-4 text-sm font-semibold text-gray-600">Date</th>
+                            <th className="text-left px-6 py-4 text-sm font-semibold text-[var(--m3e-on-surface-variant)]">User</th>
+                            <th className="text-left px-6 py-4 text-sm font-semibold text-[var(--m3e-on-surface-variant)]">Challenge</th>
+                            <th className="text-left px-6 py-4 text-sm font-semibold text-[var(--m3e-on-surface-variant)]">Status</th>
+                            <th className="text-left px-6 py-4 text-sm font-semibold text-[var(--m3e-on-surface-variant)]">Points</th>
+                            <th className="text-left px-6 py-4 text-sm font-semibold text-[var(--m3e-on-surface-variant)]">Hints Used</th>
+                            <th className="text-left px-6 py-4 text-sm font-semibold text-[var(--m3e-on-surface-variant)]">Date</th>
                         </tr>
                     </thead>
                     <tbody>
                         {submissions.map((sub, idx) => (
-                            <tr key={idx} className="border-b border-gray-50 hover:bg-gray-50">
+                            <tr key={idx} className="border-b border-[var(--m3e-outline-variant)]/50 last:border-0 hover:bg-[var(--m3e-surface-container-low)]">
                                 <td className="px-6 py-4">
-                                    <p className="font-medium text-gray-900">{sub.username}</p>
+                                    <p className="font-medium text-[var(--m3e-on-surface)]">{sub.username}</p>
                                 </td>
                                 <td className="px-6 py-4">
-                                    <p className="text-gray-900">{sub.challenge_title}</p>
+                                    <p className="text-[var(--m3e-on-surface)]">{sub.challenge_title}</p>
                                 </td>
                                 <td className="px-6 py-4">
                                     {sub.solved ? (
-                                        <span className="flex items-center gap-1 text-emerald-600">
-                                            <SymbolIcon name="check_circle" className="text-[16px]" />
-                                            Solved
-                                        </span>
+                                        <M3eBadge style={badgeStyle('#D7F5DC', '#0A5220')}>Solved</M3eBadge>
                                     ) : (
-                                        <span className="flex items-center gap-1 text-gray-400">
-                                            <SymbolIcon name="cancel" className="text-[16px]" />
-                                            In Progress
-                                        </span>
+                                        <M3eBadge style={badgeStyle('#F1F3F1', '#4A534A')}>In Progress</M3eBadge>
                                     )}
                                 </td>
-                                <td className="px-6 py-4 font-mono text-gray-900">
+                                <td className="px-6 py-4 font-mono text-[var(--m3e-on-surface)]">
                                     {sub.solved ? `+${sub.score_earned || 0}` : '—'}
                                 </td>
-                                <td className="px-6 py-4 text-gray-500">
+                                <td className="px-6 py-4 text-[var(--m3e-on-surface-variant)]">
                                     {sub.hints_used?.length || 0} hints
                                 </td>
-                                <td className="px-6 py-4 text-sm text-gray-500">
+                                <td className="px-6 py-4 text-sm text-[var(--m3e-on-surface-variant)]">
                                     {sub.solved_at ? new Date(sub.solved_at).toLocaleString() : '—'}
                                 </td>
                             </tr>
@@ -124,29 +122,29 @@ const AdminSubmissions = () => {
                 </table>
 
                 {submissions.length === 0 && (
-                    <div className="text-center py-12 text-gray-400">
+                    <div className="py-12 text-center text-[var(--m3e-on-surface-variant)]">
                         No submissions found
                     </div>
                 )}
             </div>
 
             {/* Stats */}
-            <div className="mt-6 grid grid-cols-3 gap-4">
-                <div className="bg-white rounded-xl border border-gray-100 p-4 text-center">
-                    <p className="text-2xl font-bold text-gray-900">{submissions.length}</p>
-                    <p className="text-xs text-gray-400">Total Records</p>
+            <div className="mt-6 grid grid-cols-1 gap-4 sm:grid-cols-3">
+                <div className="rounded-xl border border-[var(--m3e-outline-variant)] bg-[var(--m3e-surface)] p-4 text-center">
+                    <p className="text-2xl font-bold text-[var(--m3e-on-surface)]">{submissions.length}</p>
+                    <p className="text-xs text-[var(--m3e-on-surface-variant)]">Total Records</p>
                 </div>
-                <div className="bg-emerald-50 rounded-xl border border-emerald-100 p-4 text-center">
-                    <p className="text-2xl font-bold text-emerald-600">
+                <div className="rounded-xl border border-[var(--m3e-outline-variant)] bg-[var(--m3e-primary-container)] p-4 text-center">
+                    <p className="text-2xl font-bold text-[var(--m3e-on-primary-container)]">
                         {submissions.filter(s => s.solved).length}
                     </p>
-                    <p className="text-xs text-emerald-600">Solved</p>
+                    <p className="text-xs text-[var(--m3e-on-primary-container)]">Solved</p>
                 </div>
-                <div className="bg-gray-50 rounded-xl border border-gray-100 p-4 text-center">
-                    <p className="text-2xl font-bold text-gray-600">
+                <div className="rounded-xl border border-[var(--m3e-outline-variant)] bg-[var(--m3e-surface-container-low)] p-4 text-center">
+                    <p className="text-2xl font-bold text-[var(--m3e-on-surface-variant)]">
                         {submissions.filter(s => !s.solved).length}
                     </p>
-                    <p className="text-xs text-gray-400">In Progress</p>
+                    <p className="text-xs text-[var(--m3e-on-surface-variant)]">In Progress</p>
                 </div>
             </div>
         </div>
