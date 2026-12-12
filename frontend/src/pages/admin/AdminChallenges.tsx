@@ -5,6 +5,9 @@ import { InlineLoading } from '@/components/Loading';
 import { Plus, Edit2, Trash2, Search, Eye, EyeOff, Save, X, Container, Flag, Paperclip, Download, FileText, Upload, FolderOpen, GitBranch, Code2, Play, CheckCircle2 } from 'lucide-react';
 import { Badge } from '@/components/ui/badge';
 import { Input } from '@/components/ui/input';
+import Icon from '@/components/Icon';
+import { M3eDialog } from '@m3e/react/dialog';
+import { M3eButton } from '@m3e/react/button';
 
 interface DockerImage {
     image: string;
@@ -859,19 +862,11 @@ const AdminChallenges = () => {
             </div>
 
             {/* Create/Edit Modal */}
-            {showModal && (
-                <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-8">
-                    <div className="bg-white rounded-2xl w-full max-w-2xl max-h-[90vh] overflow-y-auto">
-                        <div className="sticky top-0 z-10 bg-white border-b border-gray-200 px-6 py-4 flex items-center justify-between">
-                            <h2 className="text-xl font-bold text-gray-900">
-                                {editingChallenge ? 'Edit Challenge' : 'New Challenge'}
-                            </h2>
-                            <button onClick={() => setShowModal(false)} className="p-2 hover:bg-gray-100 rounded-lg">
-                                <X className="w-5 h-5" />
-                            </button>
-                        </div>
-
-                        <form onSubmit={handleSubmit} className="p-6 space-y-6">
+            <M3eDialog open={showModal} onClosed={() => setShowModal(false)}>
+                <span slot="header" className="text-xl font-bold">
+                    {editingChallenge ? 'Edit Challenge' : 'New Challenge'}
+                </span>
+                <form onSubmit={handleSubmit} className="space-y-6 pt-2 w-full max-h-[68vh] overflow-y-auto pr-2">
                             {/* Challenge Type Selector */}
                             <div className="bg-gray-50 border border-gray-200 rounded-xl p-3.5">
                                 <label className="block text-xs font-semibold text-gray-700 uppercase tracking-wider mb-2">Challenge Type</label>
@@ -2148,18 +2143,10 @@ const AdminChallenges = () => {
 
                             {/* Submit */}
                             <div className="flex justify-end gap-3 pt-4 border-t border-gray-200">
-                                <button
-                                    type="button"
-                                    onClick={() => setShowModal(false)}
-                                    className="px-4 py-2 text-gray-600 hover:bg-gray-100 rounded-xl transition-colors"
-                                >
+                                <M3eButton variant="text" type="button" onClick={() => setShowModal(false)}>
                                     Cancel
-                                </button>
-                                <button
-                                    type="submit"
-                                    disabled={saving}
-                                    className="flex items-center gap-2 px-6 py-2 bg-gray-900 text-white rounded-xl hover:bg-gray-800 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
-                                >
+                                </M3eButton>
+                                <M3eButton variant="filled" type="submit" disabled={saving}>
                                     {saving ? (
                                         <>
                                             <InlineLoading className="mr-2" />
@@ -2167,17 +2154,14 @@ const AdminChallenges = () => {
                                         </>
                                     ) : (
                                         <>
-                                            <Save className="w-4 h-4" />
+                                            <Icon name="save" className="mr-2" />
                                             {editingChallenge ? 'Save Changes' : 'Create Challenge'}
                                         </>
                                     )}
-                                </button>
-
+                                </M3eButton>
                             </div>
-                        </form>
-                    </div>
-                </div>
-            )}
+                </form>
+            </M3eDialog>
 
             {/* Dockerfile Viewer Modal */}
             {showDockerfileModal && zipPreview?.dockerfile_content && (

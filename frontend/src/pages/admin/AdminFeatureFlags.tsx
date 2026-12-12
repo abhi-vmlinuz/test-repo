@@ -1,7 +1,11 @@
 import { useState, useEffect } from 'react';
+import type { CSSProperties } from 'react';
 import axios from 'axios';
 import { API, toast } from '../../App';
 import { InlineLoading } from '@/components/Loading';
+import Icon from '@/components/Icon';
+import { M3eBadge } from '@m3e/react/badge';
+import { M3eIconButton } from '@m3e/react/icon-button';
 import {
     ToggleLeft, ToggleRight, Plus, Trash2, Shield, Pencil,
     FlaskConical, Eye, EyeOff, X, Check, AlertTriangle
@@ -11,18 +15,21 @@ const STATUS_CONFIG = {
     disabled: {
         label: 'Disabled',
         color: 'bg-gray-100 text-gray-600 border-gray-200',
+        bg: '#ECEEEC', fg: '#444C44', icon: 'visibility_off',
         dot: 'bg-gray-400',
         description: 'Hidden from everyone',
     },
     beta: {
         label: 'Beta',
         color: 'bg-amber-50 text-amber-700 border-amber-200',
+        bg: '#FFE7A8', fg: '#6B4E00', icon: 'science',
         dot: 'bg-amber-500',
         description: 'Superadmin only',
     },
     enabled: {
         label: 'Enabled',
         color: 'bg-emerald-50 text-emerald-700 border-emerald-200',
+        bg: '#D7F5DC', fg: '#0A5220', icon: 'visibility',
         dot: 'bg-emerald-500',
         description: 'Available to everyone',
     },
@@ -221,23 +228,25 @@ const AdminFeatureFlags = ({ user }) => {
                     <p className="text-sm text-gray-400">Create your first flag to control feature visibility</p>
                 </div>
             ) : (
-                <div className="space-y-3">
+                <div className="bg-white border border-gray-200 rounded-2xl overflow-hidden divide-y divide-gray-100">
                     {flags.map((flag: any) => {
                         const statusConfig = STATUS_CONFIG[flag.status] || STATUS_CONFIG.disabled;
 
                         return (
                             <div
                                 key={flag.key}
-                                className="group bg-white border border-gray-100 rounded-xl p-5 hover:border-gray-200 hover:shadow-sm transition-all"
+                                className="group px-5 py-4 hover:bg-gray-50/70 transition-colors"
                             >
                                 <div className="flex items-start justify-between">
                                     <div className="flex-1 min-w-0">
                                         <div className="flex items-center gap-3 mb-1">
                                             <h3 className="font-semibold text-zinc-900">{flag.name}</h3>
-                                            <span className={`inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-semibold border ${statusConfig.color}`}>
-                                                <span className={`w-1.5 h-1.5 rounded-full ${statusConfig.dot}`} />
-                                                {statusConfig.label}
-                                            </span>
+                                            <M3eBadge style={{ '--m3e-badge-container-color': statusConfig.bg, '--m3e-badge-color': statusConfig.fg } as CSSProperties}>
+                                                <span className="flex items-center gap-1.5 font-semibold">
+                                                    <span className={`w-1.5 h-1.5 rounded-full ${statusConfig.dot}`} />
+                                                    {statusConfig.label}
+                                                </span>
+                                            </M3eBadge>
                                         </div>
                                         <p className="text-sm text-gray-500 mb-2">{flag.description || 'No description'}</p>
                                         <code className="text-xs text-gray-400 bg-gray-50 px-2 py-1 rounded font-mono">{flag.key}</code>
@@ -245,27 +254,30 @@ const AdminFeatureFlags = ({ user }) => {
 
                                     <div className="flex items-center gap-1 ml-4">
                                         {/* Status toggle buttons */}
-                                        <button
+                                        <M3eIconButton
+                                            toggle
+                                            selected={flag.status === 'disabled'}
                                             onClick={() => updateStatus(flag.key, 'disabled')}
-                                            className={`p-2 rounded-lg transition-colors ${flag.status === 'disabled' ? 'bg-gray-100 text-gray-700' : 'text-gray-300 hover:text-gray-500 hover:bg-gray-50'}`}
                                             title="Disable"
                                         >
-                                            <EyeOff className="w-4 h-4" />
-                                        </button>
-                                        <button
+                                            <Icon name="visibility_off" />
+                                        </M3eIconButton>
+                                        <M3eIconButton
+                                            toggle
+                                            selected={flag.status === 'beta'}
                                             onClick={() => updateStatus(flag.key, 'beta')}
-                                            className={`p-2 rounded-lg transition-colors ${flag.status === 'beta' ? 'bg-amber-50 text-amber-600' : 'text-gray-300 hover:text-amber-500 hover:bg-amber-50'}`}
                                             title="Beta (Superadmin only)"
                                         >
-                                            <FlaskConical className="w-4 h-4" />
-                                        </button>
-                                        <button
+                                            <Icon name="science" />
+                                        </M3eIconButton>
+                                        <M3eIconButton
+                                            toggle
+                                            selected={flag.status === 'enabled'}
                                             onClick={() => updateStatus(flag.key, 'enabled')}
-                                            className={`p-2 rounded-lg transition-colors ${flag.status === 'enabled' ? 'bg-emerald-50 text-emerald-600' : 'text-gray-300 hover:text-emerald-500 hover:bg-emerald-50'}`}
                                             title="Enable for everyone"
                                         >
-                                            <Eye className="w-4 h-4" />
-                                        </button>
+                                            <Icon name="visibility" />
+                                        </M3eIconButton>
 
                                         <div className="w-px h-5 bg-gray-100 mx-1" />
 
