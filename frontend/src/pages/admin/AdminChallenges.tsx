@@ -897,10 +897,10 @@ const AdminChallenges = () => {
                                                 has_main_flag: true,
                                             }));
                                         }}
-                                        className={`flex items-center justify-center gap-2 py-2.5 px-4 text-sm font-medium rounded-xl border transition-all ${
+                                        className={`flex items-center justify-center gap-2 py-2.5 px-4 text-sm font-medium rounded-xl transition-all ${
                                             !formData.is_coding_challenge
-                                                ? 'bg-[var(--m3e-secondary-container)] text-[var(--m3e-on-secondary-container)] border-transparent font-semibold'
-                                                : 'bg-[var(--m3e-surface-container)] text-[var(--m3e-on-surface-variant)] border-[var(--m3e-outline-variant)] hover:bg-[var(--m3e-surface-container-high)]'
+                                                ? 'border-2 border-[var(--m3e-primary)] bg-[var(--m3e-primary-container)] text-[var(--m3e-on-primary-container)] font-semibold'
+                                                : 'border border-[var(--m3e-outline-variant)] bg-transparent text-[var(--m3e-on-surface-variant)] hover:bg-[var(--m3e-surface-container-high)]'
                                         }`}
                                     >
                                         <Flag className="w-4 h-4 text-indigo-600" />
@@ -919,10 +919,10 @@ const AdminChallenges = () => {
                                                 starter_code: (!prev.starter_code || prev.starter_code.includes('Write your solution here')) ? preset.starterCode : prev.starter_code,
                                             }));
                                         }}
-                                        className={`flex items-center justify-center gap-2 py-2.5 px-4 text-sm font-medium rounded-xl border transition-all ${
+                                        className={`flex items-center justify-center gap-2 py-2.5 px-4 text-sm font-medium rounded-xl transition-all ${
                                             formData.is_coding_challenge
-                                                ? 'bg-[var(--m3e-secondary-container)] text-[var(--m3e-on-secondary-container)] border-transparent font-semibold'
-                                                : 'bg-[var(--m3e-surface-container)] text-[var(--m3e-on-surface-variant)] border-[var(--m3e-outline-variant)] hover:bg-[var(--m3e-surface-container-high)]'
+                                                ? 'border-2 border-[var(--m3e-primary)] bg-[var(--m3e-primary-container)] text-[var(--m3e-on-primary-container)] font-semibold'
+                                                : 'border border-[var(--m3e-outline-variant)] bg-transparent text-[var(--m3e-on-surface-variant)] hover:bg-[var(--m3e-surface-container-high)]'
                                         }`}
                                     >
                                         <Code2 className="w-4 h-4 text-emerald-600" />
@@ -1448,7 +1448,7 @@ const AdminChallenges = () => {
                                                 type="button"
                                                 onClick={() => setFormData(prev => ({ ...prev, docker_source: 'image', challenge_pack_id: '', is_multi_container: false }))}
                                                 className={`flex flex-1 items-center justify-center gap-2 rounded-full px-4 py-2 text-sm font-medium transition-colors ${(!formData.docker_source || formData.docker_source === 'image')
-                                                    ? 'bg-[var(--m3e-secondary-container)] text-[var(--m3e-on-secondary-container)] shadow-sm'
+                                                    ? 'bg-[var(--m3e-primary-container)] text-[var(--m3e-on-primary-container)] ring-1 ring-[var(--m3e-primary)]'
                                                     : 'text-[var(--m3e-on-surface-variant)] hover:text-[var(--m3e-on-surface)]'
                                                     }`}
                                             >
@@ -1459,7 +1459,7 @@ const AdminChallenges = () => {
                                                 type="button"
                                                 onClick={() => setFormData(prev => ({ ...prev, docker_source: 'pack', docker_image: '', is_multi_container: true }))}
                                                 className={`flex flex-1 items-center justify-center gap-2 rounded-full px-4 py-2 text-sm font-medium transition-colors ${formData.docker_source === 'pack'
-                                                    ? 'bg-[var(--m3e-secondary-container)] text-[var(--m3e-on-secondary-container)] shadow-sm'
+                                                    ? 'bg-[var(--m3e-primary-container)] text-[var(--m3e-on-primary-container)] ring-1 ring-[var(--m3e-primary)]'
                                                     : 'text-[var(--m3e-on-surface-variant)] hover:text-[var(--m3e-on-surface)]'
                                                     }`}
                                             >
@@ -1470,7 +1470,7 @@ const AdminChallenges = () => {
                                                 type="button"
                                                 onClick={() => setFormData(prev => ({ ...prev, docker_source: 'github' }))}
                                                 className={`flex flex-1 items-center justify-center gap-2 rounded-full px-4 py-2 text-sm font-medium transition-colors ${formData.docker_source === 'github'
-                                                    ? 'bg-[var(--m3e-secondary-container)] text-[var(--m3e-on-secondary-container)] shadow-sm'
+                                                    ? 'bg-[var(--m3e-primary-container)] text-[var(--m3e-on-primary-container)] ring-1 ring-[var(--m3e-primary)]'
                                                     : 'text-[var(--m3e-on-surface-variant)] hover:text-[var(--m3e-on-surface)]'
                                                     }`}
                                             >
@@ -1773,7 +1773,7 @@ const AdminChallenges = () => {
                                                     <label
                                                         key={port}
                                                         className={`flex items-center gap-2 p-2 rounded-lg border cursor-pointer transition-all ${formData.ports.includes(port)
-                                                            ? 'border-transparent bg-[var(--m3e-primary-container)] text-[var(--m3e-on-primary-container)]'
+                                                            ? 'border-[var(--m3e-primary)] bg-[var(--m3e-primary-container)] text-[var(--m3e-on-primary-container)]'
                                                             : 'border-[var(--m3e-outline-variant)] hover:bg-[var(--m3e-surface-container-high)]'
                                                             }`}
                                                     >
