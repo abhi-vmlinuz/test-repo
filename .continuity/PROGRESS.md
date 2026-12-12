@@ -4,106 +4,73 @@ _Rewrite this file each session. Don't let it grow forever._
 
 ## Last known state
 
-2026-12-12 (latest): the app runs on self-hosted **Google Sans** + **Source Code
-Pro** (variable fonts in `frontend/public/fonts`, `src/styles/fonts.css`;
-Inter/JetBrains Mono removed) and locally bundled Material Symbols.
-`M3eDialog`/`M3eSwitch`/`M3eBadge`/`M3eIconButton`/progress indicators are in use
-across the admin and participant UI.
+- `rlabz-ctf` is on branch `feat/teams-ui` (shared with another frontend
+  agent), clean tree. `feat/teams` (teams backend) is PR #25, still a draft.
+- The M3E UI migration is done for: all 12 admin pages, the functional
+  participant pages (ChallengeDetail, Challenges, Dashboard, Leaderboard,
+  Profile, PublicProfile, VPNAccess, LoginPage, ResetPasswordPage,
+  CodingArenaView, TerminalComponent), Footer, the landing shell/Navbar/
+  Hero/Features/Modules and the shared `M3eCompat` primitives.
+- Not needed for the event and therefore left for removal: Documentation,
+  Privacy, Terms, Cookie, GenericPage (only the static/marketing pages use
+  it), and the marketing pages already slated for deletion (Pricing, AboutUs,
+  Blog, Careers, Community).
+- `TerminalPage` (`/terminal/:vmId`) is functional: it renders the AttackBox
+  terminal full screen and inherits the backend proxy ownership check. Keep it.
 
-Dashboard: animated M3E progress ring and category bars (ease-out count-up on
-mount), Pro Access card removed, Skill Matrix wrapped in `M3eCard`.
+## Current task
 
-Admin: the challenge editor is an `M3eDialog` (720 px, sticky action bar,
-`M3eSwitch` toggles, save progress bar); feature flags are an M3E list with
-tonal badges and icon-button actions.
+Euphoria prep (29-30 January 2027, 200+ participants): finish the M3E UI
+cleanup, then the multi-node k3s setup on the college's 4 x 32 GB nodes.
 
-Challenge page: the pod TTL is a circular M3E indicator (elapsed 0->100 %,
-wavy variant from 15 %, extensions grow the total so the ring steps back) with
-the AttackBox session bar using M3E's native wavy variant; Stop/Extend are
-M3E buttons with symbol icons.
+## Half-finished work
 
-Known limit: `/docker/challenge-session/{id}` returns `expires_at` but no
-`started_at`, so after a refresh the lab ring falls back to a 60-minute
-assumption. Backend change needed for exactness.
-
-## Handoff 2026-12-04 (read this first)
-
-- Branch: `fix/coding-arena-results`, PR #13 (open, unmerged). Everything is
-  committed and pushed.
-- Done this session:
-  - Admin infra page at `/admin/infra`
-    (`frontend/src/pages/admin/AdminInfra.tsx`, route in `App.tsx`, menu entry
-    in `AdminLayout.tsx`): runtime config editor (PUTs only changed fields),
-    ResourceQuota hard-limit editing (blank value removes a key), LimitRange
-    defaults (empty fields omitted), reconcile trigger, read-only
-    pods/nodes/network-policies tables. Namespace comes from the engine.
-  - UX fixes after live testing: environment image is now a datalist fed by
-    the images present on the cluster nodes (new engine endpoint
-    `GET /api/v1/admin/cluster/images`, branch `feat/cluster-images-api` in
-    `nexus-framework`, deployed to `nexus-vm`); pods/nodes/policies poll every
-    10s so the page never shows a pod that is gone; completed pods are hidden
-    behind a "Show completed" toggle.
-  - TTL fix: `backend/server.py` no longer hardcodes `ttl_minutes: 60` when
-    spawning a challenge lab, so the engine's `default_ttl_minutes` (set from
-    the admin page) actually applies to new sessions. Existing sessions keep
-    their old TTL.
-  - Frontend/backend containers rebuilt and restarted; backend suite 25
-    passed. `nexus-vm` runs the current engine build (old binary backed up at
-    `/usr/local/bin/nexus-engine.bak-20261203193317`).
-- Not yet done: the fixes themselves have not been clicked through in the
-  browser by the user yet.
+- Landing sections: `Modules.tsx` is on M3E tokens, `ParallaxDecorations.tsx`
+  is purely decorative (no controls). Hero/Features/Navbar are migrated.
+- Teams feature: backend complete and verified (17/17 checks), UI pages exist
+  (TeamGate, AdminTeams) and were reviewed against the API contract.
 
 ## Next up
 
-1. Log in as admin, open `/admin/infra`, and exercise config save, quota save,
-   limitrange save and reconcile against `nexus-vm`.
-2. Rebuild `backend` & `frontend` from this branch and run
-   `deploy/e2e-verify.sh` + admin API smoke tests.
-3. Event-theme UI/UX rewrite for Euphoria (`frontend/`), including the
-   `10.8.0.0/22` topology display in `VPNAccess.tsx`.
+1. Remove the unused static pages (Documentation, Privacy, Terms, Cookie,
+   GenericPage) and their routes, since the event does not need them.
+2. Publish the Capstone draft (`Capstone - Bank of Earth`) when the user says.
+3. Multi-node k3s on 4 x 32 GB nodes: registries.yaml mirror on every node,
+   shared artifact storage, then the 3x load test and the runbook.
 
 ## Open questions / blockers
 
-- Real event host specs and Judge0 placement (same host vs. separate) are
-  still open in `~/nexus-private/plan/nexus-euphoria-event-plan.md`.
-- `nexus-vm` now runs engine `main`; if a specific build is needed again,
-  rebuild and redeploy there (sudo is passwordless on the VM).
-- Fedora host `postgresql.service` binds `:5432` on boot
-  (`sudo ports kill 5432` before `docker compose up -d`).
-- Local stack commands: `docker compose up -d`; backend must be rebuilt after
-  `server.py` changes (`docker compose build backend && docker compose up -d backend`);
-  frontend after UI changes (`docker compose build frontend && docker compose up -d frontend`).
+- IT department email still pending: VLAN/subnet, Sophos policy for the event
+  VLAN, WiFi AP count. See `~/nexus-private/plan/euphoria-it-request-email.md`.
+- Real event host specs: 4 x 32 GB nodes agreed; CPU cores and disk per node
+  still unknown.
+- College WiFi is unreliable (portal, client isolation) - plan for our own APs.
 
 ## Noticed, not touched
 
-- `inspire/` is untracked in the repo root (user's files).
-- Project-wide `tsc` has ~327 pre-existing errors (e.g. `Alert` typing in
-  ChallengeDetail); the new admin files are clean.
-- Known UI-only issues left for the redesign: detail modal treats
-  `solved_challenges` as a list while the API returns a count; lower-case role
-  comparisons in AdminUsers.
+- `inspire/` and `.hermes/` are untracked leftovers in the repo root.
+- Pre-existing tsc errors (~300 project-wide): untyped shadcn primitives
+  (Alert, Accordion, Label, Switch), `import.meta.env` without vite client
+  types, AdminNexus dead pricing code.
 
 ## Don't redo
 
-- Don't use `components/ui/switch.tsx` in typed code: it is an untyped
-  `forwardRef`, so `<Switch checked onCheckedChange>` fails `tsc`. AdminInfra
-  uses a plain `<button role="switch">` instead.
-- Don't send empty strings to `PUT /cluster/limitrange/{name}`: the engine
-  parses every received field as a quantity and returns 400. Omit empty fields.
-- Don't hardcode `ttl_minutes` when the web backend spawns a session: the
-  engine owns the default (`default_ttl_minutes`, editable at `/admin/infra`),
-  and a hardcoded value silently overrides the admin setting.
-- Don't rebuild only the frontend Docker image after a UI change: the
-  running container bind-mounts `frontend/dist` from the host, so it serves
-  the last local `npm run build` output, not the image's bundle. Run
-  `npm run build` in `frontend/` (from current `main`) or the browser keeps
-  showing the old bundle.
-- Don't assume the nexus-vm engine has the capacity endpoints: it only does
-  since this session's deploy. Check `GET /api/v1/admin/cluster/quotas` first.
+- Don't rebuild only the frontend Docker image after a UI change: the running
+  container bind-mounts `frontend/dist` from the host. Run `npm run build` in
+  `frontend/` from the branch you mean to deploy.
+- Don't put Tailwind color/padding classes on an M3E button: they style the
+  host while the M3E container renders inside, producing a colored pill inside
+  a box (fixed repeatedly: Start Instance, Launch Terminal, Build & Push).
+  M3E buttons have only a default slot - no icon slot.
+- Don't rely on `--m3e-secondary-container` for a selected state: it is nearly
+  invisible in this theme. Use the primary container + primary border/ring.
+- Don't use `components/ui/switch.tsx` in typed code (untyped forwardRef);
+  use `M3eSwitch`.
+- Don't assume the nexus-vm engine has the capacity endpoints - check
+  `GET /api/v1/admin/cluster/quotas` first.
 
 ## Private share (not in git)
 
-This repo has no runtime secrets. Deployment env, database dumps and the event
-plan live in `~/nexus-private/` (chmod 700), referenced from there rather than
-committed. On another machine, mount or symlink that directory before running
-anything that needs credentials.
+Deployment env, database dumps and the event plans live in `~/nexus-private/`
+(chmod 700). Mount or symlink it on another machine before running anything
+that needs credentials.

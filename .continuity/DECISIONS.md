@@ -106,3 +106,11 @@ Append-only. Newest at the bottom. Don't edit old entries; supersede them with a
 - Because: the event needs per-participant progress/attendance while the leaderboard is per team, and a UI-only gate can be bypassed with curl. Codes exclude 0/O/1/I because they are read aloud and typed by hand.
 - Trade-off: every participant must have an account and join before playing; existing team-less accounts are gated until an admin assigns them.
 - Revisit if: teams need to merge/split during the event, or participants must self-create teams.
+
+## D-013: M3E is the UI system; compatibility shims for missing primitives
+- Date: 2026-12-12
+- Chose: interactive controls use M3E elements (`M3eButton`, `M3eIconButton`, `M3eSwitch`, `M3eDialog`, chips, badges, cards). Where M3E has no equivalent (plain text input, card-with-header, tone-aware badge), `frontend/src/components/M3eCompat.tsx` keeps the existing JSX API on M3E surface tokens.
+- Over: rewriting every page's JSX to the M3E element APIs, or leaving the old shadcn stack in place.
+- Because: it migrates the visual language without churn in ~45 files, and the shims are one file to replace later. Selected states use the primary container (secondary-container is nearly invisible in this theme), and M3E buttons get no Tailwind color/padding classes (they style the host, not the shadow container).
+- Trade-off: some pages still hold custom markup (tables, terminal chrome) that M3E does not model.
+- Revisit if: M3E ships an input, table or card-header element, or the compatibility file grows beyond a handful of primitives.
