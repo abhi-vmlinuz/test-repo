@@ -8,6 +8,8 @@ import {
 } from 'lucide-react';
 import { Badge } from '@/components/ui/badge';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import { M3eCard } from '@m3e/react/card';
+import { M3eLinearProgressIndicator } from '@m3e/react/progress-indicator';
 import Layout from '@/components/Layout';
 
 const Dashboard = ({ user, logout }) => {
@@ -163,65 +165,64 @@ const Dashboard = ({ user, logout }) => {
             {/* Main Stats Row */}
             {stats && (
               <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-                <Card className="shadow-none border-gray-200">
-                  <CardContent className="p-5">
+                <M3eCard variant="outlined">
+                  <div className="p-5">
                     <div className="flex justify-between items-start mb-4">
-                      <div className="p-2 bg-zinc-50 rounded-lg border border-zinc-100">
-                        <Trophy className="w-4 h-4 text-zinc-900" />
+                      <div className="p-2 rounded-lg" style={{ backgroundColor: 'var(--bg-tertiary)', border: '1px solid var(--border-light)' }}>
+                        <Trophy className="w-4 h-4" style={{ color: 'var(--accent)' }} />
                       </div>
                       {stats.rank && (
-                        <div className="px-2 py-1 bg-amber-50 border border-amber-100 rounded text-[10px] font-bold text-amber-700 uppercase tracking-wide flex items-center gap-1">
+                        <div className="px-2 py-1 rounded text-[10px] font-bold uppercase tracking-wide flex items-center gap-1" style={{ backgroundColor: 'var(--warning-light)', border: '1px solid var(--border-light)', color: 'var(--warning)' }}>
                           <Award className="w-3 h-3" /> Rank #{stats.rank}
                         </div>
                       )}
                     </div>
                     <div>
-                      <p className="text-xs font-medium text-gray-500 uppercase tracking-widest mb-1">Total Score</p>
-                      <p className="text-2xl font-bold text-zinc-900 font-mono tracking-tight">{stats.total_score}</p>
+                      <p className="text-xs font-medium uppercase tracking-widest mb-1" style={{ color: 'var(--text-muted)' }}>Total Score</p>
+                      <p className="text-2xl font-bold font-mono tracking-tight" style={{ color: 'var(--text-primary)' }}>{stats.total_score}</p>
                     </div>
-                  </CardContent>
-                </Card>
+                  </div>
+                </M3eCard>
 
-                <Card className="shadow-none border-gray-200">
-                  <CardContent className="p-5">
+                <M3eCard variant="outlined">
+                  <div className="p-5">
                     <div className="flex justify-between items-start mb-4">
-                      <div className="p-2 bg-zinc-50 rounded-lg border border-zinc-100">
-                        <Flag className="w-4 h-4 text-zinc-900" />
+                      <div className="p-2 rounded-lg" style={{ backgroundColor: 'var(--bg-tertiary)', border: '1px solid var(--border-light)' }}>
+                        <Flag className="w-4 h-4" style={{ color: 'var(--accent)' }} />
                       </div>
-                      <div className="px-2 py-1 bg-gray-50 border border-gray-100 rounded text-[10px] font-bold text-gray-600 uppercase tracking-wide">
+                      <div className="px-2 py-1 rounded text-[10px] font-bold uppercase tracking-wide" style={{ backgroundColor: 'var(--bg-tertiary)', border: '1px solid var(--border-light)', color: 'var(--text-secondary)' }}>
                         {stats.total_challenges} Total
                       </div>
                     </div>
                     <div>
-                      <p className="text-xs font-medium text-gray-500 uppercase tracking-widest mb-1">Solved Challenges</p>
-                      <p className="text-2xl font-bold text-zinc-900 font-mono tracking-tight">{stats.challenges_solved}</p>
+                      <p className="text-xs font-medium uppercase tracking-widest mb-1" style={{ color: 'var(--text-muted)' }}>Solved Challenges</p>
+                      <p className="text-2xl font-bold font-mono tracking-tight" style={{ color: 'var(--text-primary)' }}>{stats.challenges_solved}</p>
                     </div>
-                  </CardContent>
-                </Card>
+                  </div>
+                </M3eCard>
 
-                <Card className="shadow-none bg-zinc-900 border-zinc-800 text-white">
-                  <CardContent className="p-5">
+                <M3eCard variant="elevated">
+                  <div className="p-5">
                     <div className="flex justify-between items-start mb-4">
-                      <div className="p-2 bg-zinc-800/50 rounded-lg border border-zinc-700/50">
-                        <Target className="w-4 h-4 text-white" />
+                      <div className="p-2 rounded-lg" style={{ backgroundColor: 'var(--accent-subtle)', border: '1px solid var(--border-light)' }}>
+                        <Target className="w-4 h-4" style={{ color: 'var(--accent)' }} />
                       </div>
                     </div>
                     <div>
                       <div className="flex justify-between items-end mb-1">
-                        <p className="text-xs font-medium text-zinc-400 uppercase tracking-widest">Global Progress</p>
-                        <p className="text-2xl font-bold text-white font-mono tracking-tight">
+                        <p className="text-xs font-medium uppercase tracking-widest" style={{ color: 'var(--text-muted)' }}>Global Progress</p>
+                        <p className="text-2xl font-bold font-mono tracking-tight" style={{ color: 'var(--text-primary)' }}>
                           {stats.total_challenges > 0 ? Math.round((stats.challenges_solved / stats.total_challenges) * 100) : 0}%
                         </p>
                       </div>
-                      <div className="w-full bg-zinc-800 h-1.5 rounded-full overflow-hidden mt-2">
-                        <div
-                          className="bg-white h-full rounded-full transition-all duration-1000"
-                          style={{ width: `${stats.total_challenges > 0 ? (stats.challenges_solved / stats.total_challenges) * 100 : 0}%` }}
-                        />
-                      </div>
+                      <M3eLinearProgressIndicator
+                        value={stats.total_challenges > 0 ? (stats.challenges_solved / stats.total_challenges) * 100 : 0}
+                        max={100}
+                        style={{ '--m3e-linear-progress-indicator-thickness': '6px' } as React.CSSProperties}
+                      />
                     </div>
-                  </CardContent>
-                </Card>
+                  </div>
+                </M3eCard>
               </div>
             )}
 
@@ -244,12 +245,11 @@ const Dashboard = ({ user, logout }) => {
                           <span className="text-zinc-700 font-semibold">{cat.category}</span>
                           <span className="text-zinc-500 font-mono">{cat.solved} / {cat.total}</span>
                         </div>
-                        <div className="h-1.5 w-full bg-gray-100 rounded-full overflow-hidden">
-                          <div
-                            className="h-full bg-zinc-900 rounded-full transition-all duration-1000 ease-out"
-                            style={{ width: `${(cat.solved / Math.max(cat.total, 1)) * 100}%` }}
-                          />
-                        </div>
+                        <M3eLinearProgressIndicator
+                          value={cat.solved}
+                          max={Math.max(cat.total, 1)}
+                          style={{ '--m3e-linear-progress-indicator-thickness': '6px' } as React.CSSProperties}
+                        />
                       </div>
                     ))}
                     {(!stats?.category_stats || stats.category_stats.length === 0) && (
