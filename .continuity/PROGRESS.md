@@ -15,7 +15,9 @@ portals are outside it). The forced light theme in `App.tsx` is gone, and the
 unused `ThemeToggle` component was deleted. `Layout.tsx` now uses
 `M3eNavRail`/`M3eNavItem`; `Dashboard.tsx` uses `M3eCard` and
 `M3eLinearProgressIndicator` for the stat row, global progress and category
-bars. Verified: `npm run build` passes, `tsc` clean on both touched files.
+bars. Loading states in App/Dashboard/Leaderboard/PublicProfile/ChallengeDetail
+now use the shared M3E `Loading`/`LoadingScreen`, and the challenge pod TTL
+renders an M3E progress bar that grows when the TTL is extended. Verified: `npm run build` passes, `tsc` clean on both touched files.
 Bundle 1803 -> 2001 kB (+47 kB gzip) - tree-shaking still owed. Theme is now
 WHITE (`scheme="light"`, `data-theme="light"`, no dark class; verified in the
 browser: body #f3fcef, text #161d16, accent #006e2f; D-013). Remaining:

@@ -2,6 +2,7 @@ import { useState, useEffect } from 'react';
 import axios from 'axios';
 import { API, toast } from '../App';
 import Layout from '@/components/Layout';
+import { LoadingScreen } from '@/components/Loading';
 import { Badge } from '@/components/ui/badge';
 import { motion } from 'framer-motion';
 import { Trophy, Medal, Award, TrendingUp, Calendar, Clock, Crown, User } from 'lucide-react';
@@ -66,12 +67,7 @@ const Leaderboard = ({ user, logout }) => {
 
   if (loading) {
     return (
-      <div className="min-h-screen bg-white flex items-center justify-center">
-        <div className="flex flex-col items-center gap-4">
-          <div className="w-12 h-12 bg-zinc-900 rounded-xl animate-spin" />
-          <p className="text-gray-500 font-mono text-sm">Calculating Rankings...</p>
-        </div>
-      </div>
+      <LoadingScreen label="Calculating Rankings..." />
     );
   }
 

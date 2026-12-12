@@ -11,6 +11,7 @@ import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { M3eCard } from '@m3e/react/card';
 import { M3eLinearProgressIndicator } from '@m3e/react/progress-indicator';
 import Layout from '@/components/Layout';
+import { LoadingScreen } from '@/components/Loading';
 
 const Dashboard = ({ user, logout }) => {
   const [stats, setStats] = useState(null);
@@ -97,12 +98,7 @@ const Dashboard = ({ user, logout }) => {
 
   if (loading) {
     return (
-      <div className="min-h-screen bg-gray-50 flex items-center justify-center">
-        <div className="flex flex-col items-center gap-4">
-          <div className="w-12 h-12 bg-zinc-900 rounded-xl animate-spin" />
-          <p className="text-gray-500 font-mono text-sm">Initializing Secure Environment...</p>
-        </div>
-      </div>
+      <LoadingScreen label="Initializing Secure Environment..." />
     );
   }
 

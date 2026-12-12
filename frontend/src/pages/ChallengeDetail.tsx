@@ -3,6 +3,9 @@ import axios from 'axios';
 import { API, toast } from '../App';
 import { useParams, useNavigate } from 'react-router-dom';
 import Layout from '@/components/Layout';
+import { LoadingScreen } from '@/components/Loading';
+import { M3eLinearProgressIndicator } from '@m3e/react/progress-indicator';
+import { M3eLoadingIndicator } from '@m3e/react/loading-indicator';
 import { Card, CardContent } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -272,12 +275,30 @@ const ChallengeDetail = ({ user, logout }) => {
     }
   };
 
+  // Tracks the longest TTL seen for the current pod so the progress bar shows
+  // remaining time as a fraction of the TTL, and grows when the TTL is extended.
+  const ttlTotalRef = useRef(0);
+  const ttlSessionRef = useRef<string | null>(null);
+
+  useEffect(() => {
+    if (!dockerInstance?.session_id || !dockerInstance?.expires_at) {
+      ttlSessionRef.current = null;
+      ttlTotalRef.current = 0;
+      return;
+    }
+    if (ttlSessionRef.current !== dockerInstance.session_id) {
+      ttlSessionRef.current = dockerInstance.session_id;
+      ttlTotalRef.current = Math.max(0, new Date(dockerInstance.expires_at).getTime() - Date.now());
+    }
+  }, [dockerInstance?.session_id, dockerInstance?.expires_at]);
+
   // Timer to update remaining time with seconds
   useEffect(() => {
     if (!dockerInstance?.expires_at) return;
 
     const calculateTime = () => {
       const diff = new Date(dockerInstance.expires_at).getTime() - Date.now();
+      ttlTotalRef.current = Math.max(ttlTotalRef.current, diff);
       const totalSecs = Math.max(0, Math.floor(diff / 1000));
       const mins = Math.floor(totalSecs / 60);
       const secs = totalSecs % 60;
@@ -632,12 +653,7 @@ const ChallengeDetail = ({ user, logout }) => {
 
   if (!challenge) {
     return (
-      <div className="min-h-screen bg-white flex items-center justify-center">
-        <div className="flex flex-col items-center gap-4">
-          <div className="w-12 h-12 bg-zinc-900 rounded-xl animate-spin" />
-          <p className="text-gray-500 font-mono text-sm">Loading Challenge...</p>
-        </div>
-      </div>
+      <LoadingScreen label="Loading Challenge..." />
     );
   }
 
@@ -838,9 +854,9 @@ const ChallengeDetail = ({ user, logout }) => {
                                 </button>
                               </>
                             ) : (
-                              <div className="flex items-center gap-2 text-amber-600 font-medium animate-pulse">
-                                <RefreshCw className="w-3 h-3 animate-spin" />
-                                <span className="text-sm">Pending...</span>
+                              <div className="flex items-center gap-2" style={{ color: 'var(--warning)' }}>
+                                <M3eLoadingIndicator style={{ '--m3e-loading-indicator-active-indicator-size': '16px' } as React.CSSProperties} />
+                                <span className="text-sm font-medium">Pending...</span>
                               </div>
                             )}
                           </div>
@@ -855,6 +871,11 @@ const ChallengeDetail = ({ user, logout }) => {
                               ({remainingTime.mins}m {remainingTime.secs}s)
                             </span>
                           </div>
+                          <M3eLinearProgressIndicator
+                            value={remainingTime.mins * 60 + remainingTime.secs}
+                            max={Math.max(1, Math.round(ttlTotalRef.current / 1000))}
+                            style={{ '--m3e-linear-progress-indicator-thickness': '4px', marginTop: '8px' } as React.CSSProperties}
+                          />
                         </div>
                       </div>
                     </div>
@@ -868,7 +889,7 @@ const ChallengeDetail = ({ user, logout }) => {
                         className="flex-1 border-red-200 text-red-600 hover:bg-red-50 hover:border-red-300"
                       >
                         {stoppingDocker ? (
-                          <RefreshCw className="w-4 h-4 mr-2 animate-spin" />
+                          <M3eLoadingIndicator style={{ '--m3e-loading-indicator-active-indicator-size': '16px', marginRight: '8px' } as React.CSSProperties} />
                         ) : (
                           <Square className="w-4 h-4 mr-2" />
                         )}
@@ -885,7 +906,7 @@ const ChallengeDetail = ({ user, logout }) => {
                           }`}
                       >
                         {extendingDocker ? (
-                          <RefreshCw className="w-4 h-4 mr-2 animate-spin" />
+                          <M3eLoadingIndicator style={{ '--m3e-loading-indicator-active-indicator-size': '16px', marginRight: '8px' } as React.CSSProperties} />
                         ) : (
                           <Clock className="w-4 h-4 mr-2" />
                         )}

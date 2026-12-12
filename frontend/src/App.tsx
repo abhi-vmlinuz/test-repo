@@ -1,5 +1,6 @@
 import { useState, useEffect } from 'react';
 import ScrollToTop from '@/components/ScrollToTop';
+import { LoadingScreen } from '@/components/Loading';
 import '@/App.css';
 import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom';
 import axios from 'axios';
@@ -102,12 +103,7 @@ function App() {
 
   if (loading) {
     return (
-      <div className="min-h-screen flex items-center justify-center" style={{ backgroundColor: 'var(--bg-primary)' }}>
-        <div className="flex flex-col items-center">
-          <div className="w-10 h-10 border-2 rounded-full animate-spin mb-4" style={{ borderColor: 'var(--border-light)', borderTopColor: 'var(--text-primary)' }} />
-          <div className="text-sm font-medium" style={{ color: 'var(--text-muted)' }}>Loading...</div>
-        </div>
-      </div>
+      <LoadingScreen label="Loading..." />
     );
   }
 
