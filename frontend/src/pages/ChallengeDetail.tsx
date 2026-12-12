@@ -745,18 +745,24 @@ const ChallengeDetail = ({ user, logout }) => {
             <div className="p-8">
               <div className="flex justify-between items-start mb-4">
                 <h1 className="text-3xl font-extrabold text-zinc-900 tracking-tight leading-tight">{challenge.title}</h1>
-                <div className="flex items-center gap-3">
-                  <button
-                    onClick={handleShare}
-                    className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-gray-200 text-sm font-semibold text-gray-500 hover:text-zinc-900 hover:border-gray-300 hover:bg-gray-50 transition-all shadow-sm"
-                    title="Share Challenge"
-                  >
-                    <Share2 className="w-4 h-4" />
+                <div className="flex items-center gap-2">
+                  <M3eButton variant="text" onClick={handleShare}>
                     Share
-                  </button>
-                  <Badge variant="outline" className={`${getDifficultyStyle(challenge.difficulty)} px-3 py-1 font-bold uppercase tracking-wider border`}>
-                    {challenge.difficulty}
-                  </Badge>
+                  </M3eButton>
+                  <span className="inline-flex items-center gap-1.5 text-xs font-medium text-[var(--m3e-on-surface-variant)]">
+                    <span
+                      className="h-2 w-2 rounded-full"
+                      style={{
+                        backgroundColor:
+                          challenge.difficulty === 'easy' ? '#10b981' :
+                          challenge.difficulty === 'medium' ? '#f59e0b' :
+                          challenge.difficulty === 'hard' ? '#ef4444' : '#a1a1aa',
+                      }}
+                    />
+                    {challenge.difficulty
+                      ? challenge.difficulty[0].toUpperCase() + challenge.difficulty.slice(1)
+                      : 'Unknown'}
+                  </span>
                 </div>
               </div>
 
