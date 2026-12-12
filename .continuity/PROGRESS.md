@@ -62,6 +62,9 @@ AdminTeams, AdminCategories, AdminSubmissions and AdminActiveSessions. The
 collapse toggle now sits at the top-left of the rail (matching the reference),
 the decorative squiggle was dropped from the background, and ChallengeDetail's
 answer/flag inputs use `m3e-form-field` with `M3eButton` submit buttons.
+Challenges was restyled on M3E too: difficulty, category, tag and docker labels
+are `M3eBadge`s with tonal colours, and the status/difficulty/type filters are
+`m3e-filter-chip-set`s. The rail toggle was nudged to share the nav icon column.
 Verified: `npm run build` passes, `tsc` clean on both touched files.
 Bundle 1803 -> 2001 kB (+47 kB gzip) - tree-shaking still owed. Theme is now
 WHITE (`scheme="light"`, `data-theme="light"`, no dark class; verified in the

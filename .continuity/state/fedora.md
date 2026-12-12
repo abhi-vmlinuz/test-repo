@@ -1,19 +1,19 @@
 # Auto state (machine-written; do not edit)
 - host: fedora
-- time: 2026-12-12T08:07:18Z
+- time: 2026-12-12T08:18:05Z
 - branch: feat/teams-ui
-- head: 2794bb3 feat(ui): place the rail toggle like the reference and put challenge inputs on M3E
+- head: 0abaf8b feat(ui): restyle challenge badges, tags and filters with M3E
 ## Changed files (staged or unstaged)
-D  frontend/src/lab.tsx
+M  .continuity/PROGRESS.md
 ?? .hermes/
 ?? frontend/AGENTS.md
 ?? inspire/
 ## Recent commits
+0abaf8b feat(ui): restyle challenge badges, tags and filters with M3E
+19f347b chore: keep the temporary lab file out of git
 2794bb3 feat(ui): place the rail toggle like the reference and put challenge inputs on M3E
 9d49519 chore: keep the temporary lab file out of git
 b91dfe4 feat(ui): smooth the nav rail and extend Material Symbols across pages
 77d9b56 feat(ui): move the Challenges icons to Material Symbols
 b8f4aed feat(ui): convert the Dashboard to Material Symbols and an M3E rank badge
 045f23a feat(ui): rework the nav rail, expressive background and Material Symbols icons
-565c580 docs(continuity): record the teams end-to-end verification
-6ec8ad1 feat(ui): add the team gate page and admin team management

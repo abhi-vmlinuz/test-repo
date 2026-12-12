@@ -1,11 +1,11 @@
 import { useState, useEffect, useRef, useMemo } from 'react';
+import type { CSSProperties } from 'react';
 import axios from 'axios';
 import { API, toast } from '../App';
 import { useNavigate } from 'react-router-dom';
 import Layout from '@/components/Layout';
 import { LoadingScreen } from '@/components/Loading';
 import { Card, CardContent } from '@/components/ui/card';
-import { Badge } from '@/components/ui/badge';
 import { Input } from '@/components/ui/input';
 import { M3eCard } from '@m3e/react/card';
 import { M3eFilterChip, M3eFilterChipSet } from '@m3e/react/chips';
@@ -157,12 +157,17 @@ const Challenges = ({ user, logout }) => {
     }
   };
 
-  const getDifficultyStyle = (difficulty) => {
+  const badgeStyle = (bg: string, fg: string): CSSProperties => ({
+    '--m3e-badge-container-color': bg,
+    '--m3e-badge-color': fg,
+  } as CSSProperties);
+
+  const difficultyBadge = (difficulty: string) => {
     switch (difficulty) {
-      case 'easy': return 'bg-emerald-100 text-emerald-800 border-emerald-200';
-      case 'medium': return 'bg-amber-100 text-amber-800 border-amber-200';
-      case 'hard': return 'bg-red-100 text-red-800 border-red-200';
-      default: return 'bg-gray-100 text-gray-800 border-gray-200';
+      case 'easy': return badgeStyle('#D7F5DC', '#0A5220');
+      case 'medium': return badgeStyle('#FFE7A8', '#6B4E00');
+      case 'hard': return badgeStyle('#FFDAD6', '#8C1D18');
+      default: return badgeStyle('#ECEEEC', '#444C44');
     }
   };
 
@@ -259,114 +264,46 @@ const Challenges = ({ user, logout }) => {
           </M3eFilterChipSet>
         </div>
 
-        {/* Status & Difficulty Filters Row */}
+        {/* Status, Difficulty & Type Filters */}
         <div className="flex flex-wrap items-center gap-4 sm:gap-6">
-          {/* Status Filter */}
-          <div className="flex items-center gap-3">
+          <div className="flex items-center gap-3 flex-wrap">
             <span className="text-xs font-bold text-gray-400 uppercase tracking-wider">Status:</span>
-            <div className="flex items-center gap-1 bg-gray-100 p-1 rounded-lg">
-              <button
-                onClick={() => setStatusFilter('all')}
-                className={`px-3 py-1.5 rounded-md text-xs font-medium transition-all ${statusFilter === 'all'
-                  ? 'bg-white text-zinc-900 shadow-sm'
-                  : 'text-gray-500 hover:text-gray-700'
-                  }`}
-              >
-                All
-              </button>
-              <button
-                onClick={() => setStatusFilter('unsolved')}
-                className={`px-3 py-1.5 rounded-md text-xs font-medium transition-all flex items-center gap-1.5 ${statusFilter === 'unsolved'
-                  ? 'bg-white text-amber-600 shadow-sm'
-                  : 'text-gray-500 hover:text-gray-700'
-                  }`}
-              >
-                <div className="w-2 h-2 rounded-full bg-amber-400" />
-                Unsolved
-              </button>
-              <button
-                onClick={() => setStatusFilter('solved')}
-                className={`px-3 py-1.5 rounded-md text-xs font-medium transition-all flex items-center gap-1.5 ${statusFilter === 'solved'
-                  ? 'bg-white text-emerald-600 shadow-sm'
-                  : 'text-gray-500 hover:text-gray-700'
-                  }`}
-              >
-                <SymbolIcon name="check_circle" className="text-[12px]" />
-                Solved
-              </button>
-            </div>
+            <M3eFilterChipSet>
+              <M3eFilterChip selected={statusFilter === 'all'} onClick={() => setStatusFilter('all')}>All</M3eFilterChip>
+              <M3eFilterChip selected={statusFilter === 'unsolved'} onClick={() => setStatusFilter('unsolved')}>
+                <SymbolIcon slot="icon" name="pending" className="text-[14px]" /> Unsolved
+              </M3eFilterChip>
+              <M3eFilterChip selected={statusFilter === 'solved'} onClick={() => setStatusFilter('solved')}>
+                <SymbolIcon slot="icon" name="check_circle" className="text-[14px]" /> Solved
+              </M3eFilterChip>
+            </M3eFilterChipSet>
           </div>
 
-          {/* Difficulty Filter */}
-          <div className="flex items-center gap-3">
+          <div className="flex items-center gap-3 flex-wrap">
             <span className="text-xs font-bold text-gray-400 uppercase tracking-wider">Difficulty:</span>
-            <div className="flex items-center gap-1 bg-gray-100 p-1 rounded-lg">
-              <button
-                onClick={() => setDifficultyFilter('all')}
-                className={`px-3 py-1.5 rounded-md text-xs font-medium transition-all ${difficultyFilter === 'all'
-                  ? 'bg-white text-zinc-900 shadow-sm'
-                  : 'text-gray-500 hover:text-gray-700'
-                  }`}
-              >
-                All
-              </button>
-              <button
-                onClick={() => setDifficultyFilter('easy')}
-                className={`px-3 py-1.5 rounded-md text-xs font-medium transition-all flex items-center gap-1.5 ${difficultyFilter === 'easy'
-                  ? 'bg-white text-emerald-600 shadow-sm'
-                  : 'text-gray-500 hover:text-gray-700'
-                  }`}
-              >
-                <div className="w-2 h-2 rounded-full bg-emerald-400" />
-                Easy
-              </button>
-              <button
-                onClick={() => setDifficultyFilter('medium')}
-                className={`px-3 py-1.5 rounded-md text-xs font-medium transition-all flex items-center gap-1.5 ${difficultyFilter === 'medium'
-                  ? 'bg-white text-amber-600 shadow-sm'
-                  : 'text-gray-500 hover:text-gray-700'
-                  }`}
-              >
-                <div className="w-2 h-2 rounded-full bg-amber-400" />
-                Medium
-              </button>
-              <button
-                onClick={() => setDifficultyFilter('hard')}
-                className={`px-3 py-1.5 rounded-md text-xs font-medium transition-all flex items-center gap-1.5 ${difficultyFilter === 'hard'
-                  ? 'bg-white text-red-600 shadow-sm'
-                  : 'text-gray-500 hover:text-gray-700'
-                  }`}
-              >
-                <div className="w-2 h-2 rounded-full bg-red-400" />
-                Hard
-              </button>
-            </div>
+            <M3eFilterChipSet>
+              <M3eFilterChip selected={difficultyFilter === 'all'} onClick={() => setDifficultyFilter('all')}>All</M3eFilterChip>
+              {([
+                ['easy', 'Easy', '#3FA65B'],
+                ['medium', 'Medium', '#D9A21B'],
+                ['hard', 'Hard', '#D4483F'],
+              ] as const).map(([value, label, color]) => (
+                <M3eFilterChip key={value} selected={difficultyFilter === value} onClick={() => setDifficultyFilter(value)}>
+                  <span slot="icon" className="w-2 h-2 rounded-full" style={{ backgroundColor: color }} />
+                  {label}
+                </M3eFilterChip>
+              ))}
+            </M3eFilterChipSet>
           </div>
 
-          {/* Type Filter */}
-          <div className="flex items-center gap-3">
+          <div className="flex items-center gap-3 flex-wrap">
             <span className="text-xs font-bold text-gray-400 uppercase tracking-wider">Type:</span>
-            <div className="flex items-center gap-1 bg-gray-100 p-1 rounded-lg">
-              <button
-                onClick={() => setTypeFilter('all')}
-                className={`px-3 py-1.5 rounded-md text-xs font-medium transition-all ${typeFilter === 'all'
-                  ? 'bg-white text-zinc-900 shadow-sm'
-                  : 'text-gray-500 hover:text-gray-700'
-                  }`}
-              >
-                All
-              </button>
-              <button
-                onClick={() => setTypeFilter('docker')}
-                className={`px-3 py-1.5 rounded-md text-xs font-medium transition-all flex items-center gap-1.5 ${typeFilter === 'docker'
-                  ? 'bg-white text-sky-600 shadow-sm'
-                  : 'text-gray-500 hover:text-gray-700'
-                  }`}
-              >
-                <SymbolIcon name="deployed_code" className="text-[12px]" />
-                Docker
-              </button>
-            </div>
+            <M3eFilterChipSet>
+              <M3eFilterChip selected={typeFilter === 'all'} onClick={() => setTypeFilter('all')}>All</M3eFilterChip>
+              <M3eFilterChip selected={typeFilter === 'docker'} onClick={() => setTypeFilter('docker')}>
+                <SymbolIcon slot="icon" name="deployed_code" className="text-[14px]" /> Docker
+              </M3eFilterChip>
+            </M3eFilterChipSet>
           </div>
 
           {/* Results count */}
@@ -423,9 +360,9 @@ const Challenges = ({ user, logout }) => {
                           <SymbolIcon name="share" className="text-[16px]" />
                         </button>
 
-                        <Badge variant="outline" className={`${getDifficultyStyle(challenge.difficulty)} px-2.5 py-1 text-[10px] uppercase font-bold tracking-wide border`}>
-                          {challenge.difficulty}
-                        </Badge>
+                        <M3eBadge style={difficultyBadge(challenge.difficulty)}>
+                          <span className="uppercase tracking-wide font-bold">{challenge.difficulty}</span>
+                        </M3eBadge>
                       </div>
                     </div>
 
@@ -443,17 +380,17 @@ const Challenges = ({ user, logout }) => {
                     <div className="flex items-center justify-between pt-4 border-t border-gray-50 mt-2">
                       <div className="flex items-center gap-2 flex-wrap">
                         {category && (
-                          <span className="text-xs font-medium text-gray-500 bg-gray-100 px-2 py-1 rounded-md">
+                          <M3eBadge style={badgeStyle('#E7F0E7', '#33452F')}>
                             {category.name}
-                          </span>
+                          </M3eBadge>
                         )}
                         {challenge.tags && challenge.tags.slice(0, 2).map((tag: string, i: number) => (
-                          <span key={i} className="text-[10px] font-medium text-zinc-600 bg-zinc-100 px-1.5 py-0.5 rounded">
+                          <M3eBadge key={i} style={badgeStyle('#F1F3F1', '#4A534A')}>
                             {tag}
-                          </span>
+                          </M3eBadge>
                         ))}
                         {challenge.tags && challenge.tags.length > 2 && (
-                          <span className="text-[10px] text-gray-400">+{challenge.tags.length - 2}</span>
+                          <span className="text-[10px] text-gray-400 font-medium">+{challenge.tags.length - 2}</span>
                         )}
                       </div>
 
@@ -465,8 +402,12 @@ const Challenges = ({ user, logout }) => {
 
                     {/* Docker Badge if applicable */}
                     {(challenge.docker_image || challenge.has_docker) && (
-                      <div className="absolute top-4 right-1/2 translate-x-1/2 opacity-0 group-hover:opacity-100 transition-opacity bg-blue-50 text-blue-600 text-[10px] font-bold px-2 py-1 rounded-full border border-blue-100 flex items-center gap-1">
-                        <SymbolIcon name="deployed_code" className="text-[12px]" /> DOCKERIZED
+                      <div className="absolute top-4 right-1/2 translate-x-1/2 opacity-0 group-hover:opacity-100 transition-opacity">
+                        <M3eBadge style={badgeStyle('#E3F0FF', '#0B4A8F')}>
+                          <span className="flex items-center gap-1 font-bold">
+                            <SymbolIcon name="deployed_code" className="text-[12px]" /> DOCKERIZED
+                          </span>
+                        </M3eBadge>
                       </div>
                     )}
                   </div>
