@@ -1,14 +1,15 @@
 # Auto state (machine-written; do not edit)
 - host: fedora
-- time: 2026-12-13T07:25:43Z
+- time: 2026-12-13T07:40:08Z
 - branch: feat/teams-ui
-- head: b873ba1 feat(ui): tone the sidebar cards, restore the main challenge panels
+- head: 9d5eb55 fix(ui): round the terminal dialog's top corners
 ## Changed files (staged or unstaged)
-M  frontend/src/pages/ChallengeDetail.tsx
+M  frontend/src/pages/VPNAccess.tsx
 ?? .hermes/
 ?? frontend/AGENTS.md
 ?? inspire/
 ## Recent commits
+9d5eb55 fix(ui): round the terminal dialog's top corners
 b873ba1 feat(ui): tone the sidebar cards, restore the main challenge panels
 af2cb52 feat(ui): tone the challenge panels and terminal dialog like the teams page
 d039a22 fix(ui): restore the original team member rows
@@ -16,4 +17,3 @@ d039a22 fix(ui): restore the original team member rows
 f4a5938 feat(ui): try dark inset panels on the challenge page
 0aa0f9a Revert "feat(ui): give the team cards the dark inset surface"
 f42811b feat(ui): give the team cards the dark inset surface
-7558343 feat(ui): drop the flag placeholder and try dark member rows on the teams page
