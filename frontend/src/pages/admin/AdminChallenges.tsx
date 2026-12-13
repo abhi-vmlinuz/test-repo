@@ -327,12 +327,12 @@ const AdminChallenges = () => {
         return cat ? cat.name : 'Unknown';
     };
 
-    const getDifficultyStyle = (difficulty) => {
+    const getDifficultyColor = (difficulty) => {
         switch (difficulty) {
-            case 'easy': return 'bg-emerald-100 text-emerald-700';
-            case 'medium': return 'bg-amber-100 text-amber-700';
-            case 'hard': return 'bg-red-100 text-red-700';
-            default: return 'bg-[var(--app-surface-2)] text-[var(--m3e-on-surface)]';
+            case 'easy': return '#10b981';
+            case 'medium': return '#f59e0b';
+            case 'hard': return '#ef4444';
+            default: return 'var(--m3e-outline)';
         }
     };
 
@@ -807,9 +807,15 @@ const AdminChallenges = () => {
                                     {getCategoryName(challenge.category_id)}
                                 </td>
                                 <td className="px-6 py-4">
-                                    <Badge className={getDifficultyStyle(challenge.difficulty)} variant={undefined}>
-                                        {challenge.difficulty}
-                                    </Badge>
+                                    <span className="inline-flex items-center gap-1.5 text-sm font-medium text-[var(--m3e-on-surface-variant)]">
+                                        <span
+                                            className="h-2 w-2 rounded-full"
+                                            style={{ backgroundColor: getDifficultyColor(challenge.difficulty) }}
+                                        />
+                                        {challenge.difficulty
+                                            ? challenge.difficulty[0].toUpperCase() + challenge.difficulty.slice(1)
+                                            : 'Unknown'}
+                                    </span>
                                 </td>
                                 <td className="px-6 py-4 font-mono text-[var(--m3e-on-surface)]">
                                     {challenge.total_points ?? (challenge.points + (challenge.questions?.reduce((sum: number, q: { points?: number }) => sum + (q.points || 0), 0) || 0))}
