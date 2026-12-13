@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import axios from 'axios';
 import { motion, useReducedMotion } from 'framer-motion';
@@ -25,7 +25,6 @@ const CODE_LENGTH = 6;
 const TeamGate = ({ user, setUser, logout }) => {
   const navigate = useNavigate();
   const reduce = useReducedMotion();
-  const codeInputRef = useRef<HTMLInputElement>(null);
   const [team, setTeam] = useState(null);
   const [members, setMembers] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -181,47 +180,19 @@ const TeamGate = ({ user, setUser, logout }) => {
                   Team code
                 </label>
 
-                {/* Six visual slots over one invisible input: typing, paste and the
-                    mobile keyboard all keep working, and the code stays a single value. */}
-                <div
-                  className="relative mt-2 cursor-text"
-                  onClick={() => codeInputRef.current?.focus()}
-                >
+                <div className="m3e-form-fields mt-2">
                   <input
-                    ref={codeInputRef}
                     id="team-code"
                     value={code}
                     onChange={(event) => handleCodeChange(event.target.value)}
                     onKeyDown={(event) => event.key === 'Enter' && handleJoin()}
+                    placeholder="K7MQ2X"
                     autoFocus
                     autoComplete="off"
                     spellCheck={false}
                     aria-label="Team code"
-                    className="absolute inset-0 h-full w-full cursor-text opacity-0"
+                    className="w-full text-center font-mono text-2xl uppercase tracking-[0.35em] placeholder:text-[var(--m3e-on-surface-variant)]/40"
                   />
-                  <div className="pointer-events-none flex gap-2">
-                    {Array.from({ length: CODE_LENGTH }).map((_, index) => {
-                      const filled = index < code.length;
-                      const active = index === code.length;
-                      return (
-                        <div
-                          key={index}
-                          className={`flex h-14 flex-1 items-center justify-center rounded-xl border-2 font-mono text-xl font-bold uppercase transition-all duration-150 ${
-                            filled
-                              ? 'border-[var(--m3e-primary)] bg-[var(--m3e-primary-container)] text-[var(--m3e-on-primary-container)]'
-                              : active
-                                ? 'border-[var(--m3e-primary)] bg-[var(--app-surface-1)] text-[var(--m3e-on-surface)]'
-                                : 'border-[var(--m3e-outline-variant)] bg-[var(--app-surface-1)] text-[var(--m3e-on-surface)]'
-                          }`}
-                        >
-                          {code[index] || ''}
-                          {active && !reduce && (
-                            <span className="ml-0.5 inline-block h-5 w-[2px] animate-pulse bg-[var(--m3e-primary)]" />
-                          )}
-                        </div>
-                      );
-                    })}
-                  </div>
                 </div>
 
                 {error && <p className="mt-3 text-sm font-medium text-[var(--m3e-error)]">{error}</p>}
