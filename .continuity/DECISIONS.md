@@ -138,3 +138,11 @@ Append-only. Newest at the bottom. Don't edit old entries; supersede them with a
 - Because: the M3E migration referred to `--m3e-*` role names in ~900 places, but M3E only defines `--md-sys-color-*`, and it injects those into `:host` of `<m3e-theme>`. Undefined custom properties are invalid at computed-value time, so every `bg-[var(--m3e-surface)]` and `bg-[var(--m3e-surface-container)]` rendered transparent (the glassy admin panel and invisible dropdown menus). A custom property resolves its `var()` on the element that declares it, so the aliases must live on the theme host, not `:root`.
 - Trade-off: one more indirection layer; the aliases inherit into every light-DOM descendant, so a component that overrides `--md-sys-color-*` locally keeps working but the alias keeps the theme's value.
 - Revisit if: M3E starts defining short role aliases itself, or the theme element is moved out of the app root.
+
+## D-017: The --m3e-surface* aliases are neutral, not the green theme surfaces
+- Date: 2026-12-13
+- Chose: `--m3e-surface` (#FFFFFF) and `--m3e-surface-container-low/high/highest` (#F6F3F6 - #E1DEE1) are a neutral lavender-white scale in `App.css`; the color roles (primary, error, tertiary, ...) still come from the theme.
+- Over: mapping the surface aliases straight to `--md-sys-color-surface*`.
+- Because: the M3 theme tints every surface with the green seed (`#f3fcef`, container-low `#edf6ea`), which showed up as a green wash on tables, inputs and cards (e.g. Active Sessions). The participant-facing and admin surfaces are supposed to match the neutral tonal Teams-style panels.
+- Trade-off: M3E web components that read `--md-sys-color-*` directly (dialogs, menus) keep the theme tint; only the app's own `--m3e-*` classes are neutralized.
+- Revisit if: the event theme is reseeded with a neutral color, or M3E exposes a neutral surface variant.
