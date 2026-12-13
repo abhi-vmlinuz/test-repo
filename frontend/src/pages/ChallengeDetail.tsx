@@ -77,6 +77,26 @@ const ChallengeDetail = ({ user, logout }) => {
   // Set when the user closes the terminal on purpose, so the 30s session poll
   // doesn't silently reopen it. Cleared when they ask for it again.
   const terminalDismissed = useRef(false);
+  // Dark inset panels: override the M3E tokens locally so every child
+  // (text, borders, buttons) flips to the inverse palette without touching
+  // each element. Only the panels go dark - the page stays light.
+  const darkPanelStyle = {
+    '--m3e-surface': 'var(--m3e-inverse-surface)',
+    '--m3e-on-surface': 'var(--m3e-inverse-on-surface)',
+    '--m3e-on-surface-variant': 'color-mix(in srgb, var(--m3e-inverse-on-surface) 72%, transparent)',
+    '--m3e-outline': 'color-mix(in srgb, var(--m3e-inverse-on-surface) 40%, transparent)',
+    '--m3e-outline-variant': 'color-mix(in srgb, var(--m3e-inverse-on-surface) 24%, transparent)',
+    '--m3e-primary': 'var(--m3e-inverse-primary)',
+    '--m3e-on-primary': 'var(--m3e-inverse-surface)',
+    '--m3e-primary-container': 'rgba(255,255,255,0.1)',
+    '--m3e-on-primary-container': 'var(--m3e-inverse-on-surface)',
+    '--m3e-secondary-container': 'rgba(255,255,255,0.08)',
+    '--m3e-on-secondary-container': 'var(--m3e-inverse-on-surface)',
+    '--m3e-tertiary-container': 'rgba(255,255,255,0.08)',
+    '--m3e-on-tertiary-container': 'var(--m3e-inverse-on-surface)',
+    '--app-surface-1': 'rgba(255,255,255,0.05)',
+    '--app-surface-2': 'rgba(255,255,255,0.09)',
+  } as CSSProperties;
   const [startingTerminal, setStartingTerminal] = useState(false);
   const [showOsModal, setShowOsModal] = useState(false);
   // The AttackBox session as the engine sees it. Kept separate from the
@@ -844,6 +864,7 @@ const ChallengeDetail = ({ user, logout }) => {
               animate={{ opacity: 1, y: 0 }}
               transition={{ delay: 0.1 }}
               className="overflow-hidden rounded-3xl border border-[var(--m3e-outline-variant)]/40 bg-[var(--m3e-surface)] shadow-sm"
+              style={darkPanelStyle}
             >
               <div className="flex items-center justify-between gap-3 border-b border-[var(--m3e-outline-variant)]/30 bg-[var(--app-surface-1)]/50 px-6 py-4">
                 <div className="flex min-w-0 items-center gap-3">
@@ -1001,6 +1022,7 @@ const ChallengeDetail = ({ user, logout }) => {
               initial={{ opacity: 0, y: 20 }}
               animate={{ opacity: 1, y: 0 }}
               className="overflow-hidden rounded-3xl border border-[var(--m3e-outline-variant)]/40 bg-[var(--m3e-surface)] shadow-sm"
+              style={darkPanelStyle}
             >
               <div className="flex items-center justify-between gap-3 border-b border-[var(--m3e-outline-variant)]/30 bg-[var(--app-surface-1)]/50 px-6 py-4">
                 <div className="flex items-center gap-3">
@@ -1126,7 +1148,7 @@ const ChallengeDetail = ({ user, logout }) => {
 
           {/* Main Flag Submission */}
           {(challenge.has_main_flag !== false) && (
-            <div className="overflow-hidden rounded-3xl border border-[var(--m3e-outline-variant)]/40 bg-[var(--m3e-surface)] shadow-sm">
+            <div className="overflow-hidden rounded-3xl border border-[var(--m3e-outline-variant)]/40 bg-[var(--m3e-surface)] shadow-sm" style={darkPanelStyle}>
               <div className="flex items-center gap-3 border-b border-[var(--m3e-outline-variant)]/30 bg-[var(--app-surface-1)]/50 px-6 py-4">
                 <div className="grid h-10 w-10 place-items-center rounded-xl bg-[var(--m3e-primary-container)] text-[var(--m3e-on-primary-container)]">
                   <SymbolIcon name="flag" className="text-[20px]" />
