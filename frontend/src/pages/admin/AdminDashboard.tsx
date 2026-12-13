@@ -58,7 +58,7 @@ const AdminDashboard = () => {
                 {statCards.map((stat, idx) => {
                     const iconName = stat.icon;
                     return (
-                        <M3eCard key={idx} variant="outlined" className="m3e-card-tonal p-6">
+                        <M3eCard key={idx} variant="filled" className="m3e-card-tonal p-6">
                             <div className="mb-4 flex items-center justify-between">
                                 <span className="text-sm text-[var(--m3e-on-surface-variant)]">{stat.label}</span>
                                 <div className={`flex h-10 w-10 items-center justify-center rounded-xl ${stat.color}`}>
@@ -74,8 +74,8 @@ const AdminDashboard = () => {
             {/* Two Column Layout */}
             <div className="grid grid-cols-1 gap-8 lg:grid-cols-2">
                 {/* Top Users */}
-                <M3eCard variant="outlined" className="m3e-card-tonal p-6">
-                    <div className="mb-6 flex items-center justify-between">
+                <M3eCard variant="filled" className="m3e-card-tonal p-6">
+                    <div className="mb-4 flex items-center justify-between">
                         <h2 className="text-lg font-semibold text-[var(--m3e-on-surface)]">Top Users</h2>
                         <SymbolIcon name="military_tech" className="text-[20px] text-amber-500" />
                     </div>
@@ -106,8 +106,8 @@ const AdminDashboard = () => {
                 </M3eCard>
 
                 {/* Recent Activity */}
-                <M3eCard variant="outlined" className="m3e-card-tonal p-6">
-                    <div className="mb-6 flex items-center justify-between">
+                <M3eCard variant="filled" className="m3e-card-tonal p-6">
+                    <div className="mb-4 flex items-center justify-between">
                         <h2 className="text-lg font-semibold text-[var(--m3e-on-surface)]">Recent Solves</h2>
                         <SymbolIcon name="monitoring" className="text-[20px] text-emerald-500" />
                     </div>
@@ -135,32 +135,34 @@ const AdminDashboard = () => {
             </div>
 
             {/* Platform health */}
-            <div className="mt-8 rounded-2xl bg-[#1C1B1F] p-6 text-[#F4EFF4]">
-                <div className="flex items-center justify-between">
-                    <div>
-                        <h3 className="font-semibold">Platform Health</h3>
-                        <p className="mt-1 text-sm opacity-70">All systems operational</p>
-                    </div>
-                    <div className="flex items-center gap-8">
-                        <div className="text-center">
-                            <p className="text-2xl font-bold">{stats?.active_containers || 0}</p>
-                            <p className="text-xs opacity-70">Active Labs</p>
-                        </div>
-                        <div className="text-center">
-                            <p className="text-2xl font-bold">{stats?.total_submissions || 0}</p>
-                            <p className="text-xs opacity-70">Total Attempts</p>
-                        </div>
-                        <div className="text-center">
-                            <p className="text-2xl font-bold">
-                                {stats?.total_submissions > 0
-                                    ? Math.round((stats.correct_submissions / stats.total_submissions) * 100)
-                                    : 0}%
+            <M3eCard variant="filled" className="m3e-card-tonal mt-8 p-6">
+                <div className="flex flex-wrap items-center justify-between gap-6">
+                    <div className="flex items-center gap-3">
+                        <span className="flex h-10 w-10 items-center justify-center rounded-full bg-[var(--m3e-primary-container)] text-[var(--m3e-on-primary-container)]">
+                            <SymbolIcon name="monitor_heart" className="text-[20px]" />
+                        </span>
+                        <div>
+                            <h3 className="font-semibold text-[var(--m3e-on-surface)]">Platform Health</h3>
+                            <p className="mt-0.5 flex items-center gap-1 text-sm text-[var(--m3e-on-surface-variant)]">
+                                <SymbolIcon name="check_circle" className="text-[14px] text-emerald-600" />
+                                All systems operational
                             </p>
-                            <p className="text-xs opacity-70">Success Rate</p>
                         </div>
+                    </div>
+                    <div className="flex items-center divide-x divide-[var(--m3e-outline-variant)]/60">
+                        {[
+                            { label: 'Active Labs', value: stats?.active_containers || 0 },
+                            { label: 'Total Attempts', value: stats?.total_submissions || 0 },
+                            { label: 'Success Rate', value: `${stats?.total_submissions > 0 ? Math.round((stats.correct_submissions / stats.total_submissions) * 100) : 0}%` },
+                        ].map((m) => (
+                            <div key={m.label} className="px-6 text-center first:pl-0 last:pr-0">
+                                <p className="text-2xl font-bold text-[var(--m3e-on-surface)]">{m.value}</p>
+                                <p className="text-xs text-[var(--m3e-on-surface-variant)]">{m.label}</p>
+                            </div>
+                        ))}
                     </div>
                 </div>
-            </div>
+            </M3eCard>
         </div>
     );
 };
