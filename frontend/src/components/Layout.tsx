@@ -31,7 +31,6 @@ const Layout = ({ user, children, logout, fullWidth = false }: LayoutProps) => {
         { id: 'access', label: 'VPN Access', icon: 'wifi', path: '/access' },
         { id: 'leaderboard', label: 'Leaderboard', icon: 'emoji_events', path: '/leaderboard' },
         { id: 'profile', label: 'Profile', icon: 'person', path: '/profile' },
-        { id: 'student', label: 'Student Portal', icon: 'school', path: '/student' },
         ...(isAdmin
             ? [{ id: 'admin', label: 'Admin Panel', icon: 'admin_panel_settings', path: '/admin' }]
             : [])

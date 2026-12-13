@@ -1,14 +1,21 @@
 # Auto state (machine-written; do not edit)
 - host: fedora
-- time: 2026-12-13T06:08:57Z
+- time: 2026-12-13T06:13:02Z
 - branch: feat/teams-ui
-- head: ba5d47f feat(ui): drop the redundant team chips above the cumulative chart
+- head: 572f410 fix(ui): start the attackbox wave at 10 percent elapsed
 ## Changed files (staged or unstaged)
-M  frontend/src/pages/ChallengeDetail.tsx
+ M frontend/src/components/CodingArenaView.tsx
+M  frontend/src/components/Layout.tsx
+ M frontend/src/pages/LoginPage.tsx
+ M frontend/src/pages/PublicProfile.tsx
+ M frontend/src/pages/ResetPasswordPage.tsx
+ M frontend/src/pages/VPNAccess.tsx
+ M frontend/src/pages/admin/AdminFeatureFlags.tsx
 ?? .hermes/
 ?? frontend/AGENTS.md
 ?? inspire/
 ## Recent commits
+572f410 fix(ui): start the attackbox wave at 10 percent elapsed
 ba5d47f feat(ui): drop the redundant team chips above the cumulative chart
 8349a5d fix(ui): make the terminal header controls visible
 6d01a05 chore(continuity): challenge detail, snackbar and static page cleanup
@@ -16,4 +23,3 @@ ba5d47f feat(ui): drop the redundant team chips above the cumulative chart
 1d45885 fix(ui): stop the chart area collapsing to zero outside a sized flex parent
 7d9b310 fix(ui): give the cumulative chart an explicit height so it renders outside flex parents
 4187457 feat(ui): show the cumulative scores chart on the leaderboard page
-ae6807c feat(ui): fit the dashboard to one screen and use category icons on challenge cards
