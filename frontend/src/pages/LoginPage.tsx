@@ -5,8 +5,6 @@ import { motion, AnimatePresence } from 'framer-motion';
 import { API, toast } from '../App';
 import { InlineLoading } from '@/components/Loading';
 import { Button } from '@/components/M3eCompat';
-import { Input } from '@/components/M3eCompat';
-import { Label } from '@/components/M3eCompat';
 import {
     ArrowLeft, Eye, EyeOff, Mail, Lock, User,
     ArrowRight, Globe, Github, AlertTriangle, Shield, X, Loader2
@@ -551,8 +549,8 @@ const LoginPage = ({ setUser }) => {
                             {showForgotPassword ? (
                                 <div className="space-y-4">
                                     <div className="space-y-2">
-                                        <Label>Email Address</Label>
-                                        <Input
+                                        <label className="text-sm font-medium text-[var(--m3e-on-surface)]">Email Address</label>
+                                        <input
                                             placeholder="name@example.com"
                                             value={formData.email}
                                             onChange={e => setFormData({ ...formData, email: e.target.value })}
@@ -572,8 +570,8 @@ const LoginPage = ({ setUser }) => {
                                 <>
                                     {!isLogin && (
                                         <div className="space-y-2">
-                                            <Label>Username</Label>
-                                            <Input
+                                            <label className="text-sm font-medium text-[var(--m3e-on-surface)]">Username</label>
+                                            <input
                                                 placeholder="Pick a username"
                                                 value={formData.username}
                                                 onChange={e => setFormData({ ...formData, username: e.target.value })}
@@ -583,8 +581,8 @@ const LoginPage = ({ setUser }) => {
                                         </div>
                                     )}
                                     <div className="space-y-2">
-                                        <Label>Email</Label>
-                                        <Input
+                                        <label className="text-sm font-medium text-[var(--m3e-on-surface)]">Email</label>
+                                        <input
                                             type="email"
                                             placeholder="name@example.com"
                                             value={formData.email}
@@ -595,7 +593,7 @@ const LoginPage = ({ setUser }) => {
                                     </div>
                                     <div className="space-y-2">
                                         <div className="flex justify-between items-center">
-                                            <Label>Password</Label>
+                                            <label className="text-sm font-medium text-[var(--m3e-on-surface)]">Password</label>
                                             {isLogin && (
                                                 <button type="button" onClick={() => setShowForgotPassword(true)} className="text-xs font-medium text-[var(--m3e-on-surface-variant)] hover:text-[var(--m3e-on-surface)]">
                                                     Forgot?
@@ -603,7 +601,7 @@ const LoginPage = ({ setUser }) => {
                                             )}
                                         </div>
                                         <div className="relative">
-                                            <Input
+                                            <input
                                                 type={showPassword ? "text" : "password"}
                                                 value={formData.password}
                                                 onChange={e => setFormData({ ...formData, password: e.target.value })}

@@ -60,7 +60,7 @@ export const Hero = () => {
 
                         <div className="mt-10 flex flex-wrap gap-x-8 gap-y-2 text-sm font-semibold text-[var(--m3e-on-primary-container)]/70">
                             <span className="inline-flex items-center gap-2"><SymbolIcon name="groups" className="text-[16px]" /> 200+ participants</span>
-                            <span className="inline-flex items-center gap-2"><SymbolIcon name="dns" className="text-[16px]" /> 4 × 32 GB nodes</span>
+                            <span className="inline-flex items-center gap-2"><SymbolIcon name="leaderboard" className="text-[16px]" /> Live scoreboard</span>
                             <span className="inline-flex items-center gap-2"><SymbolIcon name="vpn_lock" className="text-[16px]" /> WireGuard-isolated labs</span>
                         </div>
                     </motion.div>
