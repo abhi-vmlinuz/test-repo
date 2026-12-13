@@ -2,13 +2,11 @@ import { useState, useEffect } from 'react';
 import axios from 'axios';
 import { API, toast } from '../../App';
 import { Loading, InlineLoading } from '@/components/Loading';
-import { Package, Settings, RefreshCw, Upload, Trash2, Check, AlertCircle, Link2, Eye, EyeOff, Server, Box, Edit2, ExternalLink, X, FileText, FolderOpen, GitBranch, Layers } from 'lucide-react';
-import { Input } from '@/components/M3eCompat';
-import { Button } from '@/components/M3eCompat';
-import { Badge } from '@/components/M3eCompat';
+import { Input, Badge } from '@/components/M3eCompat';
 import Icon from '@/components/Icon';
 import { M3eBadge } from '@m3e/react/badge';
 import { M3eButton } from '@m3e/react/button';
+import { M3eCard } from '@m3e/react/card';
 
 interface DockerImage {
     image: string;
@@ -442,24 +440,25 @@ const AdminImageRegistry = () => {
             {/* Header */}
             <div className="mb-8 flex items-center justify-between">
                 <div>
-                    <h1 className="text-2xl font-bold text-gray-900 flex items-center gap-3">
+                    <h1 className="flex items-center gap-3 text-2xl font-black tracking-tight text-[var(--m3e-on-surface)]">
                         <img src="/logo.png" alt="RLabZ" className="w-8 h-8" />
                         Image Registry
                     </h1>
-                    <p className="text-gray-500 mt-1">Manage Docker images for CTF challenges</p>
+                    <p className="mt-1 text-sm text-[var(--m3e-on-surface-variant)]">Manage Docker images for CTF challenges</p>
                 </div>
             </div>
 
             {/* GHCR Configuration */}
-            <div className="bg-white rounded-2xl shadow-sm border border-gray-100 p-6 mb-8">
-                <div className="flex items-center justify-between mb-4">
+            <M3eCard variant="outlined" className="m3e-card-tonal mb-8">
+                <div className="p-6">
+                <div className="mb-4 flex items-center justify-between">
                     <div className="flex items-center gap-3">
-                        <div className="w-10 h-10 bg-white rounded-xl flex items-center justify-center border border-gray-200">
+                        <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-[var(--app-surface-2)]">
                             <img src="/github-mark.svg" alt="GitHub" className="w-6 h-6" />
                         </div>
                         <div>
-                            <h2 className="font-semibold text-gray-900">GitHub Container Registry</h2>
-                            <p className="text-sm text-gray-500">Connect your GitHub account to store images</p>
+                            <h2 className="font-semibold text-[var(--m3e-on-surface)]">GitHub Container Registry</h2>
+                            <p className="text-sm text-[var(--m3e-on-surface-variant)]">Connect your GitHub account to store images</p>
                         </div>
                     </div>
                     {ghcrConfig.connected && !isEditing && (
@@ -473,22 +472,22 @@ const AdminImageRegistry = () => {
 
                 {/* Saved Configuration View */}
                 {!isEditing && ghcrConfig.connected ? (
-                    <div className="border border-gray-200 rounded-xl overflow-hidden">
-                        <div className="flex items-center justify-between gap-4 p-5 bg-gray-50">
+                    <div className="overflow-hidden rounded-xl bg-[var(--app-surface-2)]">
+                        <div className="flex items-center justify-between gap-4 p-5">
                             <div className="flex items-center gap-4">
                                 <div className="flex items-center gap-2">
-                                    <span className="text-sm font-medium text-gray-500">
+                                    <span className="text-sm font-medium text-[var(--m3e-on-surface-variant)]">
                                         {isLocalRegistry ? 'Registry Host:' : 'Username:'}
                                     </span>
-                                    <span className="font-mono text-sm bg-gray-100 px-2 py-0.5 rounded">{ghcrConfig.username}</span>
+                                    <span className="rounded bg-[var(--app-surface-1)] px-2 py-0.5 font-mono text-sm text-[var(--m3e-on-surface)]">{ghcrConfig.username}</span>
                                 </div>
                                 {!isLocalRegistry ? (
                                     <div className="flex items-center gap-2">
-                                        <span className="text-sm font-medium text-gray-500">Token:</span>
-                                        <span className="font-mono text-sm bg-gray-100 px-2 py-0.5 rounded">ghp_••••••••••••</span>
+                                        <span className="text-sm font-medium text-[var(--m3e-on-surface-variant)]">Token:</span>
+                                        <span className="rounded bg-[var(--app-surface-1)] px-2 py-0.5 font-mono text-sm text-[var(--m3e-on-surface)]">ghp_••••••••••••</span>
                                     </div>
                                 ) : (
-                                    <Badge variant="outline" className="text-xs text-blue-600 bg-blue-50 border-blue-200">
+                                    <Badge className="bg-[var(--m3e-secondary-container)] text-xs text-[var(--m3e-on-secondary-container)]">
                                         Local Registry
                                     </Badge>
                                 )}
@@ -503,25 +502,25 @@ const AdminImageRegistry = () => {
                                         href={`https://github.com/${ghcrConfig.username}?tab=packages`}
                                         target="_blank"
                                         rel="noopener noreferrer"
-                                        className="inline-flex items-center gap-1.5 text-sm text-gray-500 hover:text-gray-700"
+                                        className="inline-flex items-center gap-1.5 text-sm text-[var(--m3e-on-surface-variant)] hover:text-[var(--m3e-on-surface)]"
                                     >
-                                        <ExternalLink className="w-3.5 h-3.5" />
+                                        <Icon name="open_in_new" className="text-[14px]" />
                                         View on GitHub
                                     </a>
                                 )}
                             </div>
                         </div>
-                        <div className="px-5 py-3 bg-emerald-50 border-t border-emerald-100 flex items-center gap-2">
-                            <Check className="w-4 h-4 text-emerald-600" />
-                            <span className="text-sm text-emerald-700">Configuration active and working</span>
+                        <div className="flex items-center gap-2 border-t border-[var(--m3e-outline-variant)]/40 px-5 py-3">
+                            <Icon name="check_circle" className="text-[16px] text-[var(--m3e-primary)]" />
+                            <span className="text-sm text-[var(--m3e-on-surface-variant)]">Configuration active and working</span>
                         </div>
                     </div>
                 ) : (
                     /* Edit Configuration Form */
                     <>
-                        <div className="grid md:grid-cols-2 gap-4 mt-4">
+                        <div className="mt-4 grid gap-4 md:grid-cols-2">
                             <div>
-                                <label className="block text-sm font-medium text-gray-700 mb-1">
+                                <label className="mb-1 block text-sm font-medium text-[var(--m3e-on-surface-variant)]">
                                     Registry Host / GitHub Username
                                 </label>
                                 <Input
@@ -531,9 +530,9 @@ const AdminImageRegistry = () => {
                                 />
                             </div>
                             <div>
-                                <label className="block text-sm font-medium text-gray-700 mb-1">
+                                <label className="mb-1 block text-sm font-medium text-[var(--m3e-on-surface-variant)]">
                                     Personal Access Token
-                                    <span className="text-gray-400 font-normal ml-1">
+                                    <span className="ml-1 font-normal text-[var(--m3e-on-surface-variant)]">
                                         {isLocalRegistry ? '(optional for local registry)' : '(write:packages scope)'}
                                     </span>
                                 </label>
@@ -542,24 +541,24 @@ const AdminImageRegistry = () => {
                                         type={showToken ? 'text' : 'password'}
                                         value={ghcrConfig.token}
                                         onChange={(e) => setGhcrConfig(prev => ({ ...prev, token: e.target.value }))}
-                                        placeholder={isLocalRegistry ? "Not required for local registry" : "ghp_xxxxxxxxxxxx"}
+                                        placeholder={isLocalRegistry ? "Not required for local registry" : "••••••••"}
                                     />
                                     <button
                                         type="button"
                                         onClick={() => setShowToken(!showToken)}
-                                        className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-400 hover:text-gray-600"
+                                        className="absolute right-3 top-1/2 -translate-y-1/2 text-[var(--m3e-on-surface-variant)] hover:text-[var(--m3e-on-surface)]"
                                     >
-                                        {showToken ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
+                                        {showToken ? <Icon name="visibility_off" className="text-[16px]" /> : <Icon name="visibility" className="text-[16px]" />}
                                     </button>
                                 </div>
                             </div>
                         </div>
 
-                        <div className="flex gap-3 mt-4">
-                            <Button
+                        <div className="mt-4 flex gap-3">
+                            <M3eButton
                                 onClick={testConnection}
                                 disabled={testingConnection || !ghcrConfig.username || (!isLocalRegistry && (!ghcrConfig.token || ghcrConfig.token === '***'))}
-                                variant="outline"
+                                variant="outlined"
                             >
                                 {testingConnection ? (
                                     <>
@@ -568,60 +567,63 @@ const AdminImageRegistry = () => {
                                     </>
                                 ) : (
                                     <>
-                                        <Link2 className="w-4 h-4 mr-2" />
+                                        <Icon name="link" slot="icon" className="text-[16px]" />
                                         Test Connection
                                     </>
                                 )}
-                            </Button>
-                            <Button
+                            </M3eButton>
+                            <M3eButton
                                 onClick={saveGHCRConfig}
+                                variant="filled"
                                 disabled={saving || !ghcrConfig.username || (!isLocalRegistry && (!ghcrConfig.token || ghcrConfig.token === '***'))}
                             >
                                 {saving ? 'Saving...' : 'Save Configuration'}
-                            </Button>
+                            </M3eButton>
                             {ghcrConfig.connected && (
-                                <Button
-                                    variant="ghost"
+                                <M3eButton
+                                    variant="text"
                                     onClick={() => setIsEditing(false)}
                                 >
                                     Cancel
-                                </Button>
+                                </M3eButton>
                             )}
                         </div>
                     </>
                 )}
-            </div>
+                </div>
+            </M3eCard>
 
             {/* Build New Image */}
-            <div className="bg-white rounded-2xl shadow-sm border border-gray-100 p-6 mb-8">
-                <div className="flex items-center justify-between mb-4">
+            <M3eCard variant="outlined" className="m3e-card-tonal mb-8">
+                <div className="p-6">
+                <div className="mb-4 flex items-center justify-between">
                     <div className="flex items-center gap-3">
-                        <div className="w-10 h-10 bg-blue-600 rounded-xl flex items-center justify-center">
-                            <Upload className="w-5 h-5 text-white" />
+                        <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-[var(--m3e-primary-container)]">
+                            <Icon name="upload" className="text-[20px] text-[var(--m3e-on-primary-container)]" />
                         </div>
                         <div>
-                            <h2 className="font-semibold text-gray-900">Build New Image</h2>
-                            <p className="text-sm text-gray-500">Upload ZIP or import from GitHub repository</p>
+                            <h2 className="font-semibold text-[var(--m3e-on-surface)]">Build New Image</h2>
+                            <p className="text-sm text-[var(--m3e-on-surface-variant)]">Upload ZIP or import from GitHub repository</p>
                         </div>
                     </div>
                 </div>
 
                 {/* Source Tabs */}
-                <div className="flex gap-2 mb-4 p-1 bg-gray-100 rounded-lg w-fit">
+                <div className="mb-4 flex w-fit gap-1 rounded-full bg-[var(--app-surface-2)] p-1">
                     <button
                         onClick={() => { setBuildSource('zip'); setSelectedRepo(null); setSelectedFolder(''); setFolderPreview(null); }}
-                        className={`px-4 py-2 text-sm font-medium rounded-md transition-colors flex items-center gap-2 ${buildSource === 'zip' ? 'bg-white text-gray-900 shadow-sm' : 'text-gray-500 hover:text-gray-700'
+                        className={`flex items-center gap-2 rounded-full px-4 py-2 text-sm transition-colors ${buildSource === 'zip' ? 'bg-[var(--m3e-surface)] font-semibold text-[var(--m3e-on-surface)]' : 'text-[var(--m3e-on-surface-variant)] hover:text-[var(--m3e-on-surface)]'
                             }`}
                     >
-                        <Upload className="w-4 h-4" />
+                        <Icon name="upload" className="text-[16px]" />
                         Upload ZIP
                     </button>
                     <button
                         onClick={() => { setBuildSource('github'); if (githubConnected) fetchGithubRepos(); }}
-                        className={`px-4 py-2 text-sm font-medium rounded-md transition-colors flex items-center gap-2 ${buildSource === 'github' ? 'bg-white text-gray-900 shadow-sm' : 'text-gray-500 hover:text-gray-700'
+                        className={`flex items-center gap-2 rounded-full px-4 py-2 text-sm transition-colors ${buildSource === 'github' ? 'bg-[var(--m3e-surface)] font-semibold text-[var(--m3e-on-surface)]' : 'text-[var(--m3e-on-surface-variant)] hover:text-[var(--m3e-on-surface)]'
                             }`}
                     >
-                        <GitBranch className="w-4 h-4" />
+                        <Icon name="account_tree" className="text-[16px]" />
                         From GitHub
                     </button>
                 </div>
@@ -629,23 +631,23 @@ const AdminImageRegistry = () => {
                 {/* ZIP Upload Section */}
                 {buildSource === 'zip' && (
                     <>
-                        <div className="grid md:grid-cols-2 gap-4">
+                        <div className="grid gap-4 md:grid-cols-2">
                             <div>
-                                <label className="block text-sm font-medium text-gray-700 mb-1">Image Name</label>
+                                <label className="mb-1 block text-sm font-medium text-[var(--m3e-on-surface-variant)]">Image Name</label>
                                 <Input
                                     value={buildName}
                                     onChange={(e) => setBuildName(e.target.value)}
                                     placeholder="e.g., linux-basics, web-exploit"
                                     disabled={buildProgress === 'uploading' || buildProgress === 'building' || buildProgress === 'pushing'}
                                 />
-                                <p className="text-xs text-gray-400 mt-1">
+                                <p className="mt-1 text-xs text-[var(--m3e-on-surface-variant)]">
                                     Will be: ghcr.io/{ghcrConfig.username?.toLowerCase() || 'username'}/{buildName.toLowerCase().replace(/[^a-z0-9-]/g, '-') || 'image-name'}:latest
                                 </p>
                             </div>
                             <div>
-                                <label className="block text-sm font-medium text-gray-700 mb-1 flex items-center justify-between">
+                                <label className="mb-1 flex items-center justify-between text-sm font-medium text-[var(--m3e-on-surface-variant)]">
                                     <span>ZIP File</span>
-                                    <span className="text-[10px] text-amber-600 font-bold uppercase tracking-widest">Max 300MB</span>
+                                    <span className="text-[10px] font-bold uppercase tracking-widest text-amber-600">Max 300MB</span>
                                 </label>
                                 <input
                                     type="file"
@@ -680,9 +682,9 @@ const AdminImageRegistry = () => {
                                         }
                                     }}
                                     disabled={buildProgress === 'uploading' || buildProgress === 'building' || buildProgress === 'pushing'}
-                                    className="block w-full text-sm text-gray-500 file:mr-4 file:py-2 file:px-4 file:rounded-lg file:border-0 file:text-sm file:font-semibold file:bg-gray-100 file:text-gray-700 hover:file:bg-gray-200 disabled:opacity-50"
+                                    className="block w-full text-sm text-[var(--m3e-on-surface-variant)] file:mr-4 file:py-2 file:px-4 file:rounded-lg file:border-0 file:text-sm file:font-semibold file:bg-[var(--app-surface-2)] file:text-[var(--m3e-on-surface)] hover:file:bg-[var(--app-surface-3)] disabled:opacity-50"
                                 />
-                                <p className="text-[10px] text-gray-400 mt-1">
+                                <p className="text-[10px] text-[var(--m3e-on-surface-variant)] mt-1">
                                     💡 Files over 50MB won't show preview but will still build successfully
                                 </p>
                             </div>
@@ -691,20 +693,20 @@ const AdminImageRegistry = () => {
 
                         {/* ZIP Preview Section */}
                         {loadingZipPreview && (
-                            <div className="mt-4 text-center py-4 bg-gray-50 rounded-xl border border-gray-100 flex items-center justify-center gap-2">
+                            <div className="mt-4 flex items-center justify-center gap-2 rounded-xl bg-[var(--app-surface-2)] py-4 text-center">
                                 <InlineLoading />
-                                <span className="text-sm text-gray-500">Scanning ZIP contents...</span>
+                                <span className="text-sm text-[var(--m3e-on-surface-variant)]">Scanning ZIP contents...</span>
                             </div>
                         )}
 
                         {zipPreview && buildFile && !loadingZipPreview && (
-                            <div className="mt-4 bg-white border border-gray-200 rounded-xl overflow-hidden shadow-sm">
-                                <div className="bg-gray-50 px-4 py-2 border-b border-gray-200 flex items-center justify-between">
+                            <div className="mt-4 overflow-hidden rounded-xl bg-[var(--app-surface-2)]">
+                                <div className="flex items-center justify-between border-b border-[var(--m3e-outline-variant)]/40 px-4 py-2">
                                     <div className="flex items-center gap-2">
-                                        <Package className="w-4 h-4 text-gray-500" />
-                                        <span className="text-xs font-bold text-gray-600 uppercase tracking-wider">ZIP Preview</span>
+                                        <Icon name="package_2" className="text-[16px] text-[var(--m3e-on-surface-variant)]" />
+                                        <span className="text-xs font-bold text-[var(--m3e-on-surface-variant)] uppercase tracking-wider">ZIP Preview</span>
                                     </div>
-                                    <span className="text-xs text-gray-400">
+                                    <span className="text-xs text-[var(--m3e-on-surface-variant)]">
                                         {zipPreview.total_files} files • {zipPreview.total_size < 1024 * 1024
                                             ? `${(zipPreview.total_size / 1024).toFixed(1)} KB`
                                             : `${(zipPreview.total_size / 1024 / 1024).toFixed(1)} MB`
@@ -714,13 +716,13 @@ const AdminImageRegistry = () => {
                                 <div className="p-3 max-h-40 overflow-y-auto font-mono text-[11px] space-y-1">
                                     {!zipPreview.has_dockerfile && (
                                         <div className="p-2 mb-2 bg-red-50 text-red-600 rounded flex items-center gap-2 border border-red-100">
-                                            <AlertCircle className="w-3 h-3" />
+                                            <Icon name="error" className="text-[14px]" />
                                             <span>No Dockerfile found!</span>
                                         </div>
                                     )}
                                     {zipPreview.files.slice(0, 20).map((file, i) => (
-                                        <div key={i} className="flex items-center gap-2 text-gray-600 hover:bg-gray-50 rounded px-1 transition-colors">
-                                            <span className="text-gray-300 w-4">{i + 1}.</span>
+                                        <div key={i} className="flex items-center gap-2 text-[var(--m3e-on-surface-variant)] hover:bg-[var(--app-surface-1)] rounded px-1 transition-colors">
+                                            <span className="text-[var(--m3e-on-surface-variant)] w-4">{i + 1}.</span>
                                             {file.name.toLowerCase().includes('dockerfile') ? (
                                                 <button
                                                     type="button"
@@ -738,29 +740,29 @@ const AdminImageRegistry = () => {
                                                     {file.name} 📦
                                                 </button>
                                             ) : (
-                                                <span className={file.is_dir ? 'text-gray-400 italic' : ''}>
+                                                <span className={file.is_dir ? 'text-[var(--m3e-on-surface-variant)] italic' : ''}>
                                                     {file.name}{file.is_dir && ' /'}
                                                 </span>
                                             )}
                                         </div>
                                     ))}
                                     {zipPreview.files.length > 20 && (
-                                        <div className="text-gray-400 text-center pt-2">
+                                        <div className="text-[var(--m3e-on-surface-variant)] text-center pt-2">
                                             ... and {zipPreview.files.length - 20} more files
                                         </div>
                                     )}
                                 </div>
                                 {/* Detected ports - Enhanced with source info */}
                                 {zipPreview.detected_ports.length > 0 && (
-                                    <div className="px-4 py-3 bg-emerald-50 border-t border-emerald-100">
-                                        <div className="flex items-center gap-2 mb-1">
-                                            <Check className="w-3 h-3 text-emerald-600" />
-                                            <span className="text-xs text-emerald-700 font-semibold">
-                                                Detected ports: <strong className="text-emerald-800">{zipPreview.detected_ports.join(', ')}</strong>
+                                    <div className="border-t border-[var(--m3e-outline-variant)]/40 px-4 py-3">
+                                        <div className="mb-1 flex items-center gap-2">
+                                            <Icon name="check_circle" className="text-[14px] text-[var(--m3e-primary)]" />
+                                            <span className="text-xs font-semibold text-[var(--m3e-on-surface-variant)]">
+                                                Detected ports: <strong className="text-[var(--m3e-on-surface)]">{zipPreview.detected_ports.join(', ')}</strong>
                                             </span>
                                         </div>
                                         {zipPreview.port_detection_info?.sources && zipPreview.port_detection_info.sources.length > 0 && (
-                                            <div className="text-[10px] text-emerald-600 ml-5">
+                                            <div className="ml-5 text-[10px] text-[var(--m3e-on-surface-variant)]">
                                                 From: {zipPreview.port_detection_info.sources.join(' + ')}
                                             </div>
                                         )}
@@ -768,9 +770,9 @@ const AdminImageRegistry = () => {
                                 )}
                                 {/* Additional Dockerfiles found */}
                                 {zipPreview.additional_dockerfiles && zipPreview.additional_dockerfiles.length > 0 && (
-                                    <div className="px-4 py-2 bg-blue-50 border-t border-blue-100 flex items-center gap-2">
-                                        <FileText className="w-3 h-3 text-blue-600" />
-                                        <span className="text-xs text-blue-700">
+                                    <div className="flex items-center gap-2 border-t border-[var(--m3e-outline-variant)]/40 px-4 py-2">
+                                        <Icon name="description" className="text-[14px] text-[var(--m3e-primary)]" />
+                                        <span className="text-xs text-[var(--m3e-on-surface-variant)]">
                                             Additional Dockerfiles: <strong>{zipPreview.additional_dockerfiles.join(', ')}</strong>
                                         </span>
                                     </div>
@@ -780,7 +782,7 @@ const AdminImageRegistry = () => {
 
                         {/* Build Log - White Background */}
                         {buildProgress !== 'idle' && (
-                            <div className="mt-4 bg-gray-50 border border-gray-200 rounded-xl p-4 font-mono text-sm max-h-40 overflow-y-auto">
+                            <div className="mt-4 max-h-40 overflow-y-auto rounded-xl bg-[var(--app-surface-2)] p-4 font-mono text-sm">
                                 {buildLogs.map((log, i) => (
                                     <div
                                         key={i}
@@ -788,7 +790,7 @@ const AdminImageRegistry = () => {
                                             log.includes('✅') ? 'text-emerald-600' :
                                                 log.includes('❌') ? 'text-red-600' :
                                                     log.includes('📦') ? 'text-blue-600 font-medium' :
-                                                        'text-gray-600'
+                                                        'text-[var(--m3e-on-surface-variant)]'
                                         }
                                     >
                                         {log}
@@ -798,24 +800,25 @@ const AdminImageRegistry = () => {
                         )}
 
                         <div className="mt-4 flex gap-3">
-                            <Button
+                            <M3eButton
+                                variant="filled"
                                 onClick={handleBuildUpload}
                                 disabled={buildProgress === 'uploading' || buildProgress === 'building' || buildProgress === 'pushing' || !ghcrConfig.connected || !buildFile || !buildName}
                             >
                                 {buildProgress === 'uploading' || buildProgress === 'building' || buildProgress === 'pushing'
                                     ? (buildProgress === 'uploading' ? 'Uploading...' : buildProgress === 'building' ? 'Building...' : 'Pushing...')
                                     : 'Build & Push Image'}
-                            </Button>
+                            </M3eButton>
                             {(buildProgress === 'done' || buildProgress === 'error') && (
-                                <Button variant="outline" onClick={resetBuild}>
+                                <M3eButton variant="outlined" onClick={resetBuild}>
                                     Build Another
-                                </Button>
+                                </M3eButton>
                             )}
                         </div>
 
                         {!ghcrConfig.connected && (
-                            <p className="text-sm text-amber-600 mt-3">
-                                <AlertCircle className="w-4 h-4 inline mr-1" />
+                            <p className="mt-3 flex items-center gap-1 text-sm text-amber-600">
+                                <Icon name="error" className="text-[16px]" />
                                 Connect Registry above before building
                             </p>
                         )}
@@ -826,18 +829,18 @@ const AdminImageRegistry = () => {
                 {buildSource === 'github' && (
                     <div className="space-y-4">
                         {!githubConnected ? (
-                            <div className="text-center py-8 bg-gray-50 rounded-xl border border-gray-200">
+                            <div className="rounded-xl bg-[var(--app-surface-2)] py-8 text-center">
                                 <img src="/github-mark.svg" alt="GitHub" className="w-12 h-12 mx-auto mb-4 opacity-50" />
-                                <h4 className="font-medium text-gray-700 mb-2">Connect GitHub to browse repositories</h4>
-                                <p className="text-sm text-gray-500 mb-4">Your GHCR token will be used to access your repos</p>
+                                <h4 className="font-medium text-[var(--m3e-on-surface)] mb-2">Connect GitHub to browse repositories</h4>
+                                <p className="text-sm text-[var(--m3e-on-surface-variant)] mb-4">Your GHCR token will be used to access your repos</p>
                                 {ghcrConfig.connected ? (
-                                    <Button onClick={() => { checkGithubStatus(); fetchGithubRepos(); }}>
-                                        <GitBranch className="w-4 h-4 mr-2" />
+                                    <M3eButton variant="filled" onClick={() => { checkGithubStatus(); fetchGithubRepos(); }}>
+                                        <Icon name="account_tree" slot="icon" className="text-[16px]" />
                                         Load Repositories
-                                    </Button>
+                                    </M3eButton>
                                 ) : (
                                     <p className="text-sm text-amber-600">
-                                        <AlertCircle className="w-4 h-4 inline mr-1" />
+                                        <Icon name="error" className="mr-1 inline text-[16px]" />
                                         Configure GHCR first
                                     </p>
                                 )}
@@ -846,9 +849,9 @@ const AdminImageRegistry = () => {
                             <>
                                 {/* Repo Selection */}
                                 <div>
-                                    <label className="block text-sm font-medium text-gray-700 mb-2">Select Repository</label>
+                                    <label className="block text-sm font-medium text-[var(--m3e-on-surface)] mb-2">Select Repository</label>
                                     {loadingGithub ? (
-                                        <div className="text-center py-4 text-gray-400">Loading repos...</div>
+                                        <div className="text-center py-4 text-[var(--m3e-on-surface-variant)]">Loading repos...</div>
                                     ) : (
                                         <select
                                             value={selectedRepo?.full_name || ''}
@@ -860,7 +863,7 @@ const AdminImageRegistry = () => {
                                                 setFolderPreview(null);
                                                 if (repo) fetchRepoFolders(repo, '');
                                             }}
-                                            className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                                            className="w-full rounded-lg border border-[var(--m3e-outline-variant)]/60 bg-[var(--m3e-surface)] px-3 py-2 text-[var(--m3e-on-surface)] focus:border-transparent focus:ring-2 focus:ring-[var(--m3e-primary)]"
                                         >
                                             <option value="">-- Select a repository --</option>
                                             {githubRepos.map(repo => (
@@ -875,30 +878,30 @@ const AdminImageRegistry = () => {
                                 {/* Folder Browser */}
                                 {selectedRepo && (
                                     <div>
-                                        <label className="block text-sm font-medium text-gray-700 mb-2">
+                                        <label className="block text-sm font-medium text-[var(--m3e-on-surface)] mb-2">
                                             Select Challenge Folder
-                                            <span className="text-gray-400 font-normal ml-2">
+                                            <span className="text-[var(--m3e-on-surface-variant)] font-normal ml-2">
                                                 (must contain Dockerfile or docker-compose.yml)
                                             </span>
                                         </label>
                                         {loadingFolders ? (
-                                            <div className="text-center py-4 text-gray-400">Loading folders...</div>
+                                            <div className="text-center py-4 text-[var(--m3e-on-surface-variant)]">Loading folders...</div>
                                         ) : (
-                                            <div className="border border-gray-200 rounded-lg max-h-48 overflow-y-auto">
+                                            <div className="max-h-48 overflow-y-auto rounded-xl bg-[var(--app-surface-2)]">
                                                 {repoFolders.filter(f => f.type === 'dir').map(folder => (
                                                     <button
                                                         key={folder.path}
                                                         type="button"
                                                         onClick={() => previewGithubFolder(selectedRepo, folder.path)}
-                                                        className={`w-full text-left px-3 py-2 hover:bg-gray-50 flex items-center gap-2 border-b last:border-b-0 ${selectedFolder === folder.path ? 'bg-blue-50 text-blue-700' : ''
+                                                        className={`flex w-full items-center gap-2 rounded-lg px-3 py-2 text-left transition-colors hover:bg-[var(--app-surface-1)] ${selectedFolder === folder.path ? 'bg-[var(--m3e-secondary-container)] text-[var(--m3e-on-secondary-container)]' : 'text-[var(--m3e-on-surface)]'
                                                             }`}
                                                     >
-                                                        <FolderOpen className="w-4 h-4 text-amber-500" />
+                                                        <Icon name="folder_open" className="text-[16px] text-amber-500" />
                                                         <span className="font-mono text-sm">{folder.name}</span>
                                                     </button>
                                                 ))}
                                                 {repoFolders.filter(f => f.type === 'dir').length === 0 && (
-                                                    <p className="p-3 text-sm text-gray-500 text-center">No folders found in root</p>
+                                                    <p className="p-3 text-sm text-[var(--m3e-on-surface-variant)] text-center">No folders found in root</p>
                                                 )}
                                             </div>
                                         )}
@@ -907,18 +910,18 @@ const AdminImageRegistry = () => {
 
                                 {/* Folder Preview */}
                                 {folderPreview && (
-                                    <div className={`p-4 rounded-lg border ${folderPreview.can_build ? 'bg-emerald-50 border-emerald-200' : 'bg-red-50 border-red-200'}`}>
-                                        <div className="flex items-center gap-2 mb-2">
+                                    <div className={`rounded-xl p-4 ${folderPreview.can_build ? 'bg-[var(--m3e-secondary-container)]' : 'bg-[var(--m3e-error-container)]'}`}>
+                                        <div className="mb-2 flex items-center gap-2">
                                             {folderPreview.can_build ? (
-                                                <Check className="w-5 h-5 text-emerald-600" />
+                                                <Icon name="check_circle" className="text-[20px] text-[var(--m3e-on-secondary-container)]" />
                                             ) : (
-                                                <AlertCircle className="w-5 h-5 text-red-600" />
+                                                <Icon name="error" className="text-[20px] text-[var(--m3e-on-error-container)]" />
                                             )}
-                                            <span className={`font-medium ${folderPreview.can_build ? 'text-emerald-700' : 'text-red-700'}`}>
+                                            <span className={`font-medium ${folderPreview.can_build ? 'text-[var(--m3e-on-secondary-container)]' : 'text-[var(--m3e-on-error-container)]'}`}>
                                                 {folderPreview.has_compose ? '🧩 Docker Compose Pack' : folderPreview.has_dockerfile ? '📦 Single Image' : 'No build files found'}
                                             </span>
                                         </div>
-                                        <p className="text-sm text-gray-600">
+                                        <p className="text-sm text-[var(--m3e-on-surface-variant)]">
                                             Files: {folderPreview.files.slice(0, 5).join(', ')}{folderPreview.files.length > 5 && '...'}
                                         </p>
                                     </div>
@@ -926,9 +929,9 @@ const AdminImageRegistry = () => {
 
                                 {/* Image Name & Build Button */}
                                 {folderPreview?.can_build && (
-                                    <div className="grid md:grid-cols-2 gap-4">
+                                    <div className="grid gap-4 md:grid-cols-2">
                                         <div>
-                                            <label className="block text-sm font-medium text-gray-700 mb-1">Image/Pack Name</label>
+                                            <label className="block text-sm font-medium text-[var(--m3e-on-surface)] mb-1">Image/Pack Name</label>
                                             <Input
                                                 value={buildName}
                                                 onChange={(e) => setBuildName(e.target.value)}
@@ -936,10 +939,10 @@ const AdminImageRegistry = () => {
                                             />
                                         </div>
                                         <div className="flex items-end">
-                                            <Button
+                                            <M3eButton
+                                                variant="filled"
                                                 onClick={buildFromGithub}
                                                 disabled={!buildName.trim() || buildProgress !== 'idle'}
-                                                className="bg-blue-600 hover:bg-blue-700"
                                             >
                                                 {buildProgress === 'building' ? (
                                                     <>
@@ -948,18 +951,18 @@ const AdminImageRegistry = () => {
                                                     </>
                                                 ) : (
                                                     <>
-                                                        <Server className="w-4 h-4 mr-2" />
+                                                        <Icon name="dns" slot="icon" className="text-[16px]" />
                                                         Build from GitHub
                                                     </>
                                                 )}
-                                            </Button>
+                                            </M3eButton>
                                         </div>
                                     </div>
                                 )}
 
                                 {/* Build Logs */}
                                 {buildLogs.length > 0 && (
-                                    <div className="bg-gray-900 rounded-lg p-4 font-mono text-sm text-gray-300 max-h-40 overflow-y-auto">
+                                    <div className="max-h-40 overflow-y-auto rounded-xl bg-[var(--app-surface-2)] p-4 font-mono text-sm text-[var(--m3e-on-surface-variant)]">
                                         {buildLogs.map((log, i) => (
                                             <div key={i}>{log}</div>
                                         ))}
@@ -969,25 +972,27 @@ const AdminImageRegistry = () => {
                         )}
                     </div>
                 )}
-            </div>
+                </div>
+            </M3eCard>
 
             {/* Image Library */}
-            <div className="bg-white rounded-2xl shadow-sm border border-gray-100 p-6">
+            <M3eCard variant="outlined" className="m3e-card-tonal">
+                <div className="p-6">
                 <div className="flex items-center justify-between mb-4">
                     <div className="flex items-center gap-3">
-                        <div className="w-10 h-10 bg-emerald-600 rounded-xl flex items-center justify-center">
+                        <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-[var(--m3e-secondary-container)]">
                             {imagesTab === 'images' ? (
-                                <Box className="w-5 h-5 text-white" />
+                                <Icon name="inventory_2" className="text-[20px] text-[var(--m3e-on-secondary-container)]" />
                             ) : (
-                                <Layers className="w-5 h-5 text-white" />
+                                <Icon name="layers" className="text-[20px] text-[var(--m3e-on-secondary-container)]" />
                             )}
                         </div>
                         <div>
-                            <h2 className="font-semibold text-gray-900">
+                            <h2 className="font-semibold text-[var(--m3e-on-surface)]">
                                 {imagesTab === 'images' ? 'Your Images' : 'Your Challenge Packs'}
                             </h2>
                             <div className="flex items-center gap-2">
-                                <p className="text-sm text-gray-500">
+                                <p className="text-sm text-[var(--m3e-on-surface-variant)]">
                                     {imagesTab === 'images' ? `${images.length} images` : `${challengePacks.length} packs`}
                                 </p>
                                 {imagesTab === 'images' && orphanCount > 0 && (
@@ -1000,21 +1005,21 @@ const AdminImageRegistry = () => {
                     </div>
                     <div className="flex gap-2 items-center">
                         {/* Tab Switcher */}
-                        <div className="flex gap-1 p-1 bg-gray-100 rounded-lg mr-2">
+                        <div className="mr-2 flex gap-1 rounded-full bg-[var(--app-surface-2)] p-1">
                             <button
                                 onClick={() => setImagesTab('images')}
-                                className={`px-3 py-1.5 text-sm font-medium rounded-md transition-colors flex items-center gap-1.5 ${imagesTab === 'images' ? 'bg-white text-gray-900 shadow-sm' : 'text-gray-500 hover:text-gray-700'
+                                className={`flex items-center gap-1.5 rounded-full px-3 py-1.5 text-sm transition-colors ${imagesTab === 'images' ? 'bg-[var(--m3e-surface)] font-semibold text-[var(--m3e-on-surface)]' : 'text-[var(--m3e-on-surface-variant)] hover:text-[var(--m3e-on-surface)]'
                                     }`}
                             >
-                                <Box className="w-3.5 h-3.5" />
+                                <Icon name="inventory_2" className="text-[14px]" />
                                 Images
                             </button>
                             <button
                                 onClick={() => setImagesTab('packs')}
-                                className={`px-3 py-1.5 text-sm font-medium rounded-md transition-colors flex items-center gap-1.5 ${imagesTab === 'packs' ? 'bg-white text-gray-900 shadow-sm' : 'text-gray-500 hover:text-gray-700'
+                                className={`flex items-center gap-1.5 rounded-full px-3 py-1.5 text-sm transition-colors ${imagesTab === 'packs' ? 'bg-[var(--m3e-surface)] font-semibold text-[var(--m3e-on-surface)]' : 'text-[var(--m3e-on-surface-variant)] hover:text-[var(--m3e-on-surface)]'
                                     }`}
                             >
-                                <Layers className="w-3.5 h-3.5" />
+                                <Icon name="layers" className="text-[14px]" />
                                 Packs ({challengePacks.length})
                             </button>
                         </div>
@@ -1036,35 +1041,35 @@ const AdminImageRegistry = () => {
                 {imagesTab === 'images' && (
                     <>
                         {loading ? (
-                            <div className="text-center py-12 text-gray-500">
+                            <div className="text-center py-12 text-[var(--m3e-on-surface-variant)]">
                                 <Loading label="Loading images..." size={32} />
                             </div>
                         ) : images.length === 0 ? (
                             <div className="text-center py-12">
-                                <Package className="w-12 h-12 text-gray-300 mx-auto mb-3" />
-                                <p className="text-gray-500">No images in your registry yet</p>
-                                <p className="text-sm text-gray-400 mt-1">Build your first image above</p>
+                                <Icon name="package_2" className="mx-auto mb-3 text-[48px] text-[var(--m3e-on-surface-variant)]" />
+                                <p className="text-[var(--m3e-on-surface-variant)]">No images in your registry yet</p>
+                                <p className="text-sm text-[var(--m3e-on-surface-variant)] mt-1">Build your first image above</p>
                             </div>
                         ) : (
                             <div className="space-y-3">
                                 {images.map((img, idx) => (
                                     <div key={idx} className={`flex items-center justify-between p-4 rounded-xl transition-colors ${img.warning ? 'bg-amber-50 border border-amber-200' :
                                         img.in_use ? 'bg-emerald-50 border border-emerald-200' :
-                                            'bg-gray-50 hover:bg-gray-100'
+                                            'bg-[var(--app-surface-2)] hover:bg-[var(--app-surface-1)]'
                                         }`}>
                                         <div className="flex items-center gap-4">
                                             <div className={`w-10 h-10 rounded-lg flex items-center justify-center ${img.warning ? 'bg-amber-100' :
                                                 img.in_use ? 'bg-emerald-100' :
-                                                    'bg-gray-200'
+                                                    'bg-[var(--app-surface-3)]'
                                                 }`}>
-                                                <Box className={`w-5 h-5 ${img.warning ? 'text-amber-600' :
+                                                <Icon name="inventory_2" className={`text-[20px] ${img.warning ? 'text-amber-600' :
                                                     img.in_use ? 'text-emerald-600' :
-                                                        'text-gray-600'
+                                                        'text-[var(--m3e-on-surface-variant)]'
                                                     }`} />
                                             </div>
                                             <div>
                                                 <div className="flex items-center gap-2">
-                                                    <p className="font-medium text-gray-900">
+                                                    <p className="font-medium text-[var(--m3e-on-surface)]">
                                                         {img.in_use && img.used_by ? img.used_by : img.label}
                                                     </p>
                                                     {img.in_use && (
@@ -1073,7 +1078,7 @@ const AdminImageRegistry = () => {
                                                         </Badge>
                                                     )}
                                                     {img.source === 'ghcr' && (
-                                                        <Badge variant="outline" className="text-[10px]">
+                                                        <Badge className="bg-[var(--app-surface-1)] text-[10px] text-[var(--m3e-on-surface-variant)]">
                                                             GHCR
                                                         </Badge>
                                                     )}
@@ -1083,23 +1088,22 @@ const AdminImageRegistry = () => {
                                                         </Badge>
                                                     )}
                                                 </div>
-                                                <p className="text-xs text-gray-400 font-mono">{img.image}</p>
+                                                <p className="text-xs text-[var(--m3e-on-surface-variant)] font-mono">{img.image}</p>
                                             </div>
                                         </div>
                                         <div className="flex items-center gap-3">
                                             {img.created_at && (
-                                                <span className="text-xs text-gray-400">
+                                                <span className="text-xs text-[var(--m3e-on-surface-variant)]">
                                                     {new Date(img.created_at).toLocaleDateString()}
                                                 </span>
                                             )}
-                                            <Button
-                                                variant="ghost"
-                                                size="sm"
+                                            <M3eButton
+                                                variant="text"
                                                 onClick={() => deleteImage(img.image)}
-                                                className="text-red-500 hover:text-red-700 hover:bg-red-50"
+                                                className="text-[var(--m3e-error)]"
                                             >
-                                                <Trash2 className="w-4 h-4" />
-                                            </Button>
+                                                <Icon name="delete" slot="icon" className="text-[16px]" />
+                                            </M3eButton>
                                         </div>
                                     </div>
 
@@ -1113,37 +1117,37 @@ const AdminImageRegistry = () => {
                 {imagesTab === 'packs' && (
                     <>
                         {loading ? (
-                            <div className="text-center py-12 text-gray-500">
+                            <div className="text-center py-12 text-[var(--m3e-on-surface-variant)]">
                                 <Loading label="Loading packs..." size={32} />
                             </div>
                         ) : challengePacks.length === 0 ? (
                             <div className="text-center py-12">
-                                <Layers className="w-12 h-12 text-gray-300 mx-auto mb-3" />
-                                <p className="text-gray-500">No challenge packs yet</p>
-                                <p className="text-sm text-gray-400 mt-1">Build a docker-compose.yml based challenge above</p>
+                                <Icon name="layers" className="mx-auto mb-3 text-[48px] text-[var(--m3e-on-surface-variant)]" />
+                                <p className="text-[var(--m3e-on-surface-variant)]">No challenge packs yet</p>
+                                <p className="text-sm text-[var(--m3e-on-surface-variant)] mt-1">Build a docker-compose.yml based challenge above</p>
                             </div>
                         ) : (
                             <div className="space-y-3">
                                 {challengePacks.map((pack) => (
-                                    <div key={pack.id} className="p-4 bg-gradient-to-r from-purple-50 to-indigo-50 border border-purple-200 rounded-xl">
+                                    <div key={pack.id} className="rounded-xl bg-[var(--app-surface-2)] p-4">
                                         <div className="flex items-start justify-between">
                                             <div>
                                                 <div className="flex items-center gap-2 mb-2">
                                                     <span className="text-lg">🧩</span>
-                                                    <h4 className="font-semibold text-gray-900">{pack.display_name}</h4>
-                                                    <Badge className="bg-purple-100 text-purple-700" variant={undefined}>
+                                                    <h4 className="font-semibold text-[var(--m3e-on-surface)]">{pack.display_name}</h4>
+                                                    <Badge className="bg-[var(--m3e-secondary-container)] text-[var(--m3e-on-secondary-container)]">
                                                         {pack.images.length} container{pack.images.length !== 1 ? 's' : ''}
                                                     </Badge>
                                                 </div>
-                                                <p className="text-xs text-gray-500 font-mono mb-3">{pack.pack_name}</p>
+                                                <p className="text-xs text-[var(--m3e-on-surface-variant)] font-mono mb-3">{pack.pack_name}</p>
 
                                                 {/* Container list */}
                                                 <div className="flex flex-wrap gap-2">
                                                     {pack.images.map((img, i) => (
-                                                        <div key={i} className="bg-white/70 border border-purple-100 rounded-lg px-3 py-1.5 text-xs">
-                                                            <span className="font-medium text-gray-700">{img.name}</span>
+                                                        <div key={i} className="rounded-lg bg-[var(--app-surface-1)] px-3 py-1.5 text-xs">
+                                                            <span className="font-medium text-[var(--m3e-on-surface)]">{img.name}</span>
                                                             {img.ports.length > 0 && (
-                                                                <span className="text-gray-400 ml-2">
+                                                                <span className="text-[var(--m3e-on-surface-variant)] ml-2">
                                                                     :{img.ports.join(', :')}
                                                                 </span>
                                                             )}
@@ -1152,11 +1156,11 @@ const AdminImageRegistry = () => {
                                                 </div>
                                             </div>
                                             <div className="text-right flex flex-col items-end gap-2">
-                                                <div className="flex items-center gap-2 text-sm text-gray-500">
+                                                <div className="flex items-center gap-2 text-sm text-[var(--m3e-on-surface-variant)]">
                                                     <span>{pack.combined_ports.length} port{pack.combined_ports.length !== 1 ? 's' : ''}</span>
                                                 </div>
                                                 {pack.created_at && (
-                                                    <span className="text-xs text-gray-400">
+                                                    <span className="text-xs text-[var(--m3e-on-surface-variant)]">
                                                         {new Date(pack.created_at).toLocaleDateString()}
                                                     </span>
                                                 )}
@@ -1165,7 +1169,7 @@ const AdminImageRegistry = () => {
                                                     className="mt-1 p-1.5 text-red-400 hover:text-red-600 hover:bg-red-50 rounded-lg transition-colors"
                                                     title="Delete pack"
                                                 >
-                                                    <Trash2 className="w-4 h-4" />
+                                                    <Icon name="delete" className="text-[16px]" />
                                                 </button>
                                             </div>
                                         </div>
@@ -1175,72 +1179,71 @@ const AdminImageRegistry = () => {
                         )}
                     </>
                 )}
-            </div>
+                </div>
+            </M3eCard>
 
             {/* Dockerfile/Compose Viewer Modal */}
             {
                 showFileModal && zipPreview && (
                     <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-8">
-                        <div className="bg-white rounded-2xl w-full max-w-3xl max-h-[80vh] overflow-hidden flex flex-col shadow-2xl">
+                        <div className="bg-[var(--m3e-surface)] rounded-2xl w-full max-w-3xl max-h-[80vh] overflow-hidden flex flex-col shadow-2xl">
                             {/* Header */}
-                            <div className="bg-gray-100 px-6 py-4 flex items-center justify-between border-b border-gray-200">
+                            <div className="bg-[var(--app-surface-2)] px-6 py-4 flex items-center justify-between border-b border-[var(--m3e-outline-variant)]/40">
                                 <div className="flex items-center gap-3">
-                                    <div className={`w-8 h-8 rounded-lg flex items-center justify-center ${showFileModal === 'dockerfile' ? 'bg-blue-100' : 'bg-purple-100'
-                                        }`}>
-                                        <Package className={`w-4 h-4 ${showFileModal === 'dockerfile' ? 'text-blue-600' : 'text-purple-600'
-                                            }`} />
+                                    <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-[var(--app-surface-3)]">
+                                        <Icon name={showFileModal === 'dockerfile' ? 'description' : 'layers'} className="text-[16px] text-[var(--m3e-primary)]" />
                                     </div>
                                     <div>
-                                        <h3 className="font-semibold text-gray-900">
+                                        <h3 className="font-semibold text-[var(--m3e-on-surface)]">
                                             {showFileModal === 'dockerfile' ? 'Dockerfile' : 'docker-compose.yml'}
                                         </h3>
-                                        <p className="text-xs text-gray-500">View contents for verification</p>
+                                        <p className="text-xs text-[var(--m3e-on-surface-variant)]">View contents for verification</p>
                                     </div>
                                 </div>
                                 <button
                                     onClick={() => setShowFileModal(null)}
-                                    className="p-2 hover:bg-gray-200 rounded-lg text-gray-500 hover:text-gray-700 transition-colors"
+                                    className="p-2 hover:bg-[var(--app-surface-3)] rounded-lg text-[var(--m3e-on-surface-variant)] hover:text-[var(--m3e-on-surface)] transition-colors"
                                 >
-                                    <X className="w-5 h-5" />
+                                    <Icon name="close" className="text-[20px]" />
                                 </button>
                             </div>
 
                             {/* Content */}
-                            <div className="flex-1 overflow-auto bg-gray-900 p-4">
+                            <div className="flex-1 overflow-auto bg-[var(--app-surface-2)] p-4">
                                 <div className="font-mono text-sm">
                                     {(showFileModal === 'dockerfile'
                                         ? zipPreview.dockerfile_content
                                         : zipPreview.docker_compose_content
                                     )?.split('\n').map((line, i) => (
-                                        <div key={i} className="flex hover:bg-gray-800/50 rounded px-2 -mx-2">
-                                            <span className="w-10 text-gray-500 text-right mr-4 select-none flex-shrink-0">
+                                        <div key={i} className="flex rounded px-2 -mx-2 hover:bg-[var(--app-surface-1)]">
+                                            <span className="w-10 text-[var(--m3e-on-surface-variant)] text-right mr-4 select-none flex-shrink-0">
                                                 {i + 1}
                                             </span>
                                             <span className={
                                                 showFileModal === 'dockerfile' ? (
-                                                    line.startsWith('FROM') ? 'text-purple-400' :
-                                                        line.startsWith('RUN') ? 'text-green-400' :
-                                                            line.startsWith('COPY') || line.startsWith('ADD') ? 'text-blue-400' :
-                                                                line.startsWith('EXPOSE') ? 'text-yellow-400 font-bold' :
-                                                                    line.startsWith('CMD') || line.startsWith('ENTRYPOINT') ? 'text-orange-400' :
-                                                                        line.startsWith('ENV') ? 'text-cyan-400' :
-                                                                            line.startsWith('WORKDIR') ? 'text-pink-400' :
-                                                                                line.startsWith('#') ? 'text-gray-500 italic' :
-                                                                                    'text-gray-100'
+                                                    line.startsWith('FROM') ? 'text-purple-700' :
+                                                        line.startsWith('RUN') ? 'text-green-700' :
+                                                            line.startsWith('COPY') || line.startsWith('ADD') ? 'text-blue-700' :
+                                                                line.startsWith('EXPOSE') ? 'text-yellow-700 font-bold' :
+                                                                    line.startsWith('CMD') || line.startsWith('ENTRYPOINT') ? 'text-orange-700' :
+                                                                        line.startsWith('ENV') ? 'text-cyan-700' :
+                                                                            line.startsWith('WORKDIR') ? 'text-pink-700' :
+                                                                                line.startsWith('#') ? 'text-[var(--m3e-on-surface-variant)] italic' :
+                                                                                    'text-[var(--m3e-on-surface)]'
                                                 ) : (
                                                     // YAML syntax highlighting for docker-compose
-                                                    line.match(/^\s*#/) ? 'text-gray-500 italic' :
-                                                        line.match(/^\s*[a-z_]+:/) ? 'text-cyan-400' :
-                                                            line.match(/^\s*-\s/) ? 'text-yellow-400' :
-                                                                line.match(/:\s*$/) ? 'text-purple-400' :
-                                                                    'text-gray-100'
+                                                    line.match(/^\s*#/) ? 'text-[var(--m3e-on-surface-variant)] italic' :
+                                                        line.match(/^\s*[a-z_]+:/) ? 'text-cyan-700' :
+                                                            line.match(/^\s*-\s/) ? 'text-yellow-700' :
+                                                                line.match(/:\s*$/) ? 'text-purple-700' :
+                                                                    'text-[var(--m3e-on-surface)]'
                                                 )
                                             }>
                                                 {line || '\u00A0'}
                                             </span>
                                         </div>
                                     )) || (
-                                            <div className="text-center text-gray-500 py-8">
+                                            <div className="text-center text-[var(--m3e-on-surface-variant)] py-8">
                                                 No content available
                                             </div>
                                         )}
@@ -1248,23 +1251,20 @@ const AdminImageRegistry = () => {
                             </div>
 
                             {/* Footer */}
-                            <div className="bg-gray-100 px-6 py-3 flex items-center justify-between border-t border-gray-200">
-                                <div className="text-xs text-gray-500">
+                            <div className="bg-[var(--app-surface-2)] px-6 py-3 flex items-center justify-between border-t border-[var(--m3e-outline-variant)]/40">
+                                <div className="text-xs text-[var(--m3e-on-surface-variant)]">
                                     {showFileModal === 'dockerfile' && zipPreview.detected_ports.length > 0 ? (
                                         <span className="flex items-center gap-2">
                                             <span className="w-2 h-2 bg-emerald-500 rounded-full"></span>
-                                            Detected ports: <strong className="text-gray-700">{zipPreview.detected_ports.join(', ')}</strong>
+                                            Detected ports: <strong className="text-[var(--m3e-on-surface)]">{zipPreview.detected_ports.join(', ')}</strong>
                                         </span>
                                     ) : showFileModal === 'dockerfile' ? (
                                         <span className="text-amber-600">No EXPOSE statements found</span>
                                     ) : null}
                                 </div>
-                                <button
-                                    onClick={() => setShowFileModal(null)}
-                                    className="px-4 py-2 bg-gray-900 text-white rounded-lg hover:bg-gray-800 transition-colors text-sm"
-                                >
+                                <M3eButton variant="filled" onClick={() => setShowFileModal(null)}>
                                     Close
-                                </button>
+                                </M3eButton>
                             </div>
                         </div>
                     </div>
