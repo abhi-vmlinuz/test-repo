@@ -4,6 +4,8 @@ _Rewrite this file each session. Don't let it grow forever._
 
 ## Last known state
 
+- 2026-12-13: removed the unused static legal pages (Documentation, Terms, Privacy, Cookie) with their routes and nav/footer links (user confirmed). M3E migration is complete for every reachable page; the documented exceptions are the category colour swatches (M3E has no colour picker, D-019), the snackbar's lack of success/error variants (D-018), and AdminFeatureFlags being unrouted.
+
 - 2026-12-13: neutralized the `--m3e-surface*` aliases in `App.css` (the theme tinted every surface green); verified in the browser on `/admin/sessions`. Participant pages migrated to M3E surface/inverse tokens (Profile, Challenges, Leaderboard, Dashboard, VPNAccess): browser audit at desktop width now reports 0 legacy gray/zinc classes and 0 lucide SVGs on all five. The shared user pill moved to `UserMenu.tsx` and is being migrated by the other frontend agent - do not edit `Layout.tsx`/`UserMenu.tsx` concurrently.
 
 - 2026-12-13 (later): found the root cause of the "glassy / invisible menu" look: the app referenced `--m3e-*` role tokens that were never defined. Added a bridge in `App.css` on the `<m3e-theme>` host mapping them to `--md-sys-color-*` (D-016), and restored the solid admin content panel. Admin raw `<button>`s are down to the category colour swatch (M3E has no colour picker), the users row menu is now `M3eMenu`, and the admin pages have no legacy gray/zinc/white classes left. No page imports `@/components/ui/*` any more - the shadcn primitives are only referenced by `App.tsx`'s sonner toast host, and the marketing pages now use `M3eCompat` (they are still slated for deletion).
