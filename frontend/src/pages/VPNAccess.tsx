@@ -473,25 +473,39 @@ const VPNAccess = ({ user, logout }) => {
                     ))}
                   </div>
 
-                  <div className="mt-4 overflow-hidden rounded-2xl bg-[var(--app-surface-2)]">
-                    <div className="flex items-center justify-between border-b border-[var(--m3e-outline-variant)]/30 px-4 py-2">
-                      <span className="text-[10px] font-bold uppercase tracking-wider text-[var(--m3e-on-surface-variant)]">{platform.label} commands</span>
-                      <button
+                  <div className="mt-4 overflow-hidden rounded-2xl border border-[var(--m3e-outline-variant)]/40 bg-[var(--app-surface-2)]">
+                    <div className="flex h-11 items-center justify-between gap-3 border-b border-[var(--m3e-outline-variant)]/30 pl-4 pr-2">
+                      <span className="flex min-w-0 items-center gap-2 text-[10px] font-bold uppercase tracking-wider text-[var(--m3e-on-surface-variant)]">
+                        <SymbolIcon name={platform.icon} className="shrink-0 text-[14px]" />
+                        <span className="truncate">{platform.label} commands</span>
+                      </span>
+                      <M3eIconButton
+                        variant="standard"
+                        aria-label={`Copy ${platform.label} commands`}
                         onClick={() => copyToClipboard(platformCommands, `${platform.label} commands`)}
-                        className="inline-flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-wider text-[var(--m3e-on-surface-variant)] transition-colors hover:text-[var(--m3e-on-surface)]"
                       >
-                        <SymbolIcon name="content_copy" className="text-[14px]" />
-                        Copy
-                      </button>
+                        <SymbolIcon name="content_copy" className="text-[16px]" />
+                      </M3eIconButton>
                     </div>
-                    <pre className="overflow-x-auto p-4 font-mono text-[11px] leading-relaxed text-[var(--m3e-on-surface)]">
-{platform.lines.join('\n')}
+                    <pre className="overflow-x-auto py-3 font-mono text-[11px] leading-6">
+                      {platform.lines.map((line, i) => (
+                        <div
+                          key={i}
+                          className={`px-4 ${line.trim().startsWith('#')
+                            ? 'text-[var(--m3e-on-surface-variant)]'
+                            : 'text-[var(--m3e-on-surface)]'}`}
+                        >
+                          {line || '\u00A0'}
+                        </div>
+                      ))}
                     </pre>
                   </div>
 
                   <M3eCallout variant="secondary" className="mt-4">
-                    <SymbolIcon slot="icon" name="info" />
-                    Short on time? You can also run <code className="font-mono">wg-quick up /full/path/to/{user?.username || 'you'}.conf</code> without copying the file into <code className="font-mono">/etc/wireguard</code>.
+                    <SymbolIcon slot="icon" name="bolt" />
+                    <span className="leading-relaxed">
+                      Short on time? Run <code className="rounded bg-[var(--app-surface-2)] px-1.5 py-0.5 font-mono text-[11px]">wg-quick up /full/path/to/{user?.username || 'you'}.conf</code> without copying the file into <code className="rounded bg-[var(--app-surface-2)] px-1.5 py-0.5 font-mono text-[11px]">/etc/wireguard</code>
+                    </span>
                   </M3eCallout>
                 </div>
               </M3eCard>
@@ -563,42 +577,47 @@ const VPNAccess = ({ user, logout }) => {
                 </a>
               </div>
             </M3eCard>
+
+            {/* FAQ - sits in the sidebar so the page has no dead column */}
+            <M3eCard variant="outlined" className="m3e-card-tonal overflow-hidden">
+              <div className="p-5">
+                <h3 className="flex items-center gap-2 text-xs font-bold uppercase tracking-widest text-[var(--m3e-on-surface-variant)]">
+                  <SymbolIcon name="help" className="text-[16px]" />
+                  Questions
+                </h3>
+              </div>
+              <div className="divide-y divide-[var(--m3e-outline-variant)]/30">
+                {faqs.map((faq, index) => (
+                  <div key={faq.question}>
+                    <button
+                      onClick={() => setOpenFaq(openFaq === index ? null : index)}
+                      className="flex w-full items-start justify-between gap-3 px-5 py-3 text-left"
+                    >
+                      <span className="text-sm font-medium leading-snug text-[var(--m3e-on-surface)]">{faq.question}</span>
+                      <SymbolIcon
+                        name="expand_more"
+                        className={`mt-0.5 shrink-0 text-[18px] text-[var(--m3e-on-surface-variant)] transition-transform ${openFaq === index ? 'rotate-180' : ''}`}
+                      />
+                    </button>
+                    <AnimatePresence initial={false}>
+                      {openFaq === index && (
+                        <motion.div
+                          initial={{ opacity: 0, height: 0 }}
+                          animate={{ opacity: 1, height: 'auto' }}
+                          exit={{ opacity: 0, height: 0 }}
+                          className="overflow-hidden"
+                        >
+                          <p className="px-5 pb-4 text-xs leading-relaxed text-[var(--m3e-on-surface-variant)]">{faq.answer}</p>
+                        </motion.div>
+                      )}
+                    </AnimatePresence>
+                  </div>
+                ))}
+              </div>
+            </M3eCard>
           </div>
         </div>
 
-        {/* FAQ */}
-        <div className="mx-auto max-w-4xl space-y-3 border-t border-[var(--m3e-outline-variant)]/30 pt-10">
-          <h2 className="mb-6 flex items-center gap-3 text-xl font-black text-[var(--m3e-on-surface)]">
-            <SymbolIcon name="help" className="text-[22px] text-[var(--m3e-on-surface-variant)]" />
-            Questions
-          </h2>
-
-          {faqs.map((faq, index) => (
-            <M3eCard key={faq.question} variant="outlined" className="m3e-card-tonal overflow-hidden">
-              <button
-                onClick={() => setOpenFaq(openFaq === index ? null : index)}
-                className="flex w-full items-center justify-between gap-4 p-5 text-left"
-              >
-                <span className="text-sm font-bold text-[var(--m3e-on-surface)]">{faq.question}</span>
-                <span className={`grid h-8 w-8 shrink-0 place-items-center rounded-full bg-[var(--app-surface-2)] text-[var(--m3e-on-surface-variant)] transition-transform ${openFaq === index ? 'rotate-180' : ''}`}>
-                  <SymbolIcon name="expand_more" className="text-[16px]" />
-                </span>
-              </button>
-              <AnimatePresence>
-                {openFaq === index && (
-                  <motion.div
-                    initial={{ opacity: 0, height: 0 }}
-                    animate={{ opacity: 1, height: 'auto' }}
-                    exit={{ opacity: 0, height: 0 }}
-                    className="overflow-hidden"
-                  >
-                    <p className="px-5 pb-5 text-sm leading-relaxed text-[var(--m3e-on-surface-variant)]">{faq.answer}</p>
-                  </motion.div>
-                )}
-              </AnimatePresence>
-            </M3eCard>
-          ))}
-        </div>
       </div>
     </Layout>
   );
