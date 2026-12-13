@@ -7,6 +7,7 @@ import { LoadingScreen } from '@/components/Loading';
 import SymbolIcon from '@/components/Icon';
 import { M3eBadge } from '@m3e/react/badge';
 import { M3eCard } from '@m3e/react/card';
+import CumulativeScoresChart from '@/components/CumulativeScoresChart';
 
 // Shapes from the teams API (backend/server.py, D-012).
 type Member = { id: string; name: string; score: number; solved: number };
@@ -171,6 +172,9 @@ const Leaderboard = ({ user, logout }) => {
             )}
           </div>
         )}
+
+        {/* Cumulative team scores */}
+        {!board.frozen && <CumulativeScoresChart isAdmin={['admin', 'superadmin'].includes(user?.role)} />}
 
         {/* Search is meaningless while everything is hidden */}
         {!board.frozen && (
