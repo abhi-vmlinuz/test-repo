@@ -1,6 +1,7 @@
 import { M3eCard } from '@m3e/react/card';
 import SymbolIcon from '@/components/Icon';
 import { SectionHeader } from './SectionHeader';
+import { ShapeAccent } from './ShapeAccent';
 
 const features = [
     {
@@ -46,7 +47,9 @@ const tracks = [
 
 export const Features = () => {
     return (
-        <section id="features" className="relative py-24 sm:py-28">
+        <section id="features" className="relative overflow-hidden py-24 sm:py-28">
+            <ShapeAccent name="flower" size={170} color="var(--m3e-primary-container)" className="-right-10 top-20 opacity-40" speed={0.18} spin={20} />
+            <ShapeAccent name="sunny" size={110} color="var(--m3e-tertiary-container)" className="left-[3%] bottom-24 opacity-30" speed={-0.1} spin={-16} duration={13} />
             <div className="mx-auto max-w-[80rem] px-6 sm:px-10 md:px-16">
                 <div className="mx-auto mb-14 max-w-2xl text-center">
                     <SectionHeader

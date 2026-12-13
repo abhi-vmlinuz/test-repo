@@ -1,5 +1,6 @@
 import SymbolIcon from '@/components/Icon';
 import { SectionHeader } from './SectionHeader';
+import { ShapeAccent } from './ShapeAccent';
 
 const steps = [
     { icon: 'person_add', title: 'Create your account', desc: 'One login with your email - no local setup, no installs.' },
@@ -10,7 +11,9 @@ const steps = [
 
 export const HowItWorks = () => {
     return (
-        <section id="how-it-works" className="relative py-24 sm:py-28">
+        <section id="how-it-works" className="relative overflow-hidden py-24 sm:py-28">
+            <ShapeAccent name="diamond" size={120} color="var(--m3e-primary)" className="left-[4%] top-16 opacity-15" speed={0.12} spin={12} />
+            <ShapeAccent name="arch" size={140} color="var(--m3e-tertiary)" className="right-[5%] bottom-10 opacity-15" speed={-0.08} spin={-10} duration={18} />
             <div className="mx-auto max-w-[80rem] px-6 sm:px-10 md:px-16">
                 <div className="mx-auto mb-14 max-w-2xl text-center">
                     <SectionHeader

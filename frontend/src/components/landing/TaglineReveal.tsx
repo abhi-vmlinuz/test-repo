@@ -33,7 +33,7 @@ const Word = ({
 export const TaglineReveal = () => {
     const ref = useRef<HTMLElement>(null);
     const reduceMotion = useReducedMotion();
-    const { scrollYProgress } = useScroll({ target: ref, offset: ['start start', 'end end'] });
+    const { scrollYProgress } = useScroll({ target: ref, offset: ['start end', 'end end'] });
     const words = TAGLINE.split(' ');
 
     return (

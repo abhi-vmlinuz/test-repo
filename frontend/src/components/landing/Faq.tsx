@@ -1,5 +1,6 @@
 import SymbolIcon from '@/components/Icon';
 import { SectionHeader } from './SectionHeader';
+import { ShapeAccent } from './ShapeAccent';
 
 const faqs = [
     {
@@ -26,7 +27,8 @@ const faqs = [
 
 export const Faq = () => {
     return (
-        <section id="faq" className="relative py-24 sm:py-28">
+        <section id="faq" className="relative overflow-hidden py-24 sm:py-28">
+            <ShapeAccent name="gem" size={130} color="var(--m3e-primary-container)" className="right-[6%] top-24 opacity-30" speed={0.14} spin={18} />
             <div className="mx-auto max-w-[60rem] px-6 sm:px-10 md:px-16">
                 <div className="mb-12 text-center">
                     <SectionHeader subtitle="FAQ" title="Questions before you join" />

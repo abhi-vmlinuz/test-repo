@@ -39,16 +39,16 @@ const socials = [
  * with the green reserved for the CTA above it.
  */
 const Footer = () => (
-    <footer className="border-t border-[var(--m3e-outline-variant)] bg-[var(--app-surface-1)]">
+    <footer className="bg-[var(--m3e-primary-container)] text-[var(--m3e-on-primary-container)]">
         <div className="mx-auto max-w-[80rem] px-6 py-14 sm:px-10 md:px-16">
             <div className="flex flex-col gap-12 lg:flex-row lg:justify-between">
                 <div className="max-w-sm">
                     <div className="flex items-center gap-2.5">
                         <img src="/logo.png" alt="" className="h-8 w-8 object-contain" />
-                        <span className="text-xl font-black tracking-tight text-[var(--m3e-on-surface)]">Euphoria</span>
+                        <span className="text-xl font-black tracking-tight text-[var(--m3e-on-primary-container)]">Euphoria</span>
                     </div>
-                    <p className="mt-2 text-sm font-semibold text-[var(--m3e-on-surface-variant)]">RLabZ CTF · 29-30 January 2027</p>
-                    <p className="mt-4 text-sm leading-relaxed text-[var(--m3e-on-surface-variant)]">
+                    <p className="mt-2 text-sm font-semibold text-[var(--m3e-on-primary-container)]/80">RLabZ CTF · 29-30 January 2027</p>
+                    <p className="mt-4 text-sm leading-relaxed text-[var(--m3e-on-primary-container)]/80">
                         A self-hosted hacking event: every participant gets an isolated
                         machine, a live scoreboard and a team to take it on with.
                     </p>
@@ -58,7 +58,7 @@ const Footer = () => (
                                 key={social.label}
                                 href={social.href}
                                 aria-label={social.label}
-                                className="flex h-11 w-11 items-center justify-center rounded-full border border-[var(--m3e-outline-variant)] text-[var(--m3e-on-surface-variant)] transition-colors hover:bg-[var(--app-surface-2)] hover:text-[var(--m3e-on-surface)]"
+                                className="flex h-11 w-11 items-center justify-center rounded-full border border-[var(--m3e-on-primary-container)]/25 text-[var(--m3e-on-primary-container)] transition-colors hover:bg-[var(--m3e-on-primary-container)]/10"
                             >
                                 <SymbolIcon name={social.icon} className="text-[20px]" />
                             </a>
@@ -69,13 +69,13 @@ const Footer = () => (
                 <div className="grid grid-cols-2 gap-10 sm:grid-cols-3">
                     {linkGroups.map((group) => (
                         <div key={group.title}>
-                            <div className="mb-3 text-[11px] font-bold uppercase tracking-[0.18em] text-[var(--m3e-on-surface-variant)]">{group.title}</div>
+                            <div className="mb-3 text-[11px] font-bold uppercase tracking-[0.18em] text-[var(--m3e-on-primary-container)]/70">{group.title}</div>
                             <ul className="space-y-2">
                                 {group.links.map((link) => (
                                     <li key={link.label}>
                                         <Link
                                             to={link.href}
-                                            className="text-sm font-medium text-[var(--m3e-on-surface)] transition-colors hover:text-[var(--m3e-primary)]"
+                                            className="text-sm font-medium text-[var(--m3e-on-primary-container)] transition-colors hover:text-[var(--m3e-on-primary-container)]/70"
                                         >
                                             {link.label}
                                         </Link>
@@ -87,7 +87,7 @@ const Footer = () => (
                 </div>
             </div>
 
-            <div className="mt-12 flex flex-col items-start justify-between gap-3 border-t border-[var(--m3e-outline-variant)] pt-6 text-xs font-medium text-[var(--m3e-on-surface-variant)] sm:flex-row sm:items-center">
+            <div className="mt-12 flex flex-col items-start justify-between gap-3 border-t border-[var(--m3e-on-primary-container)]/20 pt-6 text-xs font-medium text-[var(--m3e-on-primary-container)]/70 sm:flex-row sm:items-center">
                 <span>© 2027 RLabZ. Built for Euphoria.</span>
                 <span className="inline-flex items-center gap-2">
                     <SymbolIcon name="lock" className="text-[14px]" />

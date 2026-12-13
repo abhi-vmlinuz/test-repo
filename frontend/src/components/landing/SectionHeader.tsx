@@ -1,3 +1,7 @@
+import { motion } from 'framer-motion';
+
+const ease = [0.22, 1, 0.36, 1] as const;
+
 export const SectionHeader = ({
     title,
     subtitle,
@@ -14,7 +18,13 @@ export const SectionHeader = ({
     const centered = align === 'center';
 
     return (
-        <div className={`relative z-10 ${centered ? 'text-center' : ''} ${className}`}>
+        <motion.div
+            initial={{ opacity: 0, y: 32 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true, margin: '-80px' }}
+            transition={{ duration: 0.7, ease }}
+            className={`relative z-10 ${centered ? 'text-center' : ''} ${className}`}
+        >
             {subtitle && (
                 <span className="inline-flex items-center gap-2 rounded-full border border-[var(--m3e-outline-variant)] bg-[var(--m3e-surface)] px-3.5 py-1 text-[11px] font-bold uppercase tracking-[0.18em] text-[var(--m3e-primary)]">
                     {subtitle}
@@ -28,6 +38,6 @@ export const SectionHeader = ({
                     {description}
                 </p>
             )}
-        </div>
+        </motion.div>
     );
 };
