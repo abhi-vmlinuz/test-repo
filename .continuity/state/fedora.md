@@ -1,14 +1,21 @@
 # Auto state (machine-written; do not edit)
 - host: fedora
-- time: 2026-12-13T04:25:45Z
+- time: 2026-12-13T04:26:51Z
 - branch: feat/teams-ui
-- head: fd98fb8 feat(ui): finish the image registry's M3E controls
+- head: a92ea53 feat(ui): replace the users row dropdown with an M3E menu
 ## Changed files (staged or unstaged)
-M  frontend/src/pages/admin/AdminUsers.tsx
+M  frontend/src/components/CumulativeScoresChart.tsx
+ M frontend/src/components/M3eCompat.tsx
+ M frontend/src/pages/ChallengeDetail.tsx
+ M frontend/src/pages/Contact.tsx
+ M frontend/src/pages/LoginPage.tsx
+ M frontend/src/pages/Profile.tsx
+ M frontend/src/pages/ResetPasswordPage.tsx
 ?? .hermes/
 ?? frontend/AGENTS.md
 ?? inspire/
 ## Recent commits
+a92ea53 feat(ui): replace the users row dropdown with an M3E menu
 fd98fb8 feat(ui): finish the image registry's M3E controls
 8e0283f fix(ui): widen the score chart and keep the team chips contained
 dc1b157 fix(ui): define the --m3e role aliases and restore the solid admin panel
@@ -16,4 +23,3 @@ dc1b157 fix(ui): define the --m3e role aliases and restore the solid admin panel
 88d7922 feat(ui): M3E controls on feature flags, categories and nexus tabs
 3f12cfc feat(ui): cumulative scores chart and scoreboard freeze switch
 a9e5c67 feat(ui): move AdminChallenges and AdminNotifications controls to M3E
-0d0c2ab feat(ui): move the image registry onto M3E tonal surfaces

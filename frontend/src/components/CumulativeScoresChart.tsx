@@ -127,8 +127,8 @@ const CumulativeScoresChart = ({ isAdmin = false, className = '' }: Props) => {
     };
 
     const body = (
-        <M3eCard variant="outlined" className={`m3e-card-tonal ${className}`}>
-            <div className="p-6">
+        <M3eCard variant="outlined" className={`m3e-card-tonal h-full ${className}`}>
+            <div className="flex h-full flex-col p-6">
                 <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
                     <div>
                         <h3 className="flex items-center gap-2 text-sm font-bold uppercase tracking-wide text-[var(--m3e-on-surface)]">
@@ -168,7 +168,7 @@ const CumulativeScoresChart = ({ isAdmin = false, className = '' }: Props) => {
                 )}
 
                 {teams.length > 0 && (
-                    <div className="mb-4 flex max-h-[84px] flex-wrap gap-1.5 overflow-y-auto pr-1">
+                    <div className="mb-3 flex flex-wrap gap-1.5">
                         {teams.map((t, i) => {
                             const off = hidden.has(t.id);
                             return (
@@ -195,7 +195,7 @@ const CumulativeScoresChart = ({ isAdmin = false, className = '' }: Props) => {
                         <p className="text-sm text-[var(--m3e-on-surface-variant)]">No solves yet</p>
                     </div>
                 ) : (
-                    <div className={fullscreen ? 'h-[70vh]' : 'h-[320px]'}>
+                    <div className={`min-h-[280px] flex-1 ${fullscreen ? 'h-[70vh]' : ''}`}>
                         <ResponsiveContainer width="100%" height="100%">
                             <LineChart data={rows} margin={{ top: 8, right: 12, bottom: 0, left: -8 }}>
                                 <CartesianGrid stroke="var(--m3e-outline-variant)" strokeDasharray="3 6" vertical={false} />
