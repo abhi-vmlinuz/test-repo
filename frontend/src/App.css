@@ -141,7 +141,15 @@
    it, which is why :root would compute invalid.
    ============================================ */
 m3e-theme {
-  --m3e-surface: var(--md-sys-color-surface);
+  /* Neutral surface scale: the M3 theme tints every surface with the green
+     seed (#f3fcef), which reads as a green wash on cards, inputs and tables.
+     These aliases are the app's own surface layer, so they are kept neutral
+     to match the tonal Teams-style panels. */
+  --m3e-surface: #FFFFFF;
+  --m3e-surface-container-low: #F6F3F6;
+  --m3e-surface-container: #EFECEF;
+  --m3e-surface-container-high: #E8E5E8;
+  --m3e-surface-container-highest: #E1DEE1;
   --m3e-on-surface: var(--md-sys-color-on-surface);
   --m3e-on-surface-variant: var(--md-sys-color-on-surface-variant);
   --m3e-outline: var(--md-sys-color-outline);
@@ -158,10 +166,6 @@ m3e-theme {
   --m3e-error: var(--md-sys-color-error);
   --m3e-error-container: var(--md-sys-color-error-container);
   --m3e-on-error-container: var(--md-sys-color-on-error-container);
-  --m3e-surface-container-low: var(--md-sys-color-surface-container-low);
-  --m3e-surface-container: var(--md-sys-color-surface-container);
-  --m3e-surface-container-high: var(--md-sys-color-surface-container-high);
-  --m3e-surface-container-highest: var(--md-sys-color-surface-container-highest);
   --m3e-inverse-surface: var(--md-sys-color-inverse-surface);
   --m3e-inverse-on-surface: var(--md-sys-color-inverse-on-surface);
 }
