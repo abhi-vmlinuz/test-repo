@@ -13,7 +13,7 @@ const eventFacts = [
     { icon: 'emoji_events', label: 'Team-based scoring' },
 ];
 
-const meta = ['RLabZ / Euphoria CTF', '29-30 January 2027', 'Rajagiri, Kerala', 'v2.0.4'];
+const metaMid = ['Euphoria CTF · 29-30 January 2027', 'Rajagiri, Kerala'];
 
 const DESCRIPTION =
     'Two days of hands-on security: web, crypto, forensics, pwn, Linux and competitive programming. ' +
@@ -55,7 +55,7 @@ export const Hero = () => {
     const words = DESCRIPTION.split(' ');
 
     return (
-        <section ref={ref} className="relative overflow-hidden bg-[var(--m3e-primary-container)] pb-16 pt-6 text-[var(--m3e-on-primary-container)] sm:pb-24 sm:pt-8">
+        <section ref={ref} className="relative flex min-h-[100svh] flex-col overflow-hidden bg-[var(--m3e-primary-container)] pb-16 pt-6 text-[var(--m3e-on-primary-container)] sm:pb-24 sm:pt-8">
             {/* shape field - parallax driven by Locomotive Scroll */}
             <div aria-hidden className="pointer-events-none absolute inset-0" data-scroll data-scroll-speed="0.12">
                 <FloatingShape name="flower" color="var(--m3e-surface)" size={210} className="-left-16 top-24 opacity-60" spin={24} duration={9} distance={46} />
@@ -73,9 +73,13 @@ export const Hero = () => {
             <div className="relative mx-auto max-w-[88rem] px-6 sm:px-10 md:px-16">
                 {/* meta strip - always at full strength */}
                 <div className="hidden items-center justify-between gap-6 font-mono text-[11px] font-medium uppercase tracking-[0.18em] text-[var(--m3e-surface)] sm:flex">
-                    {meta.map((item) => (
-                        <span key={item}>{item}</span>
-                    ))}
+                    <span>RLabZ</span>
+                    <span className="flex items-center gap-20">
+                        {metaMid.map((item) => (
+                            <span key={item}>{item}</span>
+                        ))}
+                    </span>
+                    <span>© 2027</span>
                 </div>
 
                 <span className="mt-8 inline-flex items-center gap-2 rounded-full border border-[var(--m3e-on-primary-container)]/25 px-4 py-1.5 text-[11px] font-bold uppercase tracking-[0.18em] text-[var(--m3e-on-primary-container)] sm:mt-12">
@@ -112,9 +116,9 @@ export const Hero = () => {
                         variant="outlined"
                         onClick={() => navigate('/challenges')}
                         style={{
-                            '--m3e-outlined-button-label-text-color': 'var(--m3e-on-primary-container)',
-                            '--m3e-outlined-button-outline-color': 'var(--m3e-on-primary-container)',
-                            '--m3e-outlined-button-icon-color': 'var(--m3e-on-primary-container)',
+                            '--m3e-outlined-button-label-text-color': 'var(--m3e-surface)',
+                            '--m3e-outlined-button-outline-color': 'var(--m3e-surface)',
+                            '--m3e-outlined-button-icon-color': 'var(--m3e-surface)',
                         } as React.CSSProperties}
                     >
                         Explore challenges

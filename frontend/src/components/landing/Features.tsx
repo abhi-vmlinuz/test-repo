@@ -66,7 +66,7 @@ export const Features = () => {
         const size = card ? card.offsetWidth + 20 : el.clientWidth / 3;
         const max = el.scrollWidth - el.clientWidth;
         const raw = el.scrollLeft + direction * size;
-        const target = raw > max + 8 ? 0 : raw < -8 ? max : raw;
+        const target = Math.min(Math.max(raw, 0), max);
 
         if (reduceMotion) {
             el.scrollLeft = target;
@@ -74,6 +74,11 @@ export const Features = () => {
         }
 
         if (rafRef.current !== null) cancelAnimationFrame(rafRef.current);
+        const setWidth = size * features.length;
+        // Keep the position inside one set: the list is rendered twice, so
+        // shifting by a full set is invisible and the loop never jumps.
+        if (el.scrollLeft >= setWidth) el.scrollLeft -= setWidth;
+        if (el.scrollLeft < 0) el.scrollLeft += setWidth;
         const start = el.scrollLeft;
         const delta = target - start;
         const duration = 750;
@@ -82,7 +87,12 @@ export const Features = () => {
         const tick = (now: number) => {
             const p = Math.min(1, (now - t0) / duration);
             el.scrollLeft = start + delta * ease(p);
-            rafRef.current = p < 1 ? requestAnimationFrame(tick) : null;
+            if (p < 1) {
+                rafRef.current = requestAnimationFrame(tick);
+            } else {
+                if (el.scrollLeft >= setWidth) el.scrollLeft -= setWidth;
+                rafRef.current = null;
+            }
         };
         rafRef.current = requestAnimationFrame(tick);
     }, [reduceMotion]);
@@ -113,25 +123,25 @@ export const Features = () => {
                     onMouseLeave={() => setPaused(false)}
                     className="flex gap-5 overflow-x-auto pb-4 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
                 >
-                    {features.map((feature, index) => (
+                    {[...features, ...features].map((feature, index) => (
                         <button
-                            key={feature.title}
+                            key={index}
                             data-card
                             type="button"
                             onClick={() => step(1)}
-                            className="group flex h-[20rem] w-[calc((100%-2.5rem)/3)] min-w-[calc((100%-2.5rem)/3)] flex-col justify-between rounded-[1.75rem] bg-[var(--m3e-primary-container)] p-7 text-left text-[var(--m3e-on-primary-container)] outline-none transition-transform duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] hover:-translate-y-1 focus-visible:ring-2 focus-visible:ring-[var(--m3e-on-primary-container)] focus-visible:ring-offset-2"
+                            className="group flex h-[20rem] w-[calc((100%-2.5rem)/3)] min-w-[calc((100%-2.5rem)/3)] flex-col justify-between rounded-[1.75rem] bg-[var(--m3e-primary-container)] p-7 text-left text-[var(--m3e-surface)] outline-none transition-transform duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] hover:-translate-y-1 focus-visible:ring-2 focus-visible:ring-[var(--m3e-surface)] focus-visible:ring-offset-2"
                         >
                             <div className="flex items-start justify-between">
                                 <span className="grid h-12 w-12 place-items-center rounded-2xl bg-[var(--m3e-surface)]/85">
                                     <SymbolIcon name={feature.icon} className="text-[22px]" />
                                 </span>
                                 <span className="font-mono text-xs font-bold opacity-60">
-                                    {String(index + 1).padStart(2, '0')} / {String(features.length).padStart(2, '0')}
+                                    {String((index % features.length) + 1).padStart(2, '0')} / {String(features.length).padStart(2, '0')}
                                 </span>
                             </div>
                             <div>
-                                <h3 className="text-xl font-bold tracking-tight">{feature.title}</h3>
-                                <p className="mt-1.5 text-sm leading-relaxed opacity-80">{feature.desc}</p>
+                                <h3 className="text-xl font-bold tracking-tight text-[var(--m3e-surface)]">{feature.title}</h3>
+                                <p className="mt-1.5 text-sm leading-relaxed text-[var(--m3e-surface)]/80">{feature.desc}</p>
                             </div>
                         </button>
                     ))}

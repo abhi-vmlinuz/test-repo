@@ -2,66 +2,71 @@ import { useRef } from 'react';
 import { motion, useReducedMotion, useScroll, useTransform } from 'framer-motion';
 import type { MotionValue } from 'framer-motion';
 
-/**
- * Locomotive-style scroll moment: the section pins while the tagline
- * lights up word by word. Lenis (mounted by SmoothScroll) does the
- * smoothing, framer-motion maps scroll progress to each word.
- */
-const TAGLINE = 'Every team gets a real lab, a live scoreboard, and two days to prove it.';
-const ACCENT = new Set(['real', 'lab,', 'live', 'scoreboard,', 'prove', 'it.']);
+const PHRASES = ['Every team', 'gets a real lab,', 'a live scoreboard,', 'and two days', 'to prove it.'];
+const ACCENT = new Set([1, 2]);
 
-const Word = ({
-    word,
+const Line = ({
+    index,
+    text,
     progress,
-    range,
 }: {
-    word: string;
+    index: number;
+    text: string;
     progress: MotionValue<number>;
-    range: [number, number];
 }) => {
-    const opacity = useTransform(progress, range, [0.2, 1]);
+    // Each line arrives after the one above it: the next line is already
+    // dimmed on screen while the current one is fully lit.
+    const start = Math.max(0, index * 0.12 - 0.06);
+    const end = Math.min(1, index * 0.12 + 0.14);
+    const opacity = useTransform(progress, [start, end], [0.12, 1]);
+    const x = useTransform(progress, [0, 1], [`${index * 9}%`, `${index * 9 - 10}%`]);
+
     return (
-        <motion.span
-            style={{ opacity }}
-            className={ACCENT.has(word) ? 'text-[var(--m3e-primary)]' : undefined}
+        <motion.p
+            style={{ opacity, x }}
+            className={`whitespace-nowrap text-[clamp(1.9rem,4.6vw,3.8rem)] font-semibold leading-[1.08] tracking-[-0.03em] ${
+                ACCENT.has(index) ? 'text-[var(--m3e-primary)]' : 'text-[var(--m3e-on-surface)]'
+            }`}
         >
-            {word}{' '}
-        </motion.span>
+            {text}
+        </motion.p>
     );
 };
 
+/**
+ * Locomotive-style cascade: the tagline breaks into lines that step right
+ * and light up one by one as the pinned section scrolls.
+ */
 export const TaglineReveal = () => {
     const ref = useRef<HTMLElement>(null);
     const reduceMotion = useReducedMotion();
     const { scrollYProgress } = useScroll({ target: ref, offset: ['start end', 'end end'] });
-    const words = TAGLINE.split(' ');
 
     return (
         <section ref={ref} className="relative h-[200vh] bg-[var(--m3e-surface)]">
-            <div className="sticky top-0 flex h-screen items-center justify-center px-6">
-                <div className="mx-auto max-w-[64rem]">
-                    <p className="mb-8 font-mono text-[11px] font-bold uppercase tracking-[0.22em] text-[var(--m3e-on-surface-variant)]">
+            <div className="sticky top-0 flex h-screen items-center overflow-hidden px-6">
+                <div className="mx-auto w-full max-w-[64rem]">
+                    <p className="mb-10 font-mono text-[11px] font-bold uppercase tracking-[0.22em] text-[var(--m3e-on-surface-variant)]">
                         Euphoria / 29-30 January 2027
                     </p>
-                    <p className="text-[clamp(2rem,5vw,4.5rem)] font-semibold leading-[1.05] tracking-[-0.03em] text-[var(--m3e-on-surface)]">
-                        {reduceMotion
-                            ? words.map((word, i) => (
-                                  <span
-                                      key={i}
-                                      className={ACCENT.has(word) ? 'text-[var(--m3e-primary)]' : undefined}
-                                  >
-                                      {word}{' '}
-                                  </span>
-                              ))
-                            : words.map((word, i) => (
-                                  <Word
-                                      key={i}
-                                      word={word}
-                                      progress={scrollYProgress}
-                                      range={[i / words.length, (i + 1) / words.length]}
-                                  />
-                              ))}
-                    </p>
+
+                    <div className="space-y-2">
+                        {PHRASES.map((phrase, i) =>
+                            reduceMotion ? (
+                                <p
+                                    key={phrase}
+                                    style={{ marginLeft: `${i * 9}%` }}
+                                    className={`whitespace-nowrap text-[clamp(1.9rem,4.6vw,3.8rem)] font-semibold leading-[1.08] tracking-[-0.03em] ${
+                                        ACCENT.has(i) ? 'text-[var(--m3e-primary)]' : 'text-[var(--m3e-on-surface)]'
+                                    }`}
+                                >
+                                    {phrase}
+                                </p>
+                            ) : (
+                                <Line key={phrase} index={i} text={phrase} progress={scrollYProgress} />
+                            )
+                        )}
+                    </div>
                 </div>
             </div>
         </section>
