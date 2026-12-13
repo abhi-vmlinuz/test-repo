@@ -125,7 +125,7 @@ const TeamGate = ({ user, setUser, logout }) => {
           </div>
 
           {team ? (
-            <M3eCard variant="filled" className="m3e-card-tonal backdrop-blur-xl">
+            <M3eCard variant="filled" className="m3e-card-tonal backdrop-blur-xl" style={{ '--m3e-card-shape': '28px' } as CSSProperties}>
               <div className="p-6 sm:p-8">
                 <div className="flex items-start justify-between gap-4">
                   <div className="min-w-0">
@@ -173,7 +173,7 @@ const TeamGate = ({ user, setUser, logout }) => {
             <M3eCard
               variant="filled"
               className="backdrop-blur-xl shadow-2xl ring-1 ring-[var(--m3e-outline-variant)]"
-              style={{ '--m3e-filled-card-container-color': 'color-mix(in srgb, var(--m3e-surface) 90%, transparent)' } as CSSProperties}
+              style={{ '--m3e-card-shape': '28px', '--m3e-filled-card-container-color': 'color-mix(in srgb, var(--m3e-surface) 90%, transparent)' } as CSSProperties}
             >
               <div className="p-6 sm:p-8">
                 <label htmlFor="team-code" className="text-xs font-bold uppercase tracking-wider text-[var(--m3e-on-surface-variant)]">
