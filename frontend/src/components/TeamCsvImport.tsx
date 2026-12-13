@@ -1,4 +1,4 @@
-import { useMemo, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import axios from 'axios';
 import { API, toast } from '@/App';
 import { M3eButton } from '@m3e/react/button';
@@ -74,6 +74,24 @@ const TeamCsvImport = ({ teams, onImported }: { teams: any[]; onImported: () => 
   const [progress, setProgress] = useState({ done: 0, total: 0 });
   const [result, setResult] = useState<{ ok: number; failed: number } | null>(null);
   const fileRef = useRef<HTMLInputElement>(null);
+  const dialogRef = useRef<any>(null);
+
+  // The M3E dialog always leaves a 2px overflow on its content scroller, which
+  // paints a scrollbar track even when everything fits. Hide the scrollbar in
+  // the dialog's shadow root (scrolling still works when content is taller).
+  useEffect(() => {
+    if (!open) return;
+    const t = setTimeout(() => {
+      const root = dialogRef.current?.shadowRoot;
+      if (!root || root.querySelector('style[data-csv-import]')) return;
+      const style = document.createElement('style');
+      style.setAttribute('data-csv-import', '1');
+      style.textContent =
+        'm3e-scroll-container{scrollbar-width:none}m3e-scroll-container::-webkit-scrollbar{display:none}';
+      root.appendChild(style);
+    }, 60);
+    return () => clearTimeout(t);
+  }, [open]);
 
   const openDialog = async () => {
     setOpen(true);
@@ -236,18 +254,21 @@ const TeamCsvImport = ({ teams, onImported }: { teams: any[]; onImported: () => 
       </M3eButton>
 
       <M3eDialog
+        ref={dialogRef}
         open={open}
         onClosed={() => { setOpen(false); if (!importing) { setRows([]); setFileName(''); setParseError(''); } }}
         style={{
           '--m3e-dialog-min-width': 'min(720px, 94vw)',
           '--m3e-dialog-max-width': 'min(720px, 94vw)',
+          '--m3e-dialog-max-height': 'none',
           '--m3e-dialog-container-color': '#F4F2F5',
+          '--m3e-dialog-content-color': 'var(--m3e-on-surface)',
           '--m3e-dialog-header-container-color': 'transparent',
           '--m3e-dialog-shape': '28px',
         } as React.CSSProperties}
       >
         <span slot="header" className="text-xl font-bold text-[var(--m3e-on-surface)]">Import teams from CSV</span>
-        <p className="-mt-2 mb-5 text-sm text-[var(--m3e-on-surface-variant)]">
+        <p className="-mt-1 mb-4 text-sm text-[var(--m3e-on-surface)]">
           Two columns per row: team name, then a member. Members are matched by email first, then by full name.
         </p>
 
@@ -263,14 +284,14 @@ const TeamCsvImport = ({ teams, onImported }: { teams: any[]; onImported: () => 
           onClick={() => fileRef.current?.click()}
           onDragOver={(e) => e.preventDefault()}
           onDrop={(e) => { e.preventDefault(); handleFile(e.dataTransfer.files?.[0]); }}
-          className="flex cursor-pointer flex-col items-center justify-center gap-2 rounded-2xl border-2 border-dashed border-[var(--m3e-outline-variant)] bg-[var(--app-surface-1)] px-6 py-8 text-center transition-colors hover:bg-[var(--app-surface-2)]"
+          className="flex cursor-pointer flex-col items-center justify-center gap-2 rounded-2xl border-2 border-dashed border-[var(--m3e-outline-variant)] bg-[var(--app-surface-1)] px-6 py-6 text-center transition-colors hover:bg-[var(--app-surface-2)]"
         >
-          <SymbolIcon name="upload_file" className="text-[28px] text-[var(--m3e-on-surface-variant)]" />
+          <SymbolIcon name="upload_file" className="text-[28px] text-[var(--m3e-on-surface)]" />
           <p className="text-sm font-semibold text-[var(--m3e-on-surface)]">
             {fileName || 'Drop a .csv here or click to browse'}
           </p>
-          <p className="text-xs text-[var(--m3e-on-surface-variant)]">
-            team,member - e.g. <code className="font-mono">Red Team,alice@example.com</code>
+          <p className="text-sm text-[var(--m3e-on-surface)]">
+            team,member - e.g. <code className="font-mono font-semibold">Red Team,alice@example.com</code>
           </p>
         </div>
 
