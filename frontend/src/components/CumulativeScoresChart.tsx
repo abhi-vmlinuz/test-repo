@@ -18,10 +18,12 @@ type CumulativeResponse = { frozen: boolean; frozen_at: string | null; teams: Te
 interface Props {
     isAdmin?: boolean;
     className?: string;
+    /** Keep the team names but hide the plotted lines (no real history yet). */
+    linesHidden?: boolean;
 }
 
 /** Team cumulative score chart. Download is admin-only; everyone else just views. */
-const CumulativeScoresChart = ({ isAdmin = false, className = '' }: Props) => {
+const CumulativeScoresChart = ({ isAdmin = false, className = '', linesHidden = false }: Props) => {
     const [data, setData] = useState<CumulativeResponse | null>(null);
     const [loading, setLoading] = useState(true);
     const [hidden, setHidden] = useState<Set<string>>(new Set());
@@ -167,7 +169,7 @@ const CumulativeScoresChart = ({ isAdmin = false, className = '' }: Props) => {
                     </div>
                 )}
 
-                {teams.length > 0 && (
+                {teams.length > 0 && !linesHidden && (
                     <div className="mb-3 flex flex-wrap gap-1.5">
                         {teams.map((t, i) => {
                             const off = hidden.has(t.id);
@@ -205,8 +207,8 @@ const CumulativeScoresChart = ({ isAdmin = false, className = '' }: Props) => {
                                     contentStyle={{ background: 'var(--m3e-surface)', border: '1px solid var(--m3e-outline-variant)', borderRadius: 12, fontSize: 12 }}
                                     labelFormatter={(v) => new Date(v as string).toLocaleString()}
                                 />
-                                <Legend wrapperStyle={{ fontSize: 11 }} />
-                                {visibleTeams.map((t) => (
+                                {!linesHidden && <Legend wrapperStyle={{ fontSize: 11 }} />}
+                                {!linesHidden && visibleTeams.map((t) => (
                                     <Line
                                         key={t.id}
                                         type="monotone"
@@ -221,6 +223,16 @@ const CumulativeScoresChart = ({ isAdmin = false, className = '' }: Props) => {
                                 ))}
                             </LineChart>
                         </ResponsiveContainer>
+                        {linesHidden && (
+                            <div className="mt-2 flex flex-wrap justify-center gap-x-4 gap-y-1">
+                                {teams.map((t, i) => (
+                                    <span key={t.id} className="flex items-center gap-1.5 text-[11px] text-[var(--m3e-on-surface-variant)]">
+                                        <span className="h-2 w-2 rounded-full" style={{ backgroundColor: SERIES_COLORS[i % SERIES_COLORS.length] }} />
+                                        {t.name}
+                                    </span>
+                                ))}
+                            </div>
+                        )}
                     </div>
                 )}
             </div>

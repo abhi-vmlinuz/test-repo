@@ -138,8 +138,8 @@ const Leaderboard = ({ user, logout }) => {
 
         {/* Frozen notice: the board stops counting new solves until it is unfrozen. */}
         {board.frozen && (
-          <div className="flex items-center gap-3 rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-amber-800">
-            <SymbolIcon name="lock" className="text-[20px]" />
+          <div className="flex items-center gap-3 rounded-xl bg-[var(--m3e-tertiary-container)] px-4 py-3 text-[var(--m3e-on-tertiary-container)]">
+            <SymbolIcon name="ac_unit" className="text-[20px]" />
             <div className="text-sm">
               <span className="font-semibold">Scoreboard frozen</span>
               {board.frozen_at ? ` at ${formatTime(board.frozen_at)}` : ''} - final results may
