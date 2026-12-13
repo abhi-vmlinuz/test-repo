@@ -15,7 +15,7 @@ import {
 // M3E has no card-with-header API matching it, so the shells are kept while
 // the visual language comes from M3E surface tokens.
 const Card = ({ className = '', children, ...props }: any) => (
-    <div className={`rounded-2xl border border-[var(--m3e-outline-variant)] bg-[var(--m3e-surface)] ${className}`} {...props}>
+    <div className={`rounded-2xl bg-[var(--app-surface-1)] ${className}`} {...props}>
         {children}
     </div>
 );
@@ -399,7 +399,7 @@ const AdminInfra = () => {
             )}
 
             {/* Runtime config */}
-            <Card className="border border-[var(--m3e-outline-variant)]/40 bg-[var(--m3e-surface)]">
+            <Card className="bg-[var(--app-surface-1)]">
                 <SectionHeader
                     icon={Gauge}
                     title="Runtime Config"
@@ -505,7 +505,7 @@ const AdminInfra = () => {
             </Card>
 
             {/* Capacity: quotas + limit ranges */}
-            <Card className="border border-[var(--m3e-outline-variant)]/40 bg-[var(--m3e-surface)]">
+            <Card className="bg-[var(--app-surface-1)]">
                 <SectionHeader
                     icon={HardDrive}
                     title="Cluster Capacity"
@@ -632,7 +632,7 @@ const AdminInfra = () => {
 
             {/* Cluster workloads */}
             <div className="grid grid-cols-1 xl:grid-cols-2 gap-6">
-                <Card className="border border-[var(--m3e-outline-variant)]/40 bg-[var(--m3e-surface)]">
+                <Card className="bg-[var(--app-surface-1)]">
                     <SectionHeader
                         icon={Boxes}
                         title={`Pods (${visiblePods.length})`}
@@ -700,7 +700,7 @@ const AdminInfra = () => {
                 </Card>
 
                 <div className="space-y-6">
-                    <Card className="border border-[var(--m3e-outline-variant)]/40 bg-[var(--m3e-surface)]">
+                    <Card className="bg-[var(--app-surface-1)]">
                         <SectionHeader
                             icon={ServerCog}
                             title={`Nodes (${nodes.length})`}
@@ -747,7 +747,7 @@ const AdminInfra = () => {
                         </CardContent>
                     </Card>
 
-                    <Card className="border border-[var(--m3e-outline-variant)]/40 bg-[var(--m3e-surface)]">
+                    <Card className="bg-[var(--app-surface-1)]">
                         <SectionHeader
                             icon={Network}
                             title={`Network Policies (${policies.length})`}
