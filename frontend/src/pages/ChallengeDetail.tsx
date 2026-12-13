@@ -1141,7 +1141,6 @@ const ChallengeDetail = ({ user, logout }) => {
                 <form onSubmit={handleSubmitFlag} className="space-y-3">
                   <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
                     <input
-                      placeholder="CTF{...}"
                       value={flagInput}
                       onChange={(e) => setFlagInput(e.target.value)}
                       disabled={isSolved || submitting}
