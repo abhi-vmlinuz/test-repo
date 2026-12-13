@@ -8099,7 +8099,8 @@ async def get_challenge_session(
                 # Try to get details from Nexus, but trust DB if Nexus fails
                 target_ip = None
                 expires_at = None
-                session_valid = True  # Assume valid unless Nexus explicitly says 404
+                session_valid = True  # Assume valid unless Nexus explicitly says the session is gone
+                terminal_status = None
 
                 try:
                     async with _nexus_client() as client:
@@ -8112,10 +8113,35 @@ async def get_challenge_session(
                             # Support both pod_ip (v3.0 VPN mode) and target_ip (legacy)
                             target_ip = data.get("pod_ip") or data.get("target_ip")
                             expires_at = data.get("expires_at")
-                            # Cache it
-                            if user_id not in nexus_sessions:
-                                nexus_sessions[user_id] = {}
-                            nexus_sessions[user_id][challenge_id] = session_id
+                            engine_status = (data.get("status") or "").lower()
+                            if engine_status in ("failed", "terminated", "expired", "stopped"):
+                                # The engine still knows the session but its pod is
+                                # gone: never report a running lab from a stale
+                                # nexus_usage row (the UI would show a countdown
+                                # and Stop/Extend for a pod that no longer exists).
+                                logger.info(
+                                    f"Session {session_id} is {engine_status} in Nexus - closing DB row"
+                                )
+                                await conn.execute(
+                                    """
+                                    UPDATE nexus_usage SET
+                                        status = $2,
+                                        ended_at = NOW(),
+                                        pod_seconds = GREATEST(60, EXTRACT(EPOCH FROM (NOW() - started_at))::INTEGER),
+                                        estimated_cost = GREATEST(0.0001, (EXTRACT(EPOCH FROM (NOW() - started_at)) / 3600.0) * 0.045)
+                                    WHERE session_id = $1 AND status = 'running'
+                                """,
+                                    session_id,
+                                    engine_status,
+                                )
+                                nexus_sessions.get(user_id, {}).pop(challenge_id, None)
+                                session_valid = False
+                                terminal_status = engine_status
+                            else:
+                                # Cache it
+                                if user_id not in nexus_sessions:
+                                    nexus_sessions[user_id] = {}
+                                nexus_sessions[user_id][challenge_id] = session_id
                         elif resp.status_code == 404:
                             # Nexus explicitly says session doesn't exist
                             logger.info(
@@ -8153,6 +8179,8 @@ async def get_challenge_session(
                         "expires_at": expires_at,
                         "status": "running",
                     }
+                if terminal_status:
+                    return {"status": terminal_status}
             else:
                 logger.info(
                     f"[NEXUS-SELECT] No running session found in DB for user {user_id}, challenge {challenge_id}"
@@ -8876,9 +8904,12 @@ def _aggregate_session_history(
     for sid, r in sessions.items():
         started = r["started_at"]
         live_info = live.get(sid)
-        if live_info is not None and r["ended_at"] is None:
-            # The engine owns liveness: only a session it still lists may
-            # accrue time, and its own created_at is the authoritative start.
+        live_status = (live_info.get("status") or "running").lower() if live_info else None
+        if live_info is not None and r["ended_at"] is None and live_status not in (
+            "failed", "terminated", "expired", "stopped"
+        ):
+            # The engine owns liveness: only a session it still lists as live
+            # may accrue time, and its own created_at is the authoritative start.
             created = _parse_ts(live_info.get("created_at"))
             if created is not None and (started is None or created < started):
                 started = created
@@ -8888,6 +8919,17 @@ def _aggregate_session_history(
             if started is not None:
                 r["duration_seconds"] = max(0, int((now - started).total_seconds()))
             r["incomplete"] = False
+        elif live_info is not None and r["ended_at"] is None:
+            # The engine lists it but says it is dead (no end event was
+            # written): keep the measured lower bound and the engine's verdict.
+            r["started_at"] = started
+            r["session_type"] = live_info.get("role") or r["session_type"]
+            r["status"] = "failed" if live_status == "failed" else "ended"
+            r["incomplete"] = True
+            if started is not None and r["last_event_at"] is not None:
+                r["duration_seconds"] = max(
+                    0, int((r["last_event_at"] - started).total_seconds())
+                )
         elif r["ended_at"] is not None:
             r["status"] = "failed" if r["status"] == "failed" else "ended"
             if started is not None:
