@@ -27,7 +27,7 @@ export const Hero = () => {
     const supportOpacity = useTransform(scrollYProgress, [0, 0.1], [0.45, 1]);
 
     return (
-        <section ref={ref} className="relative overflow-hidden bg-[var(--m3e-primary-container)] pb-16 pt-24 text-[var(--m3e-on-primary-container)] sm:pb-24 sm:pt-28">
+        <section ref={ref} className="relative overflow-hidden bg-[var(--m3e-primary-container)] pb-16 pt-6 text-[var(--m3e-on-primary-container)] sm:pb-24 sm:pt-8">
             {/* shape field - parallax driven by Locomotive Scroll */}
             <div aria-hidden className="pointer-events-none absolute inset-0" data-scroll data-scroll-speed="0.08">
                 <FloatingShape name="flower" color="var(--m3e-surface)" size={200} className="-left-16 top-28 opacity-60" spin={18} duration={14} />
@@ -48,7 +48,7 @@ export const Hero = () => {
                     ))}
                 </div>
 
-                <span className="mt-10 inline-flex items-center gap-2 rounded-full border border-[var(--m3e-on-primary-container)]/25 px-4 py-1.5 text-[11px] font-bold uppercase tracking-[0.18em] text-[var(--m3e-on-primary-container)] sm:mt-14">
+                <span className="mt-8 inline-flex items-center gap-2 rounded-full border border-[var(--m3e-on-primary-container)]/25 px-4 py-1.5 text-[11px] font-bold uppercase tracking-[0.18em] text-[var(--m3e-on-primary-container)] sm:mt-12">
                     <span className="relative flex h-2 w-2">
                         <span className="absolute inline-flex h-full w-full rounded-full bg-[var(--m3e-on-primary-container)] opacity-40" />
                         <span className="relative inline-flex h-2 w-2 rounded-full bg-[var(--m3e-on-primary-container)]" />

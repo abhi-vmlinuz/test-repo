@@ -81,13 +81,13 @@ export const Features = () => {
 
                 <M3eCarousel
                     ref={carouselRef}
-                    variant="hero"
+                    variant="multi-browse"
                     aria-label="Platform features"
                     className="mt-14 w-full"
                 >
                     {features.map((feature, index) => (
-                        <M3eCarouselItem key={feature.title} className="h-[22rem]">
-                            <div className="flex h-full flex-col justify-between rounded-[1.75rem] bg-[var(--m3e-primary-container)] p-8 text-[var(--m3e-on-primary-container)] sm:p-10">
+                        <M3eCarouselItem key={feature.title}>
+                            <div className="flex min-h-[20rem] flex-col justify-between rounded-[1.75rem] bg-[var(--m3e-primary-container)] p-8 text-[var(--m3e-on-primary-container)]">
                                 <div className="flex items-start justify-between">
                                     <span className="grid h-14 w-14 place-items-center rounded-2xl bg-[var(--m3e-surface)]/85">
                                         <SymbolIcon name={feature.icon} className="text-[26px]" />

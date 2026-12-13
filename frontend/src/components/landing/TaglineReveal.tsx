@@ -6,13 +6,19 @@ const ROWS = 7;
 const REPEAT = 5;
 
 const Row = ({ index, progress }: { index: number; progress: MotionValue<number> }) => {
-    const dir = index % 2 === 0 ? -1 : 1;
-    const x = useTransform(progress, [0, 1], [`${dir * 8}%`, `${dir * -12}%`]);
+    // Diagonal cascade: each row starts further right than the one above it.
+    const start = `${index * 10}%`;
+    const end = `${index * 10 - 16}%`;
+    const x = useTransform(progress, [0, 1], [start, end]);
+
+    // Rows arrive one after another as the wall scrolls in.
+    const fadeStart = index * 0.06;
+    const opacity = useTransform(progress, [fadeStart, fadeStart + 0.16], [0, 1]);
     const solid = index % 3 === 1;
 
     return (
         <motion.div
-            style={{ x }}
+            style={{ x, opacity }}
             className="whitespace-nowrap text-[clamp(3.5rem,9vw,8rem)] font-semibold leading-[0.92] tracking-[-0.05em]"
         >
             {Array.from({ length: REPEAT }).map((_, i) => (
@@ -34,8 +40,9 @@ const Row = ({ index, progress }: { index: number; progress: MotionValue<number>
 };
 
 /**
- * Locomotive-style wordmark wall: oversized repeated brand rows that drift
- * diagonally as the section scrolls, alternating solid and faded rows.
+ * Locomotive-style wordmark wall: oversized repeated brand rows cascading
+ * from the top left, drifting as the section scrolls and arriving one row
+ * after another.
  */
 export const TaglineReveal = () => {
     const ref = useRef<HTMLElement>(null);
@@ -49,6 +56,7 @@ export const TaglineReveal = () => {
                     reduceMotion ? (
                         <div
                             key={i}
+                            style={{ marginLeft: `${i * 10}%` }}
                             className="whitespace-nowrap text-[clamp(3.5rem,9vw,8rem)] font-semibold leading-[0.92] tracking-[-0.05em] text-[var(--m3e-on-surface)]/15"
                         >
                             Euphoria® Euphoria® Euphoria®
