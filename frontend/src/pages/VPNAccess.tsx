@@ -531,7 +531,7 @@ const VPNAccess = ({ user, logout }) => {
                                 key={key}
                                 className="flex items-center gap-2 rounded-2xl border border-[var(--m3e-outline-variant)]/60 bg-[var(--app-surface-2)] py-2 pl-4 pr-1.5"
                               >
-                                <code className="min-w-0 flex-1 overflow-x-auto whitespace-nowrap py-1 font-mono text-[12.5px] leading-6 text-[var(--m3e-on-surface)]">
+                                <code className="min-w-0 flex-1 overflow-x-auto whitespace-nowrap bg-transparent px-0 py-1 font-mono text-[12.5px] leading-6 text-[var(--m3e-on-surface)]">
                                   {text}
                                 </code>
                                 {command.note && (
