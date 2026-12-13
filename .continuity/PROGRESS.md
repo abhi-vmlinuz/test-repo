@@ -4,6 +4,8 @@ _Rewrite this file each session. Don't let it grow forever._
 
 ## Last known state
 
+- 2026-12-13 (latest): ChallengeDetail redesigned on M3E (hero header, lab card, artifacts, tasks, uniform flag row) with a black terminal (`#09090b`) labelled `euphoria-webshell`; terminal stays closed after the user closes it. Account pill aligned to the panel content margin in both layouts. Dashboard fits one screen. Category icons come from Material Symbols on the categories admin, challenge cards/filters and dashboard deployments. Cumulative scores chart tries `/leaderboard/cumulative`, falls back to a step series from `/leaderboard/teams`, and hides while the board is frozen - frozen scoreboards also hide every detail on the Leaderboard page. Local DB seeded to 42 teams for load testing (cleanup in `~/.hermes/cache/scratch/seed_load.sql`). Co-author trailers hook opted in in this clone only.
+
 - 2026-12-13 (sweep): source scan is clean - 0 legacy gray/zinc/slate/neutral classes and 0 lucide imports outside the in-flight ChallengeDetail rewrite. Browser audits: admin routes, Dashboard/Challenges/Leaderboard/Profile/VPNAccess, /access, challenge detail (before the collision) and the marketing pages (/, /pricing, /contact, /careers, /community, /blog, /about) all report 0 legacy classes and 0 lucide SVGs. ChallengeDetail.tsx is being rewritten by the other frontend agent; re-audit it after their commit.
 
 - 2026-12-13 (later): ChallengeDetail migrated to M3E surface tokens (browser audit 31 -> 0 legacy classes); sonner replaced by the M3E snackbar (`lib/toast.ts`, D-018); static legal pages removed. The admin challenge table now shows difficulty as a coloured dot + capitalised label, matching the detail page.
