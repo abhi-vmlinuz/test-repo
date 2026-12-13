@@ -1,14 +1,15 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import type { CSSProperties } from 'react';
 import axios from 'axios';
 import { API, toast } from '../../App';
-import { Search, Ban, RotateCcw, Crown, UserCog, X, Trash2 } from '@/components/MaterialIcons';
+import { Search } from '@/components/MaterialIcons';
 import { Input } from '@/components/M3eCompat';
 import Icon from '@/components/Icon';
 import { M3eBadge } from '@m3e/react/badge';
 import { M3eButton } from '@m3e/react/button';
 import { M3eDialog } from '@m3e/react/dialog';
 import { M3eIconButton } from '@m3e/react/icon-button';
+import { M3eMenu, M3eMenuItem } from '@m3e/react/menu';
 
 const badgeStyle = (bg: string, fg: string): CSSProperties => ({
     '--m3e-badge-container-color': bg,
@@ -22,21 +23,20 @@ const AdminUsers = ({ user: currentAdmin }) => {
     const [selectedUser, setSelectedUser] = useState(null);
     const [showUserDetail, setShowUserDetail] = useState(false);
     const [openDropdown, setOpenDropdown] = useState(null); // Track which dropdown is open
+    const menuRef = useRef<any>(null);
+    const [menuAnchor, setMenuAnchor] = useState<HTMLElement | null>(null);
 
     useEffect(() => {
         fetchUsers();
     }, []);
 
-    // Close dropdown when clicking outside
     useEffect(() => {
-        const handleClickOutside = (e) => {
-            if (!e.target.closest('.dropdown-container')) {
-                setOpenDropdown(null);
-            }
-        };
-        document.addEventListener('click', handleClickOutside);
-        return () => document.removeEventListener('click', handleClickOutside);
-    }, []);
+        if (openDropdown && menuAnchor) {
+            menuRef.current?.show(menuAnchor);
+        } else {
+            menuRef.current?.hide();
+        }
+    }, [openDropdown, menuAnchor]);
 
     const fetchUsers = async () => {
         try {
@@ -154,8 +154,15 @@ const AdminUsers = ({ user: currentAdmin }) => {
 
     const toggleDropdown = (userId, e) => {
         e.stopPropagation();
-        setOpenDropdown(openDropdown === userId ? null : userId);
+        if (openDropdown === userId) {
+            setOpenDropdown(null);
+            return;
+        }
+        setMenuAnchor(e.currentTarget);
+        setOpenDropdown(userId);
     };
+
+    const activeUser = users.find(u => u.id === openDropdown) as any;
 
     if (loading) {
         return (
@@ -237,7 +244,7 @@ const AdminUsers = ({ user: currentAdmin }) => {
                                         <M3eButton variant="text" onClick={() => viewUserDetail(u.id)}>
                                             View
                                         </M3eButton>
-                                        <div className="relative dropdown-container">
+                                        <div className="relative">
                                             <M3eIconButton
                                                 variant="standard"
                                                 onClick={(e) => toggleDropdown(u.id, e)}
@@ -246,50 +253,6 @@ const AdminUsers = ({ user: currentAdmin }) => {
                                             >
                                                 <Icon name="more_vert" className="text-[20px]" />
                                             </M3eIconButton>
-                                            {openDropdown === u.id && (
-                                                <div className="absolute right-0 top-full mt-1 z-50 w-52 rounded-xl border border-[var(--m3e-outline-variant)] bg-[var(--m3e-surface-container)] py-2 shadow-lg">
-                                                    <button
-                                                        onClick={() => handleBanToggle(u)}
-                                                        className="flex w-full items-center gap-2 px-4 py-2 text-left text-sm text-[var(--m3e-on-surface)] hover:bg-[var(--app-surface-1)]"
-                                                    >
-                                                        <Ban className="w-4 h-4" />
-                                                        {u.is_banned ? 'Unban User' : 'Ban User'}
-                                                    </button>
-                                                    <button
-                                                        onClick={() => handleResetProgress(u)}
-                                                        className="flex w-full items-center gap-2 px-4 py-2 text-left text-sm text-[var(--m3e-error)] hover:bg-[var(--m3e-error-container)]/40"
-                                                    >
-                                                        <RotateCcw className="w-4 h-4" />
-                                                        Reset Progress
-                                                    </button>
-                                                    {currentAdmin?.role === 'superadmin' && u.role !== 'superadmin' && (
-                                                        <>
-                                                            <hr className="my-2 border-[var(--m3e-outline-variant)]" />
-                                                            <button
-                                                                onClick={() => handleRoleChange(u, u.role === 'admin' ? 'user' : 'admin')}
-                                                                className="flex w-full items-center gap-2 px-4 py-2 text-left text-sm text-[var(--m3e-on-surface)] hover:bg-[var(--app-surface-1)]"
-                                                            >
-                                                                <UserCog className="w-4 h-4" />
-                                                                {u.role === 'admin' ? 'Remove Admin' : 'Make Admin'}
-                                                            </button>
-                                                        </>
-                                                    )}
-
-                                                    {/* Delete Option - Restricted */}
-                                                    {(currentAdmin?.role === 'superadmin' || u.role === 'user') && u.role !== 'superadmin' && (
-                                                        <>
-                                                            <hr className="my-2 border-[var(--m3e-outline-variant)]" />
-                                                            <button
-                                                                onClick={() => handleDeleteUser(u)}
-                                                                className="flex w-full items-center gap-2 px-4 py-2 text-left text-sm font-medium text-[var(--m3e-error)] hover:bg-[var(--m3e-error-container)]/40"
-                                                            >
-                                                                <Trash2 className="w-4 h-4" />
-                                                                Delete User
-                                                            </button>
-                                                        </>
-                                                    )}
-                                                </div>
-                                            )}
                                         </div>
                                     </div>
                                 </td>
@@ -367,6 +330,39 @@ const AdminUsers = ({ user: currentAdmin }) => {
                     </>
                 )}
             </M3eDialog>
+
+            {/* Row actions: one M3E menu anchored to the clicked trigger */}
+            <M3eMenu
+                ref={menuRef}
+                onToggle={(e: any) => {
+                    if (e.newState === 'closed') setOpenDropdown(null);
+                }}
+            >
+                {activeUser && (
+                    <>
+                        <M3eMenuItem onClick={() => { handleBanToggle(activeUser); setOpenDropdown(null); }}>
+                            <Icon slot="icon" name={activeUser.is_banned ? 'person_check' : 'block'} />
+                            {activeUser.is_banned ? 'Unban User' : 'Ban User'}
+                        </M3eMenuItem>
+                        <M3eMenuItem onClick={() => { handleResetProgress(activeUser); setOpenDropdown(null); }}>
+                            <Icon slot="icon" name="restart_alt" />
+                            Reset Progress
+                        </M3eMenuItem>
+                        {currentAdmin?.role === 'superadmin' && activeUser.role !== 'superadmin' && (
+                            <M3eMenuItem onClick={() => { handleRoleChange(activeUser, activeUser.role === 'admin' ? 'user' : 'admin'); setOpenDropdown(null); }}>
+                                <Icon slot="icon" name="manage_accounts" />
+                                {activeUser.role === 'admin' ? 'Remove Admin' : 'Make Admin'}
+                            </M3eMenuItem>
+                        )}
+                        {(currentAdmin?.role === 'superadmin' || activeUser.role === 'user') && activeUser.role !== 'superadmin' && (
+                            <M3eMenuItem onClick={() => { handleDeleteUser(activeUser); setOpenDropdown(null); }}>
+                                <Icon slot="icon" name="delete" />
+                                Delete User
+                            </M3eMenuItem>
+                        )}
+                    </>
+                )}
+            </M3eMenu>
         </div >
     );
 };
