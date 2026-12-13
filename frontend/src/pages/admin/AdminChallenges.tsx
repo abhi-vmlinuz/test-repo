@@ -3,7 +3,7 @@ import type { CSSProperties } from 'react';
 import axios from 'axios';
 import { API, toast } from '../../App';
 import { InlineLoading } from '@/components/Loading';
-import { Plus, Edit2, Trash2, Search, Eye, EyeOff, Save, X, Container, Flag, Paperclip, Download, FileText, Upload, FolderOpen, GitBranch, Code2, Play, CheckCircle2 } from '@/components/MaterialIcons';
+import { Plus, Edit2, Trash2, Search, Eye, EyeOff, Save, X, Container, Flag, Paperclip, Download, FileText, Upload, FolderOpen, GitBranch, Code2, Play, CheckCircle2, RefreshCw } from '@/components/MaterialIcons';
 import { Badge } from '@/components/M3eCompat';
 import { Input } from '@/components/M3eCompat';
 import Icon from '@/components/Icon';
@@ -11,6 +11,7 @@ import { M3eDialog } from '@m3e/react/dialog';
 import { M3eButton } from '@m3e/react/button';
 import { M3eIconButton } from '@m3e/react/icon-button';
 import { M3eSwitch } from '@m3e/react/switch';
+import { M3eSegmentedButton, M3eButtonSegment } from '@m3e/react/segmented-button';
 import { M3eLinearProgressIndicator } from '@m3e/react/progress-indicator';
 
 interface DockerImage {
@@ -893,46 +894,38 @@ const AdminChallenges = () => {
                             <div className="rounded-2xl bg-[var(--m3e-surface-container-low)] p-5 space-y-4">
                                 <label className="block text-base font-semibold text-[var(--m3e-on-surface)]">Challenge Type</label>
                                 <div className="grid grid-cols-2 gap-3">
-                                    <button
-                                        type="button"
-                                        onClick={() => {
-                                            setFormData(prev => ({
-                                                ...prev,
-                                                is_coding_challenge: false,
-                                                has_main_flag: true,
-                                            }));
-                                        }}
-                                        className={`flex items-center justify-center gap-2 py-2.5 px-4 text-sm font-medium rounded-xl transition-all ${
-                                            !formData.is_coding_challenge
-                                                ? 'border-2 border-[var(--m3e-primary)] bg-[var(--m3e-primary-container)] text-[var(--m3e-on-primary-container)] font-semibold'
-                                                : 'border border-[var(--m3e-outline-variant)] bg-transparent text-[var(--m3e-on-surface-variant)] hover:bg-[var(--m3e-surface-container-high)]'
-                                        }`}
-                                    >
-                                        <Flag className="w-4 h-4 text-indigo-600" />
-                                        <span>CTF Challenge</span>
-                                    </button>
-                                    <button
-                                        type="button"
-                                        onClick={() => {
-                                            const preset = CODING_LANGUAGE_PRESETS[formData.language || 'c'] || CODING_LANGUAGE_PRESETS.c;
-                                            setFormData(prev => ({
-                                                ...prev,
-                                                is_coding_challenge: true,
-                                                has_main_flag: false,
-                                                has_docker: true,
-                                                docker_image: prev.docker_image || preset.dockerImage,
-                                                starter_code: (!prev.starter_code || prev.starter_code.includes('Write your solution here')) ? preset.starterCode : prev.starter_code,
-                                            }));
-                                        }}
-                                        className={`flex items-center justify-center gap-2 py-2.5 px-4 text-sm font-medium rounded-xl transition-all ${
-                                            formData.is_coding_challenge
-                                                ? 'border-2 border-[var(--m3e-primary)] bg-[var(--m3e-primary-container)] text-[var(--m3e-on-primary-container)] font-semibold'
-                                                : 'border border-[var(--m3e-outline-variant)] bg-transparent text-[var(--m3e-on-surface-variant)] hover:bg-[var(--m3e-surface-container-high)]'
-                                        }`}
-                                    >
-                                        <Code2 className="w-4 h-4 text-emerald-600" />
-                                        <span>Competitive Programming (Coding Arena)</span>
-                                    </button>
+                                    <M3eSegmentedButton>
+                                        <M3eButtonSegment
+                                            checked={!formData.is_coding_challenge}
+                                            onClick={() => {
+                                                setFormData(prev => ({
+                                                    ...prev,
+                                                    is_coding_challenge: false,
+                                                    has_main_flag: true,
+                                                }));
+                                            }}
+                                        >
+                                            <Flag slot="icon" />
+                                            CTF Challenge
+                                        </M3eButtonSegment>
+                                        <M3eButtonSegment
+                                            checked={formData.is_coding_challenge}
+                                            onClick={() => {
+                                                const preset = CODING_LANGUAGE_PRESETS[formData.language || 'c'] || CODING_LANGUAGE_PRESETS.c;
+                                                setFormData(prev => ({
+                                                    ...prev,
+                                                    is_coding_challenge: true,
+                                                    has_main_flag: false,
+                                                    has_docker: true,
+                                                    docker_image: prev.docker_image || preset.dockerImage,
+                                                    starter_code: (!prev.starter_code || prev.starter_code.includes('Write your solution here')) ? preset.starterCode : prev.starter_code,
+                                                }));
+                                            }}
+                                        >
+                                            <Code2 slot="icon" />
+                                            Competitive Programming (Coding Arena)
+                                        </M3eButtonSegment>
+                                    </M3eSegmentedButton>
                                 </div>
                                 <p className="text-xs text-[var(--m3e-on-surface-variant)] mt-2">
                                     {!formData.is_coding_challenge 
@@ -1056,13 +1049,12 @@ const AdminChallenges = () => {
                                                             {dockerImages.length} in registry
                                                         </span>
                                                     )}
-                                                    <button
-                                                        type="button"
+                                                    <M3eButton
+                                                        variant="text"
                                                         onClick={() => setCustomCodingImageInput(!customCodingImageInput)}
-                                                        className="text-[11px] text-emerald-600 hover:text-emerald-700 font-medium hover:underline"
                                                     >
                                                         {customCodingImageInput ? '← Select from registry' : '+ Custom Tag'}
-                                                    </button>
+                                                    </M3eButton>
                                                 </div>
                                             </div>
 
@@ -1211,8 +1203,8 @@ const AdminChallenges = () => {
                                     <div>
                                         <div className="flex items-center justify-between mb-1.5">
                                             <label className="block text-xs font-semibold text-[var(--m3e-on-surface)]">Starter Code Template</label>
-                                            <button
-                                                type="button"
+                                            <M3eButton
+                                                variant="text"
                                                 onClick={() => {
                                                     const preset = CODING_LANGUAGE_PRESETS[formData.language];
                                                     if (preset) {
@@ -1220,10 +1212,9 @@ const AdminChallenges = () => {
                                                         toast.info(`Reset starter code to default ${preset.name} template`);
                                                     }
                                                 }}
-                                                className="text-[11px] text-emerald-700 hover:text-emerald-900 underline"
                                             >
                                                 Reset to Default Template
-                                            </button>
+                                            </M3eButton>
                                         </div>
                                         <textarea
                                             rows={6}
@@ -1244,14 +1235,11 @@ const AdminChallenges = () => {
                                                 <h4 className="text-sm font-semibold text-[var(--m3e-on-surface)]">Test Cases ({formData.test_cases.length})</h4>
                                                 <p className="text-xs text-[var(--m3e-on-surface-variant)]">Total Points: {formData.test_cases.reduce((sum, t) => sum + (t.points || 0), 0)} pts</p>
                                             </div>
-                                            <button
-                                                type="button"
-                                                onClick={addTestCase}
-                                                className="px-3 py-1.5 text-xs font-medium bg-emerald-600 text-white hover:bg-emerald-700 rounded-lg transition-colors flex items-center gap-1.5 shadow-sm"
-                                            >
-                                                <Plus className="w-3.5 h-3.5" />
-                                                Add Test Case
-                                            </button>
+                                            <M3eButton variant="filled" onClick={addTestCase}>
+                                                <span className="inline-flex items-center gap-1.5 leading-none">
+                                                    <Plus /> Add Test Case
+                                                </span>
+                                            </M3eButton>
                                         </div>
 
                                         {formData.test_cases.length === 0 ? (
@@ -1289,13 +1277,14 @@ const AdminChallenges = () => {
                                                                         className="w-16 px-2 py-1 text-xs border border-[var(--m3e-outline-variant)]/40 rounded focus:ring-1 focus:ring-emerald-500"
                                                                     />
                                                                 </div>
-                                                                <button
-                                                                    type="button"
+                                                                <M3eIconButton
+                                                                    size="small"
+                                                                    variant="standard"
                                                                     onClick={() => removeTestCase(idx)}
-                                                                    className="p-1 text-[var(--m3e-on-surface-variant)] hover:text-red-500 rounded transition-colors"
+                                                                    aria-label="Remove test case"
                                                                 >
-                                                                    <Trash2 className="w-4 h-4" />
-                                                                </button>
+                                                                    <Trash2 />
+                                                                </M3eIconButton>
                                                             </div>
                                                         </div>
 
@@ -1424,23 +1413,21 @@ const AdminChallenges = () => {
                                                             It may have been deleted.
                                                         </p>
                                                         <div className="flex gap-2 mt-3">
-                                                            <button
-                                                                type="button"
+                                                            <M3eButton
+                                                                variant="filled"
                                                                 onClick={() => setFormData(prev => ({ ...prev, docker_image: '', docker_source: 'image' }))}
-                                                                className="px-3 py-1.5 bg-amber-600 text-white text-sm rounded-lg hover:bg-amber-700 transition-colors"
                                                             >
                                                                 Select New Image
-                                                            </button>
-                                                            <button
-                                                                type="button"
+                                                            </M3eButton>
+                                                            <M3eButton
+                                                                variant="outlined"
                                                                 onClick={() => {
                                                                     setFormData(prev => ({ ...prev, has_docker: false, docker_image: '' }));
                                                                     setImageNotFoundWarning(false);
                                                                 }}
-                                                                className="px-3 py-1.5 bg-[var(--m3e-surface)] border border-amber-300 text-amber-700 text-sm rounded-lg hover:bg-amber-50 transition-colors"
                                                             >
                                                                 Disable Docker
-                                                            </button>
+                                                            </M3eButton>
                                                         </div>
                                                     </div>
                                                 </div>
@@ -1449,39 +1436,29 @@ const AdminChallenges = () => {
 
                                         {/* Source Type Tabs */}
                                         <div className="flex gap-1 p-1 rounded-full bg-[var(--m3e-surface-container-high)]">
-                                            <button
-                                                type="button"
-                                                onClick={() => setFormData(prev => ({ ...prev, docker_source: 'image', challenge_pack_id: '', is_multi_container: false }))}
-                                                className={`flex flex-1 items-center justify-center gap-2 rounded-full px-4 py-2 text-sm font-medium transition-colors ${(!formData.docker_source || formData.docker_source === 'image')
-                                                    ? 'bg-[var(--m3e-primary-container)] text-[var(--m3e-on-primary-container)] ring-1 ring-[var(--m3e-primary)]'
-                                                    : 'text-[var(--m3e-on-surface-variant)] hover:text-[var(--m3e-on-surface)]'
-                                                    }`}
-                                            >
-                                                <Icon name="deployed_code" className="text-[16px]" />
-                                                Single Container
-                                            </button>
-                                            <button
-                                                type="button"
-                                                onClick={() => setFormData(prev => ({ ...prev, docker_source: 'pack', docker_image: '', is_multi_container: true }))}
-                                                className={`flex flex-1 items-center justify-center gap-2 rounded-full px-4 py-2 text-sm font-medium transition-colors ${formData.docker_source === 'pack'
-                                                    ? 'bg-[var(--m3e-primary-container)] text-[var(--m3e-on-primary-container)] ring-1 ring-[var(--m3e-primary)]'
-                                                    : 'text-[var(--m3e-on-surface-variant)] hover:text-[var(--m3e-on-surface)]'
-                                                    }`}
-                                            >
-                                                <Icon name="layers" className="text-[16px]" />
-                                                Multi-Container
-                                            </button>
-                                            <button
-                                                type="button"
-                                                onClick={() => setFormData(prev => ({ ...prev, docker_source: 'github' }))}
-                                                className={`flex flex-1 items-center justify-center gap-2 rounded-full px-4 py-2 text-sm font-medium transition-colors ${formData.docker_source === 'github'
-                                                    ? 'bg-[var(--m3e-primary-container)] text-[var(--m3e-on-primary-container)] ring-1 ring-[var(--m3e-primary)]'
-                                                    : 'text-[var(--m3e-on-surface-variant)] hover:text-[var(--m3e-on-surface)]'
-                                                    }`}
-                                            >
-                                                <img src="/github-mark.svg" alt="" className="w-4 h-4" />
-                                                GitHub
-                                            </button>
+                                            <M3eSegmentedButton>
+                                                <M3eButtonSegment
+                                                    checked={!formData.docker_source || formData.docker_source === 'image'}
+                                                    onClick={() => setFormData(prev => ({ ...prev, docker_source: 'image', challenge_pack_id: '', is_multi_container: false }))}
+                                                >
+                                                    <Icon slot="icon" name="deployed_code" />
+                                                    Single Container
+                                                </M3eButtonSegment>
+                                                <M3eButtonSegment
+                                                    checked={formData.docker_source === 'pack'}
+                                                    onClick={() => setFormData(prev => ({ ...prev, docker_source: 'pack', docker_image: '', is_multi_container: true }))}
+                                                >
+                                                    <Icon slot="icon" name="layers" />
+                                                    Multi-Container
+                                                </M3eButtonSegment>
+                                                <M3eButtonSegment
+                                                    checked={formData.docker_source === 'github'}
+                                                    onClick={() => setFormData(prev => ({ ...prev, docker_source: 'github' }))}
+                                                >
+                                                    <img slot="icon" src="/github-mark.svg" alt="" className="w-4 h-4" />
+                                                    GitHub
+                                                </M3eButtonSegment>
+                                            </M3eSegmentedButton>
                                         </div>
 
                                         {/* Docker Image Source */}
@@ -1491,8 +1468,8 @@ const AdminChallenges = () => {
                                                 <div>
                                                     <div className="flex items-center justify-between mb-2">
                                                         <label className="block text-sm text-[var(--m3e-on-surface-variant)]">Select from your image library</label>
-                                                        <button
-                                                            type="button"
+                                                        <M3eButton
+                                                            variant="text"
                                                             onClick={async () => {
                                                                 setLoadingImages(true);
                                                                 try {
@@ -1507,10 +1484,11 @@ const AdminChallenges = () => {
                                                                     setLoadingImages(false);
                                                                 }
                                                             }}
-                                                            className="text-xs font-medium text-[var(--m3e-primary)] hover:underline"
                                                         >
-                                                            Refresh
-                                                        </button>
+                                                            <span className="inline-flex items-center gap-1 leading-none">
+                                                                <RefreshCw /> Refresh
+                                                            </span>
+                                                        </M3eButton>
                                                     </div>
 
                                                     {/* Image library grid */}
@@ -1607,13 +1585,11 @@ const AdminChallenges = () => {
                                                         <h4 className="text-sm font-medium text-[var(--m3e-on-surface)]">Select Challenge Pack</h4>
                                                         <p className="text-xs text-[var(--m3e-on-surface-variant)] mt-0.5">Multi-container bundles built from docker-compose</p>
                                                     </div>
-                                                    <button
-                                                        type="button"
-                                                        onClick={fetchDockerImages}
-                                                        className="text-xs text-[var(--m3e-on-surface-variant)] hover:text-[var(--m3e-on-surface)]"
-                                                    >
-                                                        🔄 Refresh
-                                                    </button>
+                                                    <M3eButton variant="text" onClick={fetchDockerImages}>
+                                                        <span className="inline-flex items-center gap-1 leading-none">
+                                                            <RefreshCw /> Refresh
+                                                        </span>
+                                                    </M3eButton>
                                                 </div>
 
                                                 {/* Pack Grid */}
@@ -1745,23 +1721,21 @@ const AdminChallenges = () => {
                                                     Container Ports
                                                 </label>
                                                 <div className="flex gap-2">
-                                                    <button
-                                                        type="button"
+                                                    <M3eButton
+                                                        variant="text"
                                                         onClick={() => setFormData(prev => ({
                                                             ...prev,
                                                             ports: [22, 80, 443, 3000, 8000, 8080]
                                                         }))}
-                                                        className="text-xs px-2.5 py-1 rounded-full border border-[var(--m3e-outline-variant)] hover:bg-[var(--m3e-surface-container-high)] transition-colors"
                                                     >
                                                         Select All
-                                                    </button>
-                                                    <button
-                                                        type="button"
+                                                    </M3eButton>
+                                                    <M3eButton
+                                                        variant="text"
                                                         onClick={() => setFormData(prev => ({ ...prev, ports: [] }))}
-                                                        className="text-xs px-2.5 py-1 rounded-full border border-[var(--m3e-outline-variant)] hover:bg-[var(--m3e-surface-container-high)] transition-colors"
                                                     >
                                                         Clear
-                                                    </button>
+                                                    </M3eButton>
                                                 </div>
                                             </div>
 
@@ -1830,8 +1804,8 @@ const AdminChallenges = () => {
                                                         }
                                                     }}
                                                 />
-                                                <button
-                                                    type="button"
+                                                <M3eButton
+                                                    variant="tonal"
                                                     onClick={(e) => {
                                                         const input = (e.target as HTMLElement).previousElementSibling as HTMLInputElement;
                                                         const port = parseInt(input.value);
@@ -1843,10 +1817,9 @@ const AdminChallenges = () => {
                                                             input.value = '';
                                                         }
                                                     }}
-                                                    className="px-3 py-2 text-sm bg-[var(--app-surface-2)] hover:bg-[var(--app-surface-3)] rounded-lg transition-colors"
                                                 >
                                                     Add
-                                                </button>
+                                                </M3eButton>
                                             </div>
 
                                             {/* Selected ports display */}
@@ -1858,16 +1831,17 @@ const AdminChallenges = () => {
                                                             className="inline-flex items-center gap-1 px-2 py-1 bg-[var(--app-surface-2)] text-[var(--m3e-on-surface)] rounded text-xs"
                                                         >
                                                             :{port}
-                                                            <button
-                                                                type="button"
+                                                            <M3eIconButton
+                                                                size="extra-small"
+                                                                variant="standard"
                                                                 onClick={() => setFormData(prev => ({
                                                                     ...prev,
                                                                     ports: prev.ports.filter(p => p !== port)
                                                                 }))}
-                                                                className="hover:text-red-500"
+                                                                aria-label={`Remove port ${port}`}
                                                             >
-                                                                ×
-                                                            </button>
+                                                                <X />
+                                                            </M3eIconButton>
                                                         </span>
                                                     ))}
                                                 </div>
@@ -1891,25 +1865,24 @@ const AdminChallenges = () => {
                                             <h3 className="text-base font-semibold text-[var(--m3e-on-surface)]">Additional Questions</h3>
                                             <p className="text-xs text-[var(--m3e-on-surface-variant)]">Add sub-questions with their own flags and points</p>
                                         </div>
-                                        <button
-                                            type="button"
-                                            onClick={addQuestion}
-                                            className="text-sm text-[var(--m3e-on-surface)] hover:text-[var(--m3e-on-surface)] font-medium"
-                                        >
-                                            + Add Question
-                                        </button>
+                                        <M3eButton variant="text" onClick={addQuestion}>
+                                            <span className="inline-flex items-center gap-1 leading-none">
+                                                <Plus /> Add Question
+                                            </span>
+                                        </M3eButton>
                                     </div>
                                     {formData.questions.map((q, idx) => (
                                         <div key={idx} className="bg-[var(--m3e-surface-container-low)] rounded-xl p-4 border border-[var(--m3e-outline-variant)] space-y-3">
                                             <div className="flex items-center justify-between">
                                                 <span className="text-sm font-medium text-[var(--m3e-on-surface-variant)]">Question {idx + 1}</span>
-                                                <button
-                                                    type="button"
+                                                <M3eIconButton
+                                                    size="small"
+                                                    variant="standard"
                                                     onClick={() => removeQuestion(idx)}
-                                                    className="p-1 text-red-500 hover:bg-red-50 rounded"
+                                                    aria-label={`Remove question ${idx + 1}`}
                                                 >
-                                                    <X className="w-4 h-4" />
-                                                </button>
+                                                    <X />
+                                                </M3eIconButton>
                                             </div>
                                             <div>
                                                 <Input
@@ -1962,16 +1935,17 @@ const AdminChallenges = () => {
                                             className="inline-flex items-center gap-1 rounded-lg bg-[var(--m3e-secondary-container)] px-3 py-1 text-sm text-[var(--m3e-on-secondary-container)]"
                                         >
                                             {tag}
-                                            <button
-                                                type="button"
+                                            <M3eIconButton
+                                                size="extra-small"
+                                                variant="standard"
                                                 onClick={() => setFormData({
                                                     ...formData,
                                                     tags: formData.tags.filter((_, i) => i !== idx)
                                                 })}
-                                                className="ml-1 hover:text-[var(--m3e-error)]"
+                                                aria-label={`Remove tag ${tag}`}
                                             >
-                                                <X className="w-3 h-3" />
-                                            </button>
+                                                <X />
+                                            </M3eIconButton>
                                         </span>
                                     ))}
                                     <input
@@ -1997,14 +1971,15 @@ const AdminChallenges = () => {
                                         : ['web', 'crypto', 'forensics', 'pwn', 'reverse', 'misc', 'osint', 'network']
                                     ).map(tag => (
                                         !formData.tags.includes(tag) && (
-                                            <button
+                                            <M3eButton
                                                 key={tag}
-                                                type="button"
+                                                variant="outlined"
                                                 onClick={() => setFormData({ ...formData, tags: [...formData.tags, tag] })}
-                                                className="rounded-full border border-[var(--m3e-outline-variant)] px-2.5 py-0.5 text-xs text-[var(--m3e-on-surface-variant)] hover:bg-[var(--m3e-surface-container-high)]"
                                             >
-                                                + {tag}
-                                            </button>
+                                                <span className="inline-flex items-center gap-1 leading-none">
+                                                    <Plus /> {tag}
+                                                </span>
+                                            </M3eButton>
                                         )
                                     ))}
                                 </div>
@@ -2015,13 +1990,11 @@ const AdminChallenges = () => {
                             <div className="rounded-2xl bg-[var(--m3e-surface-container-low)] p-5 space-y-4">
                                 <div className="flex items-center justify-between">
                                     <h3 className="text-base font-semibold text-[var(--m3e-on-surface)]">Hints</h3>
-                                    <button
-                                        type="button"
-                                        onClick={addHint}
-                                        className="text-sm text-[var(--m3e-on-surface)] hover:text-[var(--m3e-on-surface)] font-medium"
-                                    >
-                                        + Add Hint
-                                    </button>
+                                    <M3eButton variant="text" onClick={addHint}>
+                                        <span className="inline-flex items-center gap-1 leading-none">
+                                            <Plus /> Add Hint
+                                        </span>
+                                    </M3eButton>
                                 </div>
                                 {formData.hints.map((hint, idx) => (
                                     <div key={idx} className="flex gap-4 items-start">
@@ -2033,13 +2006,14 @@ const AdminChallenges = () => {
                                                 placeholder="Hint text..."
                                             />
                                         </div>
-                                        <button
-                                            type="button"
+                                        <M3eIconButton
+                                            size="small"
+                                            variant="standard"
                                             onClick={() => removeHint(idx)}
-                                            className="p-2 text-red-500 hover:bg-red-50 rounded-lg"
+                                            aria-label={`Remove hint ${idx + 1}`}
                                         >
-                                            <X className="w-4 h-4" />
-                                        </button>
+                                            <X />
+                                        </M3eIconButton>
                                     </div>
                                 ))}
                             </div>
@@ -2076,15 +2050,15 @@ const AdminChallenges = () => {
                                                 Upload
                                             </label>
                                             {githubConnected && (
-                                                <button
-                                                    type="button"
+                                                <M3eButton
+                                                    variant="tonal"
                                                     onClick={() => { fetchGithubRepos(); setShowGithubArtifactModal(true); }}
-                                                    className="flex items-center gap-2 px-3 py-1.5 bg-purple-600 text-white text-xs font-medium rounded-lg hover:bg-purple-700 transition-colors"
                                                     title="Import from GitHub"
                                                 >
-                                                    <GitBranch className="w-3 h-3" />
-                                                    GitHub
-                                                </button>
+                                                    <span className="inline-flex items-center gap-2 leading-none">
+                                                        <GitBranch /> GitHub
+                                                    </span>
+                                                </M3eButton>
                                             )}
                                         </div>
                                     ) : (
@@ -2114,14 +2088,14 @@ const AdminChallenges = () => {
                                                 >
                                                     <Download className="w-4 h-4" />
                                                 </a>
-                                                <button
-                                                    type="button"
+                                                <M3eIconButton
+                                                    size="small"
+                                                    variant="standard"
                                                     onClick={() => handleDeleteArtifact(art.id)}
-                                                    className="p-1.5 text-[var(--m3e-on-surface-variant)] hover:text-red-500 hover:bg-red-50 rounded"
-                                                    title="Delete"
+                                                    aria-label={`Delete ${art.filename}`}
                                                 >
-                                                    <Trash2 className="w-4 h-4" />
-                                                </button>
+                                                    <Trash2 />
+                                                </M3eIconButton>
                                             </div>
                                         </div>
                                     ))}
@@ -2182,12 +2156,14 @@ const AdminChallenges = () => {
                                     <p className="text-xs text-[var(--m3e-on-surface-variant)]">View contents for verification</p>
                                 </div>
                             </div>
-                            <button
+                            <M3eIconButton
+                                size="small"
+                                variant="standard"
                                 onClick={() => setShowDockerfileModal(false)}
-                                className="p-2 hover:bg-[var(--app-surface-3)] rounded-lg text-[var(--m3e-on-surface-variant)] hover:text-[var(--m3e-on-surface)] transition-colors"
+                                aria-label="Close"
                             >
-                                <X className="w-5 h-5" />
-                            </button>
+                                <X />
+                            </M3eIconButton>
                         </div>
 
                         {/* Content */}
@@ -2231,12 +2207,9 @@ const AdminChallenges = () => {
                                     <span className="text-amber-600">No EXPOSE statements found</span>
                                 )}
                             </div>
-                            <button
-                                onClick={() => setShowDockerfileModal(false)}
-                                className="px-4 py-2 bg-gray-900 text-white rounded-lg hover:bg-gray-800 transition-colors text-sm"
-                            >
+                            <M3eButton variant="filled" onClick={() => setShowDockerfileModal(false)}>
                                 Close
-                            </button>
+                            </M3eButton>
                         </div>
                     </div>
                 </div>
@@ -2247,13 +2220,15 @@ const AdminChallenges = () => {
                 <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-8">
                     <div className="bg-[var(--m3e-surface)] rounded-2xl w-full max-w-2xl shadow-2xl max-h-[80vh] flex flex-col">
                         {/* Header */}
-                        <div className="bg-gradient-to-r from-purple-600 to-indigo-600 px-6 py-4 rounded-t-2xl">
+                        <div className="bg-[var(--m3e-tertiary-container)] px-6 py-4 rounded-t-2xl">
                             <div className="flex items-center justify-between">
                                 <div className="flex items-center gap-3">
-                                    <GitBranch className="w-5 h-5 text-white" />
-                                    <h3 className="text-lg font-semibold text-white">Import Artifact from GitHub</h3>
+                                    <GitBranch className="w-5 h-5 text-[var(--m3e-on-tertiary-container)]" />
+                                    <h3 className="text-lg font-semibold text-[var(--m3e-on-tertiary-container)]">Import Artifact from GitHub</h3>
                                 </div>
-                                <button
+                                <M3eIconButton
+                                    size="small"
+                                    variant="standard"
                                     onClick={() => {
                                         setShowGithubArtifactModal(false);
                                         setArtifactSelectedRepo(null);
@@ -2261,10 +2236,10 @@ const AdminChallenges = () => {
                                         setArtifactCurrentPath('');
                                         setArtifactSelectedFile(null);
                                     }}
-                                    className="text-white/70 hover:text-white"
+                                    aria-label="Close"
                                 >
-                                    <X className="w-5 h-5" />
-                                </button>
+                                    <X />
+                                </M3eIconButton>
                             </div>
                         </div>
 
@@ -2295,23 +2270,23 @@ const AdminChallenges = () => {
                             {/* Breadcrumb Path */}
                             {artifactSelectedRepo && (
                                 <div className="flex items-center gap-1 text-sm text-[var(--m3e-on-surface-variant)] flex-wrap">
-                                    <button
+                                    <M3eButton
+                                        variant="text"
                                         onClick={() => fetchArtifactRepoContents(artifactSelectedRepo, '')}
-                                        className="text-purple-600 hover:underline font-medium"
                                     >
                                         {artifactSelectedRepo.name}
-                                    </button>
+                                    </M3eButton>
                                     {artifactCurrentPath && artifactCurrentPath.split('/').map((part, idx, arr) => {
                                         const pathUpTo = arr.slice(0, idx + 1).join('/');
                                         return (
                                             <span key={idx} className="flex items-center gap-1">
                                                 <span>/</span>
-                                                <button
+                                                <M3eButton
+                                                    variant="text"
                                                     onClick={() => fetchArtifactRepoContents(artifactSelectedRepo, pathUpTo)}
-                                                    className="text-purple-600 hover:underline"
                                                 >
                                                     {part}
-                                                </button>
+                                                </M3eButton>
                                             </span>
                                         );
                                     })}
@@ -2389,7 +2364,8 @@ const AdminChallenges = () => {
                                 {artifactSelectedFile ? `Selected: ${artifactSelectedFile.name}` : 'Select a file to import'}
                             </div>
                             <div className="flex items-center gap-3">
-                                <button
+                                <M3eButton
+                                    variant="text"
                                     onClick={() => {
                                         setShowGithubArtifactModal(false);
                                         setArtifactSelectedRepo(null);
@@ -2397,27 +2373,27 @@ const AdminChallenges = () => {
                                         setArtifactCurrentPath('');
                                         setArtifactSelectedFile(null);
                                     }}
-                                    className="px-4 py-2 text-[var(--m3e-on-surface-variant)] hover:bg-[var(--app-surface-2)] rounded-lg transition-colors text-sm"
                                 >
                                     Cancel
-                                </button>
-                                <button
+                                </M3eButton>
+                                <M3eButton
+                                    variant="filled"
                                     onClick={handleGithubArtifactImport}
                                     disabled={importingArtifact || !artifactSelectedFile}
-                                    className="px-4 py-2 bg-purple-600 text-white rounded-lg hover:bg-purple-700 transition-colors text-sm disabled:opacity-50 disabled:cursor-not-allowed flex items-center gap-2"
                                 >
-                                    {importingArtifact ? (
-                                        <>
-                                            <InlineLoading />
-                                            Importing...
-                                        </>
-                                    ) : (
-                                        <>
-                                            <Download className="w-4 h-4" />
-                                            Import File
-                                        </>
-                                    )}
-                                </button>
+                                    <span className="inline-flex items-center gap-2 leading-none">
+                                        {importingArtifact ? (
+                                            <>
+                                                <InlineLoading />
+                                                Importing...
+                                            </>
+                                        ) : (
+                                            <>
+                                                <Download /> Import File
+                                            </>
+                                        )}
+                                    </span>
+                                </M3eButton>
                             </div>
                         </div>
                     </div>

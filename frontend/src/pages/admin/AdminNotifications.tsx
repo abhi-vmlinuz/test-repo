@@ -15,6 +15,7 @@ import { M3eBadge } from '@m3e/react/badge';
 import { M3eButton } from '@m3e/react/button';
 import { M3eDialog } from '@m3e/react/dialog';
 import { M3eIconButton } from '@m3e/react/icon-button';
+import { M3eSegmentedButton, M3eButtonSegment } from '@m3e/react/segmented-button';
 
 const dialogSurface = {
     '--m3e-dialog-min-width': 'min(560px, 94vw)',
@@ -251,26 +252,16 @@ const AdminNotifications = ({ user }) => {
                             <div>
                                 <label className="block text-sm font-medium text-[var(--m3e-on-surface)] mb-2">Type</label>
                                 <div className="flex gap-3">
-                                    <button
-                                        onClick={() => setType('announcement')}
-                                        className={`flex flex-1 items-center justify-center gap-2 rounded-xl p-3 transition-all ${type === 'announcement'
-                                            ? 'border-2 border-[var(--m3e-primary)] bg-[var(--m3e-primary-container)] font-semibold text-[var(--m3e-on-primary-container)]'
-                                            : 'border border-[var(--m3e-outline-variant)] hover:bg-[var(--m3e-surface-container-high)]'
-                                            }`}
-                                    >
-                                        <Megaphone className="w-4 h-4" />
-                                        Announcement
-                                    </button>
-                                    <button
-                                        onClick={() => setType('message')}
-                                        className={`flex flex-1 items-center justify-center gap-2 rounded-xl p-3 transition-all ${type === 'message'
-                                            ? 'border-2 border-[var(--m3e-primary)] bg-[var(--m3e-primary-container)] font-semibold text-[var(--m3e-on-primary-container)]'
-                                            : 'border border-[var(--m3e-outline-variant)] hover:bg-[var(--m3e-surface-container-high)]'
-                                            }`}
-                                    >
-                                        <MessageCircle className="w-4 h-4" />
-                                        Message
-                                    </button>
+                                    <M3eSegmentedButton>
+                                        <M3eButtonSegment checked={type === 'announcement'} onClick={() => setType('announcement')}>
+                                            <Megaphone slot="icon" />
+                                            Announcement
+                                        </M3eButtonSegment>
+                                        <M3eButtonSegment checked={type === 'message'} onClick={() => setType('message')}>
+                                            <MessageCircle slot="icon" />
+                                            Message
+                                        </M3eButtonSegment>
+                                    </M3eSegmentedButton>
                                 </div>
                             </div>
 
@@ -278,26 +269,16 @@ const AdminNotifications = ({ user }) => {
                             <div>
                                 <label className="block text-sm font-medium text-[var(--m3e-on-surface)] mb-2">Recipients</label>
                                 <div className="flex gap-3">
-                                    <button
-                                        onClick={() => setTargetType('all')}
-                                        className={`flex flex-1 items-center justify-center gap-2 rounded-xl p-3 transition-all ${targetType === 'all'
-                                            ? 'border-2 border-[var(--m3e-primary)] bg-[var(--m3e-primary-container)] font-semibold text-[var(--m3e-on-primary-container)]'
-                                            : 'border border-[var(--m3e-outline-variant)] hover:bg-[var(--m3e-surface-container-high)]'
-                                            }`}
-                                    >
-                                        <Users className="w-4 h-4" />
-                                        All Users
-                                    </button>
-                                    <button
-                                        onClick={() => setTargetType('specific')}
-                                        className={`flex flex-1 items-center justify-center gap-2 rounded-xl p-3 transition-all ${targetType === 'specific'
-                                            ? 'border-2 border-[var(--m3e-primary)] bg-[var(--m3e-primary-container)] font-semibold text-[var(--m3e-on-primary-container)]'
-                                            : 'border border-[var(--m3e-outline-variant)] hover:bg-[var(--m3e-surface-container-high)]'
-                                            }`}
-                                    >
-                                        <User className="w-4 h-4" />
-                                        Specific Users
-                                    </button>
+                                    <M3eSegmentedButton>
+                                        <M3eButtonSegment checked={targetType === 'all'} onClick={() => setTargetType('all')}>
+                                            <Users slot="icon" />
+                                            All Users
+                                        </M3eButtonSegment>
+                                        <M3eButtonSegment checked={targetType === 'specific'} onClick={() => setTargetType('specific')}>
+                                            <User slot="icon" />
+                                            Specific Users
+                                        </M3eButtonSegment>
+                                    </M3eSegmentedButton>
                                 </div>
                             </div>
 
@@ -358,12 +339,14 @@ const AdminNotifications = ({ user }) => {
                                                 >
                                                     <span className="flex items-center gap-1 pr-1">
                                                         {user.username}
-                                                        <button
+                                                        <M3eIconButton
+                                                            size="extra-small"
+                                                            variant="standard"
                                                             onClick={() => removeUser(user.id)}
-                                                            className="rounded p-0.5 hover:bg-[var(--m3e-surface-container-high)]"
+                                                            aria-label={`Remove ${user.username}`}
                                                         >
-                                                            <X className="w-3 h-3" />
-                                                        </button>
+                                                            <X />
+                                                        </M3eIconButton>
                                                     </span>
                                                 </M3eBadge>
                                             ))}
