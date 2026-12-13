@@ -379,7 +379,7 @@ const Dashboard = ({ user, logout }) => {
             {/* Skill Matrix */}
             <M3eCard variant="outlined" className="m3e-card-tonal">
               <div className="flex items-center justify-between px-6 py-4">
-                <h3 className="text-sm font-bold uppercase tracking-wide text-[var(--m3e-on-surface)]">Skill Matrix</h3>
+                <h3 className="text-sm font-bold uppercase tracking-wide text-[var(--m3e-on-surface)]">Skill Category</h3>
                 <Icon name="radar" className="text-[18px] text-[var(--m3e-on-surface-variant)]" />
               </div>
               <div className="px-6 pb-6">
