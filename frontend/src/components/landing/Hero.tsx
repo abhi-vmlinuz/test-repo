@@ -74,7 +74,7 @@ export const Hero = () => {
             {/* meta strip - full bleed, extreme ends */}
             <div className="relative hidden items-center justify-between gap-6 px-6 font-mono text-[11px] font-medium uppercase tracking-[0.18em] text-[var(--m3e-surface)] sm:flex sm:px-10 md:px-16">
                 <span>RLabZ</span>
-                <span className="flex items-center gap-20">
+                <span className="flex items-center gap-36">
                     {metaMid.map((item) => (
                         <span key={item}>{item}</span>
                     ))}
