@@ -866,7 +866,7 @@ const ChallengeDetail = ({ user, logout }) => {
               </div>
 
               <div className="space-y-4 p-6">
-                {!dockerInstance && dockerStatus !== 'none' && (
+                {!dockerInstance && !startingDocker && dockerStatus !== 'none' && (
                   <M3eCallout variant="secondary">
                     <SymbolIcon slot="icon" name="info" />
                     Lab status: <span className="font-semibold">{getDockerStatusLabel()}</span>
