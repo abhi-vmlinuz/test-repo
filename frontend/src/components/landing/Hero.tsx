@@ -1,6 +1,6 @@
 import { useRef } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { motion, useScroll, useTransform } from 'framer-motion';
+import { motion, useReducedMotion, useScroll, useTransform } from 'framer-motion';
 import type { MotionValue } from 'framer-motion';
 import { M3eButton } from '@m3e/react/button';
 import SymbolIcon from '@/components/Icon';
@@ -51,6 +51,7 @@ const revealRange = (index: number, total: number, start: number, end: number): 
 export const Hero = () => {
     const navigate = useNavigate();
     const ref = useRef<HTMLElement>(null);
+    const reduceMotion = useReducedMotion();
     const { scrollYProgress } = useScroll({ target: ref, offset: ['start start', 'end start'] });
     const words = DESCRIPTION.split(' ');
 
@@ -92,9 +93,18 @@ export const Hero = () => {
                 </span>
 
                 <h1 className="mt-8 max-w-[16ch] text-[clamp(2.8rem,9vw,8rem)] font-semibold leading-[0.95] tracking-[-0.045em]">
-                    Capture the flag.
-                    <br />
-                    Own the <span className="text-[var(--m3e-primary)]">machine.</span>
+                    {['Capture the flag.', 'Own the'].map((line, i) => (
+                        <motion.span
+                            key={line}
+                            className="block"
+                            initial={reduceMotion ? false : { opacity: 0, y: -56 }}
+                            animate={{ opacity: 1, y: 0 }}
+                            transition={{ duration: 0.8, ease: [0.22, 1, 0.36, 1], delay: 0.08 + i * 0.1 }}
+                        >
+                            {line}
+                            {i === 1 && <> <span className="text-[var(--m3e-primary)]">machine.</span></>}
+                        </motion.span>
+                    ))}
                 </h1>
 
                 {/* entry points right under the headline */}
