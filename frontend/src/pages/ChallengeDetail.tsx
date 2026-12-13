@@ -853,7 +853,6 @@ const ChallengeDetail = ({ user, logout }) => {
               animate={{ opacity: 1, y: 0 }}
               transition={{ delay: 0.1 }}
               className="overflow-hidden rounded-3xl border border-[var(--m3e-outline-variant)]/40 bg-[var(--m3e-surface)] shadow-sm"
-              style={tonalPanelStyle}
             >
               <div className="flex items-center justify-between gap-3 border-b border-[var(--m3e-outline-variant)]/30 bg-[var(--app-surface-1)]/50 px-6 py-4">
                 <div className="flex min-w-0 items-center gap-3">
@@ -1011,7 +1010,6 @@ const ChallengeDetail = ({ user, logout }) => {
               initial={{ opacity: 0, y: 20 }}
               animate={{ opacity: 1, y: 0 }}
               className="overflow-hidden rounded-3xl border border-[var(--m3e-outline-variant)]/40 bg-[var(--m3e-surface)] shadow-sm"
-              style={tonalPanelStyle}
             >
               <div className="flex items-center justify-between gap-3 border-b border-[var(--m3e-outline-variant)]/30 bg-[var(--app-surface-1)]/50 px-6 py-4">
                 <div className="flex items-center gap-3">
@@ -1137,7 +1135,7 @@ const ChallengeDetail = ({ user, logout }) => {
 
           {/* Main Flag Submission */}
           {(challenge.has_main_flag !== false) && (
-            <div className="overflow-hidden rounded-3xl border border-[var(--m3e-outline-variant)]/40 bg-[var(--m3e-surface)] shadow-sm" style={tonalPanelStyle}>
+            <div className="overflow-hidden rounded-3xl border border-[var(--m3e-outline-variant)]/40 bg-[var(--m3e-surface)] shadow-sm">
               <div className="flex items-center gap-3 border-b border-[var(--m3e-outline-variant)]/30 bg-[var(--app-surface-1)]/50 px-6 py-4">
                 <div className="grid h-10 w-10 place-items-center rounded-xl bg-[var(--m3e-primary-container)] text-[var(--m3e-on-primary-container)]">
                   <SymbolIcon name="flag" className="text-[20px]" />
@@ -1310,7 +1308,7 @@ const ChallengeDetail = ({ user, logout }) => {
             )}
 
             {/* Intel / Hints Card */}
-            <div className="overflow-hidden rounded-3xl border border-[var(--m3e-outline-variant)]/40 bg-[var(--m3e-surface)] shadow-sm lg:sticky lg:top-24">
+            <div className="overflow-hidden rounded-3xl border border-transparent shadow-sm lg:sticky lg:top-24" style={tonalPanelStyle}>
               <div className="flex items-center gap-3 border-b border-[var(--m3e-outline-variant)]/30 bg-[var(--app-surface-1)]/50 px-5 py-4">
                 <div className="grid h-9 w-9 place-items-center rounded-xl bg-[var(--m3e-secondary-container)] text-[var(--m3e-on-secondary-container)]">
                   <SymbolIcon name="lightbulb" className="text-[20px]" />
@@ -1364,7 +1362,7 @@ const ChallengeDetail = ({ user, logout }) => {
 
             {/* Challenge IP for Docker challenges */}
             {(challenge.docker_image || challenge.has_docker || challenge.is_multi_container) && dockerInstance && (
-              <div className="rounded-3xl border border-[var(--m3e-outline-variant)]/40 bg-[var(--m3e-surface)] p-6 shadow-sm">
+              <div className="rounded-3xl border border-transparent p-6 shadow-sm" style={tonalPanelStyle}>
                 <div className="mb-4 flex items-center gap-3">
                   <div className="grid h-9 w-9 place-items-center rounded-xl bg-[var(--m3e-secondary-container)] text-[var(--m3e-on-secondary-container)]">
                     <SymbolIcon name="lan" className="text-[20px]" />
@@ -1392,7 +1390,7 @@ const ChallengeDetail = ({ user, logout }) => {
             )}
 
             {/* Tags Card */}
-            <div className="rounded-3xl border border-[var(--m3e-outline-variant)]/40 bg-[var(--m3e-surface)] p-6 shadow-sm">
+            <div className="rounded-3xl border border-transparent p-6 shadow-sm" style={tonalPanelStyle}>
               <h3 className="mb-4 text-xs font-semibold uppercase tracking-wider text-[var(--m3e-on-surface-variant)]">Challenge tags</h3>
               <div className="flex flex-wrap gap-1.5">
                 {challenge.category_name && (
