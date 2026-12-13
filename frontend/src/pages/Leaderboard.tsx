@@ -234,7 +234,7 @@ const Leaderboard = ({ user, logout }) => {
                             className="rounded-md px-2 py-0.5 text-xs font-semibold"
                             style={{ backgroundColor: color.bg, color: color.fg }}
                           >
-                            {team.name}
+                            Team #{team.rank}
                           </span>
                           {isMine && (
                             <M3eBadge
