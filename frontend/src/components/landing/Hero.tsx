@@ -18,9 +18,9 @@ export const Hero = () => {
 
     return (
         <section className="relative overflow-hidden pb-12 pt-28 sm:pt-32">
-            {/* soft brand fields - static, no animation */}
-            <div aria-hidden className="pointer-events-none absolute -right-40 -top-56 h-[560px] w-[560px] rounded-full bg-[var(--m3e-primary-container)] opacity-50 blur-3xl" />
-            <div aria-hidden className="pointer-events-none absolute -left-56 top-40 h-[460px] w-[460px] rounded-full bg-[var(--m3e-tertiary-container)] opacity-40 blur-3xl" />
+            {/* soft brand fields - static colour, parallax driven by Locomotive Scroll */}
+            <div aria-hidden data-scroll data-scroll-speed="0.15" className="pointer-events-none absolute -right-40 -top-56 h-[560px] w-[560px] rounded-full bg-[var(--m3e-primary-container)] opacity-50 blur-3xl" />
+            <div aria-hidden data-scroll data-scroll-speed="-0.1" className="pointer-events-none absolute -left-56 top-40 h-[460px] w-[460px] rounded-full bg-[var(--m3e-tertiary-container)] opacity-40 blur-3xl" />
 
             <div className="relative mx-auto grid max-w-[80rem] items-center gap-14 px-6 sm:px-10 md:px-16 lg:grid-cols-[minmax(0,1.05fr)_minmax(0,0.95fr)]">
                 <div>
