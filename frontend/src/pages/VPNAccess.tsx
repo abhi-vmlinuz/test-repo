@@ -16,55 +16,82 @@ import QRCode from 'qrcode';
 // VPN API is proxied through nginx at /api/vpn/ -> Nexus Engine
 const VPN_API_BASE = import.meta.env.VITE_BACKEND_URL || '';
 
-const PLATFORMS = [
+type PlatformCommand = { cmd: string; note?: string };
+type PlatformStep = { title: string; hint?: string; commands: PlatformCommand[] };
+type Platform = { id: string; label: string; icon: string; steps: PlatformStep[] };
+
+const PLATFORMS: Platform[] = [
   {
     id: 'linux',
     label: 'Linux',
     icon: 'terminal',
-    lines: [
-      '# 1. Install WireGuard',
-      'sudo apt install wireguard    # Debian / Ubuntu',
-      'sudo dnf install wireguard-tools  # Fedora',
-      '',
-      '# 2. Move the downloaded config into place',
-      'sudo cp ~/Downloads/<username>.conf /etc/wireguard/<username>.conf',
-      '',
-      '# 3. Connect (interface name, without .conf)',
-      'sudo wg-quick up <username>',
-      '',
-      '# Disconnect',
-      'sudo wg-quick down <username>',
+    steps: [
+      {
+        title: 'Install WireGuard',
+        commands: [
+          { cmd: 'sudo apt install wireguard', note: 'Debian / Ubuntu' },
+          { cmd: 'sudo dnf install wireguard-tools', note: 'Fedora' },
+        ],
+      },
+      {
+        title: 'Move the config into place',
+        commands: [{ cmd: 'sudo cp ~/Downloads/<username>.conf /etc/wireguard/<username>.conf' }],
+      },
+      {
+        title: 'Connect',
+        commands: [{ cmd: 'sudo wg-quick up <username>' }],
+      },
+      {
+        title: 'Disconnect',
+        commands: [{ cmd: 'sudo wg-quick down <username>' }],
+      },
     ],
   },
   {
     id: 'macos',
     label: 'macOS',
     icon: 'laptop_mac',
-    lines: [
-      '# 1. Install WireGuard tools',
-      'brew install wireguard-tools',
-      '',
-      '# 2. Move the config into place',
-      'sudo mkdir -p /usr/local/etc/wireguard',
-      'sudo cp ~/Downloads/<username>.conf /usr/local/etc/wireguard/<username>.conf',
-      '',
-      '# 3. Connect',
-      'sudo wg-quick up <username>',
+    steps: [
+      {
+        title: 'Install WireGuard tools',
+        commands: [{ cmd: 'brew install wireguard-tools' }],
+      },
+      {
+        title: 'Create the config folder',
+        commands: [{ cmd: 'sudo mkdir -p /usr/local/etc/wireguard' }],
+      },
+      {
+        title: 'Move the config into place',
+        commands: [{ cmd: 'sudo cp ~/Downloads/<username>.conf /usr/local/etc/wireguard/<username>.conf' }],
+      },
+      {
+        title: 'Connect',
+        commands: [{ cmd: 'sudo wg-quick up <username>' }],
+      },
     ],
   },
   {
     id: 'windows',
     label: 'Windows',
     icon: 'desktop_windows',
-    lines: [
-      '# 1. Install the WireGuard client from wireguard.com',
-      '',
-      '# 2. Import the config (GUI: Add Tunnel -> Import from file)',
-      '#    or copy it into the configs folder:',
-      'Move-Item "$env:USERPROFILE\\Downloads\\<username>.conf" `',
-      '  "$env:APPDATA\\WireGuard\\Configs\\<username>.conf"',
-      '',
-      '# 3. Activate the tunnel from the WireGuard window',
+    steps: [
+      {
+        title: 'Install the WireGuard client',
+        hint: 'Download the installer from wireguard.com/install.',
+        commands: [],
+      },
+      {
+        title: 'Import your config',
+        hint: 'In the app: Add Tunnel -> Import from file. Or move it into the configs folder:',
+        commands: [
+          { cmd: 'Move-Item "$env:USERPROFILE\\Downloads\\<username>.conf" "$env:APPDATA\\WireGuard\\Configs\\<username>.conf"' },
+        ],
+      },
+      {
+        title: 'Activate the tunnel',
+        hint: 'Open the WireGuard window and click Activate. Disconnect the same way.',
+        commands: [],
+      },
     ],
   },
 ];
@@ -82,6 +109,7 @@ const VPNAccess = ({ user, logout }) => {
   const [qrDataUrl, setQrDataUrl] = useState<string | null>(null);
   const [loadingQR, setLoadingQR] = useState(false);
   const [activePlatform, setActivePlatform] = useState('linux');
+  const [copiedKey, setCopiedKey] = useState<string | null>(null);
 
   useEffect(() => {
     fetchVPNStatus();
@@ -216,6 +244,12 @@ const VPNAccess = ({ user, logout }) => {
     toast.success(`${label} copied`);
   };
 
+  const copyCommand = (text: string, key: string) => {
+    navigator.clipboard.writeText(text);
+    setCopiedKey(key);
+    window.setTimeout(() => setCopiedKey(current => (current === key ? null : current)), 1600);
+  };
+
   const faqs = [
     {
       question: 'What is WireGuard VPN?',
@@ -240,10 +274,8 @@ const VPNAccess = ({ user, logout }) => {
   const vpnIp = vpnStatus?.vpn_ip || null;
   const routeCount = Array.isArray(vpnStatus?.allowed_pod_ips) ? vpnStatus.allowed_pod_ips.length : 0;
   const platform = PLATFORMS.find(p => p.id === activePlatform) || PLATFORMS[0];
-  const platformCommands = platform.lines
-    .filter(line => line && !line.trim().startsWith('#'))
-    .join('\n')
-    .split('<username>').join(user?.username || 'your_username');
+  const username = user?.username || 'your_username';
+  const fillCommand = (cmd: string) => cmd.split('<username>').join(username);
 
   if (loading) {
     return (
@@ -459,9 +491,8 @@ const VPNAccess = ({ user, logout }) => {
                     </span>
                   </div>
                   <p className="mt-2 max-w-lg text-sm leading-relaxed text-[var(--m3e-on-surface-variant)]">
-                    Pick your platform - replace{' '}
-                    <code className="rounded bg-[var(--app-surface-2)] px-1.5 py-0.5 font-mono text-[11px] text-[var(--m3e-on-surface)]">&lt;username&gt;</code>{' '}
-                    with your account.
+                    Pick your platform. Every command is ready to copy, already filled in with
+                    your account name.
                   </p>
 
                   <M3eFilterChipSet className="mt-6">
@@ -479,46 +510,51 @@ const VPNAccess = ({ user, logout }) => {
                     ))}
                   </M3eFilterChipSet>
 
-                  <div className="mt-5 overflow-hidden rounded-2xl border border-[var(--m3e-outline-variant)]/50 bg-[var(--app-surface-2)]">
-                    <div className="flex h-11 items-center justify-between gap-3 border-b border-[var(--m3e-outline-variant)]/40 pl-4 pr-2">
-                      <span className="flex min-w-0 items-center gap-2 text-[10px] font-bold uppercase tracking-wider text-[var(--m3e-on-surface-variant)]">
-                        <SymbolIcon name={platform.icon} className="shrink-0 text-[14px]" />
-                        <span className="truncate">{platform.label} commands</span>
-                      </span>
-                      <M3eIconButton
-                        variant="standard"
-                        aria-label={`Copy ${platform.label} commands`}
-                        onClick={() => copyToClipboard(platformCommands, `${platform.label} commands`)}
-                      >
-                        <SymbolIcon name="content_copy" className="text-[16px]" />
-                      </M3eIconButton>
-                    </div>
-                    <pre className="overflow-x-auto py-3 font-mono text-[12.5px] leading-7">
-                      {platform.lines.map((line, i) => {
-                        const isComment = line.trim().startsWith('#');
-                        return (
-                          <div
-                            key={i}
-                            className={`px-4 ${isComment ? 'text-[var(--m3e-on-surface-variant)]' : 'text-[var(--m3e-on-surface)]'}`}
-                          >
-                            {line
-                              ? line.split(/(<username>)/g).map((part, j) =>
-                                  part === '<username>' ? (
-                                    <span
-                                      key={j}
-                                      className="rounded bg-[var(--m3e-primary-container)] px-1 text-[var(--m3e-on-primary-container)]"
-                                    >
-                                      &lt;username&gt;
-                                    </span>
-                                  ) : (
-                                    <span key={j}>{part}</span>
-                                  )
-                                )
-                              : '\u00A0'}
-                          </div>
-                        );
-                      })}
-                    </pre>
+                  <div className="mt-6 space-y-7">
+                    {platform.steps.map((step, stepIndex) => (
+                      <div key={step.title}>
+                        <div className="mb-2 flex items-baseline gap-2.5">
+                          <span className="font-mono text-[11px] font-bold text-[var(--m3e-on-surface-variant)]">
+                            {String(stepIndex + 1).padStart(2, '0')}
+                          </span>
+                          <h3 className="text-sm font-bold text-[var(--m3e-on-surface)]">{step.title}</h3>
+                        </div>
+                        {step.hint && (
+                          <p className="mb-2 text-xs leading-relaxed text-[var(--m3e-on-surface-variant)]">{step.hint}</p>
+                        )}
+                        <div className="space-y-2">
+                          {step.commands.map((command, commandIndex) => {
+                            const text = fillCommand(command.cmd);
+                            const key = `${platform.id}-${stepIndex}-${commandIndex}`;
+                            return (
+                              <div
+                                key={key}
+                                className="flex items-center gap-2 rounded-2xl border border-[var(--m3e-outline-variant)]/60 bg-[var(--app-surface-2)] py-2 pl-4 pr-1.5"
+                              >
+                                <code className="min-w-0 flex-1 overflow-x-auto whitespace-nowrap py-1 font-mono text-[12.5px] leading-6 text-[var(--m3e-on-surface)]">
+                                  {text}
+                                </code>
+                                {command.note && (
+                                  <span className="hidden shrink-0 text-[10px] font-bold uppercase tracking-wide text-[var(--m3e-on-surface-variant)] sm:inline">
+                                    {command.note}
+                                  </span>
+                                )}
+                                <M3eIconButton
+                                  variant="standard"
+                                  aria-label="Copy command"
+                                  onClick={() => copyCommand(text, key)}
+                                >
+                                  <SymbolIcon
+                                    name={copiedKey === key ? 'check' : 'content_copy'}
+                                    className="text-[16px]"
+                                  />
+                                </M3eIconButton>
+                              </div>
+                            );
+                          })}
+                        </div>
+                      </div>
+                    ))}
                   </div>
 
                   <M3eCallout variant="secondary" className="mt-4">

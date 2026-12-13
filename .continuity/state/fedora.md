@@ -1,23 +1,16 @@
 # Auto state (machine-written; do not edit)
 - host: fedora
-- time: 2026-12-13T11:53:37Z
+- time: 2026-12-13T12:06:33Z
 - branch: feat/teams-ui
-- head: fc505ca feat(ui): redesign landing page - hero, features, tracks, steps, FAQ, CTA
+- head: 3d38e26 feat(ui): Google Sans Code, Antigravity-style CLI guide on VPN Access
 ## Changed files (staged or unstaged)
-M  .continuity/PROGRESS.md
  M backend/__pycache__/server.cpython-313.pyc
-A  frontend/public/fonts/GoogleSansCode-Bold.ttf
-A  frontend/public/fonts/GoogleSansCode-Italic.ttf
-A  frontend/public/fonts/GoogleSansCode-Medium.ttf
-A  frontend/public/fonts/GoogleSansCode-Regular.ttf
-A  frontend/public/fonts/GoogleSansCode-SemiBold.ttf
 M  frontend/src/pages/VPNAccess.tsx
-M  frontend/src/styles/fonts.css
-M  frontend/tailwind.config.js
 ?? .hermes/
 ?? frontend/AGENTS.md
 ?? inspire/
 ## Recent commits
+3d38e26 feat(ui): Google Sans Code, Antigravity-style CLI guide on VPN Access
 fc505ca feat(ui): redesign landing page - hero, features, tracks, steps, FAQ, CTA
 1b50056 fix(leaderboard): restore the team leaderboard endpoints on this branch
 7f64218 fix(admin): add the missing /admin/submissions endpoint
@@ -25,4 +18,3 @@ fc505ca feat(ui): redesign landing page - hero, features, tracks, steps, FAQ, CT
 27c5c5b feat(ui): Lovable-style split login, brand-palette gradient panel
 4641af4 feat(ui): full-bleed gradient page with the auth panels inside one card
 19650fa feat(ui): put the form on the right and stretch the fields to the column width
-f87a3ea feat(ui): redesign the sign-in page around m3e fields and a brand panel
