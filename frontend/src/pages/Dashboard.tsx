@@ -309,7 +309,7 @@ const Dashboard = ({ user, logout }) => {
             )}
 
             {/* Performance & Challenges Grid */}
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+            <div className="grid grid-cols-1 gap-6 lg:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]">
               {/* Cumulative team scores */}
               <CumulativeScoresChart isAdmin={isAdmin} className="h-full" />
 

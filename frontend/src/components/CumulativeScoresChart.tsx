@@ -168,7 +168,7 @@ const CumulativeScoresChart = ({ isAdmin = false, className = '' }: Props) => {
                 )}
 
                 {teams.length > 0 && (
-                    <div className="mb-4 flex flex-wrap gap-1.5">
+                    <div className="mb-4 flex max-h-[84px] flex-wrap gap-1.5 overflow-y-auto pr-1">
                         {teams.map((t, i) => {
                             const off = hidden.has(t.id);
                             return (
@@ -195,7 +195,7 @@ const CumulativeScoresChart = ({ isAdmin = false, className = '' }: Props) => {
                         <p className="text-sm text-[var(--m3e-on-surface-variant)]">No solves yet</p>
                     </div>
                 ) : (
-                    <div className={fullscreen ? 'h-[70vh]' : 'h-[280px]'}>
+                    <div className={fullscreen ? 'h-[70vh]' : 'h-[320px]'}>
                         <ResponsiveContainer width="100%" height="100%">
                             <LineChart data={rows} margin={{ top: 8, right: 12, bottom: 0, left: -8 }}>
                                 <CartesianGrid stroke="var(--m3e-outline-variant)" strokeDasharray="3 6" vertical={false} />
