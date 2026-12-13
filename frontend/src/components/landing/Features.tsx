@@ -56,13 +56,15 @@ export const Features = () => {
         if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
         const id = window.setInterval(() => {
             if (document.hidden) return;
-            const viewport = carouselRef.current?.shadowRoot?.querySelector('.viewport') as HTMLElement | null;
-            if (!viewport) return;
-            const step = viewport.clientWidth;
+            const el = carouselRef.current;
+            const viewport = el?.shadowRoot?.querySelector('.viewport') as HTMLElement | null;
+            if (!el || !viewport) return;
+            const item = el.querySelector('m3e-carousel-item');
+            const step = item ? item.getBoundingClientRect().width + 8 : viewport.clientWidth;
             const max = viewport.scrollWidth - viewport.clientWidth;
             const next = viewport.scrollLeft + step;
             viewport.scrollTo({ left: next > max + 8 ? 0 : next, behavior: 'smooth' });
-        }, 4200);
+        }, 1600);
         return () => window.clearInterval(id);
     }, []);
 
@@ -86,19 +88,19 @@ export const Features = () => {
                     className="mt-14 w-full"
                 >
                     {features.map((feature, index) => (
-                        <M3eCarouselItem key={feature.title}>
-                            <div className="flex min-h-[20rem] flex-col justify-between rounded-[1.75rem] bg-[var(--m3e-primary-container)] p-8 text-[var(--m3e-on-primary-container)]">
+                        <M3eCarouselItem key={feature.title} className="h-[17rem]">
+                            <div className="flex h-full flex-col justify-between rounded-[1.5rem] bg-[var(--m3e-primary-container)] p-6 text-[var(--m3e-on-primary-container)]">
                                 <div className="flex items-start justify-between">
-                                    <span className="grid h-14 w-14 place-items-center rounded-2xl bg-[var(--m3e-surface)]/85">
-                                        <SymbolIcon name={feature.icon} className="text-[26px]" />
+                                    <span className="grid h-12 w-12 place-items-center rounded-2xl bg-[var(--m3e-surface)]/85">
+                                        <SymbolIcon name={feature.icon} className="text-[22px]" />
                                     </span>
                                     <span className="font-mono text-sm font-bold opacity-60">
                                         {String(index + 1).padStart(2, '0')} / {String(features.length).padStart(2, '0')}
                                     </span>
                                 </div>
                                 <div>
-                                    <h3 className="text-2xl font-bold tracking-tight sm:text-3xl">{feature.title}</h3>
-                                    <p className="mt-2 max-w-md text-sm leading-relaxed opacity-80 sm:text-base">{feature.desc}</p>
+                                    <h3 className="text-xl font-bold tracking-tight">{feature.title}</h3>
+                                    <p className="mt-1.5 line-clamp-2 max-w-md text-sm leading-relaxed opacity-80">{feature.desc}</p>
                                 </div>
                             </div>
                         </M3eCarouselItem>
