@@ -50,10 +50,18 @@ const tracks = [
 export const Features = () => {
     const carouselRef = useRef<M3eCarouselElement | null>(null);
 
+    // Auto-advance the carousel: the element's scroller lives in its shadow
+    // root (.viewport), so step it a screen at a time and wrap at the end.
     useEffect(() => {
         if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
         const id = window.setInterval(() => {
-            if (!document.hidden) (carouselRef.current as (M3eCarouselElement & { next?: () => void }) | null)?.next?.();
+            if (document.hidden) return;
+            const viewport = carouselRef.current?.shadowRoot?.querySelector('.viewport') as HTMLElement | null;
+            if (!viewport) return;
+            const step = viewport.clientWidth;
+            const max = viewport.scrollWidth - viewport.clientWidth;
+            const next = viewport.scrollLeft + step;
+            viewport.scrollTo({ left: next > max + 8 ? 0 : next, behavior: 'smooth' });
         }, 4200);
         return () => window.clearInterval(id);
     }, []);
