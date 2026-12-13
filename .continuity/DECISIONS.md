@@ -162,3 +162,17 @@ Append-only. Newest at the bottom. Don't edit old entries; supersede them with a
 - Because: M3E has no colour-picker or colour-input element, and the selection list would turn a compact 5x2 swatch grid into a 10-row vertical list inside a form for no visual gain. D-013 already establishes that missing primitives keep their existing JSX API on M3E tokens.
 - Trade-off: these 10 buttons are the last raw `<button>`s in the app (the header account pill aside). Browser re-audit of `/admin/categories`: 10 swatch radios, radiogroup labelled, one checked, 0 legacy classes, 0 lucide SVGs.
 - Revisit if: M3E ships a colour picker, or the categories form is redesigned.
+
+## D-020: The landing page runs on Locomotive Scroll v5
+
+- Chose: drive the landing page with `locomotive-scroll` (v5), keeping its Lenis options identical to the old hand-rolled wrapper.
+- Over: keeping the custom `new Lenis(...)` wrapper in `SmoothScroll.tsx`.
+- Because: Locomotive v5 is Lenis plus the `data-scroll` detection/parallax layer, so we keep the exact smooth feel and gain declarative parallax (`data-scroll-speed`) for the shape field instead of bespoke framer-motion scroll hooks.
+- Trade-off: one more dependency (it bundles its own Lenis copy) and its stylesheet import in `index.css`.
+
+## D-021: The features carousel is a hand-built looping row, not `m3e-carousel`
+
+- Chose: a plain flex row of M3E-styled cards, three per view, auto-stepping every ~1.6s with the Lenis easing curve, wrapping seamlessly via a doubled list.
+- Over: the `m3e-carousel` web component (`multi-browse` / `hero`).
+- Because: the web component sizes its items internally (a skinny sliver of the next card, content clipped at the item height) and exposes no `next()` at runtime, so the auto-advance never worked and the layout could not match the sketch (three even cards).
+- Trade-off: we own the loop maths; the wrap is a silent `scrollLeft` normalisation by one full set, so it never jumps.

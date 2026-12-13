@@ -1,15 +1,16 @@
 # Auto state (machine-written; do not edit)
 - host: fedora
-- time: 2026-12-13T16:40:10Z
+- time: 2026-12-13T17:00:38Z
 - branch: feat/teams-ui
-- head: ca9f09f feat(ui): slide the hero headline down on first load
+- head: 7521d7c fix(ui): widen the spacing between the centred meta items
 ## Changed files (staged or unstaged)
- M backend/__pycache__/server.cpython-313.pyc
-M  frontend/src/components/landing/Hero.tsx
+M  .continuity/DECISIONS.md
+M  .continuity/PROGRESS.md
 ?? .hermes/
 ?? frontend/AGENTS.md
 ?? inspire/
 ## Recent commits
+7521d7c fix(ui): widen the spacing between the centred meta items
 ca9f09f feat(ui): slide the hero headline down on first load
 ea4d0ae fix(ui): keep the cascade clear of the left edge
 596223a feat(ui): edge-to-edge cascade, seamless carousel loop, quiet buttons
@@ -17,4 +18,3 @@ ea4d0ae fix(ui): keep the cascade clear of the left edge
 5d4be14 feat(ui): scale the tagline cascade up to fill the section
 b85cf1d feat(ui): seamless carousel loop, cascading tagline, meta strip layout
 7b0de8f fix(ui): ease the carousel with the Lenis curve, drop the click ring
-2409ebb feat(ui): scroll-revealed hero copy, sentence reveal, looping carousel
