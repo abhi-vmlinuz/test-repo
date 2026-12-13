@@ -1,8 +1,8 @@
 # Auto state (machine-written; do not edit)
 - host: fedora
-- time: 2026-12-13T06:20:04Z
+- time: 2026-12-13T06:20:57Z
 - branch: feat/teams-ui
-- head: ec3d49e fix(ui): nudge the account pill down three pixels
+- head: 1fd545a fix(ui): leave an even gap between the account pill and the panel border
 ## Changed files (staged or unstaged)
  M frontend/src/components/CodingArenaView.tsx
  M frontend/src/components/Footer.tsx
@@ -34,6 +34,7 @@ M  frontend/src/pages/admin/AdminLayout.tsx
 ?? frontend/AGENTS.md
 ?? inspire/
 ## Recent commits
+1fd545a fix(ui): leave an even gap between the account pill and the panel border
 ec3d49e fix(ui): nudge the account pill down three pixels
 ece9e95 fix(ui): align the account pill with the panel edge
 d2249a7 fix(ui): inset the account pill so it clears the panel corner
@@ -41,4 +42,3 @@ d2249a7 fix(ui): inset the account pill so it clears the panel corner
 572f410 fix(ui): start the attackbox wave at 10 percent elapsed
 ba5d47f feat(ui): drop the redundant team chips above the cumulative chart
 8349a5d fix(ui): make the terminal header controls visible
-6d01a05 chore(continuity): challenge detail, snackbar and static page cleanup
