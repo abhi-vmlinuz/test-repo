@@ -130,3 +130,11 @@ Append-only. Newest at the bottom. Don't edit old entries; supersede them with a
 - Because: M3E's icon system is Material Symbols (`m3e-icon` falls back to the same font), so the shim removes the old icon language with one import-line change per file and no JSX churn. All 101 mapped ligatures were verified against the bundled font with `hb-shape` (each shapes to exactly one glyph).
 - Trade-off: the shim is a translation table to maintain; a lucide-only prop (`strokeWidth`, `fill`) is dropped, and glyph size is inferred from `w-*`/`h-*` classes when no `size` prop is given.
 - Revisit if: M3E ships a React icon API we can use directly, or a page needs an icon the font lacks.
+
+## D-016: The --m3e-* role aliases are bridged on the <m3e-theme> host
+- Date: 2026-12-13
+- Chose: `frontend/src/App.css` declares `--m3e-surface`, `--m3e-on-surface`, `--m3e-primary`, `--m3e-outline-variant`, `--m3e-error-container`, ... as aliases of the matching `--md-sys-color-*` roles, on the `m3e-theme` selector.
+- Over: keeping literal `#FDF8FD`/`bg-white` on each panel, or declaring the aliases on `:root`.
+- Because: the M3E migration referred to `--m3e-*` role names in ~900 places, but M3E only defines `--md-sys-color-*`, and it injects those into `:host` of `<m3e-theme>`. Undefined custom properties are invalid at computed-value time, so every `bg-[var(--m3e-surface)]` and `bg-[var(--m3e-surface-container)]` rendered transparent (the glassy admin panel and invisible dropdown menus). A custom property resolves its `var()` on the element that declares it, so the aliases must live on the theme host, not `:root`.
+- Trade-off: one more indirection layer; the aliases inherit into every light-DOM descendant, so a component that overrides `--md-sys-color-*` locally keeps working but the alias keeps the theme's value.
+- Revisit if: M3E starts defining short role aliases itself, or the theme element is moved out of the app root.

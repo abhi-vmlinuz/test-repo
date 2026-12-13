@@ -131,6 +131,40 @@
 }
 
 /* ============================================
+   M3E role aliases
+   The component layer (m3e-icon, M3eCompat,
+   admin pages) refers to --m3e-* role names.
+   M3E itself only defines --md-sys-color-*,
+   and it does so on the <m3e-theme> host, so the
+   aliases are declared there: a custom property
+   resolves its var() on the element that declares
+   it, which is why :root would compute invalid.
+   ============================================ */
+m3e-theme {
+  --m3e-surface: var(--md-sys-color-surface);
+  --m3e-on-surface: var(--md-sys-color-on-surface);
+  --m3e-on-surface-variant: var(--md-sys-color-on-surface-variant);
+  --m3e-outline: var(--md-sys-color-outline);
+  --m3e-outline-variant: var(--md-sys-color-outline-variant);
+  --m3e-primary: var(--md-sys-color-primary);
+  --m3e-on-primary: var(--md-sys-color-on-primary);
+  --m3e-primary-container: var(--md-sys-color-primary-container);
+  --m3e-on-primary-container: var(--md-sys-color-on-primary-container);
+  --m3e-secondary: var(--md-sys-color-secondary);
+  --m3e-secondary-container: var(--md-sys-color-secondary-container);
+  --m3e-on-secondary-container: var(--md-sys-color-on-secondary-container);
+  --m3e-tertiary-container: var(--md-sys-color-tertiary-container);
+  --m3e-on-tertiary-container: var(--md-sys-color-on-tertiary-container);
+  --m3e-error: var(--md-sys-color-error);
+  --m3e-error-container: var(--md-sys-color-error-container);
+  --m3e-on-error-container: var(--md-sys-color-on-error-container);
+  --m3e-surface-container-low: var(--md-sys-color-surface-container-low);
+  --m3e-surface-container: var(--md-sys-color-surface-container);
+  --m3e-surface-container-high: var(--md-sys-color-surface-container-high);
+  --m3e-surface-container-highest: var(--md-sys-color-surface-container-highest);
+}
+
+/* ============================================
    CRITICAL: Dark Mode Text Color Overrides
    These MUST be directly after [data-theme="dark"]
    to override Tailwind's gray text classes
