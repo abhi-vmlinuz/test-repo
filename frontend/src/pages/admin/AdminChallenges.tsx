@@ -967,7 +967,7 @@ const AdminChallenges = () => {
                                     onChange={(e) => setFormData(prev => ({ ...prev, description: e.target.value }))}
                                     required
                                     rows={6}
-                                    className="w-full px-4 py-3 border border-[var(--m3e-outline-variant)]/40 rounded-xl focus:ring-2 focus:ring-gray-900 focus:border-transparent"
+                                    className="w-full px-4 py-3 border border-[var(--m3e-outline-variant)]/40 rounded-xl focus:ring-2 focus:ring-[var(--m3e-primary)] focus:border-transparent"
                                     placeholder={formData.is_coding_challenge ? "Given an array of integers nums and an integer target, return indices of the two numbers such that they add up to target..." : "A vulnerable login form..."}
                                 />
                             </div>
@@ -980,7 +980,7 @@ const AdminChallenges = () => {
                                         value={formData.category_id}
                                         onChange={(e) => setFormData(prev => ({ ...prev, category_id: e.target.value }))}
                                         required
-                                        className="w-full px-4 py-3 border border-[var(--m3e-outline-variant)]/40 rounded-xl focus:ring-2 focus:ring-gray-900"
+                                        className="w-full px-4 py-3 border border-[var(--m3e-outline-variant)]/40 rounded-xl focus:ring-2 focus:ring-[var(--m3e-primary)]"
                                     >
                                         {categories.map(cat => (
                                             <option key={cat.id} value={cat.id}>{cat.name}</option>
@@ -992,7 +992,7 @@ const AdminChallenges = () => {
                                     <select
                                         value={formData.difficulty}
                                         onChange={(e) => setFormData(prev => ({ ...prev, difficulty: e.target.value }))}
-                                        className="w-full px-4 py-3 border border-[var(--m3e-outline-variant)]/40 rounded-xl focus:ring-2 focus:ring-gray-900"
+                                        className="w-full px-4 py-3 border border-[var(--m3e-outline-variant)]/40 rounded-xl focus:ring-2 focus:ring-[var(--m3e-primary)]"
                                     >
                                         <option value="easy">Easy</option>
                                         <option value="medium">Medium</option>
@@ -1780,7 +1780,7 @@ const AdminChallenges = () => {
                                                     min="1"
                                                     max="65535"
                                                     placeholder="Custom port..."
-                                                    className="flex-1 px-3 py-2 text-sm border border-[var(--m3e-outline-variant)]/40 rounded-lg focus:ring-2 focus:ring-gray-900"
+                                                    className="flex-1 px-3 py-2 text-sm border border-[var(--m3e-outline-variant)]/40 rounded-lg focus:ring-2 focus:ring-[var(--m3e-primary)]"
                                                     onKeyDown={(e) => {
                                                         if (e.key === 'Enter') {
                                                             e.preventDefault();

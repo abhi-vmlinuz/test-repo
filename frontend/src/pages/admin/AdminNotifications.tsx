@@ -372,7 +372,7 @@ const AdminNotifications = ({ user }) => {
                                     value={message}
                                     onChange={(e) => setMessage(e.target.value)}
                                     placeholder="Write your message here..."
-                                    className="w-full border border-[var(--m3e-outline-variant)]/40 rounded-xl p-3 text-sm h-32 resize-none focus:outline-none focus:ring-2 focus:ring-gray-900 focus:border-transparent"
+                                    className="w-full border border-[var(--m3e-outline-variant)]/40 rounded-xl p-3 text-sm h-32 resize-none focus:outline-none focus:ring-2 focus:ring-[var(--m3e-primary)] focus:border-transparent"
                                 />
                             </div>
                         </div>
