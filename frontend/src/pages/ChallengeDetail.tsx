@@ -1421,7 +1421,7 @@ const ChallengeDetail = ({ user, logout }) => {
           '--m3e-dialog-min-width': 'min(480px, 92vw)',
           '--m3e-dialog-max-width': 'min(480px, 92vw)',
           '--m3e-dialog-container-color': '#F4F2F5',
-          '--m3e-dialog-header-container-color': '#F4F2F5',
+          '--m3e-dialog-header-container-color': 'transparent',
           '--m3e-dialog-shape': '28px',
         } as CSSProperties}
       >
