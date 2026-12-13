@@ -146,3 +146,11 @@ Append-only. Newest at the bottom. Don't edit old entries; supersede them with a
 - Because: the M3 theme tints every surface with the green seed (`#f3fcef`, container-low `#edf6ea`), which showed up as a green wash on tables, inputs and cards (e.g. Active Sessions). The participant-facing and admin surfaces are supposed to match the neutral tonal Teams-style panels.
 - Trade-off: M3E web components that read `--md-sys-color-*` directly (dialogs, menus) keep the theme tint; only the app's own `--m3e-*` classes are neutralized.
 - Revisit if: the event theme is reseeded with a neutral color, or M3E exposes a neutral surface variant.
+
+## D-018: Toasts use the M3E snackbar service, not sonner
+- Date: 2026-12-13
+- Chose: `frontend/src/lib/toast.ts` re-implements the `toast.success/error/info/warning/message` API on top of `M3eSnackbar.open`, and `App.tsx` no longer imports sonner or the shadcn sonner Toaster.
+- Over: keeping sonner for its stacking and per-variant colors.
+- Because: sonner was the last shadcn primitive the app rendered; M3E's snackbar is the design-system equivalent and the call sites needed no changes.
+- Trade-off: M3E snackbar has no tone/variant, so success and error look the same, and `M3eSnackbar.open` creates one element per call, so the module serializes messages through its own queue.
+- Revisit if: M3E adds snackbar variants or a queueing service.

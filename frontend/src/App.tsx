@@ -4,8 +4,7 @@ import { LoadingScreen } from '@/components/Loading';
 import '@/App.css';
 import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom';
 import axios from 'axios';
-import { Toaster } from '@/components/ui/sonner';
-import { toast } from 'sonner';
+import { toast } from '@/lib/toast';
 import LandingPage from '@/pages/LandingPage';
 import LoginPage from '@/pages/LoginPage';
 import PricingPage from '@/pages/PricingPage';
@@ -171,18 +170,6 @@ function App() {
             </Route>
           </Routes>
         </BrowserRouter>
-        <Toaster
-          position="top-right"
-          closeButton={true}
-          toastOptions={{
-            style: {
-              background: 'var(--bg-primary)',
-              color: 'var(--text-primary)',
-              border: '1px solid var(--border-light)',
-            },
-            className: 'shadow-lg',
-          }}
-        />
       </div>
   );
 }
