@@ -3,14 +3,33 @@ import axios from 'axios';
 import { API, toast } from '../../App';
 import SymbolIcon from '@/components/Icon';
 import { M3eCard } from '@m3e/react/card';
+import { M3eSwitch } from '@m3e/react/switch';
 
 const AdminDashboard = () => {
     const [stats, setStats] = useState(null);
     const [loading, setLoading] = useState(true);
+    const [freeze, setFreeze] = useState<{ frozen: boolean; frozen_at: string | null } | null>(null);
+    const [freezeBusy, setFreezeBusy] = useState(false);
 
     useEffect(() => {
         fetchDashboard();
+        axios.get(`${API}/admin/leaderboard/freeze`)
+            .then(res => setFreeze(res.data))
+            .catch(() => setFreeze(null));
     }, []);
+
+    const toggleFreeze = async (next: boolean) => {
+        setFreezeBusy(true);
+        try {
+            const res = await axios.post(`${API}/admin/leaderboard/freeze`, { frozen: next });
+            setFreeze(res.data);
+            toast.success(next ? 'Scoreboard frozen' : 'Scoreboard unfrozen');
+        } catch {
+            toast.error('Failed to update the scoreboard freeze');
+        } finally {
+            setFreezeBusy(false);
+        }
+    };
 
     const fetchDashboard = async () => {
         try {
@@ -171,6 +190,33 @@ const AdminDashboard = () => {
                 </div>
                 </div>
             </M3eCard>
+
+            {/* Scoreboard */}
+            {freeze && (
+                <M3eCard variant="outlined" className="m3e-card-tonal mt-8">
+                    <div className="p-6">
+                        <div className="flex flex-wrap items-center justify-between gap-4">
+                            <div className="flex items-center gap-3">
+                                <span className="flex h-10 w-10 items-center justify-center rounded-full bg-[var(--m3e-secondary-container)] text-[var(--m3e-on-secondary-container)]">
+                                    <SymbolIcon name="ac_unit" className="text-[20px]" />
+                                </span>
+                                <div>
+                                    <h3 className="font-semibold text-[var(--m3e-on-surface)]">Freeze scoreboard</h3>
+                                    <p className="mt-0.5 text-sm text-[var(--m3e-on-surface-variant)]">
+                                        Scores stop updating for participants; final results may differ.
+                                        {freeze.frozen_at ? ` Frozen since ${new Date(freeze.frozen_at).toLocaleString()}.` : ''}
+                                    </p>
+                                </div>
+                            </div>
+                            <M3eSwitch
+                                checked={freeze.frozen}
+                                disabled={freezeBusy}
+                                onChange={(e: Event) => toggleFreeze((e.target as HTMLInputElement).checked)}
+                            />
+                        </div>
+                    </div>
+                </M3eCard>
+            )}
         </div>
     );
 };

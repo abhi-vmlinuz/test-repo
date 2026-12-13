@@ -10,6 +10,7 @@ import { Card, CardContent, CardHeader, CardTitle } from '@/components/M3eCompat
 import { M3eCard } from '@m3e/react/card';
 import { M3eCircularProgressIndicator, M3eLinearProgressIndicator } from '@m3e/react/progress-indicator';
 import Layout from '@/components/Layout';
+import CumulativeScoresChart from '@/components/CumulativeScoresChart';
 import { Skeleton } from '@/components/Loading';
 
 /** Eases a number from 0 to its target whenever it mounts or the target changes. */
@@ -74,6 +75,7 @@ const DashboardSkeleton = () => (
 );
 
 const Dashboard = ({ user, logout }) => {
+  const isAdmin = ['admin', 'superadmin'].includes(user?.role);
   const [stats, setStats] = useState(null);
   const animatedProgress = useAnimatedNumber(
     stats && stats.total_challenges > 0 ? (stats.challenges_solved / stats.total_challenges) * 100 : 0
@@ -308,32 +310,8 @@ const Dashboard = ({ user, logout }) => {
 
             {/* Performance & Challenges Grid */}
             <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-              {/* Category Performance */}
-              <Card className="shadow-none border-gray-200 h-full">
-                <CardHeader className="px-6 py-4 border-b border-gray-100">
-                  <div className="flex justify-between items-center">
-                    <CardTitle className="text-sm font-bold text-zinc-900 uppercase tracking-wide flex items-center gap-2">
-                      <Icon name="trending_up" className="text-[16px]" /> Category Skill
-                    </CardTitle>
-                  </div>
-                </CardHeader>
-                <CardContent className="p-0">
-                  <div className="divide-y divide-gray-50">
-                    {stats?.category_stats?.map((cat, i) => (
-                      <div key={i} className="px-6 py-4 hover:bg-gray-50/50 transition-colors">
-                        <div className="flex justify-between text-xs font-medium mb-2.5">
-                          <span className="text-zinc-700 font-semibold">{cat.category}</span>
-                          <span className="text-zinc-500 font-mono">{cat.solved} / {cat.total}</span>
-                        </div>
-                        <AnimatedBar value={cat.solved} max={Math.max(cat.total, 1)} />
-                      </div>
-                    ))}
-                    {(!stats?.category_stats || stats.category_stats.length === 0) && (
-                      <div className="p-8 text-center text-sm text-gray-400">No data available yet.</div>
-                    )}
-                  </div>
-                </CardContent>
-              </Card>
+              {/* Cumulative team scores */}
+              <CumulativeScoresChart isAdmin={isAdmin} className="h-full" />
 
               {/* Available Deployments */}
               <M3eCard variant="outlined" className="m3e-card-tonal h-full">
