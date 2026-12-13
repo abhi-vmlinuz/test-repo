@@ -1,5 +1,5 @@
 import GenericPage from '@/components/GenericPage';
-import { Button } from '@/components/ui/button';
+import { Button } from '@/components/M3eCompat';
 
 const Careers = () => {
     return (
