@@ -1,8 +1,8 @@
 # Auto state (machine-written; do not edit)
 - host: fedora
-- time: 2026-12-13T06:18:08Z
+- time: 2026-12-13T06:19:04Z
 - branch: feat/teams-ui
-- head: d2249a7 fix(ui): inset the account pill so it clears the panel corner
+- head: ece9e95 fix(ui): align the account pill with the panel edge
 ## Changed files (staged or unstaged)
  M frontend/src/components/CodingArenaView.tsx
  M frontend/src/components/Footer.tsx
@@ -33,6 +33,7 @@ M  frontend/src/pages/admin/AdminLayout.tsx
 ?? frontend/AGENTS.md
 ?? inspire/
 ## Recent commits
+ece9e95 fix(ui): align the account pill with the panel edge
 d2249a7 fix(ui): inset the account pill so it clears the panel corner
 67a26d6 feat(ui): remove the student portal from the navigation
 572f410 fix(ui): start the attackbox wave at 10 percent elapsed
@@ -40,4 +41,3 @@ ba5d47f feat(ui): drop the redundant team chips above the cumulative chart
 8349a5d fix(ui): make the terminal header controls visible
 6d01a05 chore(continuity): challenge detail, snackbar and static page cleanup
 07c9cbc feat(ui): move the challenge detail page onto M3E surface tokens
-1d45885 fix(ui): stop the chart area collapsing to zero outside a sized flex parent
