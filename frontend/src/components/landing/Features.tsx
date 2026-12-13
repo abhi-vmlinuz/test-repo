@@ -1,6 +1,5 @@
-import { useEffect, useRef } from 'react';
-import { M3eCarousel, M3eCarouselItem } from '@m3e/react/carousel';
-import type { M3eCarouselElement } from '@m3e/react/carousel';
+import { useCallback, useEffect, useRef, useState } from 'react';
+import { useReducedMotion } from 'framer-motion';
 import SymbolIcon from '@/components/Icon';
 import { SectionHeader } from './SectionHeader';
 import { ShapeAccent } from './ShapeAccent';
@@ -47,31 +46,58 @@ const tracks = [
     { icon: 'code', name: 'Competitive Programming' },
 ];
 
+/**
+ * Expressive 3-up carousel: three cards fully in view, the row steps one card
+ * at a time and wraps seamlessly. Clicking a card jumps the row to it.
+ */
 export const Features = () => {
-    const carouselRef = useRef<M3eCarouselElement | null>(null);
+    const viewportRef = useRef<HTMLDivElement>(null);
+    const reduceMotion = useReducedMotion();
+    const [paused, setPaused] = useState(false);
 
-    // Auto-advance the carousel: the element's scroller lives in its shadow
-    // root (.viewport), so step it a screen at a time and wrap at the end.
+    const rafRef = useRef<number | null>(null);
+
+    // Same easing curve as the Lenis wrapper, so the carousel decelerates
+    // exactly like the page scroll instead of using the browser's curve.
+    const step = useCallback((direction: 1 | -1) => {
+        const el = viewportRef.current;
+        if (!el) return;
+        const card = el.querySelector<HTMLElement>('[data-card]');
+        const size = card ? card.offsetWidth + 20 : el.clientWidth / 3;
+        const max = el.scrollWidth - el.clientWidth;
+        const raw = el.scrollLeft + direction * size;
+        const target = raw > max + 8 ? 0 : raw < -8 ? max : raw;
+
+        if (reduceMotion) {
+            el.scrollLeft = target;
+            return;
+        }
+
+        if (rafRef.current !== null) cancelAnimationFrame(rafRef.current);
+        const start = el.scrollLeft;
+        const delta = target - start;
+        const duration = 750;
+        const t0 = performance.now();
+        const ease = (t: number) => Math.min(1, 1.001 - Math.pow(2, -10 * t));
+        const tick = (now: number) => {
+            const p = Math.min(1, (now - t0) / duration);
+            el.scrollLeft = start + delta * ease(p);
+            rafRef.current = p < 1 ? requestAnimationFrame(tick) : null;
+        };
+        rafRef.current = requestAnimationFrame(tick);
+    }, [reduceMotion]);
+
     useEffect(() => {
-        if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-        const id = window.setInterval(() => {
-            if (document.hidden) return;
-            const el = carouselRef.current;
-            const viewport = el?.shadowRoot?.querySelector('.viewport') as HTMLElement | null;
-            if (!el || !viewport) return;
-            const item = el.querySelector('m3e-carousel-item');
-            const step = item ? item.getBoundingClientRect().width + 8 : viewport.clientWidth;
-            const max = viewport.scrollWidth - viewport.clientWidth;
-            const next = viewport.scrollLeft + step;
-            viewport.scrollTo({ left: next > max + 8 ? 0 : next, behavior: 'smooth' });
-        }, 1600);
+        if (reduceMotion || paused) return;
+        const id = window.setInterval(() => step(1), 1800);
         return () => window.clearInterval(id);
-    }, []);
+    }, [reduceMotion, paused, step]);
 
     return (
         <section id="features" className="relative overflow-hidden py-24 sm:py-28">
             <ShapeAccent name="flower" size={170} color="var(--m3e-primary-container)" className="-right-10 top-20 opacity-40" speed={0.18} spin={20} />
             <ShapeAccent name="sunny" size={110} color="var(--m3e-tertiary-container)" className="left-[3%] bottom-24 opacity-30" speed={-0.1} spin={-16} duration={13} />
+
             <div className="mx-auto max-w-[80rem] px-6 sm:px-10 md:px-16">
                 <div className="mx-auto mb-14 max-w-2xl text-center">
                     <SectionHeader
@@ -81,31 +107,35 @@ export const Features = () => {
                     />
                 </div>
 
-                <M3eCarousel
-                    ref={carouselRef}
-                    variant="multi-browse"
-                    aria-label="Platform features"
-                    className="mt-14 w-full"
+                <div
+                    ref={viewportRef}
+                    onMouseEnter={() => setPaused(true)}
+                    onMouseLeave={() => setPaused(false)}
+                    className="flex gap-5 overflow-x-auto pb-4 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
                 >
                     {features.map((feature, index) => (
-                        <M3eCarouselItem key={feature.title} className="h-[17rem]">
-                            <div className="flex h-full flex-col justify-between rounded-[1.5rem] bg-[var(--m3e-primary-container)] p-6 text-[var(--m3e-on-primary-container)]">
-                                <div className="flex items-start justify-between">
-                                    <span className="grid h-12 w-12 place-items-center rounded-2xl bg-[var(--m3e-surface)]/85">
-                                        <SymbolIcon name={feature.icon} className="text-[22px]" />
-                                    </span>
-                                    <span className="font-mono text-sm font-bold opacity-60">
-                                        {String(index + 1).padStart(2, '0')} / {String(features.length).padStart(2, '0')}
-                                    </span>
-                                </div>
-                                <div>
-                                    <h3 className="text-xl font-bold tracking-tight">{feature.title}</h3>
-                                    <p className="mt-1.5 line-clamp-2 max-w-md text-sm leading-relaxed opacity-80">{feature.desc}</p>
-                                </div>
+                        <button
+                            key={feature.title}
+                            data-card
+                            type="button"
+                            onClick={() => step(1)}
+                            className="group flex h-[20rem] w-[calc((100%-2.5rem)/3)] min-w-[calc((100%-2.5rem)/3)] flex-col justify-between rounded-[1.75rem] bg-[var(--m3e-primary-container)] p-7 text-left text-[var(--m3e-on-primary-container)] outline-none transition-transform duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] hover:-translate-y-1 focus-visible:ring-2 focus-visible:ring-[var(--m3e-on-primary-container)] focus-visible:ring-offset-2"
+                        >
+                            <div className="flex items-start justify-between">
+                                <span className="grid h-12 w-12 place-items-center rounded-2xl bg-[var(--m3e-surface)]/85">
+                                    <SymbolIcon name={feature.icon} className="text-[22px]" />
+                                </span>
+                                <span className="font-mono text-xs font-bold opacity-60">
+                                    {String(index + 1).padStart(2, '0')} / {String(features.length).padStart(2, '0')}
+                                </span>
                             </div>
-                        </M3eCarouselItem>
+                            <div>
+                                <h3 className="text-xl font-bold tracking-tight">{feature.title}</h3>
+                                <p className="mt-1.5 text-sm leading-relaxed opacity-80">{feature.desc}</p>
+                            </div>
+                        </button>
                     ))}
-                </M3eCarousel>
+                </div>
 
                 {/* tracks */}
                 <div className="mt-16 rounded-[2rem] border border-[var(--m3e-outline-variant)] bg-[var(--app-surface-1)] p-8 sm:p-10">
