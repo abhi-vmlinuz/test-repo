@@ -1,9 +1,12 @@
 import { useEffect, useRef, useState } from 'react';
+import type { CSSProperties } from 'react';
 import { Terminal } from '@xterm/xterm';
 import { FitAddon } from '@xterm/addon-fit';
 import { WebLinksAddon } from '@xterm/addon-web-links';
 import '@xterm/xterm/css/xterm.css';
-import { Maximize2, Minimize2, X, RefreshCw, ExternalLink } from 'lucide-react';
+import { Maximize2, Minimize2, X, RefreshCw, ExternalLink } from '@/components/MaterialIcons';
+import { M3eBadge } from '@m3e/react/badge';
+import { M3eIconButton } from '@m3e/react/icon-button';
 
 interface TerminalComponentProps {
     vmId?: string;
@@ -265,47 +268,58 @@ const TerminalComponent = ({
                         <div className={`w-2 h-2 rounded-full ${status === 'connected' ? 'bg-emerald-500 animate-pulse' :
                             status === 'connecting' ? 'bg-amber-500' : 'bg-red-500'
                             }`} />
-                        <span className="text-xs font-mono text-zinc-300 font-medium">
-                            {status === 'connected' ? 'kali@nexus:~' : `Status: ${status}`}
-                        </span>
+                        <M3eBadge
+                            style={{
+                                '--m3e-badge-container-color': status === 'connected' ? '#0F2E1B' : status === 'connecting' ? '#332B00' : '#3A1212',
+                                '--m3e-badge-color': status === 'connected' ? '#6EE7A0' : status === 'connecting' ? '#F5D060' : '#FCA5A5',
+                            } as CSSProperties}
+                        >
+                            <span className="font-mono">
+                                {status === 'connected' ? 'kali@nexus:~' : `Status: ${status}`}
+                            </span>
+                        </M3eBadge>
                     </div>
                     <div className="flex items-center gap-1">
-                        <button
+                        <M3eIconButton
+                            variant="standard"
                             onClick={handleReload}
-                            className="p-1.5 text-zinc-400 hover:text-zinc-100 hover:bg-zinc-800 rounded-md transition-colors"
-                            title="Reload Connection"
+                            aria-label="Reload connection"
+                            style={{ color: '#e4e4e7' }}
                         >
                             <RefreshCw className="w-3.5 h-3.5" />
-                        </button>
+                        </M3eIconButton>
 
                         {vmId && (
-                            <button
+                            <M3eIconButton
+                                variant="standard"
                                 onClick={() => window.open(`/terminal/${vmId}`, '_blank')}
-                                className="p-1.5 text-zinc-400 hover:text-zinc-100 hover:bg-zinc-800 rounded-md transition-colors"
-                                title="Open in New Tab"
+                                aria-label="Open in new tab"
+                                style={{ color: '#e4e4e7' }}
                             >
                                 <ExternalLink className="w-3.5 h-3.5" />
-                            </button>
+                            </M3eIconButton>
                         )}
 
                         {onToggleFullscreen && (
-                            <button
+                            <M3eIconButton
+                                variant="standard"
                                 onClick={onToggleFullscreen}
-                                className="p-1.5 text-zinc-400 hover:text-zinc-100 hover:bg-zinc-800 rounded-md transition-colors"
-                                title={isFullscreen ? "Exit Fullscreen" : "Fullscreen"}
+                                aria-label={isFullscreen ? "Exit fullscreen" : "Fullscreen"}
+                                style={{ color: '#e4e4e7' }}
                             >
                                 {isFullscreen ? <Minimize2 className="w-3.5 h-3.5" /> : <Maximize2 className="w-3.5 h-3.5" />}
-                            </button>
+                            </M3eIconButton>
                         )}
 
                         {onClose && (
-                            <button
+                            <M3eIconButton
+                                variant="standard"
                                 onClick={onClose}
-                                className="p-1.5 text-zinc-400 hover:text-red-400 hover:bg-red-950/50 rounded-md transition-colors"
-                                title="Destroy Pod & Close Terminal"
+                                aria-label="Destroy pod and close terminal"
+                                style={{ color: '#fca5a5' }}
                             >
                                 <X className="w-3.5 h-3.5" />
-                            </button>
+                            </M3eIconButton>
                         )}
                     </div>
                 </div>

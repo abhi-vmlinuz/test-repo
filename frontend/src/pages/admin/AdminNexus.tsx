@@ -1,16 +1,15 @@
 import { useState, useEffect } from 'react';
 import axios from 'axios';
 import { API, toast } from '../../App';
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
-import { Button } from '@/components/ui/button';
-import { Input } from '@/components/ui/input';
-import { Badge } from '@/components/ui/badge';
+import { InlineLoading } from '@/components/Loading';
+import { Card, CardContent, CardHeader, CardTitle, Button, Input, Badge } from '@/components/M3eCompat';
+import { M3eSegmentedButton, M3eButtonSegment } from '@m3e/react/segmented-button';
 import {
     Server, DollarSign, Activity, Calculator, Trash2, RefreshCw,
     Cloud, Cpu, HardDrive, Network, Clock, TrendingUp,
     Settings, Zap, CheckCircle, XCircle, BarChart3,
     Download, Calendar, ChevronRight, ChevronDown, Layers, Globe, MonitorDot, Shield, Users
-} from 'lucide-react';
+} from '@/components/MaterialIcons';
 import { motion } from 'framer-motion';
 import { AreaChart, Area, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, BarChart, Bar, Cell } from 'recharts';
 import BillingTab from './BillingTab';
@@ -266,19 +265,19 @@ const AdminNexus = () => {
     ];
 
     return (
-        <div className="space-y-8">
+        <div className="m3e-form-fields space-y-8">
             {/* Header */}
             <div className="flex items-center justify-between">
                 <div>
-                    <h1 className="text-3xl font-bold text-zinc-900 flex items-center gap-3">
+                    <h1 className="text-3xl font-bold text-[var(--m3e-on-surface)] flex items-center gap-3">
                         <Cloud className="w-8 h-8 text-blue-500" />
                         Nexus Engine v3
                     </h1>
-                    <p className="text-gray-500 mt-1">K3s cluster orchestration & WireGuard VPN management</p>
+                    <p className="text-[var(--m3e-on-surface-variant)] mt-1">K3s cluster orchestration & WireGuard VPN management</p>
                 </div>
                 <div className="flex gap-3">
                     <Button onClick={fetchData} disabled={loading} variant="outline" size="sm">
-                        <RefreshCw className={`w-4 h-4 mr-2 ${loading ? 'animate-spin' : ''}`} />
+                        {loading ? <InlineLoading className="mr-2" /> : <RefreshCw className="w-4 h-4 mr-2" />}
                         Refresh
                     </Button>
                     <Button variant="outline" size="sm" onClick={exportToCSV}>
@@ -289,20 +288,19 @@ const AdminNexus = () => {
             </div>
 
             {/* Custom Tabs */}
-            <div className="flex gap-2 p-1 bg-gray-100 rounded-lg w-fit">
-                {tabs.map((tab) => (
-                    <button
-                        key={tab.id}
-                        onClick={() => setActiveTab(tab.id)}
-                        className={`flex items-center gap-2 px-4 py-2 text-sm font-medium rounded-md transition-colors ${activeTab === tab.id
-                            ? 'bg-white text-zinc-900 shadow-sm'
-                            : 'text-gray-500 hover:text-gray-700'
-                            }`}
-                    >
-                        <tab.icon className="w-4 h-4" />
-                        {tab.label}
-                    </button>
-                ))}
+            <div className="flex gap-2 p-1 bg-[var(--app-surface-2)] rounded-lg w-fit">
+                <M3eSegmentedButton>
+                    {tabs.map((tab) => (
+                        <M3eButtonSegment
+                            key={tab.id}
+                            checked={activeTab === tab.id}
+                            onClick={() => setActiveTab(tab.id)}
+                        >
+                            <tab.icon slot="icon" />
+                            {tab.label}
+                        </M3eButtonSegment>
+                    ))}
+                </M3eSegmentedButton>
             </div>
 
             {/* Overview Tab */}
@@ -311,12 +309,12 @@ const AdminNexus = () => {
                     {/* Stats Grid */}
                     <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
                         <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }}>
-                            <Card className="border border-gray-200 bg-white">
+                            <Card className="border border-[var(--m3e-outline-variant)]/40 bg-[var(--m3e-surface)]">
                                 <CardContent className="pt-6">
                                     <div className="flex items-center justify-between">
                                         <div>
-                                            <p className="text-sm font-medium text-gray-500">Active Sessions</p>
-                                            <p className="text-3xl font-bold text-zinc-900 mt-1">{stats.active_sessions}</p>
+                                            <p className="text-sm font-medium text-[var(--m3e-on-surface-variant)]">Active Sessions</p>
+                                            <p className="text-3xl font-bold text-[var(--m3e-on-surface)] mt-1">{stats.active_sessions}</p>
                                         </div>
                                         <div className="w-12 h-12 bg-emerald-100 rounded-xl flex items-center justify-center">
                                             <Activity className="w-6 h-6 text-emerald-600" />
@@ -327,12 +325,12 @@ const AdminNexus = () => {
                         </motion.div>
 
                         <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.1 }}>
-                            <Card className="border border-gray-200 bg-white">
+                            <Card className="border border-[var(--m3e-outline-variant)]/40 bg-[var(--m3e-surface)]">
                                 <CardContent className="pt-6">
                                     <div className="flex items-center justify-between">
                                         <div>
-                                            <p className="text-sm font-medium text-gray-500">Running Pods</p>
-                                            <p className="text-3xl font-bold text-zinc-900 mt-1">{stats.total_pods}</p>
+                                            <p className="text-sm font-medium text-[var(--m3e-on-surface-variant)]">Running Pods</p>
+                                            <p className="text-3xl font-bold text-[var(--m3e-on-surface)] mt-1">{stats.total_pods}</p>
                                         </div>
                                         <div className="w-12 h-12 bg-blue-100 rounded-xl flex items-center justify-center">
                                             <Server className="w-6 h-6 text-blue-600" />
@@ -343,7 +341,7 @@ const AdminNexus = () => {
                         </motion.div>
 
                         <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.2 }}>
-                            <Card className="border border-gray-200 bg-white cursor-pointer hover:shadow-lg transition-shadow" onClick={() => {
+                            <Card className="border border-[var(--m3e-outline-variant)]/40 bg-[var(--m3e-surface)] cursor-pointer hover:shadow-lg transition-shadow" onClick={() => {
                                 if (!showVpnUsers) {
                                     fetchVpnUsers();
                                 } else {
@@ -353,14 +351,14 @@ const AdminNexus = () => {
                                 <CardContent className="pt-6">
                                     <div className="flex items-center justify-between">
                                         <div>
-                                            <p className="text-sm font-medium text-gray-500">VPN Users</p>
-                                            <p className="text-3xl font-bold text-zinc-900 mt-1">{vpnStatus.total_users}</p>
+                                            <p className="text-sm font-medium text-[var(--m3e-on-surface-variant)]">VPN Users</p>
+                                            <p className="text-3xl font-bold text-[var(--m3e-on-surface)] mt-1">{vpnStatus.total_users}</p>
                                         </div>
                                         <div className="flex items-center gap-3">
                                             <div className="w-12 h-12 bg-teal-100 rounded-xl flex items-center justify-center">
                                                 <Shield className="w-6 h-6 text-teal-600" />
                                             </div>
-                                            {showVpnUsers ? <ChevronDown className="w-4 h-4 text-gray-500" /> : <ChevronRight className="w-4 h-4 text-gray-500" />}
+                                            {showVpnUsers ? <ChevronDown className="w-4 h-4 text-[var(--m3e-on-surface-variant)]" /> : <ChevronRight className="w-4 h-4 text-[var(--m3e-on-surface-variant)]" />}
                                         </div>
                                     </div>
                                 </CardContent>
@@ -368,12 +366,12 @@ const AdminNexus = () => {
                         </motion.div>
 
                         <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.3 }}>
-                            <Card className="border border-gray-200 bg-white">
+                            <Card className="border border-[var(--m3e-outline-variant)]/40 bg-[var(--m3e-surface)]">
                                 <CardContent className="pt-6">
                                     <div className="flex items-center justify-between">
                                         <div>
-                                            <p className="text-sm font-medium text-gray-500">Monthly Cost</p>
-                                            <p className="text-3xl font-bold text-zinc-900 mt-1">$44.00</p>
+                                            <p className="text-sm font-medium text-[var(--m3e-on-surface-variant)]">Monthly Cost</p>
+                                            <p className="text-3xl font-bold text-[var(--m3e-on-surface)] mt-1">$44.00</p>
                                         </div>
                                         <div className="w-12 h-12 bg-emerald-100 rounded-xl flex items-center justify-center">
                                             <TrendingUp className="w-6 h-6 text-emerald-600" />
@@ -397,7 +395,7 @@ const AdminNexus = () => {
                                 <CardContent className="pt-6">
                                     {loadingDetails === 'vpn-users' ? (
                                         <div className="flex items-center justify-center h-32">
-                                            <RefreshCw className="w-5 h-5 animate-spin text-teal-600" />
+                                            <InlineLoading size={20} />
                                         </div>
                                     ) : vpnUsers.length > 0 ? (
                                         <div className="overflow-x-auto">
@@ -413,9 +411,9 @@ const AdminNexus = () => {
                                                 <tbody>
                                                     {vpnUsers.map((user, idx) => (
                                                         <tr key={idx} className="border-b border-teal-100 hover:bg-teal-100/50">
-                                                            <td className="py-2 px-4 font-mono text-xs text-gray-700">{user.user_id}</td>
-                                                            <td className="py-2 px-4 font-mono text-xs text-gray-700">{user.vpn_ip}</td>
-                                                            <td className="py-2 px-4 text-xs text-gray-600">{new Date(user.created_at).toLocaleDateString()}</td>
+                                                            <td className="py-2 px-4 font-mono text-xs text-[var(--m3e-on-surface)]">{user.user_id}</td>
+                                                            <td className="py-2 px-4 font-mono text-xs text-[var(--m3e-on-surface)]">{user.vpn_ip}</td>
+                                                            <td className="py-2 px-4 text-xs text-[var(--m3e-on-surface-variant)]">{new Date(user.created_at).toLocaleDateString()}</td>
                                                             <td className="py-2 px-4"><Badge variant="secondary">{user.allowed_pods}</Badge></td>
                                                         </tr>
                                                     ))}
@@ -423,7 +421,7 @@ const AdminNexus = () => {
                                             </table>
                                         </div>
                                     ) : (
-                                        <p className="text-center text-gray-600 py-8">No VPN users found</p>
+                                        <p className="text-center text-[var(--m3e-on-surface-variant)] py-8">No VPN users found</p>
                                     )}
                                 </CardContent>
                             </Card>
@@ -443,7 +441,7 @@ const AdminNexus = () => {
                                 <CardContent className="pt-6">
                                     {loadingDetails === 'vpn-connections' ? (
                                         <div className="flex items-center justify-center h-32">
-                                            <RefreshCw className="w-5 h-5 animate-spin text-emerald-600" />
+                                            <InlineLoading size={20} />
                                         </div>
                                     ) : vpnConnections.length > 0 ? (
                                         <div className="overflow-x-auto">
@@ -460,18 +458,18 @@ const AdminNexus = () => {
                                                 <tbody>
                                                     {vpnConnections.map((conn, idx) => (
                                                         <tr key={idx} className="border-b border-emerald-100 hover:bg-emerald-100/50">
-                                                            <td className="py-2 px-4 font-mono text-xs text-gray-700">{conn.user_id}</td>
-                                                            <td className="py-2 px-4 font-mono text-xs text-gray-700">{conn.vpn_ip}</td>
-                                                            <td className="py-2 px-4 font-mono text-xs text-gray-600">{conn.endpoint || 'N/A'}</td>
-                                                            <td className="py-2 px-4 text-xs text-gray-600">{(conn.rx_bytes / 1024 / 1024).toFixed(2)}MB / {(conn.tx_bytes / 1024 / 1024).toFixed(2)}MB</td>
-                                                            <td className="py-2 px-4 text-xs text-gray-600">{new Date(conn.connected_since).toLocaleTimeString()}</td>
+                                                            <td className="py-2 px-4 font-mono text-xs text-[var(--m3e-on-surface)]">{conn.user_id}</td>
+                                                            <td className="py-2 px-4 font-mono text-xs text-[var(--m3e-on-surface)]">{conn.vpn_ip}</td>
+                                                            <td className="py-2 px-4 font-mono text-xs text-[var(--m3e-on-surface-variant)]">{conn.endpoint || 'N/A'}</td>
+                                                            <td className="py-2 px-4 text-xs text-[var(--m3e-on-surface-variant)]">{(conn.rx_bytes / 1024 / 1024).toFixed(2)}MB / {(conn.tx_bytes / 1024 / 1024).toFixed(2)}MB</td>
+                                                            <td className="py-2 px-4 text-xs text-[var(--m3e-on-surface-variant)]">{new Date(conn.connected_since).toLocaleTimeString()}</td>
                                                         </tr>
                                                     ))}
                                                 </tbody>
                                             </table>
                                         </div>
                                     ) : (
-                                        <p className="text-center text-gray-600 py-8">No active connections</p>
+                                        <p className="text-center text-[var(--m3e-on-surface-variant)] py-8">No active connections</p>
                                     )}
                                 </CardContent>
                             </Card>
@@ -491,7 +489,7 @@ const AdminNexus = () => {
                                 <CardContent className="pt-6">
                                     {loadingDetails === 'cluster-nodes' ? (
                                         <div className="flex items-center justify-center h-32">
-                                            <RefreshCw className="w-5 h-5 animate-spin text-blue-600" />
+                                            <InlineLoading size={20} />
                                         </div>
                                     ) : clusterNodes.length > 0 ? (
                                         <div className="overflow-x-auto">
@@ -508,22 +506,22 @@ const AdminNexus = () => {
                                                 <tbody>
                                                     {clusterNodes.map((node, idx) => (
                                                         <tr key={idx} className="border-b border-blue-100 hover:bg-blue-100/50">
-                                                            <td className="py-2 px-4 font-mono text-xs text-gray-700">{node.name}</td>
+                                                            <td className="py-2 px-4 font-mono text-xs text-[var(--m3e-on-surface)]">{node.name}</td>
                                                             <td className="py-2 px-4">
                                                                 <Badge variant={node.status === 'Ready' ? 'default' : 'destructive'}>
                                                                     {node.status}
                                                                 </Badge>
                                                             </td>
-                                                            <td className="py-2 px-4 text-xs text-gray-600">{node.version}</td>
-                                                            <td className="py-2 px-4 text-xs text-gray-600">{node.cpu} / {node.memory}</td>
-                                                            <td className="py-2 px-4 text-xs text-gray-600">{node.pod_capacity}</td>
+                                                            <td className="py-2 px-4 text-xs text-[var(--m3e-on-surface-variant)]">{node.version}</td>
+                                                            <td className="py-2 px-4 text-xs text-[var(--m3e-on-surface-variant)]">{node.cpu} / {node.memory}</td>
+                                                            <td className="py-2 px-4 text-xs text-[var(--m3e-on-surface-variant)]">{node.pod_capacity}</td>
                                                         </tr>
                                                     ))}
                                                 </tbody>
                                             </table>
                                         </div>
                                     ) : (
-                                        <p className="text-center text-gray-600 py-8">No cluster nodes found</p>
+                                        <p className="text-center text-[var(--m3e-on-surface-variant)] py-8">No cluster nodes found</p>
                                     )}
                                 </CardContent>
                             </Card>
@@ -531,9 +529,9 @@ const AdminNexus = () => {
                     )}
 
                     {/* Session Activity Chart */}
-                    <Card className="border border-gray-200 bg-white shadow-sm overflow-hidden">
-                        <CardHeader className="border-b border-gray-50 bg-gray-50">
-                            <CardTitle className="flex items-center gap-2 text-sm font-bold text-gray-600 uppercase tracking-wider">
+                    <Card className="border border-[var(--m3e-outline-variant)]/40 bg-[var(--m3e-surface)] shadow-sm overflow-hidden">
+                        <CardHeader className="border-b border-[var(--m3e-outline-variant)]/30 bg-[var(--app-surface-1)]">
+                            <CardTitle className="flex items-center gap-2 text-sm font-bold text-[var(--m3e-on-surface-variant)] uppercase tracking-wider">
                                 <Activity className="w-4 h-4 text-purple-500" />
                                 Session Activity (Last 7 Days)
                             </CardTitle>
@@ -582,22 +580,22 @@ const AdminNexus = () => {
                             ) : (
                                 <div className="h-48 flex items-center justify-center">
                                     <div className="text-center">
-                                        <BarChart3 className="w-12 h-12 mx-auto mb-3 text-gray-200" />
-                                        <p className="text-gray-400 font-medium">No usage data found</p>
-                                        <p className="text-sm text-gray-300">Start some challenge containers to see live analytics</p>
+                                        <BarChart3 className="w-12 h-12 mx-auto mb-3 text-[var(--m3e-outline)]" />
+                                        <p className="text-[var(--m3e-on-surface-variant)] font-medium">No usage data found</p>
+                                        <p className="text-sm text-[var(--m3e-on-surface-variant)]">Start some challenge containers to see live analytics</p>
                                     </div>
                                 </div>
                             )}
 
                             {/* Summary Footer */}
                             {(history.daily_breakdown || []).length > 0 && (
-                                <div className="mt-6 pt-6 border-t border-gray-100 grid grid-cols-3 gap-8">
+                                <div className="mt-6 pt-6 border-t border-[var(--m3e-outline-variant)]/30 grid grid-cols-3 gap-8">
                                     <div>
-                                        <p className="text-[10px] text-gray-400 font-bold uppercase tracking-widest">Total Sessions</p>
-                                        <p className="text-xl font-bold text-gray-900 mt-1">{history.summary?.total_sessions || 0}</p>
+                                        <p className="text-[10px] text-[var(--m3e-on-surface-variant)] font-bold uppercase tracking-widest">Total Sessions</p>
+                                        <p className="text-xl font-bold text-[var(--m3e-on-surface)] mt-1">{history.summary?.total_sessions || 0}</p>
                                     </div>
                                     <div>
-                                        <p className="text-[10px] text-gray-400 font-bold uppercase tracking-widest">Avg Duration</p>
+                                        <p className="text-[10px] text-[var(--m3e-on-surface-variant)] font-bold uppercase tracking-widest">Avg Duration</p>
                                         <p className="text-xl font-bold text-purple-600 mt-1">
                                             {history.summary?.total_sessions > 0 
                                                 ? ((history.summary?.total_hours || 0) / history.summary?.total_sessions).toFixed(1) 
@@ -616,7 +614,7 @@ const AdminNexus = () => {
 
                     {/* Quick Actions */}
                     <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-                        <Card className="border border-gray-200 bg-white hover:border-gray-300 transition-colors cursor-pointer">
+                        <Card className="border border-[var(--m3e-outline-variant)]/40 bg-[var(--m3e-surface)] hover:border-[var(--m3e-outline-variant)]/60 transition-colors cursor-pointer">
                             <CardContent className="pt-6">
                                 <div className="flex items-center gap-4">
                                     <div className={`w-12 h-12 rounded-xl flex items-center justify-center ${clusterHealth.status === 'healthy' ? 'bg-green-100' : 'bg-red-100'}`}>
@@ -627,7 +625,7 @@ const AdminNexus = () => {
                                         )}
                                     </div>
                                     <div>
-                                        <p className="font-semibold text-zinc-900">K3s Cluster</p>
+                                        <p className="font-semibold text-[var(--m3e-on-surface)]">K3s Cluster</p>
                                         <p className={`text-sm ${clusterHealth.status === 'healthy' ? 'text-green-600' : 'text-red-600'}`}>
                                             {clusterHealth.nodes_ready}/{clusterHealth.nodes_total} nodes ready
                                         </p>
@@ -636,29 +634,29 @@ const AdminNexus = () => {
                             </CardContent>
                         </Card>
 
-                        <Card className="border border-gray-200 bg-white hover:border-gray-300 transition-colors cursor-pointer" onClick={() => setActiveTab('vpn')}>
+                        <Card className="border border-[var(--m3e-outline-variant)]/40 bg-[var(--m3e-surface)] hover:border-[var(--m3e-outline-variant)]/60 transition-colors cursor-pointer" onClick={() => setActiveTab('vpn')}>
                             <CardContent className="pt-6">
                                 <div className="flex items-center gap-4">
                                     <div className="w-12 h-12 bg-teal-100 rounded-xl flex items-center justify-center">
                                         <Shield className="w-6 h-6 text-teal-600" />
                                     </div>
                                     <div>
-                                        <p className="font-semibold text-zinc-900">WireGuard VPN</p>
-                                        <p className="text-sm text-gray-500">{vpnStatus.total_users} users configured</p>
+                                        <p className="font-semibold text-[var(--m3e-on-surface)]">WireGuard VPN</p>
+                                        <p className="text-sm text-[var(--m3e-on-surface-variant)]">{vpnStatus.total_users} users configured</p>
                                     </div>
                                 </div>
                             </CardContent>
                         </Card>
 
-                        <Card className="border border-gray-200 bg-white hover:border-gray-300 transition-colors cursor-pointer">
+                        <Card className="border border-[var(--m3e-outline-variant)]/40 bg-[var(--m3e-surface)] hover:border-[var(--m3e-outline-variant)]/60 transition-colors cursor-pointer">
                             <CardContent className="pt-6">
                                 <div className="flex items-center gap-4">
                                     <div className="w-12 h-12 bg-indigo-100 rounded-xl flex items-center justify-center">
                                         <Zap className="w-6 h-6 text-indigo-600" />
                                     </div>
                                     <div>
-                                        <p className="font-semibold text-zinc-900">Nexus Engine</p>
-                                        <p className="text-sm text-gray-500">{window.location.hostname}:8081</p>
+                                        <p className="font-semibold text-[var(--m3e-on-surface)]">Nexus Engine</p>
+                                        <p className="text-sm text-[var(--m3e-on-surface-variant)]">{window.location.hostname}:8081</p>
                                     </div>
                                 </div>
                             </CardContent>
@@ -666,11 +664,11 @@ const AdminNexus = () => {
                     </div>
 
                     {/* Active Sessions Preview */}
-                    <Card className="border border-gray-200 bg-white">
+                    <Card className="border border-[var(--m3e-outline-variant)]/40 bg-[var(--m3e-surface)]">
                         <CardHeader>
                             <div className="flex items-center justify-between">
                                 <CardTitle className="flex items-center gap-2 text-lg">
-                                    <Server className="w-5 h-5 text-gray-500" />
+                                    <Server className="w-5 h-5 text-[var(--m3e-on-surface-variant)]" />
                                     Active Sessions
                                 </CardTitle>
                                 <Button variant="ghost" size="sm" onClick={() => setActiveTab('sessions')}>
@@ -682,16 +680,16 @@ const AdminNexus = () => {
                             {sessions.length > 0 ? (
                                 <div className="space-y-3">
                                     {sessions.slice(0, 5).map((session, idx) => (
-                                        <div key={idx} className="flex items-center justify-between p-3 bg-gray-50 rounded-lg">
+                                        <div key={idx} className="flex items-center justify-between p-3 bg-[var(--app-surface-1)] rounded-lg">
                                             <div className="flex items-center gap-3">
                                                 <div className="w-2 h-2 bg-green-500 rounded-full animate-pulse"></div>
                                                 <div>
-                                                    <p className="font-mono text-sm text-gray-900">{session.target_ip || 'Pending...'}</p>
-                                                    <p className="text-xs text-gray-500">Session: {session.session_id?.slice(0, 12)}...</p>
+                                                    <p className="font-mono text-sm text-[var(--m3e-on-surface)]">{session.target_ip || 'Pending...'}</p>
+                                                    <p className="text-xs text-[var(--m3e-on-surface-variant)]">Session: {session.session_id?.slice(0, 12)}...</p>
                                                 </div>
                                             </div>
                                             <div className="text-right">
-                                                <p className="text-xs text-gray-500">
+                                                <p className="text-xs text-[var(--m3e-on-surface-variant)]">
                                                     {session.started_at ? new Date(session.started_at).toLocaleTimeString() : 'N/A'}
                                                 </p>
                                                 <Button
@@ -708,9 +706,9 @@ const AdminNexus = () => {
                                 </div>
                             ) : (
                                 <div className="text-center py-8">
-                                    <Server className="w-10 h-10 mx-auto mb-3 text-gray-200" />
-                                    <p className="text-gray-400">No active sessions</p>
-                                    <p className="text-sm text-gray-300">Sessions will appear when users start labs</p>
+                                    <Server className="w-10 h-10 mx-auto mb-3 text-[var(--m3e-outline)]" />
+                                    <p className="text-[var(--m3e-on-surface-variant)]">No active sessions</p>
+                                    <p className="text-sm text-[var(--m3e-on-surface-variant)]">Sessions will appear when users start labs</p>
                                 </div>
                             )}
                         </CardContent>
@@ -724,7 +722,7 @@ const AdminNexus = () => {
                     {/* Session Controls */}
                     <div className="flex items-center justify-between">
                         <div>
-                            <h2 className="text-xl font-semibold text-zinc-900">Active Sessions</h2>
+                            <h2 className="text-xl font-semibold text-[var(--m3e-on-surface)]">Active Sessions</h2>
                             {orphanCount > 0 && (
                                 <p className="text-sm text-amber-600 mt-0.5">
                                     ⚠️ {orphanCount} orphaned session(s) detected
@@ -753,30 +751,30 @@ const AdminNexus = () => {
 
 
                     {sessions.length === 0 ? (
-                        <Card className="border border-gray-200 bg-white">
+                        <Card className="border border-[var(--m3e-outline-variant)]/40 bg-[var(--m3e-surface)]">
                             <CardContent className="py-16 text-center">
-                                <Server className="w-16 h-16 mx-auto mb-4 text-gray-200" />
-                                <p className="text-gray-500 text-lg">No active sessions</p>
-                                <p className="text-gray-400 text-sm mt-1">Sessions will appear here when users start challenge containers</p>
+                                <Server className="w-16 h-16 mx-auto mb-4 text-[var(--m3e-outline)]" />
+                                <p className="text-[var(--m3e-on-surface-variant)] text-lg">No active sessions</p>
+                                <p className="text-[var(--m3e-on-surface-variant)] text-sm mt-1">Sessions will appear here when users start challenge containers</p>
                             </CardContent>
                         </Card>
                     ) : (
                         <div className="grid gap-4">
                             {sessions.map((session: any) => (
-                                <Card key={session.session_id} className={`border bg-white ${session.is_orphaned ? 'border-amber-300 bg-amber-50' :
-                                    session.status === 'running' ? 'border-gray-200' :
-                                        'border-gray-100 bg-gray-50'
+                                <Card key={session.session_id} className={`border bg-[var(--m3e-surface)] ${session.is_orphaned ? 'border-amber-300 bg-amber-50' :
+                                    session.status === 'running' ? 'border-[var(--m3e-outline-variant)]/40' :
+                                        'border-[var(--m3e-outline-variant)]/30 bg-[var(--app-surface-1)]'
                                     }`}>
                                     <CardContent className="py-4">
                                         <div className="flex items-center justify-between">
                                             <div className="flex items-center gap-4">
                                                 <div className={`w-3 h-3 rounded-full ${session.is_orphaned ? 'bg-amber-500' :
                                                     session.status === 'running' ? 'bg-green-500 animate-pulse' :
-                                                        'bg-gray-400'
+                                                        'bg-[var(--m3e-outline)]'
                                                     }`} />
                                                 <div>
                                                     <div className="flex items-center gap-2">
-                                                        <p className="font-mono text-lg font-semibold text-zinc-900">
+                                                        <p className="font-mono text-lg font-semibold text-[var(--m3e-on-surface)]">
                                                             {session.target_ip || 'N/A'}
                                                         </p>
                                                         <Badge variant="outline" className="text-[10px] border-teal-200 text-teal-700 bg-teal-50">
@@ -788,27 +786,27 @@ const AdminNexus = () => {
                                                             </Badge>
                                                         )}
                                                         {!session.in_nexus && session.status === 'running' && !session.is_orphaned && (
-                                                            <Badge variant="outline" className="border-gray-300 text-gray-600 text-[10px]">
+                                                            <Badge variant="outline" className="border-[var(--m3e-outline-variant)]/60 text-[var(--m3e-on-surface-variant)] text-[10px]">
                                                                 DB Only
                                                             </Badge>
                                                         )}
                                                     </div>
                                                     <div className="flex items-center gap-3 mt-1">
-                                                        <p className="text-sm text-gray-600">
-                                                            <span className="text-gray-400">User:</span> {session.username || 'Unknown'}
+                                                        <p className="text-sm text-[var(--m3e-on-surface-variant)]">
+                                                            <span className="text-[var(--m3e-on-surface-variant)]">User:</span> {session.username || 'Unknown'}
                                                         </p>
-                                                        <p className="text-sm text-gray-600">
-                                                            <span className="text-gray-400">Challenge:</span> {session.challenge_title || 'Unknown'}
+                                                        <p className="text-sm text-[var(--m3e-on-surface-variant)]">
+                                                            <span className="text-[var(--m3e-on-surface-variant)]">Challenge:</span> {session.challenge_title || 'Unknown'}
                                                         </p>
                                                         {/* Exposed Ports */}
                                                         {session.ports && session.ports.length > 0 && (
-                                                            <p className="text-sm text-gray-600">
-                                                                <span className="text-gray-400">Ports:</span>{' '}
+                                                            <p className="text-sm text-[var(--m3e-on-surface-variant)]">
+                                                                <span className="text-[var(--m3e-on-surface-variant)]">Ports:</span>{' '}
                                                                 <span className="font-mono text-xs">{session.ports.join(', ')}</span>
                                                             </p>
                                                         )}
                                                     </div>
-                                                    <p className="text-xs text-gray-400 font-mono mt-1">
+                                                    <p className="text-xs text-[var(--m3e-on-surface-variant)] font-mono mt-1">
                                                         {session.session_id}
                                                     </p>
                                                 </div>
@@ -819,11 +817,11 @@ const AdminNexus = () => {
                                                         session.status === 'running' ? 'border-green-200 text-green-700 bg-green-50' :
                                                             session.status === 'terminated' ? 'border-red-200 text-red-700 bg-red-50' :
                                                                 session.status === 'expired' ? 'border-amber-200 text-amber-700 bg-amber-50' :
-                                                                    'border-gray-200 text-gray-700 bg-gray-50'
+                                                                    'border-[var(--m3e-outline-variant)]/40 text-[var(--m3e-on-surface)] bg-[var(--app-surface-1)]'
                                                     }>
                                                         {session.status || 'unknown'}
                                                     </Badge>
-                                                    <p className="text-xs text-gray-500 mt-1">
+                                                    <p className="text-xs text-[var(--m3e-on-surface-variant)] mt-1">
                                                         Started: {session.started_at ? new Date(session.started_at).toLocaleString() : 'N/A'}
                                                     </p>
                                                     {session.estimated_cost > 0 && (
@@ -855,10 +853,10 @@ const AdminNexus = () => {
             {activeTab === 'vpn' && (
                 <div className="space-y-6">
                     {/* VPN Status */}
-                    <Card className="border border-gray-200 bg-white">
+                    <Card className="border border-[var(--m3e-outline-variant)]/40 bg-[var(--m3e-surface)]">
                         <CardHeader>
                             <CardTitle className="flex items-center gap-2 text-lg">
-                                <Shield className="w-5 h-5 text-gray-500" />
+                                <Shield className="w-5 h-5 text-[var(--m3e-on-surface-variant)]" />
                                 WireGuard VPN Status
                             </CardTitle>
                         </CardHeader>
@@ -867,10 +865,10 @@ const AdminNexus = () => {
                                 <div className="p-4 bg-teal-50 rounded-lg border border-teal-200">
                                     <div className="flex items-center gap-3 mb-2">
                                         <div className="w-3 h-3 bg-teal-500 rounded-full animate-pulse"></div>
-                                        <h4 className="font-semibold text-zinc-900">VPN Server</h4>
+                                        <h4 className="font-semibold text-[var(--m3e-on-surface)]">VPN Server</h4>
                                     </div>
-                                    <p className="text-sm text-gray-600 mb-1">Network: <span className="font-mono">{vpnStatus.server_ip}/24</span></p>
-                                    <p className="text-sm text-gray-600">Protocol: <span className="font-mono">WireGuard UDP/51820</span></p>
+                                    <p className="text-sm text-[var(--m3e-on-surface-variant)] mb-1">Network: <span className="font-mono">{vpnStatus.server_ip}/24</span></p>
+                                    <p className="text-sm text-[var(--m3e-on-surface-variant)]">Protocol: <span className="font-mono">WireGuard UDP/51820</span></p>
                                 </div>
                                 <div className="p-4 bg-blue-50 rounded-lg border border-blue-200 cursor-pointer hover:shadow-md transition-shadow" onClick={() => {
                                     if (!showVpnUsers) {
@@ -881,10 +879,10 @@ const AdminNexus = () => {
                                 }}>
                                     <div className="flex items-center gap-3 mb-2">
                                         <Users className="w-5 h-5 text-blue-600" />
-                                        <h4 className="font-semibold text-zinc-900">Total Users</h4>
+                                        <h4 className="font-semibold text-[var(--m3e-on-surface)]">Total Users</h4>
                                     </div>
                                     <p className="text-3xl font-bold text-blue-600">{vpnStatus.total_users}</p>
-                                    <p className="text-xs text-gray-500 mt-1">Configured VPN clients</p>
+                                    <p className="text-xs text-[var(--m3e-on-surface-variant)] mt-1">Configured VPN clients</p>
                                     <p className="text-xs text-blue-600 font-medium mt-2">Click to view list →</p>
                                 </div>
                                 <div className="p-4 bg-emerald-50 rounded-lg border border-emerald-200 cursor-pointer hover:shadow-md transition-shadow" onClick={() => {
@@ -896,17 +894,17 @@ const AdminNexus = () => {
                                 }}>
                                     <div className="flex items-center gap-3 mb-2">
                                         <Activity className="w-5 h-5 text-emerald-600" />
-                                        <h4 className="font-semibold text-zinc-900">Active Connections</h4>
+                                        <h4 className="font-semibold text-[var(--m3e-on-surface)]">Active Connections</h4>
                                     </div>
                                     <p className="text-3xl font-bold text-emerald-600">{vpnStatus.active_connections}</p>
-                                    <p className="text-xs text-gray-500 mt-1">Currently connected</p>
+                                    <p className="text-xs text-[var(--m3e-on-surface-variant)] mt-1">Currently connected</p>
                                     <p className="text-xs text-emerald-600 font-medium mt-2">Click to view details →</p>
                                 </div>
                             </div>
-                            <div className="mt-4 p-4 bg-gray-50 rounded-lg">
-                                <h4 className="font-semibold text-sm text-gray-700 mb-2">Architecture</h4>
-                                <p className="text-sm text-gray-600">
-                                    • Students download VPN config once from <span className="font-mono text-xs bg-white px-1 rounded">/access</span> page<br/>
+                            <div className="mt-4 p-4 bg-[var(--app-surface-1)] rounded-lg">
+                                <h4 className="font-semibold text-sm text-[var(--m3e-on-surface)] mb-2">Architecture</h4>
+                                <p className="text-sm text-[var(--m3e-on-surface-variant)]">
+                                    • Students download VPN config once from <span className="font-mono text-xs bg-[var(--m3e-surface)] px-1 rounded">/access</span> page<br/>
                                     • Direct access to pod IPs via VPN (<span className="font-mono text-xs">10.42.0.0/16</span>)<br/>
                                     • ipset-based multi-tenant isolation with O(1) lookups<br/>
                                     • TryHackMe-style standalone VPN model (user-scoped, not session-scoped)
@@ -916,10 +914,10 @@ const AdminNexus = () => {
                     </Card>
 
                     {/* K3s Cluster Health */}
-                    <Card className="border border-gray-200 bg-white">
+                    <Card className="border border-[var(--m3e-outline-variant)]/40 bg-[var(--m3e-surface)]">
                         <CardHeader>
                             <CardTitle className="flex items-center gap-2 text-lg">
-                                <Server className="w-5 h-5 text-gray-500" />
+                                <Server className="w-5 h-5 text-[var(--m3e-on-surface-variant)]" />
                                 K3s Cluster Health
                             </CardTitle>
                         </CardHeader>
@@ -928,7 +926,7 @@ const AdminNexus = () => {
                                 <div className={`p-4 rounded-lg border ${clusterHealth.status === 'healthy' ? 'bg-green-50 border-green-200' : 'bg-red-50 border-red-200'}`}>
                                     <div className="flex items-center gap-3 mb-2">
                                         <div className={`w-3 h-3 rounded-full ${clusterHealth.status === 'healthy' ? 'bg-green-500 animate-pulse' : 'bg-red-500'}`}></div>
-                                        <h4 className="font-semibold text-zinc-900">Cluster Status</h4>
+                                        <h4 className="font-semibold text-[var(--m3e-on-surface)]">Cluster Status</h4>
                                     </div>
                                     <p className={`text-2xl font-bold ${clusterHealth.status === 'healthy' ? 'text-green-600' : 'text-red-600'}`}>
                                         {clusterHealth.status === 'healthy' ? 'Healthy' : 'Degraded'}
@@ -943,7 +941,7 @@ const AdminNexus = () => {
                                 }}>
                                     <div className="flex items-center gap-3 mb-2">
                                         <Layers className="w-5 h-5 text-blue-600" />
-                                        <h4 className="font-semibold text-zinc-900">Nodes Ready</h4>
+                                        <h4 className="font-semibold text-[var(--m3e-on-surface)]">Nodes Ready</h4>
                                     </div>
                                     <p className="text-2xl font-bold text-blue-600">
                                         {clusterHealth.nodes_ready}/{clusterHealth.nodes_total}
@@ -953,17 +951,17 @@ const AdminNexus = () => {
                                 <div className="p-4 bg-indigo-50 rounded-lg border border-indigo-200">
                                     <div className="flex items-center gap-3 mb-2">
                                         <Cpu className="w-5 h-5 text-indigo-600" />
-                                        <h4 className="font-semibold text-zinc-900">Pod Capacity</h4>
+                                        <h4 className="font-semibold text-[var(--m3e-on-surface)]">Pod Capacity</h4>
                                     </div>
                                     <p className="text-2xl font-bold text-indigo-600">{clusterHealth.pod_capacity}</p>
-                                    <p className="text-xs text-gray-500 mt-1">Max concurrent pods</p>
+                                    <p className="text-xs text-[var(--m3e-on-surface-variant)] mt-1">Max concurrent pods</p>
                                 </div>
                             </div>
-                            <div className="mt-4 p-4 bg-gray-50 rounded-lg">
-                                <h4 className="font-semibold text-sm text-gray-700 mb-2">Infrastructure Details</h4>
-                                <p className="text-sm text-gray-600">
+                            <div className="mt-4 p-4 bg-[var(--app-surface-1)] rounded-lg">
+                                <h4 className="font-semibold text-sm text-[var(--m3e-on-surface)] mb-2">Infrastructure Details</h4>
+                                <p className="text-sm text-[var(--m3e-on-surface-variant)]">
                                     • Bare Metal: Hetzner AX41-NVMe (65.109.20.25) - 6 cores, 64GB RAM<br/>
-                                    • Pod Network: <span className="font-mono text-xs bg-white px-1 rounded">10.42.0.0/16</span> via CNI bridge<br/>
+                                    • Pod Network: <span className="font-mono text-xs bg-[var(--m3e-surface)] px-1 rounded">10.42.0.0/16</span> via CNI bridge<br/>
                                     • Isolation: iptables + ipset per user (direct pod IP access over VPN)<br/>
                                     • Cost: €38.83/month (bare metal) + €5.16/month (VPS) = <span className="font-semibold">$44/month total</span>
                                 </p>
@@ -984,7 +982,7 @@ const AdminNexus = () => {
                                 <CardContent className="pt-6">
                                     {loadingDetails === 'vpn-connections' ? (
                                         <div className="flex items-center justify-center h-32">
-                                            <RefreshCw className="w-5 h-5 animate-spin text-emerald-600" />
+                                            <InlineLoading size={20} />
                                         </div>
                                     ) : vpnConnections.length > 0 ? (
                                         <div className="overflow-x-auto">
@@ -1001,18 +999,18 @@ const AdminNexus = () => {
                                                 <tbody>
                                                     {vpnConnections.map((conn, idx) => (
                                                         <tr key={idx} className="border-b border-emerald-100 hover:bg-emerald-100/50">
-                                                            <td className="py-2 px-4 font-mono text-xs text-gray-700">{conn.user_id}</td>
-                                                            <td className="py-2 px-4 font-mono text-xs text-gray-700">{conn.vpn_ip}</td>
-                                                            <td className="py-2 px-4 font-mono text-xs text-gray-600">{conn.endpoint || 'N/A'}</td>
-                                                            <td className="py-2 px-4 text-xs text-gray-600">{(conn.rx_bytes / 1024 / 1024).toFixed(2)}MB / {(conn.tx_bytes / 1024 / 1024).toFixed(2)}MB</td>
-                                                            <td className="py-2 px-4 text-xs text-gray-600">{new Date(conn.connected_since).toLocaleTimeString()}</td>
+                                                            <td className="py-2 px-4 font-mono text-xs text-[var(--m3e-on-surface)]">{conn.user_id}</td>
+                                                            <td className="py-2 px-4 font-mono text-xs text-[var(--m3e-on-surface)]">{conn.vpn_ip}</td>
+                                                            <td className="py-2 px-4 font-mono text-xs text-[var(--m3e-on-surface-variant)]">{conn.endpoint || 'N/A'}</td>
+                                                            <td className="py-2 px-4 text-xs text-[var(--m3e-on-surface-variant)]">{(conn.rx_bytes / 1024 / 1024).toFixed(2)}MB / {(conn.tx_bytes / 1024 / 1024).toFixed(2)}MB</td>
+                                                            <td className="py-2 px-4 text-xs text-[var(--m3e-on-surface-variant)]">{new Date(conn.connected_since).toLocaleTimeString()}</td>
                                                         </tr>
                                                     ))}
                                                 </tbody>
                                             </table>
                                         </div>
                                     ) : (
-                                        <p className="text-center text-gray-600 py-8">No active connections</p>
+                                        <p className="text-center text-[var(--m3e-on-surface-variant)] py-8">No active connections</p>
                                     )}
                                 </CardContent>
                             </Card>
@@ -1032,7 +1030,7 @@ const AdminNexus = () => {
                                 <CardContent className="pt-6">
                                     {loadingDetails === 'cluster-nodes' ? (
                                         <div className="flex items-center justify-center h-32">
-                                            <RefreshCw className="w-5 h-5 animate-spin text-blue-600" />
+                                            <InlineLoading size={20} />
                                         </div>
                                     ) : clusterNodes.length > 0 ? (
                                         <div className="overflow-x-auto">
@@ -1049,22 +1047,22 @@ const AdminNexus = () => {
                                                 <tbody>
                                                     {clusterNodes.map((node, idx) => (
                                                         <tr key={idx} className="border-b border-blue-100 hover:bg-blue-100/50">
-                                                            <td className="py-2 px-4 font-mono text-xs text-gray-700">{node.name}</td>
+                                                            <td className="py-2 px-4 font-mono text-xs text-[var(--m3e-on-surface)]">{node.name}</td>
                                                             <td className="py-2 px-4">
                                                                 <Badge variant={node.status === 'Ready' ? 'default' : 'destructive'}>
                                                                     {node.status}
                                                                 </Badge>
                                                             </td>
-                                                            <td className="py-2 px-4 text-xs text-gray-600">{node.version}</td>
-                                                            <td className="py-2 px-4 text-xs text-gray-600">{node.cpu} / {node.memory}</td>
-                                                            <td className="py-2 px-4 text-xs text-gray-600">{node.pod_capacity}</td>
+                                                            <td className="py-2 px-4 text-xs text-[var(--m3e-on-surface-variant)]">{node.version}</td>
+                                                            <td className="py-2 px-4 text-xs text-[var(--m3e-on-surface-variant)]">{node.cpu} / {node.memory}</td>
+                                                            <td className="py-2 px-4 text-xs text-[var(--m3e-on-surface-variant)]">{node.pod_capacity}</td>
                                                         </tr>
                                                     ))}
                                                 </tbody>
                                             </table>
                                         </div>
                                     ) : (
-                                        <p className="text-center text-gray-600 py-8">No cluster nodes found</p>
+                                        <p className="text-center text-[var(--m3e-on-surface-variant)] py-8">No cluster nodes found</p>
                                     )}
                                 </CardContent>
                             </Card>
@@ -1072,44 +1070,44 @@ const AdminNexus = () => {
                     )}
 
                     {/* Network Routing Info */}
-                    <Card className="border border-gray-200 bg-white">
+                    <Card className="border border-[var(--m3e-outline-variant)]/40 bg-[var(--m3e-surface)]">
                         <CardHeader>
                             <CardTitle className="flex items-center gap-2 text-lg">
-                                <Network className="w-5 h-5 text-gray-500" />
+                                <Network className="w-5 h-5 text-[var(--m3e-on-surface-variant)]" />
                                 Network Routing
                             </CardTitle>
                         </CardHeader>
                         <CardContent>
                             <div className="space-y-3">
-                                <div className="flex items-center gap-4 p-3 bg-gray-50 rounded-lg">
-                                    <div className="font-mono text-sm bg-white px-3 py-1.5 rounded border border-gray-200 text-gray-700">
+                                <div className="flex items-center gap-4 p-3 bg-[var(--app-surface-1)] rounded-lg">
+                                    <div className="font-mono text-sm bg-[var(--m3e-surface)] px-3 py-1.5 rounded border border-[var(--m3e-outline-variant)]/40 text-[var(--m3e-on-surface)]">
                                         10.8.0.0/24
                                     </div>
-                                    <div className="text-gray-400">→</div>
-                                    <div className="font-mono text-sm bg-white px-3 py-1.5 rounded border border-gray-200 text-gray-700">
+                                    <div className="text-[var(--m3e-on-surface-variant)]">→</div>
+                                    <div className="font-mono text-sm bg-[var(--m3e-surface)] px-3 py-1.5 rounded border border-[var(--m3e-outline-variant)]/40 text-[var(--m3e-on-surface)]">
                                         WireGuard VPN
                                     </div>
-                                    <span className="text-xs text-gray-500">(Student VPN clients)</span>
+                                    <span className="text-xs text-[var(--m3e-on-surface-variant)]">(Student VPN clients)</span>
                                 </div>
-                                <div className="flex items-center gap-4 p-3 bg-gray-50 rounded-lg">
-                                    <div className="font-mono text-sm bg-white px-3 py-1.5 rounded border border-gray-200 text-gray-700">
+                                <div className="flex items-center gap-4 p-3 bg-[var(--app-surface-1)] rounded-lg">
+                                    <div className="font-mono text-sm bg-[var(--m3e-surface)] px-3 py-1.5 rounded border border-[var(--m3e-outline-variant)]/40 text-[var(--m3e-on-surface)]">
                                         10.42.0.0/16
                                     </div>
-                                    <div className="text-gray-400">→</div>
-                                    <div className="font-mono text-sm bg-white px-3 py-1.5 rounded border border-gray-200 text-gray-700">
+                                    <div className="text-[var(--m3e-on-surface-variant)]">→</div>
+                                    <div className="font-mono text-sm bg-[var(--m3e-surface)] px-3 py-1.5 rounded border border-[var(--m3e-outline-variant)]/40 text-[var(--m3e-on-surface)]">
                                         K3s Pod Network
                                     </div>
-                                    <span className="text-xs text-gray-500">(Challenge containers)</span>
+                                    <span className="text-xs text-[var(--m3e-on-surface-variant)]">(Challenge containers)</span>
                                 </div>
-                                <div className="flex items-center gap-4 p-3 bg-gray-50 rounded-lg">
-                                    <div className="font-mono text-sm bg-white px-3 py-1.5 rounded border border-gray-200 text-gray-700">
+                                <div className="flex items-center gap-4 p-3 bg-[var(--app-surface-1)] rounded-lg">
+                                    <div className="font-mono text-sm bg-[var(--m3e-surface)] px-3 py-1.5 rounded border border-[var(--m3e-outline-variant)]/40 text-[var(--m3e-on-surface)]">
                                         cni0 bridge
                                     </div>
-                                    <div className="text-gray-400">→</div>
-                                    <div className="font-mono text-sm bg-white px-3 py-1.5 rounded border border-gray-200 text-gray-700">
+                                    <div className="text-[var(--m3e-on-surface-variant)]">→</div>
+                                    <div className="font-mono text-sm bg-[var(--m3e-surface)] px-3 py-1.5 rounded border border-[var(--m3e-outline-variant)]/40 text-[var(--m3e-on-surface)]">
                                         iptables + ipset
                                     </div>
-                                    <span className="text-xs text-gray-500">(Per-user isolation)</span>
+                                    <span className="text-xs text-[var(--m3e-on-surface-variant)]">(Per-user isolation)</span>
                                 </div>
                             </div>
                         </CardContent>
@@ -1122,34 +1120,34 @@ const AdminNexus = () => {
                 <div className="space-y-6">
                     {/* Summary Cards */}
                     <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
-                        <Card className="border border-gray-200 bg-white">
+                        <Card className="border border-[var(--m3e-outline-variant)]/40 bg-[var(--m3e-surface)]">
                             <CardContent className="pt-6">
                                 <div className="text-center">
-                                    <p className="text-sm font-medium text-gray-500">Total Sessions</p>
-                                    <p className="text-2xl font-bold text-zinc-900 mt-1">{history.summary?.total_sessions || 0}</p>
+                                    <p className="text-sm font-medium text-[var(--m3e-on-surface-variant)]">Total Sessions</p>
+                                    <p className="text-2xl font-bold text-[var(--m3e-on-surface)] mt-1">{history.summary?.total_sessions || 0}</p>
                                 </div>
                             </CardContent>
                         </Card>
-                        <Card className="border border-gray-200 bg-white">
+                        <Card className="border border-[var(--m3e-outline-variant)]/40 bg-[var(--m3e-surface)]">
                             <CardContent className="pt-6">
                                 <div className="text-center">
-                                    <p className="text-sm font-medium text-gray-500">Total Cost</p>
+                                    <p className="text-sm font-medium text-[var(--m3e-on-surface-variant)]">Total Cost</p>
                                     <p className="text-2xl font-bold text-emerald-600 mt-1">${(history.summary?.total_cost || 0).toFixed(4)}</p>
                                 </div>
                             </CardContent>
                         </Card>
-                        <Card className="border border-gray-200 bg-white">
+                        <Card className="border border-[var(--m3e-outline-variant)]/40 bg-[var(--m3e-surface)]">
                             <CardContent className="pt-6">
                                 <div className="text-center">
-                                    <p className="text-sm font-medium text-gray-500">Total Hours</p>
+                                    <p className="text-sm font-medium text-[var(--m3e-on-surface-variant)]">Total Hours</p>
                                     <p className="text-2xl font-bold text-blue-600 mt-1">{(history.summary?.total_hours || 0).toFixed(1)}h</p>
                                 </div>
                             </CardContent>
                         </Card>
-                        <Card className="border border-gray-200 bg-white">
+                        <Card className="border border-[var(--m3e-outline-variant)]/40 bg-[var(--m3e-surface)]">
                             <CardContent className="pt-6">
                                 <div className="text-center">
-                                    <p className="text-sm font-medium text-gray-500">Unique Users</p>
+                                    <p className="text-sm font-medium text-[var(--m3e-on-surface-variant)]">Unique Users</p>
                                     <p className="text-2xl font-bold text-purple-600 mt-1">{history.summary?.unique_users || 0}</p>
                                 </div>
                             </CardContent>
@@ -1157,10 +1155,10 @@ const AdminNexus = () => {
                     </div>
 
                     {/* Session Logs Table */}
-                    <Card className="border border-gray-200 bg-white">
+                    <Card className="border border-[var(--m3e-outline-variant)]/40 bg-[var(--m3e-surface)]">
                         <CardHeader>
                             <CardTitle className="flex items-center gap-2 text-lg">
-                                <Clock className="w-5 h-5 text-gray-500" />
+                                <Clock className="w-5 h-5 text-[var(--m3e-on-surface-variant)]" />
                                 Session Logs
                             </CardTitle>
                         </CardHeader>
@@ -1168,31 +1166,31 @@ const AdminNexus = () => {
                             <div className="overflow-x-auto">
                                 <table className="w-full text-sm">
                                     <thead>
-                                        <tr className="border-b border-gray-200">
-                                            <th className="text-left py-3 px-4 font-medium text-gray-500">User</th>
-                                            <th className="text-left py-3 px-4 font-medium text-gray-500">Session ID</th>
-                                            <th className="text-left py-3 px-4 font-medium text-gray-500">Started</th>
-                                            <th className="text-left py-3 px-4 font-medium text-gray-500">Duration</th>
-                                            <th className="text-left py-3 px-4 font-medium text-gray-500">Status</th>
-                                            <th className="text-right py-3 px-4 font-medium text-gray-500">Cost</th>
+                                        <tr className="border-b border-[var(--m3e-outline-variant)]/40">
+                                            <th className="text-left py-3 px-4 font-medium text-[var(--m3e-on-surface-variant)]">User</th>
+                                            <th className="text-left py-3 px-4 font-medium text-[var(--m3e-on-surface-variant)]">Session ID</th>
+                                            <th className="text-left py-3 px-4 font-medium text-[var(--m3e-on-surface-variant)]">Started</th>
+                                            <th className="text-left py-3 px-4 font-medium text-[var(--m3e-on-surface-variant)]">Duration</th>
+                                            <th className="text-left py-3 px-4 font-medium text-[var(--m3e-on-surface-variant)]">Status</th>
+                                            <th className="text-right py-3 px-4 font-medium text-[var(--m3e-on-surface-variant)]">Cost</th>
                                         </tr>
                                     </thead>
                                     <tbody>
                                         {(history.sessions || []).map((session: any, idx: number) => (
-                                            <tr key={idx} className="border-b border-gray-100 hover:bg-gray-50">
+                                            <tr key={idx} className="border-b border-[var(--m3e-outline-variant)]/30 hover:bg-[var(--app-surface-1)]">
                                                 <td className="py-3 px-4">
                                                     <div>
-                                                        <p className="font-medium text-zinc-900">{session.username}</p>
-                                                        <p className="text-xs text-gray-400">{session.email}</p>
+                                                        <p className="font-medium text-[var(--m3e-on-surface)]">{session.username}</p>
+                                                        <p className="text-xs text-[var(--m3e-on-surface-variant)]">{session.email}</p>
                                                     </div>
                                                 </td>
                                                 <td className="py-3 px-4">
-                                                    <code className="text-xs bg-gray-100 px-2 py-1 rounded">{session.session_id?.substring(0, 12)}...</code>
+                                                    <code className="text-xs bg-[var(--app-surface-2)] px-2 py-1 rounded">{session.session_id?.substring(0, 12)}...</code>
                                                 </td>
-                                                <td className="py-3 px-4 text-gray-600">
+                                                <td className="py-3 px-4 text-[var(--m3e-on-surface-variant)]">
                                                     {session.started_at ? new Date(session.started_at).toLocaleString() : 'N/A'}
                                                 </td>
-                                                <td className="py-3 px-4 text-gray-600">
+                                                <td className="py-3 px-4 text-[var(--m3e-on-surface-variant)]">
                                                     {session.duration_mins ? `${session.duration_mins} min` : 'N/A'}
                                                 </td>
                                                 <td className="py-3 px-4">
@@ -1204,13 +1202,13 @@ const AdminNexus = () => {
                                                                     session.status === 'expired' ? 'border-amber-200 text-amber-700 bg-amber-50' :
                                                                         session.status === 'terminated' ? 'border-red-200 text-red-700 bg-red-50' :
                                                                             session.status === 'completed' ? 'border-purple-200 text-purple-700 bg-purple-50' :
-                                                                                'border-gray-200 text-gray-700 bg-gray-50'
+                                                                                'border-[var(--m3e-outline-variant)]/40 text-[var(--m3e-on-surface)] bg-[var(--app-surface-1)]'
                                                         }
                                                     >
                                                         {session.status}
                                                     </Badge>
                                                 </td>
-                                                <td className="py-3 px-4 text-right font-medium text-zinc-900">
+                                                <td className="py-3 px-4 text-right font-medium text-[var(--m3e-on-surface)]">
                                                     ${session.cost?.toFixed(4) || '0.0000'}
                                                 </td>
                                             </tr>
@@ -1218,7 +1216,7 @@ const AdminNexus = () => {
                                     </tbody>
                                 </table>
                                 {(!history.sessions || history.sessions.length === 0) && (
-                                    <div className="text-center py-8 text-gray-500">
+                                    <div className="text-center py-8 text-[var(--m3e-on-surface-variant)]">
                                         No session history yet
                                     </div>
                                 )}
@@ -1227,10 +1225,10 @@ const AdminNexus = () => {
                     </Card>
 
                     {/* Daily Breakdown Table */}
-                    <Card className="border border-gray-200 bg-white">
+                    <Card className="border border-[var(--m3e-outline-variant)]/40 bg-[var(--m3e-surface)]">
                         <CardHeader>
                             <CardTitle className="flex items-center gap-2 text-lg">
-                                <Calendar className="w-5 h-5 text-gray-500" />
+                                <Calendar className="w-5 h-5 text-[var(--m3e-on-surface-variant)]" />
                                 Daily Breakdown (Last 7 Days)
                             </CardTitle>
                         </CardHeader>
@@ -1238,26 +1236,26 @@ const AdminNexus = () => {
                             <div className="overflow-x-auto">
                                 <table className="w-full text-sm">
                                     <thead>
-                                        <tr className="border-b border-gray-200">
-                                            <th className="text-left py-3 px-4 font-medium text-gray-500">Date</th>
-                                            <th className="text-center py-3 px-4 font-medium text-gray-500">Sessions</th>
-                                            <th className="text-center py-3 px-4 font-medium text-gray-500">Hours</th>
-                                            <th className="text-right py-3 px-4 font-medium text-gray-500">Cost</th>
+                                        <tr className="border-b border-[var(--m3e-outline-variant)]/40">
+                                            <th className="text-left py-3 px-4 font-medium text-[var(--m3e-on-surface-variant)]">Date</th>
+                                            <th className="text-center py-3 px-4 font-medium text-[var(--m3e-on-surface-variant)]">Sessions</th>
+                                            <th className="text-center py-3 px-4 font-medium text-[var(--m3e-on-surface-variant)]">Hours</th>
+                                            <th className="text-right py-3 px-4 font-medium text-[var(--m3e-on-surface-variant)]">Cost</th>
                                         </tr>
                                     </thead>
                                     <tbody>
                                         {(history.daily_breakdown || []).map((day: any, idx: number) => (
-                                            <tr key={idx} className="border-b border-gray-100 hover:bg-gray-50">
-                                                <td className="py-3 px-4 font-medium text-zinc-900">{day.date}</td>
-                                                <td className="py-3 px-4 text-center text-gray-600">{day.sessions}</td>
-                                                <td className="py-3 px-4 text-center text-gray-600">{day.hours?.toFixed(1)}h</td>
+                                            <tr key={idx} className="border-b border-[var(--m3e-outline-variant)]/30 hover:bg-[var(--app-surface-1)]">
+                                                <td className="py-3 px-4 font-medium text-[var(--m3e-on-surface)]">{day.date}</td>
+                                                <td className="py-3 px-4 text-center text-[var(--m3e-on-surface-variant)]">{day.sessions}</td>
+                                                <td className="py-3 px-4 text-center text-[var(--m3e-on-surface-variant)]">{day.hours?.toFixed(1)}h</td>
                                                 <td className="py-3 px-4 text-right font-medium text-emerald-600">${day.cost?.toFixed(4)}</td>
                                             </tr>
                                         ))}
                                     </tbody>
                                 </table>
                                 {(!history.daily_breakdown || history.daily_breakdown.length === 0) && (
-                                    <div className="text-center py-8 text-gray-500">
+                                    <div className="text-center py-8 text-[var(--m3e-on-surface-variant)]">
                                         No data for the last 7 days
                                     </div>
                                 )}
@@ -1276,62 +1274,62 @@ const AdminNexus = () => {
             {activeTab === 'settings' && (
                 <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
                     {/* Resource Limits */}
-                    <Card className="border border-gray-200 bg-white">
+                    <Card className="border border-[var(--m3e-outline-variant)]/40 bg-[var(--m3e-surface)]">
                         <CardHeader>
                             <CardTitle className="flex items-center gap-2 text-lg">
-                                <Cpu className="w-5 h-5 text-gray-500" />
+                                <Cpu className="w-5 h-5 text-[var(--m3e-on-surface-variant)]" />
                                 Resource Limits
                             </CardTitle>
                         </CardHeader>
                         <CardContent className="space-y-4">
                             <div>
-                                <label className="text-sm font-medium text-gray-700 mb-2 block">Max Concurrent Sessions</label>
+                                <label className="text-sm font-medium text-[var(--m3e-on-surface)] mb-2 block">Max Concurrent Sessions</label>
                                 <Input
                                     type="number"
                                     value={nexusConfig.max_global_sessions}
                                     onChange={(e) => setNexusConfig({ ...nexusConfig, max_global_sessions: Number(e.target.value) || 0 })}
-                                    className="bg-gray-50 border-gray-200"
+                                    className="bg-[var(--app-surface-1)] border-[var(--m3e-outline-variant)]/40"
                                 />
                             </div>
                             <div>
-                                <label className="text-sm font-medium text-gray-700 mb-2 block">Default TTL (minutes)</label>
+                                <label className="text-sm font-medium text-[var(--m3e-on-surface)] mb-2 block">Default TTL (minutes)</label>
                                 <Input
                                     type="number"
                                     value={nexusConfig.default_ttl_minutes}
                                     onChange={(e) => setNexusConfig({ ...nexusConfig, default_ttl_minutes: Number(e.target.value) || 60 })}
-                                    className="bg-gray-50 border-gray-200"
+                                    className="bg-[var(--app-surface-1)] border-[var(--m3e-outline-variant)]/40"
                                 />
                             </div>
                             <div>
-                                <label className="text-sm font-medium text-gray-700 mb-2 block">Max Sessions per User</label>
+                                <label className="text-sm font-medium text-[var(--m3e-on-surface)] mb-2 block">Max Sessions per User</label>
                                 <Input
                                     type="number"
                                     value={nexusConfig.max_sessions_per_user}
                                     onChange={(e) => setNexusConfig({ ...nexusConfig, max_sessions_per_user: Number(e.target.value) || 1 })}
-                                    className="bg-gray-50 border-gray-200"
+                                    className="bg-[var(--app-surface-1)] border-[var(--m3e-outline-variant)]/40"
                                 />
                             </div>
                             <div>
-                                <label className="text-sm font-medium text-gray-700 mb-2 block">Default CPU / Memory Limit</label>
+                                <label className="text-sm font-medium text-[var(--m3e-on-surface)] mb-2 block">Default CPU / Memory Limit</label>
                                 <div className="grid grid-cols-2 gap-2">
                                     <Input
                                         type="text"
                                         value={nexusConfig.default_cpu_limit}
                                         onChange={(e) => setNexusConfig({ ...nexusConfig, default_cpu_limit: e.target.value })}
-                                        className="bg-gray-50 border-gray-200"
+                                        className="bg-[var(--app-surface-1)] border-[var(--m3e-outline-variant)]/40"
                                     />
                                     <Input
                                         type="text"
                                         value={nexusConfig.default_memory_limit}
                                         onChange={(e) => setNexusConfig({ ...nexusConfig, default_memory_limit: e.target.value })}
-                                        className="bg-gray-50 border-gray-200"
+                                        className="bg-[var(--app-surface-1)] border-[var(--m3e-outline-variant)]/40"
                                     />
                                 </div>
                             </div>
                             <Button
                                 onClick={handleSaveConfig}
                                 disabled={savingConfig}
-                                className="w-full bg-zinc-900 hover:bg-black text-white"
+                                className="w-full"
                             >
                                 {savingConfig ? 'Saving...' : 'Save Settings'}
                             </Button>
@@ -1339,39 +1337,39 @@ const AdminNexus = () => {
                     </Card>
 
                     {/* Infrastructure */}
-                    <Card className="border border-gray-200 bg-white">
+                    <Card className="border border-[var(--m3e-outline-variant)]/40 bg-[var(--m3e-surface)]">
                         <CardHeader>
                             <CardTitle className="flex items-center gap-2 text-lg">
-                                <Cloud className="w-5 h-5 text-gray-500" />
+                                <Cloud className="w-5 h-5 text-[var(--m3e-on-surface-variant)]" />
                                 Infrastructure
                             </CardTitle>
                         </CardHeader>
                         <CardContent className="space-y-4">
-                            <div className="p-4 bg-gray-50 rounded-lg">
+                            <div className="p-4 bg-[var(--app-surface-1)] rounded-lg">
                                 <div className="flex items-center justify-between mb-2">
-                                    <span className="text-sm text-gray-600">Architecture</span>
+                                    <span className="text-sm text-[var(--m3e-on-surface-variant)]">Architecture</span>
                                     <Badge variant="outline" className="border-teal-200 text-teal-700 bg-teal-50">
                                         K3s + VPN
                                     </Badge>
                                 </div>
                                 <div className="flex items-center justify-between mb-2">
-                                    <span className="text-sm text-gray-600">Cluster Type</span>
+                                    <span className="text-sm text-[var(--m3e-on-surface-variant)]">Cluster Type</span>
                                     <span className="font-medium">K3s Bare Metal</span>
                                 </div>
                                 <div className="flex items-center justify-between mb-2">
-                                    <span className="text-sm text-gray-600">Nodes Ready</span>
+                                    <span className="text-sm text-[var(--m3e-on-surface-variant)]">Nodes Ready</span>
                                     <span className="font-medium">{clusterHealth.nodes_ready}/{clusterHealth.nodes_total}</span>
                                 </div>
                                 <div className="flex items-center justify-between mb-2">
-                                    <span className="text-sm text-gray-600">VPN Server</span>
+                                    <span className="text-sm text-[var(--m3e-on-surface-variant)]">VPN Server</span>
                                     <span className="font-mono text-xs">{vpnStatus.server_ip}:51820</span>
                                 </div>
                                 <div className="flex items-center justify-between mb-2">
-                                    <span className="text-sm text-gray-600">Nexus Engine</span>
+                                    <span className="text-sm text-[var(--m3e-on-surface-variant)]">Nexus Engine</span>
                                     <Badge variant="outline" className="bg-green-100 text-green-700 border-green-200">Online</Badge>
                                 </div>
                                 <div className="flex items-center justify-between">
-                                    <span className="text-sm text-gray-600">API Endpoint</span>
+                                    <span className="text-sm text-[var(--m3e-on-surface-variant)]">API Endpoint</span>
                                     <span className="font-mono text-xs">{window.location.hostname}:8081</span>
                                 </div>
                             </div>

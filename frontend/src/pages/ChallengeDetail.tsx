@@ -3,13 +3,20 @@ import axios from 'axios';
 import { API, toast } from '../App';
 import { useParams, useNavigate } from 'react-router-dom';
 import Layout from '@/components/Layout';
-import { Card, CardContent } from '@/components/ui/card';
-import { Button } from '@/components/ui/button';
-import { Input } from '@/components/ui/input';
-import { Badge } from '@/components/ui/badge';
-import { Alert, AlertDescription } from '@/components/ui/alert';
-import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from '@/components/ui/accordion';
-import { ArrowLeft, Flag, Lightbulb, Play, CheckCircle2, Container, Sparkles, HelpCircle, Send, Terminal, Hash, ChevronRight, Trophy, X, RefreshCw, Square, Clock, FileText, Download, Paperclip, Eye, EyeOff, Share2 } from 'lucide-react';
+import Icon from '@/components/Icon';
+import { LoadingScreen, InlineLoading } from '@/components/Loading';
+import { M3eCircularProgressIndicator, M3eLinearProgressIndicator } from '@m3e/react/progress-indicator';
+import { M3eLoadingIndicator } from '@m3e/react/loading-indicator';
+import { M3eFormField } from '@m3e/react/form-field';
+import { M3eButton } from '@m3e/react/button';
+import { M3eIconButton } from '@m3e/react/icon-button';
+import { M3eDialog } from '@m3e/react/dialog';
+import { Card, CardContent } from '@/components/M3eCompat';
+import { Button } from '@/components/M3eCompat';
+import { Input } from '@/components/M3eCompat';
+import { Badge } from '@/components/M3eCompat';
+import { M3eCallout } from '@m3e/react/callout';
+import { ArrowLeft, Flag, Lightbulb, Play, CheckCircle2, Container, Sparkles, HelpCircle, Send, Terminal, Hash, ChevronRight, Trophy, X, RefreshCw, Square, Clock, FileText, Download, Paperclip, Eye, EyeOff, Share2 } from '@/components/MaterialIcons';
 import { motion } from 'framer-motion';
 import TerminalComponent from '@/components/TerminalComponent';
 import BetaFeature from '@/components/BetaFeature';
@@ -271,6 +278,47 @@ const ChallengeDetail = ({ user, logout }) => {
       toast.success("Link copied to clipboard!");
     }
   };
+
+  // Tracks the longest TTL seen for the current pod so the progress bar shows
+  // remaining time as a fraction of the TTL, and grows when the TTL is extended.
+  // The participant session API exposes expires_at but no start time, so the
+  // lab's elapsed share is measured against the standard 60-minute session.
+  const SESSION_DEFAULT_SECONDS = 3600;
+  const ttlTotalRef = useRef(0);
+  const ttlRemainingSecs = remainingTime.mins * 60 + remainingTime.secs;
+  const ttlTotalSecs = Math.max(SESSION_DEFAULT_SECONDS, ttlTotalRef.current);
+  const ttlElapsedPct = Math.min(100, Math.max(0, 100 - (ttlRemainingSecs / ttlTotalSecs) * 100));
+  // AttackBox exposes created_at + expires_at, so its total comes from the API.
+  const attackboxTotalSecs =
+    attackboxSession?.created_at && attackboxSession?.expires_at
+      ? Math.max(60, (new Date(attackboxSession.expires_at).getTime() - new Date(attackboxSession.created_at).getTime()) / 1000)
+      : SESSION_DEFAULT_SECONDS;
+  const attackboxRemainingSecs = attackboxRemaining.mins * 60 + attackboxRemaining.secs;
+  const attackboxElapsedPct = Math.min(100, Math.max(0, 100 - (attackboxRemainingSecs / attackboxTotalSecs) * 100));
+  const ttlSessionRef = useRef<string | null>(null);
+
+  useEffect(() => {
+    if (!dockerInstance?.session_id || !dockerInstance?.expires_at) {
+      ttlSessionRef.current = null;
+      return;
+    }
+    if (ttlSessionRef.current !== dockerInstance.session_id) {
+      ttlSessionRef.current = dockerInstance.session_id;
+    }
+  }, [dockerInstance?.session_id, dockerInstance?.expires_at]);
+
+  // Seed the session length once per instance from the API expiry. Extensions
+  // grow it in step with expires_at so the ring moves back instead of resetting.
+  useEffect(() => {
+    if (!dockerInstance?.expires_at) {
+      ttlTotalRef.current = 0;
+      return;
+    }
+    if (ttlTotalRef.current === 0) {
+      const remaining = Math.max(0, (new Date(dockerInstance.expires_at).getTime() - Date.now()) / 1000);
+      ttlTotalRef.current = Math.max(SESSION_DEFAULT_SECONDS, remaining);
+    }
+  }, [dockerInstance?.expires_at]);
 
   // Timer to update remaining time with seconds
   useEffect(() => {
@@ -576,6 +624,11 @@ const ChallengeDetail = ({ user, logout }) => {
       // Backend now returns expires_at directly
       const newExpiresAt = response.data.expires_at;
       if (newExpiresAt) {
+        const previousExpiry = dockerInstance.expires_at ? new Date(dockerInstance.expires_at).getTime() : 0;
+        const addedSeconds = previousExpiry
+          ? Math.max(0, (new Date(newExpiresAt).getTime() - previousExpiry) / 1000)
+          : 1800;
+        ttlTotalRef.current += addedSeconds;
         setDockerInstance(prev => ({ ...prev, expires_at: newExpiresAt }));
         toast.success('Extended by 30 minutes');
       } else {
@@ -632,12 +685,7 @@ const ChallengeDetail = ({ user, logout }) => {
 
   if (!challenge) {
     return (
-      <div className="min-h-screen bg-white flex items-center justify-center">
-        <div className="flex flex-col items-center gap-4">
-          <div className="w-12 h-12 bg-zinc-900 rounded-xl animate-spin" />
-          <p className="text-gray-500 font-mono text-sm">Loading Challenge...</p>
-        </div>
-      </div>
+      <LoadingScreen label="Loading Challenge..." />
     );
   }
 
@@ -649,13 +697,9 @@ const ChallengeDetail = ({ user, logout }) => {
     return (
       <Layout user={user} logout={logout} fullWidth>
         <div className="mb-2.5 px-1">
-          <button
-            onClick={() => navigate('/challenges')}
-            className="text-gray-500 hover:text-zinc-900 flex items-center gap-1.5 text-xs font-medium transition-colors group"
-          >
-            <ArrowLeft className="w-3.5 h-3.5 transition-transform group-hover:-translate-x-1" />
+          <M3eButton variant="text" onClick={() => navigate('/challenges')}>
             Back to Challenges
-          </button>
+          </M3eButton>
         </div>
         <CodingArenaView challenge={challenge} user={user} onRefreshChallenge={fetchChallenge} />
       </Layout>
@@ -666,13 +710,9 @@ const ChallengeDetail = ({ user, logout }) => {
     <Layout user={user} logout={logout}>
       {/* Breadcrumbs / Back */}
       <div className="mb-6">
-        <button
-          onClick={() => navigate('/challenges')}
-          className="text-gray-500 hover:text-zinc-900 flex items-center gap-2 text-sm font-medium transition-colors group"
-        >
-          <ArrowLeft className="w-4 h-4 transition-transform group-hover:-translate-x-1" />
+        <M3eButton variant="text" onClick={() => navigate('/challenges')}>
           Back to Challenges
-        </button>
+        </M3eButton>
       </div>
 
       <div className={`${terminalVmId ? '-mx-6 lg:-mx-10 px-6 lg:px-6 grid grid-cols-1 lg:grid-cols-2 gap-4' : 'grid lg:grid-cols-12 gap-8'} relative`}>
@@ -697,18 +737,24 @@ const ChallengeDetail = ({ user, logout }) => {
             <div className="p-8">
               <div className="flex justify-between items-start mb-4">
                 <h1 className="text-3xl font-extrabold text-zinc-900 tracking-tight leading-tight">{challenge.title}</h1>
-                <div className="flex items-center gap-3">
-                  <button
-                    onClick={handleShare}
-                    className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-gray-200 text-sm font-semibold text-gray-500 hover:text-zinc-900 hover:border-gray-300 hover:bg-gray-50 transition-all shadow-sm"
-                    title="Share Challenge"
-                  >
-                    <Share2 className="w-4 h-4" />
+                <div className="flex items-center gap-2">
+                  <M3eButton variant="text" onClick={handleShare}>
                     Share
-                  </button>
-                  <Badge variant="outline" className={`${getDifficultyStyle(challenge.difficulty)} px-3 py-1 font-bold uppercase tracking-wider border`}>
-                    {challenge.difficulty}
-                  </Badge>
+                  </M3eButton>
+                  <span className="inline-flex items-center gap-1.5 text-xs font-medium text-[var(--m3e-on-surface-variant)]">
+                    <span
+                      className="h-2 w-2 rounded-full"
+                      style={{
+                        backgroundColor:
+                          challenge.difficulty === 'easy' ? '#10b981' :
+                          challenge.difficulty === 'medium' ? '#f59e0b' :
+                          challenge.difficulty === 'hard' ? '#ef4444' : '#a1a1aa',
+                      }}
+                    />
+                    {challenge.difficulty
+                      ? challenge.difficulty[0].toUpperCase() + challenge.difficulty.slice(1)
+                      : 'Unknown'}
+                  </span>
                 </div>
               </div>
 
@@ -767,18 +813,16 @@ const ChallengeDetail = ({ user, logout }) => {
 
               <div className="p-6">
                 {!dockerInstance && dockerStatus !== 'none' && (
-                  <Alert className="mb-4 border-gray-200 bg-gray-50">
-                    <AlertDescription className="text-gray-700 text-sm">
-                      Lab status: <span className="font-semibold">{getDockerStatusLabel()}</span>
-                    </AlertDescription>
-                  </Alert>
+                  <M3eCallout variant="secondary" className="mb-4">
+                    <Icon slot="icon" name="info" />
+                    Lab status: <span className="font-semibold">{getDockerStatusLabel()}</span>
+                  </M3eCallout>
                 )}
                 {startingDocker && (
-                  <Alert className="mb-4 border-gray-200 bg-gray-50">
-                    <AlertDescription className="text-gray-700 text-sm">
-                      Lab status: <span className="font-semibold">Pending</span>
-                    </AlertDescription>
-                  </Alert>
+                  <M3eCallout variant="secondary" className="mb-4">
+                    <Icon slot="icon" name="hourglass_top" />
+                    Lab status: <span className="font-semibold">Pending</span>
+                  </M3eCallout>
                 )}
                 {!dockerInstance ? (
                   <div className="space-y-4">
@@ -794,25 +838,16 @@ const ChallengeDetail = ({ user, logout }) => {
                     <Button
                       onClick={handleStartDocker}
                       disabled={startingDocker}
-                      className="bg-gray-900 hover:bg-gray-800 text-white font-semibold px-8 py-6 rounded-xl w-full sm:w-auto shadow-lg disabled:bg-gray-400"
+                      className="w-full sm:w-auto"
                     >
-                      {startingDocker ? (
-                        <>
-                          <RefreshCw className="w-4 h-4 mr-2 animate-spin" />
-                          Initializing...
-                        </>
-                      ) : (
-                        <>
-                          <Terminal className="w-4 h-4 mr-2" />
-                          Start Instance
-                        </>
-                      )}
+                      {startingDocker ? 'Initializing...' : 'Start Instance'}
                     </Button>
                   </div>
                 ) : (
                   <div className="space-y-4">
                     <div className="bg-gray-50 rounded-lg border border-gray-200 p-4">
-                      <div className="grid grid-cols-2 gap-4">
+                      <div className="flex items-center justify-between gap-4">
+                        <div className="grid grid-cols-2 gap-4 flex-1 min-w-0">
                         <div>
                           <p className="text-gray-500 text-xs uppercase mb-1">Target IP</p>
                           <div className="flex items-center gap-2">
@@ -827,20 +862,20 @@ const ChallengeDetail = ({ user, logout }) => {
                                 >
                                   {dockerInstance.target_ip}
                                 </p>
-                                <button
+                                <M3eButton
+                                  variant="text"
                                   onClick={() => {
                                     navigator.clipboard.writeText(dockerInstance.target_ip);
                                     toast.success('IP copied!');
                                   }}
-                                  className="text-gray-400 hover:text-gray-600 text-xs"
                                 >
                                   Copy
-                                </button>
+                                </M3eButton>
                               </>
                             ) : (
-                              <div className="flex items-center gap-2 text-amber-600 font-medium animate-pulse">
-                                <RefreshCw className="w-3 h-3 animate-spin" />
-                                <span className="text-sm">Pending...</span>
+                              <div className="flex items-center gap-2" style={{ color: 'var(--warning)' }}>
+                                <M3eLoadingIndicator style={{ '--m3e-loading-indicator-active-indicator-size': '16px' } as React.CSSProperties} />
+                                <span className="text-sm font-medium">Pending...</span>
                               </div>
                             )}
                           </div>
@@ -857,40 +892,47 @@ const ChallengeDetail = ({ user, logout }) => {
                           </div>
                         </div>
                       </div>
+                      <div className="relative w-16 h-16 shrink-0">
+                        <M3eCircularProgressIndicator
+                          value={ttlElapsedPct}
+                          max={100}
+                          variant={ttlElapsedPct >= 15 ? 'wavy' : 'flat'}
+                          style={{ width: '64px', height: '64px' } as React.CSSProperties}
+                        />
+                        <span className="absolute inset-0 grid place-items-center text-[10px] font-bold font-mono" style={{ color: 'var(--text-primary)' }}>
+                          {Math.round(ttlElapsedPct)}%
+                        </span>
+                      </div>
                     </div>
+                  </div>
 
                     {/* Action Buttons */}
-                    <div className="flex gap-2">
-                      <Button
-                        variant="outline"
+                    <div className="flex flex-wrap items-center justify-end gap-2">
+                      <M3eButton
+                        variant="outlined"
                         onClick={handleStopDocker}
                         disabled={stoppingDocker}
-                        className="flex-1 border-red-200 text-red-600 hover:bg-red-50 hover:border-red-300"
                       >
                         {stoppingDocker ? (
-                          <RefreshCw className="w-4 h-4 mr-2 animate-spin" />
+                          <M3eLoadingIndicator style={{ '--m3e-loading-indicator-active-indicator-size': '16px' } as React.CSSProperties} />
                         ) : (
-                          <Square className="w-4 h-4 mr-2" />
+                          <Icon name="stop_circle" slot="icon" className="text-[16px]" />
                         )}
                         Stop Instance
-                      </Button>
+                      </M3eButton>
                       {/* Always show extend button when instance is running */}
-                      <Button
-                        variant="outline"
+                      <M3eButton
+                        variant="tonal"
                         onClick={handleExtendDocker}
                         disabled={extendingDocker}
-                        className={`flex-1 transition-all ${remainingTime.mins < 20
-                          ? 'border-amber-300 text-amber-600 hover:bg-amber-50 hover:border-amber-400 animate-pulse'
-                          : 'border-blue-200 text-blue-600 hover:bg-blue-50 hover:border-blue-300'
-                          }`}
                       >
                         {extendingDocker ? (
-                          <RefreshCw className="w-4 h-4 mr-2 animate-spin" />
+                          <M3eLoadingIndicator style={{ '--m3e-loading-indicator-active-indicator-size': '16px' } as React.CSSProperties} />
                         ) : (
-                          <Clock className="w-4 h-4 mr-2" />
+                          <Icon name="schedule" slot="icon" className="text-[16px]" />
                         )}
                         Extend +30m
-                      </Button>
+                      </M3eButton>
                     </div>
                   </div>
                 )}
@@ -905,19 +947,19 @@ const ChallengeDetail = ({ user, logout }) => {
               animate={{ opacity: 1, y: 0 }}
               className="mt-8 bg-white rounded-2xl border border-gray-200 shadow-lg overflow-hidden"
             >
-              <div className="bg-white px-8 py-5 border-b border-gray-100 flex items-center justify-between">
+              <div className="flex items-center justify-between border-b border-[var(--m3e-outline-variant)] bg-[var(--m3e-surface)] px-8 py-5">
                 <div className="flex items-center gap-2">
-                  <div className="p-2 bg-indigo-50 rounded-lg">
-                    <Paperclip className="w-5 h-5 text-indigo-600" />
+                  <div className="rounded-lg bg-[var(--m3e-secondary-container)] p-2">
+                    <Paperclip className="w-5 h-5 text-[var(--m3e-on-secondary-container)]" />
                   </div>
-                  <h2 className="text-lg font-bold text-zinc-900 uppercase tracking-wide">Challenge Artifacts</h2>
+                  <h2 className="text-lg font-semibold text-[var(--m3e-on-surface)]">Challenge artifacts</h2>
                 </div>
-                <Badge variant="outline" className="bg-indigo-50 text-indigo-700 border-indigo-100">
-                  {artifacts.length} {artifacts.length === 1 ? 'FILE' : 'FILES'}
-                </Badge>
+                <span className="rounded-md border border-[var(--m3e-outline-variant)] px-2 py-0.5 font-mono text-[11px] text-[var(--m3e-on-surface-variant)]">
+                  {artifacts.length} {artifacts.length === 1 ? 'file' : 'files'}
+                </span>
               </div>
-              <div className="p-8 bg-white">
-                <p className="text-sm text-gray-500 mb-6 font-medium">
+              <div className="bg-[var(--m3e-surface)] p-8">
+                <p className="mb-6 text-sm font-medium text-[var(--m3e-on-surface-variant)]">
                   The following files are provided for this challenge. Download them to analyze and find the flag.
                 </p>
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
@@ -984,21 +1026,20 @@ const ChallengeDetail = ({ user, logout }) => {
 
                         {!isQuestionSolved && (
                           <div className="flex gap-3 pl-12">
-                            <Input
-                              placeholder="Answer..."
-                              value={questionInputs[idx] || ''}
-                              onChange={(e) => setQuestionInputs(prev => ({ ...prev, [idx]: e.target.value }))}
-                              className="bg-gray-50 border-gray-200"
-                            />
-                            <Button
+                            <M3eFormField variant="outlined" className="flex-1">
+                              <input
+                                placeholder="Answer..."
+                                value={questionInputs[idx] || ''}
+                                onChange={(e) => setQuestionInputs(prev => ({ ...prev, [idx]: e.target.value }))}
+                                className="w-full bg-transparent px-3 py-3 text-sm outline-none"
+                              />
+                            </M3eFormField>
+                            <M3eButton
                               onClick={() => handleSubmitQuestion(idx)}
                               disabled={submittingQuestion === idx || !questionInputs[idx]?.trim()}
-                              className="bg-zinc-900 hover:bg-black text-white px-6 w-32"
                             >
-                              {submittingQuestion === idx ? (
-                                <div className="w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin" />
-                              ) : 'Submit'}
-                            </Button>
+                              {submittingQuestion === idx ? <InlineLoading /> : 'Submit'}
+                            </M3eButton>
                           </div>
                         )}
                       </CardContent>
@@ -1020,30 +1061,26 @@ const ChallengeDetail = ({ user, logout }) => {
                   </div>
                 </div>
                 <div className="p-8">
-                  <form onSubmit={handleSubmitFlag} className="relative">
-                    <div className="relative">
-                      <div className="absolute inset-y-0 left-0 pl-4 flex items-center pointer-events-none">
-                        <Flag className="w-5 h-5 text-gray-400" />
-                      </div>
-                      <Input
+                  <form onSubmit={handleSubmitFlag} className="flex flex-col sm:flex-row gap-3 items-stretch">
+                    <M3eFormField variant="outlined" className="flex-1">
+                      <input
                         placeholder="CTF{...}"
                         value={flagInput}
                         onChange={(e) => setFlagInput(e.target.value)}
                         disabled={isSolved || submitting}
-                        className="pl-12 h-16 bg-gray-50 border-gray-200 rounded-xl font-mono text-lg transition-all focus:ring-2 focus:ring-zinc-900/10 focus:border-zinc-900"
+                        className="w-full bg-transparent px-4 py-4 font-mono text-lg outline-none disabled:opacity-60"
                         data-testid="flag-input"
                       />
-                      <Button
-                        type="submit"
-                        disabled={isSolved || submitting || !flagInput.trim()}
-                        className="absolute right-2 top-2 bottom-2 h-auto px-6 bg-zinc-900 hover:bg-black text-white rounded-lg font-bold"
-                        data-testid="submit-flag-button"
-                      >
-                        {submitting ? (
-                          <div className="w-5 h-5 border-2 border-white border-t-transparent rounded-full animate-spin" />
-                        ) : 'Submit Flag'}
-                      </Button>
-                    </div>
+                    </M3eFormField>
+                    <M3eButton
+                      onClick={(e) => { e.preventDefault(); handleSubmitFlag(e); }}
+                      disabled={isSolved || submitting || !flagInput.trim()}
+                      data-testid="submit-flag-button"
+                    >
+                      {submitting ? (
+                        <InlineLoading />
+                      ) : 'Submit Flag'}
+                    </M3eButton>
                     {submitResult === 'correct' && (
                       <motion.p initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} className="text-emerald-600 font-bold mt-3 pl-4 flex items-center gap-2">
                         <CheckCircle2 className="w-4 h-4" /> Flag Accepted! Well done.
@@ -1067,26 +1104,31 @@ const ChallengeDetail = ({ user, logout }) => {
         {terminalVmId && (
           <div className="h-[calc(100vh-6rem)] sticky top-20 flex flex-col gap-2">
             {attackboxSession?.expires_at && (
-              <div className={`flex items-center justify-between rounded-lg border px-3 py-1.5 text-xs ${
+              <div className={`rounded-lg border px-3 py-1.5 text-xs ${
                 attackboxRemaining.mins < 5
                   ? 'border-red-300 bg-red-50 text-red-700'
                   : 'border-zinc-200 bg-white text-zinc-600'
               }`}>
+                <div className="flex items-center justify-between">
                 <span className="font-medium">
                   AttackBox · {attackboxRemaining.mins}m {String(attackboxRemaining.secs).padStart(2, '0')}s left
                 </span>
                 {attackboxRemaining.mins < EXTEND_WINDOW_MINUTES ? (
-                  <button
-                    onClick={handleExtendAttackbox}
-                    className="font-semibold text-emerald-700 hover:text-emerald-900 underline"
-                  >
+                  <M3eButton variant="text" onClick={handleExtendAttackbox}>
                     Extend +30m
-                  </button>
+                  </M3eButton>
                 ) : (
                   <span className="text-zinc-400" title={`Extend opens in the last ${EXTEND_WINDOW_MINUTES} minutes`}>
                     Extend opens in {attackboxRemaining.mins - EXTEND_WINDOW_MINUTES}m
                   </span>
                 )}
+                </div>
+                <M3eLinearProgressIndicator
+                  value={attackboxElapsedPct}
+                  max={100}
+                  variant={attackboxElapsedPct >= 15 ? 'wavy' : 'flat'}
+                  style={{ '--m3e-linear-progress-indicator-thickness': '4px', marginTop: '6px' } as React.CSSProperties}
+                />
               </div>
             )}
             <div className="flex-1 min-h-0">
@@ -1166,9 +1208,8 @@ const ChallengeDetail = ({ user, logout }) => {
                 ) : (
                   <Button
                     onClick={handleOpenTerminalModal}
-                    className="w-full bg-emerald-600 hover:bg-emerald-500 text-white font-bold border-0 shadow-lg shadow-emerald-900/20"
+                    className="w-full"
                   >
-                    <Play className="w-4 h-4 mr-2 fill-current" />
                     Launch Terminal
                   </Button>
                 )}
@@ -1203,16 +1244,16 @@ const ChallengeDetail = ({ user, logout }) => {
                             }}
                           >
                             <span className="font-bold text-sm text-gray-700">Hint #{index + 1}</span>
-                            <button
-                              className="p-1.5 rounded-md hover:bg-gray-100 transition-colors text-gray-400 group-hover:text-gray-600"
-                              title={isVisible ? 'Hide hint' : 'Show hint'}
+                            <M3eIconButton
+                              variant="standard"
+                              aria-label={isVisible ? 'Hide hint' : 'Show hint'}
                             >
                               {isVisible ? (
                                 <EyeOff className="w-4 h-4" />
                               ) : (
                                 <Eye className="w-4 h-4" />
                               )}
-                            </button>
+                            </M3eIconButton>
                           </div>
 
                           {isVisible && (
@@ -1256,21 +1297,21 @@ const ChallengeDetail = ({ user, logout }) => {
             )}
 
             {/* Tags Card */}
-            <div className="bg-white rounded-2xl border border-gray-200 shadow-sm p-6">
-              <h3 className="text-xs font-bold text-gray-400 uppercase tracking-widest mb-4">Challenge Tags</h3>
-              <div className="flex flex-wrap gap-2">
+            <div className="rounded-2xl border border-[var(--m3e-outline-variant)] bg-[var(--m3e-surface)] p-6">
+              <h3 className="mb-4 text-xs font-semibold uppercase tracking-wider text-[var(--m3e-on-surface-variant)]">Challenge tags</h3>
+              <div className="flex flex-wrap gap-1.5">
                 {challenge.category_name && (
-                  <Badge variant="secondary" className="bg-gray-100 text-gray-600 hover:bg-gray-200">
+                  <span className="rounded-md border border-[var(--m3e-outline-variant)] px-2 py-0.5 font-mono text-[11px] text-[var(--m3e-on-surface-variant)]">
                     {challenge.category_name}
-                  </Badge>
+                  </span>
                 )}
-                <Badge variant="secondary" className="bg-gray-100 text-gray-600 hover:bg-gray-200">
-                  {challenge.difficulty}
-                </Badge>
+                <span className="rounded-md border border-[var(--m3e-outline-variant)] px-2 py-0.5 font-mono text-[11px] text-[var(--m3e-on-surface-variant)]">
+                  {challenge.difficulty ? challenge.difficulty[0].toUpperCase() + challenge.difficulty.slice(1) : 'Unknown'}
+                </span>
                 {(challenge.docker_image || challenge.has_docker || challenge.is_multi_container) && (
-                  <Badge variant="secondary" className="bg-gray-100 text-gray-600 hover:bg-gray-200">
+                  <span className="rounded-md border border-[var(--m3e-outline-variant)] px-2 py-0.5 font-mono text-[11px] text-[var(--m3e-on-surface-variant)]">
                     Lab
-                  </Badge>
+                  </span>
                 )}
               </div>
             </div>
@@ -1280,49 +1321,41 @@ const ChallengeDetail = ({ user, logout }) => {
 
       </div>
       {/* OS Picker Modal */}
-      {showOsModal && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 backdrop-blur-sm p-4">
-          <motion.div
-            initial={{ opacity: 0, scale: 0.9 }}
-            animate={{ opacity: 1, scale: 1 }}
-            className="bg-white rounded-xl shadow-2xl max-w-md w-full overflow-hidden border border-zinc-200"
-          >
-            <div className="p-6 border-b border-zinc-100">
-              <h3 className="text-xl font-bold text-zinc-900">Start Terminal Environment</h3>
-              <p className="text-sm text-zinc-500 mt-1">Select an operating system to launch.</p>
-            </div>
+      <M3eDialog
+        open={showOsModal}
+        onClosed={() => setShowOsModal(false)}
+        style={{ '--m3e-dialog-min-width': 'min(480px, 92vw)', '--m3e-dialog-max-width': 'min(480px, 92vw)' } as React.CSSProperties}
+      >
+        <span slot="header" className="text-xl font-bold">Start Terminal Environment</span>
+        <p className="text-sm -mt-2 mb-4" style={{ color: 'var(--text-muted)' }}>Select an operating system to launch.</p>
 
-            <div className="p-6 space-y-4">
-              <div className="flex items-center gap-3 p-4 rounded-lg border border-zinc-200">
-                <div className="w-10 h-10 rounded-full flex items-center justify-center bg-zinc-100 text-zinc-600">
-                  <Terminal className="w-5 h-5" />
-                </div>
-                <div>
-                  <p className="font-bold text-zinc-900">Browser Attackbox</p>
-                  <p className="text-xs text-zinc-500">The platform spins up a Linux environment you reach through a browser terminal.</p>
-                </div>
-              </div>
-
-              <div className="bg-amber-50 border border-amber-100 rounded-lg p-3 flex gap-3 text-sm text-amber-800">
-                <Lightbulb className="w-5 h-5 flex-shrink-0 text-amber-600" />
-                <p>Challenge files are mounted at <code>/artifacts</code> when the environment starts.</p>
-              </div>
-            </div>
-
-            <div className="p-4 bg-zinc-50 border-t border-zinc-100 flex justify-end gap-3">
-              <Button variant="ghost" onClick={() => setShowOsModal(false)}>Cancel</Button>
-              <Button
-                onClick={handleStartTerminal}
-                className="bg-zinc-900 text-white hover:bg-zinc-800"
-                disabled={startingTerminal}
-              >
-                {startingTerminal ? <RefreshCw className="w-4 h-4 animate-spin mr-2" /> : <Play className="w-4 h-4 mr-2" />}
-                Launch Environment
-              </Button>
-            </div>
-          </motion.div>
+        <div className="flex items-center gap-3 p-4 rounded-xl" style={{ backgroundColor: 'var(--bg-tertiary)', border: '1px solid var(--border-light)' }}>
+          <div className="w-10 h-10 rounded-full flex items-center justify-center shrink-0" style={{ backgroundColor: 'var(--accent-subtle)', color: 'var(--accent)' }}>
+            <Icon name="terminal" className="text-[20px]" />
+          </div>
+          <div>
+            <p className="font-bold" style={{ color: 'var(--text-primary)' }}>Browser Attackbox</p>
+            <p className="text-xs" style={{ color: 'var(--text-muted)' }}>The platform spins up a Linux environment you reach through a browser terminal.</p>
+          </div>
         </div>
-      )}
+
+        <div className="mt-4 rounded-xl p-3 flex gap-3 text-sm" style={{ backgroundColor: 'var(--warning-light)', color: 'var(--warning)' }}>
+          <Icon name="lightbulb" className="text-[20px] shrink-0" />
+          <p>Challenge files are mounted at <code className="font-mono">/artifacts</code> when the environment starts.</p>
+        </div>
+
+        <div slot="actions" className="flex justify-end gap-2">
+          <M3eButton variant="text" onClick={() => setShowOsModal(false)}>Cancel</M3eButton>
+          <M3eButton variant="filled" onClick={handleStartTerminal} disabled={startingTerminal}>
+            {startingTerminal ? (
+              <InlineLoading />
+            ) : (
+              <Icon name="play_arrow" slot="icon" className="text-[16px]" />
+            )}
+            Launch Environment
+          </M3eButton>
+        </div>
+      </M3eDialog>
 
     </Layout>
   );

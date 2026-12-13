@@ -82,3 +82,83 @@ Append-only. Newest at the bottom. Don't edit old entries; supersede them with a
 - Because: the JVM needs ~512 MB of address space to initialize even with the D-010 caps (measured: fails at 256 MB, works at 512 MB). A 128 MB limit would make every Java submission a fake compile error. Judge0's MAX_MEMORY_LIMIT is 512 MB, so this is also its ceiling.
 - Trade-off: Java submissions occupy more of the sandbox's memory budget than other languages.
 - Revisit if: the judge moves to a JDK with a smaller footprint, or isolate switches to RSS accounting instead of address space.
+
+## D-012: The Euphoria theme is M3E, seeded from one Doomsday color, bridged onto the legacy tokens
+- Date: 2026-12-12
+- Chose: use Material 3 Expressive (`@m3e/web` + `@m3e/react`) as the event design system, driven by `<m3e-theme color="#22C55E" scheme="dark" variant="fidelity">`, and bridge its `--md-sys-color-*` roles onto the existing `--bg-primary`/`--text-primary` and shadcn HSL tokens instead of rewriting every page.
+- Over: a hand-written one-off theme, a full MUI/@material/web component migration, or restyling each page independently.
+- Because: `frontend/AGENTS.md` requires the event theme to be additive, not a destructive rewrite; the token bridge makes 20+ legacy pages follow the palette for free, and `fidelity` kept the seed green readable on graphite (on-surface/surface 14.35:1, primary/surface 10.99:1) where `expressive` pushed primary to a near-white green.
+- Trade-off: the shadcn HSL bridge is static (Tailwind cannot consume a hex in `hsl(var(--x))`), so a future seed or variant change means updating those values too; the M3E theme import also adds ~47 kB gzip until tree-shaken.
+- Revisit if: M3E changes its theme API, the seed/variant changes, or the bundle cost is not paid down by the time the arena is themed.
+
+## D-013: The Euphoria theme renders on white surfaces (light scheme)
+- Date: 2026-12-12
+- Chose: `scheme="light"` on `<m3e-theme>` (same `#22C55E` seed, `fidelity` variant), `data-theme="light"` and no `dark` class on `<html>`, with the bridge tokens re-derived for light surfaces.
+- Over: keeping the dark Doomsday scheme, or restyling each page for light independently.
+- Because: the user asked for a white theme with no dark theme for the event UI; the light scheme keeps the Doomsday green as the accent. Measured contrast: on-surface/surface 16.36:1, primary/surface 6.11:1, error 6.15:1, tertiary 6.17:1.
+- Trade-off: `outline` on surface is 4.25:1 - fine for borders and large text, below 4.5:1 for small muted text; pages that hardcode dark classes (`bg-zinc-900`, `text-white`) still need per-page fixes.
+- Revisit if: participants report glare on the venue displays, or a page's hardcoded dark classes make it unreadable.
+
+## D-014: One team per user, joined by code, enforced server-side
+- Date: 2026-12-12
+- Chose: a `ctf_teams` table (name, unique 6-char code, maxMembers default 4) plus `users."teamId"`; participants join with the code at check-in and cannot leave; admins can create/rename/delete teams, regenerate codes, and move or remove members (audited). The team gate lives in `get_current_user`, not only in the UI.
+- Over: one shared account per team (no per-user progress), or a client-side route guard only.
+- Because: the event needs per-participant progress/attendance while the leaderboard is per team, and a UI-only gate can be bypassed with curl. Codes exclude 0/O/1/I because they are read aloud and typed by hand.
+- Trade-off: every participant must have an account and join before playing; existing team-less accounts are gated until an admin assigns them.
+- Revisit if: teams need to merge/split during the event, or participants must self-create teams.
+
+## D-015: M3E is the UI system; compatibility shims for missing primitives
+- Date: 2026-12-12
+- Chose: interactive controls use M3E elements (`M3eButton`, `M3eIconButton`, `M3eSwitch`, `M3eDialog`, chips, badges, cards). Where M3E has no equivalent (plain text input, card-with-header, tone-aware badge), `frontend/src/components/M3eCompat.tsx` keeps the existing JSX API on M3E surface tokens.
+- Over: rewriting every page's JSX to the M3E element APIs, or leaving the old shadcn stack in place.
+- Because: it migrates the visual language without churn in ~45 files, and the shims are one file to replace later. Selected states use the primary container (secondary-container is nearly invisible in this theme), and M3E buttons get no Tailwind color/padding classes (they style the host, not the shadow container).
+- Trade-off: some pages still hold custom markup (tables, terminal chrome) that M3E does not model.
+- Revisit if: M3E ships an input, table or card-header element, or the compatibility file grows beyond a handful of primitives.
+
+## D-016: Fonts and icons are self-hosted, not loaded from Google's CDN
+- Date: 2026-12-12
+- Chose: bundle Google Sans, Source Code Pro and Material Symbols Outlined as local fonts in `frontend/public/fonts/` with `@font-face` rules (`src/styles/fonts.css`, `src/styles/material-symbols.css`), and remove the Google Fonts `@import` from `index.css`.
+- Over: keeping the Google Fonts CDN import and the fragment-based icon set.
+- Because: the event runs on a venue network that may have no internet access, a CDN font would silently fall back and change every page's layout; local files also avoid sending participant traffic to a third party. The user supplied the Google Sans / Source Code Pro archives and asked to drop Inter.
+- Trade-off: the Material Symbols variable TTF is ~10.8 MB and the two text fonts ~5.2 MB in the repo - the symbol font should be subset to the glyphs actually used before the event; `font-display: swap` avoids blocking first paint.
+- Revisit if: the bundle size becomes a loading problem on participant phones over WiFi, or the licence terms require attribution somewhere visible.
+
+## D-015: One Material Symbols shim replaces lucide across the app
+- Date: 2026-12-13
+- Chose: `frontend/src/components/MaterialIcons.tsx` exports the same component names as the lucide imports it replaces (Search, Trash2, Edit2, ...), each rendering the M3E icon font glyph via `Icon`. Every non-shadcn file imports from it instead of `lucide-react`; `lucide-react` survives only inside the unused shadcn primitives.
+- Over: rewriting every JSX icon usage by hand across ~25 files, or leaving lucide beside the M3E components.
+- Because: M3E's icon system is Material Symbols (`m3e-icon` falls back to the same font), so the shim removes the old icon language with one import-line change per file and no JSX churn. All 101 mapped ligatures were verified against the bundled font with `hb-shape` (each shapes to exactly one glyph).
+- Trade-off: the shim is a translation table to maintain; a lucide-only prop (`strokeWidth`, `fill`) is dropped, and glyph size is inferred from `w-*`/`h-*` classes when no `size` prop is given.
+- Revisit if: M3E ships a React icon API we can use directly, or a page needs an icon the font lacks.
+
+## D-016: The --m3e-* role aliases are bridged on the <m3e-theme> host
+- Date: 2026-12-13
+- Chose: `frontend/src/App.css` declares `--m3e-surface`, `--m3e-on-surface`, `--m3e-primary`, `--m3e-outline-variant`, `--m3e-error-container`, ... as aliases of the matching `--md-sys-color-*` roles, on the `m3e-theme` selector.
+- Over: keeping literal `#FDF8FD`/`bg-white` on each panel, or declaring the aliases on `:root`.
+- Because: the M3E migration referred to `--m3e-*` role names in ~900 places, but M3E only defines `--md-sys-color-*`, and it injects those into `:host` of `<m3e-theme>`. Undefined custom properties are invalid at computed-value time, so every `bg-[var(--m3e-surface)]` and `bg-[var(--m3e-surface-container)]` rendered transparent (the glassy admin panel and invisible dropdown menus). A custom property resolves its `var()` on the element that declares it, so the aliases must live on the theme host, not `:root`.
+- Trade-off: one more indirection layer; the aliases inherit into every light-DOM descendant, so a component that overrides `--md-sys-color-*` locally keeps working but the alias keeps the theme's value.
+- Revisit if: M3E starts defining short role aliases itself, or the theme element is moved out of the app root.
+
+## D-017: The --m3e-surface* aliases are neutral, not the green theme surfaces
+- Date: 2026-12-13
+- Chose: `--m3e-surface` (#FFFFFF) and `--m3e-surface-container-low/high/highest` (#F6F3F6 - #E1DEE1) are a neutral lavender-white scale in `App.css`; the color roles (primary, error, tertiary, ...) still come from the theme.
+- Over: mapping the surface aliases straight to `--md-sys-color-surface*`.
+- Because: the M3 theme tints every surface with the green seed (`#f3fcef`, container-low `#edf6ea`), which showed up as a green wash on tables, inputs and cards (e.g. Active Sessions). The participant-facing and admin surfaces are supposed to match the neutral tonal Teams-style panels.
+- Trade-off: M3E web components that read `--md-sys-color-*` directly (dialogs, menus) keep the theme tint; only the app's own `--m3e-*` classes are neutralized.
+- Revisit if: the event theme is reseeded with a neutral color, or M3E exposes a neutral surface variant.
+
+## D-018: Toasts use the M3E snackbar service, not sonner
+- Date: 2026-12-13
+- Chose: `frontend/src/lib/toast.ts` re-implements the `toast.success/error/info/warning/message` API on top of `M3eSnackbar.open`, and `App.tsx` no longer imports sonner or the shadcn sonner Toaster.
+- Over: keeping sonner for its stacking and per-variant colors.
+- Because: sonner was the last shadcn primitive the app rendered; M3E's snackbar is the design-system equivalent and the call sites needed no changes.
+- Trade-off: M3E snackbar has no tone/variant, so success and error look the same, and `M3eSnackbar.open` creates one element per call, so the module serializes messages through its own queue.
+- Revisit if: M3E adds snackbar variants or a queueing service.
+
+## D-019: The category colour picker stays a native swatch grid
+- Date: 2026-12-13
+- Chose: keep the 5x2 colour swatch grid in `AdminCategories` as native `<button>`s with `role="radiogroup"`/`role="radio"`, `aria-checked` and `aria-label`, styled with the M3E primary ring for the selected swatch.
+- Over: converting it to `M3eSelectionList` + `M3eListOption` with colour leading icons.
+- Because: M3E has no colour-picker or colour-input element, and the selection list would turn a compact 5x2 swatch grid into a 10-row vertical list inside a form for no visual gain. D-013 already establishes that missing primitives keep their existing JSX API on M3E tokens.
+- Trade-off: these 10 buttons are the last raw `<button>`s in the app (the header account pill aside). Browser re-audit of `/admin/categories`: 10 swatch radios, radiogroup labelled, one checked, 0 legacy classes, 0 lucide SVGs.
+- Revisit if: M3E ships a colour picker, or the categories form is redesigned.

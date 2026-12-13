@@ -1,14 +1,19 @@
 
 import { useState, useEffect } from 'react';
+import type { CSSProperties } from 'react';
 import axios from 'axios';
 import { useParams, useNavigate } from 'react-router-dom';
 import { API, toast } from '../App';
 import Layout from '@/components/Layout';
-import { Badge } from '@/components/ui/badge';
-import { Trophy, Calendar, Target, Shield, Zap, Award, Github, Twitter, Linkedin, Globe, MapPin, User, ArrowLeft } from 'lucide-react';
+import { LoadingScreen } from '@/components/Loading';
+import { M3eCard } from '@m3e/react/card';
+import { M3eLinearProgressIndicator } from '@m3e/react/progress-indicator';
+import { Badge } from '@/components/M3eCompat';
+import SymbolIcon from '@/components/Icon';
+import { Globe, Shield, Zap, Github, Twitter, Linkedin, MapPin } from '@/components/MaterialIcons';
 import { motion } from 'framer-motion';
 
-import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip';
+import { M3eTooltip } from '@m3e/react/tooltip';
 
 const PublicProfile = ({ user, logout }) => {
     const { userId } = useParams();
@@ -56,8 +61,7 @@ const PublicProfile = ({ user, logout }) => {
         };
 
         return (
-            <TooltipProvider delayDuration={100}>
-                <div className="w-full overflow-x-auto pb-2 border-t border-gray-50 pt-6 mt-4 scrollbar-hide touch-pan-x">
+            <div className="w-full overflow-x-auto pb-2 border-t border-gray-50 pt-6 mt-4 scrollbar-hide touch-pan-x">
                     <div className="flex gap-1 min-w-max pb-4 px-1">
                         {Array.from({ length: 53 }).map((_, weekIndex) => (
                             <div key={weekIndex} className="grid grid-rows-7 gap-1">
@@ -68,19 +72,18 @@ const PublicProfile = ({ user, logout }) => {
                                     const count = data[date] || 0;
 
                                     return (
-                                        <Tooltip key={date}>
-                                            <TooltipTrigger asChild>
-                                                <div
-                                                    className={`w-3.5 h-3.5 rounded-[2px] cursor-pointer transition-colors ${getColor(count)}`}
-                                                ></div>
-                                            </TooltipTrigger>
-                                            <TooltipContent className="bg-zinc-900 border-zinc-800 text-white font-medium">
+                                        <div key={date}>
+                                            <div
+                                                id={`public-activity-${date}`}
+                                                className={`w-3.5 h-3.5 rounded-[2px] cursor-pointer transition-colors ${getColor(count)}`}
+                                            ></div>
+                                            <M3eTooltip {...({ for: `public-activity-${date}` } as any)} position="above">
                                                 <div>
                                                     <div className="text-[10px] font-mono opacity-50 mb-0.5">{date}</div>
                                                     <div>{count} {count === 1 ? 'completion' : 'completions'}</div>
                                                 </div>
-                                            </TooltipContent>
-                                        </Tooltip>
+                                            </M3eTooltip>
+                                        </div>
                                     );
                                 })}
                             </div>
@@ -96,18 +99,12 @@ const PublicProfile = ({ user, logout }) => {
                         <span>More</span>
                     </div>
                 </div>
-            </TooltipProvider>
         );
     };
 
     if (loading) {
         return (
-            <div className="min-h-screen bg-white flex items-center justify-center">
-                <div className="flex flex-col items-center gap-4">
-                    <div className="w-12 h-12 bg-zinc-900 rounded-xl animate-spin" />
-                    <p className="text-gray-500 font-mono text-sm">Loading Profile...</p>
-                </div>
-            </div>
+            <LoadingScreen label="Loading Profile..." />
         );
     }
 
@@ -115,7 +112,7 @@ const PublicProfile = ({ user, logout }) => {
         return (
             <Layout user={user} logout={logout}>
                 <div className="flex flex-col items-center justify-center min-h-[60vh] text-center max-w-md mx-auto">
-                    <User className="w-16 h-16 text-gray-200 mb-4" />
+                    <SymbolIcon name="person" className="text-[64px] text-gray-200 mb-4" />
                     <h2 className="text-xl font-bold text-zinc-900 mb-2">User Not Found</h2>
                     <p className="text-gray-500 mb-6">The user profile you are looking for does not exist or may have been removed.</p>
                     <button
@@ -145,12 +142,12 @@ const PublicProfile = ({ user, logout }) => {
                     onClick={() => navigate(-1)}
                     className="flex items-center gap-2 text-sm font-medium text-gray-500 hover:text-zinc-900 transition-colors"
                 >
-                    <ArrowLeft className="w-4 h-4" />
+                    <SymbolIcon name="arrow_back" className="text-[16px]" />
                     Back
                 </button>
 
                 {/* Profile Header */}
-                <div className="bg-white rounded-2xl border border-gray-200 shadow-sm overflow-hidden p-4 sm:p-8 relative">
+                <M3eCard variant="outlined" className="overflow-hidden p-4 sm:p-8 relative">
                     <div className="absolute top-0 left-0 w-full h-24 sm:h-32 bg-gradient-to-r from-zinc-900 via-gray-800 to-zinc-900"></div>
 
                     <div className="relative flex flex-col md:flex-row items-center md:items-end gap-4 sm:gap-6 pt-10 sm:pt-16 -mb-2">
@@ -224,14 +221,14 @@ const PublicProfile = ({ user, logout }) => {
                                         ) : Icon ? (
                                             <Icon className="w-5 h-5 text-gray-600" />
                                         ) : (
-                                            <Globe className="w-5 h-5 text-gray-600" />
+                                            <SymbolIcon name="public" className="text-[20px] text-gray-600" />
                                         )}
                                     </a>
                                 );
                             })}
                         </div>
                     </div>
-                </div>
+                </M3eCard>
 
                 {/* Content Grid */}
                 <div className="flex flex-col lg:grid lg:grid-cols-3 gap-6 sm:gap-8 w-full">
@@ -239,18 +236,18 @@ const PublicProfile = ({ user, logout }) => {
                     {/* Left Col: Activity & Achievements */}
                     <div className="lg:col-span-2 space-y-6 sm:space-y-8 w-full overflow-hidden">
                         {/* Activity Calendar */}
-                        <div className="bg-white rounded-2xl border border-gray-200 shadow-sm p-4 sm:p-6 w-full">
+                        <M3eCard variant="outlined" className="p-4 sm:p-6 w-full">
                             <h3 className="text-lg font-bold text-zinc-900 mb-6 flex items-center gap-2">
-                                <Calendar className="w-5 h-5 text-gray-500" />
+                                <SymbolIcon name="calendar_month" className="text-[20px] text-gray-500" />
                                 Activity Log
                             </h3>
                             <ActivityCalendar data={profile.activity} />
-                        </div>
+                        </M3eCard>
 
                         {/* Achievements */}
-                        <div className="bg-white rounded-2xl border border-gray-200 shadow-sm p-4 sm:p-6 w-full max-w-full overflow-hidden">
+                        <M3eCard variant="outlined" className="p-4 sm:p-6 w-full max-w-full overflow-hidden">
                             <h3 className="text-lg font-bold text-zinc-900 mb-6 flex items-center gap-2">
-                                <Trophy className="w-5 h-5 text-yellow-500" />
+                                <SymbolIcon name="emoji_events" className="text-[20px] text-yellow-500" />
                                 Achievements
                             </h3>
                             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 sm:gap-4">
@@ -263,7 +260,7 @@ const PublicProfile = ({ user, logout }) => {
                                             }`}
                                     >
                                         <div className={`p-1.5 sm:p-2 rounded-lg ${achievement.earned ? 'bg-white/10' : 'bg-gray-200'}`}>
-                                            <Award className="w-4 h-4 sm:w-5 sm:h-5" />
+                                            <SymbolIcon name="military_tech" className="text-[16px]" />
                                         </div>
                                         <div className="min-w-0">
                                             <div className="font-bold text-xs sm:text-sm truncate">{achievement.name}</div>
@@ -272,15 +269,15 @@ const PublicProfile = ({ user, logout }) => {
                                     </div>
                                 ))}
                             </div>
-                        </div>
+                        </M3eCard>
                     </div>
 
                     {/* Right Col: Stats Breakdown */}
                     <div className="flex flex-col space-y-6 sm:space-y-8 w-full max-w-full overflow-hidden">
                         {/* Category Progress */}
-                        <div className="bg-white rounded-2xl border border-gray-200 shadow-sm p-4 sm:p-6 w-full max-w-full">
+                        <M3eCard variant="outlined" className="p-4 sm:p-6 w-full max-w-full">
                             <h3 className="text-lg font-bold text-zinc-900 mb-6 flex items-center gap-2">
-                                <Target className="w-5 h-5 text-red-500" />
+                                <SymbolIcon name="target" className="text-[20px] text-red-500" />
                                 Skill Breakdown
                             </h3>
                             <div className="space-y-5">
@@ -292,17 +289,16 @@ const PublicProfile = ({ user, logout }) => {
                                                 <span className="text-sm font-bold text-gray-700">{cat.category}</span>
                                                 <span className="text-xs font-mono text-gray-500">{cat.solved}/{cat.total}</span>
                                             </div>
-                                            <div className="h-2 bg-gray-100 rounded-full overflow-hidden">
-                                                <div
-                                                    className="h-full bg-zinc-900 rounded-full transition-all duration-1000 ease-out"
-                                                    style={{ width: `${percentage}%` }}
-                                                />
-                                            </div>
+                                            <M3eLinearProgressIndicator
+                                                value={percentage}
+                                                max={100}
+                                                style={{ '--m3e-linear-progress-indicator-thickness': '8px' } as CSSProperties}
+                                            />
                                         </div>
                                     );
                                 })}
                             </div>
-                        </div>
+                        </M3eCard>
 
                         {/* Overall Completion */}
                         <div className="bg-zinc-900 text-white rounded-2xl shadow-xl p-6 sm:p-8 text-center relative overflow-hidden w-full">

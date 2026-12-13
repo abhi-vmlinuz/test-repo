@@ -1,4 +1,5 @@
-@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap');
+@import './styles/fonts.css';
+
 
 @tailwind base;
 @tailwind components;
@@ -6,13 +7,13 @@
 
 body {
     margin: 0;
-    font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+    font-family: 'Google Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
 }
 
 code {
-    font-family: 'JetBrains Mono', source-code-pro, Menlo, Monaco, Consolas, monospace;
+    font-family: 'Source Code Pro', source-code-pro, Menlo, Monaco, Consolas, monospace;
 }
 
 @layer base {
@@ -225,21 +226,21 @@ code {
 }
 
 ::-webkit-scrollbar-track {
-    background: #fafafa;
+    background: hsl(var(--background));
 }
 
 ::-webkit-scrollbar-thumb {
-    background: #d4d4d4;
+    background: hsl(var(--border));
     border-radius: 4px;
 }
 
 ::-webkit-scrollbar-thumb:hover {
-    background: #a3a3a3;
+    background: hsl(var(--muted-foreground));
 }
 
 /* Selection color */
 ::selection {
-    background: rgba(0, 0, 0, 0.1);
+    background: hsl(var(--primary) / 0.25);
     color: inherit;
 }
 
@@ -296,7 +297,7 @@ code {
     padding: 0.5rem 0.75rem !important;
     margin: 0 !important;
     color: #09090b !important;
-    font-family: 'JetBrains Mono', Menlo, Monaco, monospace !important;
+    font-family: 'Source Code Pro', Menlo, Monaco, monospace !important;
     font-size: 0.75rem !important;
     font-weight: 500 !important;
     line-height: 1.5 !important;
@@ -316,7 +317,7 @@ code {
 }
 
 .coding-arena code {
-    font-family: 'JetBrains Mono', Menlo, Monaco, monospace !important;
+    font-family: 'Source Code Pro', Menlo, Monaco, monospace !important;
     color: #09090b !important;
     background-color: #f1f5f9 !important;
     padding: 0.15rem 0.4rem !important;
@@ -392,7 +393,7 @@ code {
     padding: 0.15rem 0.4rem !important;
     border-radius: 0.25rem !important;
     border: 1px solid #cbd5e1 !important;
-    font-family: 'JetBrains Mono', monospace !important;
+    font-family: 'Source Code Pro', monospace !important;
     font-size: 0.82em !important;
 }
 
@@ -435,4 +436,113 @@ code {
 
 .markdown-body a:hover {
     color: #1d4ed8 !important;
+}
+
+/* ==============================================
+   Euphoria event theme bridge (Doomsday, M3E fidelity)
+   Maps the shadcn/Material HSL tokens onto the derived
+   dark palette. Static values on purpose: Tailwind's
+   hsl(var(--x)) cannot consume a hex custom property,
+   and the event theme is fixed for the event.
+   Update these if the M3E seed/variant changes.
+   ============================================== */
+:root,
+[data-theme="dark"] {
+    --background: 102 68% 96%;
+    --foreground: 120 14% 10%;
+    --card: 105 40% 94%;
+    --card-foreground: 120 14% 10%;
+    --popover: 100 29% 92%;
+    --popover-foreground: 120 14% 10%;
+    --primary: 146 100% 22%;
+    --primary-foreground: 0 0% 100%;
+    --secondary: 100 29% 92%;
+    --secondary-foreground: 120 14% 10%;
+    --muted: 100 29% 92%;
+    --muted-foreground: 116 6% 45%;
+    --accent: 100 29% 92%;
+    --accent-foreground: 120 14% 10%;
+    --destructive: 0 75% 42%;
+    --destructive-foreground: 0 0% 100%;
+    --border: 110 15% 76%;
+    --input: 110 15% 76%;
+    --ring: 146 100% 22%;
+    --sidebar-background: 102 68% 96%;
+    --sidebar-foreground: 120 14% 10%;
+    --sidebar-primary: 146 100% 22%;
+    --sidebar-primary-foreground: 0 0% 100%;
+    --sidebar-accent: 100 29% 92%;
+    --sidebar-accent-foreground: 120 14% 10%;
+    --sidebar-border: 110 15% 76%;
+    --sidebar-ring: 146 100% 22%;
+}
+
+/* Keep M3E dialog motion quick and single-stage */
+m3e-dialog {
+  --m3e-motion-duration-short: 100ms;
+  --m3e-motion-duration-medium: 150ms;
+  --m3e-motion-duration-long: 200ms;
+  --m3e-motion-duration-extra-long: 250ms;
+}
+
+/* ── Challenge editor: M3E-filled form fields ───────────────────────────────
+   The dialog has no M3E text-field element, so native inputs are styled like
+   Material filled fields (rounded top, bottom outline, tonal surface). */
+.m3e-form-fields input:not([type='checkbox']):not([type='radio']):not([type='file']):not(.tag-entry),
+.m3e-form-fields textarea,
+.m3e-form-fields select {
+    height: 3rem;
+    width: 100%;
+    border: 0 !important;
+    border-bottom: 1px solid #79747e !important;
+    border-radius: 12px 12px 0 0 !important;
+    background: #ece6f0 !important;
+    padding: 0 1rem !important;
+    font-size: 0.875rem !important;
+    color: #1c1b1f !important;
+    box-shadow: none !important;
+    outline: none !important;
+    transition: background-color 0.15s, border-color 0.15s;
+}
+
+.m3e-form-fields textarea {
+    height: auto;
+    min-height: 7rem;
+    padding: 0.75rem 1rem !important;
+}
+
+.m3e-form-fields input:not([type='checkbox']):not([type='radio']):not([type='file']):not(.tag-entry):hover,
+.m3e-form-fields textarea:hover,
+.m3e-form-fields select:hover {
+    background: #e6e0e9 !important;
+}
+
+.m3e-form-fields input:not([type='checkbox']):not([type='radio']):not([type='file']):not(.tag-entry):focus,
+.m3e-form-fields textarea:focus,
+.m3e-form-fields select:focus {
+    border-bottom: 2px solid #6750a4 !important;
+}
+
+.m3e-form-fields input::placeholder,
+.m3e-form-fields textarea::placeholder {
+    color: #79747e !important;
+}
+
+/* ── App surface steps ─────────────────────────────────────────────────────
+   The generated M3E light surfaces are all near-white, so containers vanish
+   inside the page panel. These explicit steps give rows and cards a visible
+   tonal difference (M3E container hierarchy) without depending on the theme
+   generator's exact values. */
+:root {
+    --app-surface-1: rgba(28, 27, 31, 0.035);
+    --app-surface-2: rgba(28, 27, 31, 0.06);
+    --app-surface-3: rgba(28, 27, 31, 0.09);
+}
+
+/* A tonal M3E card: the container is one step darker than the page surface
+   and the outline is dropped, which is how M3E groups content. */
+.m3e-card-tonal {
+    --m3e-outlined-card-container-color: var(--app-surface-1);
+    --m3e-outlined-card-outline-color: transparent;
+    --m3e-filled-card-container-color: var(--app-surface-1);
 }

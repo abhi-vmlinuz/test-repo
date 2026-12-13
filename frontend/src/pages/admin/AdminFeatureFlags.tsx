@@ -1,27 +1,36 @@
 import { useState, useEffect } from 'react';
+import type { CSSProperties } from 'react';
 import axios from 'axios';
 import { API, toast } from '../../App';
+import { InlineLoading } from '@/components/Loading';
+import Icon from '@/components/Icon';
+import { M3eBadge } from '@m3e/react/badge';
+import { M3eIconButton } from '@m3e/react/icon-button';
+import { M3eButton } from '@m3e/react/button';
 import {
     ToggleLeft, ToggleRight, Plus, Trash2, Shield, Pencil,
     FlaskConical, Eye, EyeOff, X, Check, AlertTriangle
-} from 'lucide-react';
+} from '@/components/MaterialIcons';
 
 const STATUS_CONFIG = {
     disabled: {
         label: 'Disabled',
-        color: 'bg-gray-100 text-gray-600 border-gray-200',
-        dot: 'bg-gray-400',
+        color: 'bg-[var(--app-surface-2)] text-[var(--m3e-on-surface-variant)] border-[var(--m3e-outline-variant)]/40',
+        bg: '#ECEEEC', fg: '#444C44', icon: 'visibility_off',
+        dot: 'bg-[var(--m3e-outline)]',
         description: 'Hidden from everyone',
     },
     beta: {
         label: 'Beta',
         color: 'bg-amber-50 text-amber-700 border-amber-200',
+        bg: '#FFE7A8', fg: '#6B4E00', icon: 'science',
         dot: 'bg-amber-500',
         description: 'Superadmin only',
     },
     enabled: {
         label: 'Enabled',
         color: 'bg-emerald-50 text-emerald-700 border-emerald-200',
+        bg: '#D7F5DC', fg: '#0A5220', icon: 'visibility',
         dot: 'bg-emerald-500',
         description: 'Available to everyone',
     },
@@ -106,8 +115,8 @@ const AdminFeatureFlags = ({ user }) => {
         return (
             <div className="flex items-center justify-center h-64">
                 <div className="text-center">
-                    <Shield className="w-12 h-12 text-gray-300 mx-auto mb-3" />
-                    <p className="text-gray-500 font-medium">Superadmin access required</p>
+                    <Shield className="w-12 h-12 text-[var(--m3e-on-surface-variant)] mx-auto mb-3" />
+                    <p className="text-[var(--m3e-on-surface-variant)] font-medium">Superadmin access required</p>
                 </div>
             </div>
         );
@@ -119,65 +128,64 @@ const AdminFeatureFlags = ({ user }) => {
             <div className="flex items-center justify-between mb-8">
                 <div>
                     <div className="flex items-center gap-3">
-                        <div className="w-10 h-10 rounded-xl bg-zinc-900 flex items-center justify-center">
-                            <FlaskConical className="w-5 h-5 text-white" />
+                        <div className="w-10 h-10 rounded-xl bg-[var(--m3e-primary-container)] flex items-center justify-center">
+                            <FlaskConical className="w-5 h-5 text-[var(--m3e-on-primary-container)]" />
                         </div>
                         <div>
-                            <h1 className="text-2xl font-bold text-zinc-900 tracking-tight">Feature Flags</h1>
-                            <p className="text-sm text-gray-500">Control feature availability across the platform</p>
+                            <h1 className="text-2xl font-bold text-[var(--m3e-on-surface)] tracking-tight">Feature Flags</h1>
+                            <p className="text-sm text-[var(--m3e-on-surface-variant)]">Control feature availability across the platform</p>
                         </div>
                     </div>
                 </div>
-                <button
-                    onClick={() => setShowCreate(!showCreate)}
-                    className="flex items-center gap-2 px-4 py-2.5 bg-zinc-900 text-white rounded-lg text-sm font-medium hover:bg-zinc-800 transition-colors"
-                >
-                    {showCreate ? <X className="w-4 h-4" /> : <Plus className="w-4 h-4" />}
-                    {showCreate ? 'Cancel' : 'New Flag'}
-                </button>
+                <M3eButton variant="filled" onClick={() => setShowCreate(!showCreate)}>
+                    <span className="inline-flex items-center gap-2 leading-none">
+                        {showCreate ? <X /> : <Plus />}
+                        {showCreate ? 'Cancel' : 'New Flag'}
+                    </span>
+                </M3eButton>
             </div>
 
             {/* Create Form */}
             {showCreate && (
-                <div className="mb-6 p-6 bg-white border border-gray-200 rounded-xl shadow-sm">
-                    <h3 className="text-sm font-semibold text-zinc-900 mb-4">Create Feature Flag</h3>
+                <div className="mb-6 p-6 bg-[var(--m3e-surface)] border border-[var(--m3e-outline-variant)]/40 rounded-xl shadow-sm">
+                    <h3 className="text-sm font-semibold text-[var(--m3e-on-surface)] mb-4">Create Feature Flag</h3>
                     <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                         <div>
-                            <label className="block text-xs font-medium text-gray-500 mb-1.5">Key (unique identifier)</label>
+                            <label className="block text-xs font-medium text-[var(--m3e-on-surface-variant)] mb-1.5">Key (unique identifier)</label>
                             <input
                                 type="text"
                                 value={newFlag.key}
                                 onChange={(e) => setNewFlag({ ...newFlag, key: e.target.value.toLowerCase().replace(/[^a-z0-9_]/g, '') })}
                                 placeholder="firecracker_terminal"
-                                className="w-full px-3 py-2 border border-gray-200 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-zinc-900/10 focus:border-zinc-900"
+                                className="w-full px-3 py-2 border border-[var(--m3e-outline-variant)]/40 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-zinc-900/10 focus:border-zinc-900"
                             />
                         </div>
                         <div>
-                            <label className="block text-xs font-medium text-gray-500 mb-1.5">Display Name</label>
+                            <label className="block text-xs font-medium text-[var(--m3e-on-surface-variant)] mb-1.5">Display Name</label>
                             <input
                                 type="text"
                                 value={newFlag.name}
                                 onChange={(e) => setNewFlag({ ...newFlag, name: e.target.value })}
                                 placeholder="Firecracker VM Terminal"
-                                className="w-full px-3 py-2 border border-gray-200 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-zinc-900/10 focus:border-zinc-900"
+                                className="w-full px-3 py-2 border border-[var(--m3e-outline-variant)]/40 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-zinc-900/10 focus:border-zinc-900"
                             />
                         </div>
                         <div className="md:col-span-2">
-                            <label className="block text-xs font-medium text-gray-500 mb-1.5">Description</label>
+                            <label className="block text-xs font-medium text-[var(--m3e-on-surface-variant)] mb-1.5">Description</label>
                             <input
                                 type="text"
                                 value={newFlag.description}
                                 onChange={(e) => setNewFlag({ ...newFlag, description: e.target.value })}
                                 placeholder="MicroVM-based terminals for challenge environments"
-                                className="w-full px-3 py-2 border border-gray-200 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-zinc-900/10 focus:border-zinc-900"
+                                className="w-full px-3 py-2 border border-[var(--m3e-outline-variant)]/40 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-zinc-900/10 focus:border-zinc-900"
                             />
                         </div>
                         <div>
-                            <label className="block text-xs font-medium text-gray-500 mb-1.5">Initial Status</label>
+                            <label className="block text-xs font-medium text-[var(--m3e-on-surface-variant)] mb-1.5">Initial Status</label>
                             <select
                                 value={newFlag.status}
                                 onChange={(e) => setNewFlag({ ...newFlag, status: e.target.value })}
-                                className="w-full px-3 py-2 border border-gray-200 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-zinc-900/10 focus:border-zinc-900 bg-white"
+                                className="w-full px-3 py-2 border border-[var(--m3e-outline-variant)]/40 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-zinc-900/10 focus:border-zinc-900 bg-[var(--m3e-surface)]"
                             >
                                 <option value="disabled">Disabled</option>
                                 <option value="beta">Beta (Superadmin only)</option>
@@ -185,13 +193,11 @@ const AdminFeatureFlags = ({ user }) => {
                             </select>
                         </div>
                         <div className="flex items-end">
-                            <button
-                                onClick={createFlag}
-                                className="flex items-center gap-2 px-5 py-2 bg-zinc-900 text-white rounded-lg text-sm font-medium hover:bg-zinc-800 transition-colors"
-                            >
-                                <Check className="w-4 h-4" />
-                                Create Flag
-                            </button>
+                            <M3eButton variant="filled" onClick={createFlag}>
+                                <span className="inline-flex items-center gap-2 leading-none">
+                                    <Check /> Create Flag
+                                </span>
+                            </M3eButton>
                         </div>
                     </div>
                 </div>
@@ -200,7 +206,7 @@ const AdminFeatureFlags = ({ user }) => {
             {/* Status legend */}
             <div className="flex items-center gap-6 mb-6 px-1">
                 {Object.entries(STATUS_CONFIG).map(([key, config]) => (
-                    <div key={key} className="flex items-center gap-2 text-xs text-gray-500">
+                    <div key={key} className="flex items-center gap-2 text-xs text-[var(--m3e-on-surface-variant)]">
                         <div className={`w-2 h-2 rounded-full ${config.dot}`} />
                         <span className="font-medium">{config.label}</span>
                         <span className="hidden sm:inline">— {config.description}</span>
@@ -211,89 +217,97 @@ const AdminFeatureFlags = ({ user }) => {
             {/* Flags Table */}
             {loading ? (
                 <div className="flex items-center justify-center h-48">
-                    <div className="w-6 h-6 border-2 border-gray-200 border-t-zinc-900 rounded-full animate-spin" />
+                    <InlineLoading size={24} />
                 </div>
             ) : flags.length === 0 ? (
-                <div className="text-center py-16 bg-white border border-gray-100 rounded-xl">
-                    <FlaskConical className="w-12 h-12 text-gray-300 mx-auto mb-3" />
-                    <p className="text-gray-500 font-medium mb-1">No feature flags yet</p>
-                    <p className="text-sm text-gray-400">Create your first flag to control feature visibility</p>
+                <div className="text-center py-16 bg-[var(--m3e-surface)] border border-[var(--m3e-outline-variant)]/30 rounded-xl">
+                    <FlaskConical className="w-12 h-12 text-[var(--m3e-on-surface-variant)] mx-auto mb-3" />
+                    <p className="text-[var(--m3e-on-surface-variant)] font-medium mb-1">No feature flags yet</p>
+                    <p className="text-sm text-[var(--m3e-on-surface-variant)]">Create your first flag to control feature visibility</p>
                 </div>
             ) : (
-                <div className="space-y-3">
+                <div className="bg-[var(--m3e-surface)] border border-[var(--m3e-outline-variant)]/40 rounded-2xl overflow-hidden divide-y divide-gray-100">
                     {flags.map((flag: any) => {
                         const statusConfig = STATUS_CONFIG[flag.status] || STATUS_CONFIG.disabled;
 
                         return (
                             <div
                                 key={flag.key}
-                                className="group bg-white border border-gray-100 rounded-xl p-5 hover:border-gray-200 hover:shadow-sm transition-all"
+                                className="group px-5 py-4 hover:bg-[var(--app-surface-1)]/70 transition-colors"
                             >
                                 <div className="flex items-start justify-between">
                                     <div className="flex-1 min-w-0">
                                         <div className="flex items-center gap-3 mb-1">
-                                            <h3 className="font-semibold text-zinc-900">{flag.name}</h3>
-                                            <span className={`inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-semibold border ${statusConfig.color}`}>
-                                                <span className={`w-1.5 h-1.5 rounded-full ${statusConfig.dot}`} />
-                                                {statusConfig.label}
-                                            </span>
+                                            <h3 className="font-semibold text-[var(--m3e-on-surface)]">{flag.name}</h3>
+                                            <M3eBadge style={{ '--m3e-badge-container-color': statusConfig.bg, '--m3e-badge-color': statusConfig.fg } as CSSProperties}>
+                                                <span className="flex items-center gap-1.5 font-semibold">
+                                                    <span className={`w-1.5 h-1.5 rounded-full ${statusConfig.dot}`} />
+                                                    {statusConfig.label}
+                                                </span>
+                                            </M3eBadge>
                                         </div>
-                                        <p className="text-sm text-gray-500 mb-2">{flag.description || 'No description'}</p>
-                                        <code className="text-xs text-gray-400 bg-gray-50 px-2 py-1 rounded font-mono">{flag.key}</code>
+                                        <p className="text-sm text-[var(--m3e-on-surface-variant)] mb-2">{flag.description || 'No description'}</p>
+                                        <code className="text-xs text-[var(--m3e-on-surface-variant)] bg-[var(--app-surface-1)] px-2 py-1 rounded font-mono">{flag.key}</code>
                                     </div>
 
                                     <div className="flex items-center gap-1 ml-4">
                                         {/* Status toggle buttons */}
-                                        <button
+                                        <M3eIconButton
+                                            toggle
+                                            selected={flag.status === 'disabled'}
                                             onClick={() => updateStatus(flag.key, 'disabled')}
-                                            className={`p-2 rounded-lg transition-colors ${flag.status === 'disabled' ? 'bg-gray-100 text-gray-700' : 'text-gray-300 hover:text-gray-500 hover:bg-gray-50'}`}
                                             title="Disable"
                                         >
-                                            <EyeOff className="w-4 h-4" />
-                                        </button>
-                                        <button
+                                            <Icon name="visibility_off" />
+                                        </M3eIconButton>
+                                        <M3eIconButton
+                                            toggle
+                                            selected={flag.status === 'beta'}
                                             onClick={() => updateStatus(flag.key, 'beta')}
-                                            className={`p-2 rounded-lg transition-colors ${flag.status === 'beta' ? 'bg-amber-50 text-amber-600' : 'text-gray-300 hover:text-amber-500 hover:bg-amber-50'}`}
                                             title="Beta (Superadmin only)"
                                         >
-                                            <FlaskConical className="w-4 h-4" />
-                                        </button>
-                                        <button
+                                            <Icon name="science" />
+                                        </M3eIconButton>
+                                        <M3eIconButton
+                                            toggle
+                                            selected={flag.status === 'enabled'}
                                             onClick={() => updateStatus(flag.key, 'enabled')}
-                                            className={`p-2 rounded-lg transition-colors ${flag.status === 'enabled' ? 'bg-emerald-50 text-emerald-600' : 'text-gray-300 hover:text-emerald-500 hover:bg-emerald-50'}`}
                                             title="Enable for everyone"
                                         >
-                                            <Eye className="w-4 h-4" />
-                                        </button>
+                                            <Icon name="visibility" />
+                                        </M3eIconButton>
 
-                                        <div className="w-px h-5 bg-gray-100 mx-1" />
+                                        <div className="w-px h-5 bg-[var(--app-surface-2)] mx-1" />
 
                                         {/* Delete */}
                                         {deleteConfirm === flag.key ? (
                                             <div className="flex items-center gap-1">
-                                                <button
+                                                <M3eIconButton
+                                                    size="small"
+                                                    variant="filled"
                                                     onClick={() => deleteFlag(flag.key)}
-                                                    className="p-2 rounded-lg bg-red-50 text-red-600 hover:bg-red-100 transition-colors"
-                                                    title="Confirm delete"
+                                                    aria-label="Confirm delete"
                                                 >
-                                                    <Check className="w-4 h-4" />
-                                                </button>
-                                                <button
+                                                    <Check />
+                                                </M3eIconButton>
+                                                <M3eIconButton
+                                                    size="small"
+                                                    variant="standard"
                                                     onClick={() => setDeleteConfirm(null)}
-                                                    className="p-2 rounded-lg text-gray-400 hover:text-gray-600 hover:bg-gray-50 transition-colors"
-                                                    title="Cancel"
+                                                    aria-label="Cancel delete"
                                                 >
-                                                    <X className="w-4 h-4" />
-                                                </button>
+                                                    <X />
+                                                </M3eIconButton>
                                             </div>
                                         ) : (
-                                            <button
+                                            <M3eIconButton
+                                                size="small"
+                                                variant="standard"
                                                 onClick={() => setDeleteConfirm(flag.key)}
-                                                className="p-2 rounded-lg text-gray-300 hover:text-red-500 hover:bg-red-50 transition-colors opacity-0 group-hover:opacity-100"
-                                                title="Delete flag"
+                                                aria-label="Delete flag"
                                             >
-                                                <Trash2 className="w-4 h-4" />
-                                            </button>
+                                                <Trash2 />
+                                            </M3eIconButton>
                                         )}
                                     </div>
                                 </div>
@@ -304,11 +318,11 @@ const AdminFeatureFlags = ({ user }) => {
             )}
 
             {/* Info box */}
-            <div className="mt-8 p-4 bg-gray-50 border border-gray-100 rounded-xl">
+            <div className="mt-8 p-4 bg-[var(--app-surface-1)] border border-[var(--m3e-outline-variant)]/30 rounded-xl">
                 <div className="flex items-start gap-3">
-                    <AlertTriangle className="w-4 h-4 text-gray-400 mt-0.5 flex-shrink-0" />
-                    <div className="text-xs text-gray-500 space-y-1">
-                        <p className="font-medium text-gray-600">How feature flags work</p>
+                    <AlertTriangle className="w-4 h-4 text-[var(--m3e-on-surface-variant)] mt-0.5 flex-shrink-0" />
+                    <div className="text-xs text-[var(--m3e-on-surface-variant)] space-y-1">
+                        <p className="font-medium text-[var(--m3e-on-surface-variant)]">How feature flags work</p>
                         <p><strong>Disabled</strong> — Feature is completely hidden. No one can access it.</p>
                         <p><strong>Beta</strong> — Only you (superadmin) can see and test the feature on production.</p>
                         <p><strong>Enabled</strong> — Feature is live for all users. Safe to merge into mainline.</p>

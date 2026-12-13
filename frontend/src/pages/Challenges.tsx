@@ -1,29 +1,33 @@
 import { useState, useEffect, useRef, useMemo } from 'react';
+import type { CSSProperties } from 'react';
 import axios from 'axios';
 import { API, toast } from '../App';
 import { useNavigate } from 'react-router-dom';
 import Layout from '@/components/Layout';
-import { Card, CardContent } from '@/components/ui/card';
-import { Badge } from '@/components/ui/badge';
-import { Input } from '@/components/ui/input';
+import { LoadingScreen } from '@/components/Loading';
+import { Card, CardContent } from '@/components/M3eCompat';
+import { Input } from '@/components/M3eCompat';
+import { M3eCard } from '@m3e/react/card';
+import { M3eFilterChip, M3eFilterChipSet } from '@m3e/react/chips';
+import { M3eBadge } from '@m3e/react/badge';
 import { motion } from 'framer-motion';
-import { Globe, Key, Search, Binary, CheckCircle2, Container, Filter, Lightbulb, Trophy, X, Shield, Lock, Code, Database, Server, Terminal, Wifi, Bug, Fingerprint, Share2 } from 'lucide-react';
+import SymbolIcon from '@/components/Icon';
 
-const iconMap: Record<string, any> = {
-  'Globe': Globe,
-  'Key': Key,
-  'Search': Search,
-  'Binary': Binary,
-  'Lightbulb': Lightbulb,
-  'Shield': Shield,
-  'Lock': Lock,
-  'Code': Code,
-  'Database': Database,
-  'Server': Server,
-  'Terminal': Terminal,
-  'Wifi': Wifi,
-  'Bug': Bug,
-  'Fingerprint': Fingerprint
+const iconMap: Record<string, string> = {
+  'Globe': 'public',
+  'Key': 'key',
+  'Search': 'search',
+  'Binary': 'data_object',
+  'Lightbulb': 'lightbulb',
+  'Shield': 'shield',
+  'Lock': 'lock',
+  'Code': 'code',
+  'Database': 'database',
+  'Server': 'dns',
+  'Terminal': 'terminal',
+  'Wifi': 'wifi',
+  'Bug': 'bug_report',
+  'Fingerprint': 'fingerprint'
 };
 
 const Challenges = ({ user, logout }) => {
@@ -153,23 +157,47 @@ const Challenges = ({ user, logout }) => {
     }
   };
 
-  const getDifficultyStyle = (difficulty) => {
+  const badgeStyle = (bg: string, fg: string): CSSProperties => ({
+    '--m3e-badge-container-color': bg,
+    '--m3e-badge-color': fg,
+  } as CSSProperties);
+
+  // Difficulty as a dot + label (Linear/GitHub style) instead of a pastel pill.
+  const difficultyColor = (difficulty: string) => {
     switch (difficulty) {
-      case 'easy': return 'bg-emerald-100 text-emerald-800 border-emerald-200';
-      case 'medium': return 'bg-amber-100 text-amber-800 border-amber-200';
-      case 'hard': return 'bg-red-100 text-red-800 border-red-200';
-      default: return 'bg-gray-100 text-gray-800 border-gray-200';
+      case 'easy': return '#10b981';
+      case 'medium': return '#f59e0b';
+      case 'hard': return '#ef4444';
+      default: return '#a1a1aa';
     }
+  };
+
+  // Card preview: markdown fences and syntax would look like garbage in one line.
+  const plainPreview = (text: string) =>
+    (text || '')
+      .replace(/```[\s\S]*?```/g, ' ')
+      .replace(/`([^`]*)`/g, '$1')
+      .replace(/!\[[^\]]*\]\([^)]*\)/g, ' ')
+      .replace(/\[([^\]]*)\]\([^)]*\)/g, '$1')
+      .replace(/[#>*_]+/g, ' ')
+      .replace(/\s+/g, ' ')
+      .trim();
+
+  // Tags: deduped, without the category name repeated, limited on the card.
+  const cardTags = (challenge: any, category: any) => {
+    const seen = new Set<string>([(category?.name || '').toLowerCase()]);
+    return (challenge.tags || [])
+      .map((t: string) => (t || '').trim().toLowerCase())
+      .filter((t: string) => {
+        if (!t || seen.has(t)) return false;
+        seen.add(t);
+        return true;
+      });
   };
 
   if (loading) {
     return (
-      <div className="min-h-screen bg-gray-50 flex items-center justify-center">
-        <div className="flex flex-col items-center gap-4">
-          <div className="w-12 h-12 bg-zinc-900 rounded-xl animate-spin" />
-          <p className="text-gray-500 font-mono text-sm">Loading Challenges...</p>
-        </div>
-      </div>
+      <LoadingScreen label="Loading Challenges..." />
     );
   }
 
@@ -183,8 +211,8 @@ const Challenges = ({ user, logout }) => {
       >
         {/* Header */}
         <div>
-          <h1 className="text-4xl font-extrabold text-zinc-900 mb-2 tracking-tight">Challenge Library</h1>
-          <p className="text-lg text-gray-500">Master cybersecurity through hands-on labs and simulations.</p>
+          <h1 className="text-4xl font-extrabold text-[var(--m3e-on-surface)] mb-2 tracking-tight">Challenge Library</h1>
+          <p className="text-lg text-[var(--m3e-on-surface-variant)]">Master cybersecurity through hands-on labs and simulations.</p>
         </div>
 
         {/* Search Bar - Full Width */}
@@ -193,10 +221,10 @@ const Challenges = ({ user, logout }) => {
           <button
             type="button"
             onClick={() => searchInputRef.current?.focus()}
-            className="absolute left-5 top-1/2 -translate-y-1/2 p-1 rounded-lg hover:bg-gray-100 transition-colors z-10"
+            className="absolute left-5 top-1/2 -translate-y-1/2 p-1 rounded-lg hover:bg-[var(--app-surface-2)] transition-colors z-10"
             tabIndex={-1}
           >
-            <Search className="w-5 h-5 text-gray-400 group-focus-within:text-zinc-900 transition-colors" />
+            <SymbolIcon name="search" className="text-[20px] text-[var(--m3e-on-surface-variant)] group-focus-within:text-[var(--m3e-on-surface)] transition-colors" />
           </button>
 
           <input
@@ -206,7 +234,7 @@ const Challenges = ({ user, logout }) => {
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
             style={{ color: '#18181b' }}
-            className="w-full pl-14 pr-24 h-14 bg-white border border-gray-200 rounded-2xl text-lg focus:ring-2 focus:ring-zinc-900 focus:border-transparent shadow-sm focus:outline-none placeholder:text-gray-400"
+            className="w-full pl-14 pr-24 h-14 bg-[var(--m3e-surface)] border border-[var(--m3e-outline-variant)]/40 rounded-2xl text-lg focus:ring-2 focus:ring-[var(--m3e-primary)] focus:border-transparent shadow-sm focus:outline-none placeholder:text-[var(--m3e-on-surface-variant)]"
           />
 
           {/* Clear Button & Keyboard Hint */}
@@ -218,14 +246,14 @@ const Challenges = ({ user, logout }) => {
                   setSearchQuery('');
                   searchInputRef.current?.focus();
                 }}
-                className="p-1.5 rounded-lg hover:bg-gray-100 text-gray-400 hover:text-gray-600 transition-colors"
+                className="p-1.5 rounded-lg hover:bg-[var(--app-surface-2)] text-[var(--m3e-on-surface-variant)] hover:text-[var(--m3e-on-surface-variant)] transition-colors"
                 title="Clear search (Esc)"
               >
-                <X className="w-5 h-5" />
+                <SymbolIcon name="close" className="text-[20px]" />
               </button>
             )}
             {!searchQuery && (
-              <kbd className="hidden sm:inline-flex items-center px-2.5 py-1 text-xs font-mono text-gray-400 bg-gray-100 border border-gray-200 rounded-lg">
+              <kbd className="hidden sm:inline-flex items-center px-2.5 py-1 text-xs font-mono text-[var(--m3e-on-surface-variant)] bg-[var(--app-surface-2)] border border-[var(--m3e-outline-variant)]/40 rounded-lg">
                 /
               </kbd>
             )}
@@ -233,170 +261,98 @@ const Challenges = ({ user, logout }) => {
         </div>
 
         {/* Category Filters */}
-        <div className="flex items-center gap-2 overflow-x-auto pb-2 scrollbar-hide">
-          {/* All Button */}
-          <button
-            onClick={() => setSelectedCategory('all')}
-            className={`px-4 py-2.5 rounded-lg text-sm font-medium whitespace-nowrap transition-all border ${selectedCategory === 'all'
-              ? 'bg-zinc-900 text-white border-zinc-900 shadow-md'
-              : 'bg-white text-gray-600 border-gray-200 hover:border-gray-300 hover:bg-gray-50'
-              }`}
-          >
-            All Modules
-          </button>
+        <div className="overflow-x-auto pb-2 scrollbar-hide">
+          <M3eFilterChipSet>
+            <M3eFilterChip
+              value="all"
+              selected={selectedCategory === 'all'}
+              onClick={() => setSelectedCategory('all')}
+            >
+              All Modules
+            </M3eFilterChip>
 
-          {/* Categories */}
-          {categories.map((cat) => {
-            const Icon = iconMap[cat.icon] || Globe;
-            return (
-              <button
-                key={cat.id}
-                onClick={() => setSelectedCategory(cat.id)}
-                className={`px-4 py-2.5 rounded-lg text-sm font-medium whitespace-nowrap transition-all flex items-center gap-2 border ${selectedCategory === cat.id
-                  ? 'bg-zinc-900 text-white border-zinc-900 shadow-md'
-                  : 'bg-white text-gray-600 border-gray-200 hover:border-gray-300 hover:bg-gray-50'
-                  }`}
-              >
-                <Icon className="w-4 h-4" strokeWidth={1.5} />
-                {cat.name}
-              </button>
-            );
-          })}
+            {categories.map((cat) => {
+              const iconName = iconMap[cat.icon] || 'public';
+              return (
+                <M3eFilterChip
+                  key={cat.id}
+                  value={String(cat.id)}
+                  selected={selectedCategory === cat.id}
+                  onClick={() => setSelectedCategory(cat.id)}
+                >
+                  <SymbolIcon slot="icon" name={iconName} className="text-[16px]" />
+                  {cat.name}
+                </M3eFilterChip>
+              );
+            })}
+          </M3eFilterChipSet>
         </div>
 
-        {/* Status & Difficulty Filters Row */}
+        {/* Status, Difficulty & Type Filters */}
         <div className="flex flex-wrap items-center gap-4 sm:gap-6">
-          {/* Status Filter */}
-          <div className="flex items-center gap-3">
-            <span className="text-xs font-bold text-gray-400 uppercase tracking-wider">Status:</span>
-            <div className="flex items-center gap-1 bg-gray-100 p-1 rounded-lg">
-              <button
-                onClick={() => setStatusFilter('all')}
-                className={`px-3 py-1.5 rounded-md text-xs font-medium transition-all ${statusFilter === 'all'
-                  ? 'bg-white text-zinc-900 shadow-sm'
-                  : 'text-gray-500 hover:text-gray-700'
-                  }`}
-              >
-                All
-              </button>
-              <button
-                onClick={() => setStatusFilter('unsolved')}
-                className={`px-3 py-1.5 rounded-md text-xs font-medium transition-all flex items-center gap-1.5 ${statusFilter === 'unsolved'
-                  ? 'bg-white text-amber-600 shadow-sm'
-                  : 'text-gray-500 hover:text-gray-700'
-                  }`}
-              >
-                <div className="w-2 h-2 rounded-full bg-amber-400" />
-                Unsolved
-              </button>
-              <button
-                onClick={() => setStatusFilter('solved')}
-                className={`px-3 py-1.5 rounded-md text-xs font-medium transition-all flex items-center gap-1.5 ${statusFilter === 'solved'
-                  ? 'bg-white text-emerald-600 shadow-sm'
-                  : 'text-gray-500 hover:text-gray-700'
-                  }`}
-              >
-                <CheckCircle2 className="w-3 h-3" />
-                Solved
-              </button>
-            </div>
+          <div className="flex items-center gap-3 flex-wrap">
+            <span className="text-xs font-bold text-[var(--m3e-on-surface-variant)] uppercase tracking-wider">Status:</span>
+            <M3eFilterChipSet>
+              <M3eFilterChip selected={statusFilter === 'all'} onClick={() => setStatusFilter('all')}>All</M3eFilterChip>
+              <M3eFilterChip selected={statusFilter === 'unsolved'} onClick={() => setStatusFilter('unsolved')}>
+                <SymbolIcon slot="icon" name="pending" className="text-[14px]" /> Unsolved
+              </M3eFilterChip>
+              <M3eFilterChip selected={statusFilter === 'solved'} onClick={() => setStatusFilter('solved')}>
+                <SymbolIcon slot="icon" name="check_circle" className="text-[14px]" /> Solved
+              </M3eFilterChip>
+            </M3eFilterChipSet>
           </div>
 
-          {/* Difficulty Filter */}
-          <div className="flex items-center gap-3">
-            <span className="text-xs font-bold text-gray-400 uppercase tracking-wider">Difficulty:</span>
-            <div className="flex items-center gap-1 bg-gray-100 p-1 rounded-lg">
-              <button
-                onClick={() => setDifficultyFilter('all')}
-                className={`px-3 py-1.5 rounded-md text-xs font-medium transition-all ${difficultyFilter === 'all'
-                  ? 'bg-white text-zinc-900 shadow-sm'
-                  : 'text-gray-500 hover:text-gray-700'
-                  }`}
-              >
-                All
-              </button>
-              <button
-                onClick={() => setDifficultyFilter('easy')}
-                className={`px-3 py-1.5 rounded-md text-xs font-medium transition-all flex items-center gap-1.5 ${difficultyFilter === 'easy'
-                  ? 'bg-white text-emerald-600 shadow-sm'
-                  : 'text-gray-500 hover:text-gray-700'
-                  }`}
-              >
-                <div className="w-2 h-2 rounded-full bg-emerald-400" />
-                Easy
-              </button>
-              <button
-                onClick={() => setDifficultyFilter('medium')}
-                className={`px-3 py-1.5 rounded-md text-xs font-medium transition-all flex items-center gap-1.5 ${difficultyFilter === 'medium'
-                  ? 'bg-white text-amber-600 shadow-sm'
-                  : 'text-gray-500 hover:text-gray-700'
-                  }`}
-              >
-                <div className="w-2 h-2 rounded-full bg-amber-400" />
-                Medium
-              </button>
-              <button
-                onClick={() => setDifficultyFilter('hard')}
-                className={`px-3 py-1.5 rounded-md text-xs font-medium transition-all flex items-center gap-1.5 ${difficultyFilter === 'hard'
-                  ? 'bg-white text-red-600 shadow-sm'
-                  : 'text-gray-500 hover:text-gray-700'
-                  }`}
-              >
-                <div className="w-2 h-2 rounded-full bg-red-400" />
-                Hard
-              </button>
-            </div>
+          <div className="flex items-center gap-3 flex-wrap">
+            <span className="text-xs font-bold text-[var(--m3e-on-surface-variant)] uppercase tracking-wider">Difficulty:</span>
+            <M3eFilterChipSet>
+              <M3eFilterChip selected={difficultyFilter === 'all'} onClick={() => setDifficultyFilter('all')}>All</M3eFilterChip>
+              {([
+                ['easy', 'Easy', '#3FA65B'],
+                ['medium', 'Medium', '#D9A21B'],
+                ['hard', 'Hard', '#D4483F'],
+              ] as const).map(([value, label, color]) => (
+                <M3eFilterChip key={value} selected={difficultyFilter === value} onClick={() => setDifficultyFilter(value)}>
+                  <span slot="icon" className="w-2 h-2 rounded-full" style={{ backgroundColor: color }} />
+                  {label}
+                </M3eFilterChip>
+              ))}
+            </M3eFilterChipSet>
           </div>
 
-          {/* Type Filter */}
-          <div className="flex items-center gap-3">
-            <span className="text-xs font-bold text-gray-400 uppercase tracking-wider">Type:</span>
-            <div className="flex items-center gap-1 bg-gray-100 p-1 rounded-lg">
-              <button
-                onClick={() => setTypeFilter('all')}
-                className={`px-3 py-1.5 rounded-md text-xs font-medium transition-all ${typeFilter === 'all'
-                  ? 'bg-white text-zinc-900 shadow-sm'
-                  : 'text-gray-500 hover:text-gray-700'
-                  }`}
-              >
-                All
-              </button>
-              <button
-                onClick={() => setTypeFilter('docker')}
-                className={`px-3 py-1.5 rounded-md text-xs font-medium transition-all flex items-center gap-1.5 ${typeFilter === 'docker'
-                  ? 'bg-white text-sky-600 shadow-sm'
-                  : 'text-gray-500 hover:text-gray-700'
-                  }`}
-              >
-                <Container className="w-3 h-3" />
-                Docker
-              </button>
-            </div>
+          <div className="flex items-center gap-3 flex-wrap">
+            <span className="text-xs font-bold text-[var(--m3e-on-surface-variant)] uppercase tracking-wider">Type:</span>
+            <M3eFilterChipSet>
+              <M3eFilterChip selected={typeFilter === 'all'} onClick={() => setTypeFilter('all')}>All</M3eFilterChip>
+              <M3eFilterChip selected={typeFilter === 'docker'} onClick={() => setTypeFilter('docker')}>
+                <SymbolIcon slot="icon" name="deployed_code" className="text-[14px]" /> Docker
+              </M3eFilterChip>
+            </M3eFilterChipSet>
           </div>
 
           {/* Results count */}
           {(statusFilter !== 'all' || difficultyFilter !== 'all' || typeFilter !== 'all') && (
-            <span className="text-xs text-gray-400">
+            <span className="text-xs text-[var(--m3e-on-surface-variant)]">
               {filteredChallenges.length} result{filteredChallenges.length !== 1 ? 's' : ''}
             </span>
           )}
         </div>
 
         {/* Categories Header / Count */}
-        <div className="flex items-center justify-between border-b border-gray-100 pb-4">
-          <h2 className="text-sm font-bold text-gray-400 uppercase tracking-wider">
+        <div className="flex items-center justify-between border-b border-[var(--m3e-outline-variant)]/30 pb-4">
+          <h2 className="text-sm font-bold text-[var(--m3e-on-surface-variant)] uppercase tracking-wider">
             {selectedCategory === 'all' ? 'All Challenges' : categories.find(c => c.id === selectedCategory)?.name}
           </h2>
-          <Badge variant="outline" className="border-gray-200 text-gray-500 bg-white">
+          <M3eBadge>
             {filteredChallenges.length} Lab{filteredChallenges.length !== 1 ? 's' : ''}
-          </Badge>
+          </M3eBadge>
         </div>
 
         {/* Challenges Grid */}
         <div className="grid md:grid-cols-2 xl:grid-cols-3 gap-6">
           {filteredChallenges.map((challenge, index) => {
             const category = categories.find(c => c.id === challenge.category_id);
-            const Icon = category ? iconMap[category.icon] || Globe : Globe;
+            const iconName = category ? iconMap[category.icon] || 'public' : 'public';
             const isSolved = solvedChallenges.has(challenge.id);
 
             return (
@@ -406,90 +362,98 @@ const Challenges = ({ user, logout }) => {
                 animate={{ opacity: 1, y: 0 }}
                 transition={{ duration: 0.3, delay: index * 0.05 }}
               >
-                <Card
+                <M3eCard
+                  variant={isSolved ? 'filled' : 'outlined'}
                   onClick={() => navigate(`/challenges/${challenge.id}`)}
-                  className={`h-full bg-white border border-gray-200 rounded-xl cursor-pointer transition-all duration-300 group hover:border-zinc-300 hover:shadow-lg relative overflow-hidden ${isSolved ? 'bg-emerald-50/10' : ''}`}
+                  className="h-full cursor-pointer transition-all duration-300 group relative overflow-hidden"
                 >
-                  {/* Active Hover Gradient Border Effect */}
-                  <div className="absolute inset-0 border-2 border-transparent group-hover:border-zinc-900/10 rounded-xl pointer-events-none transition-colors duration-300"></div>
-
-                  <CardContent className="p-6 flex flex-col h-full">
+                  <div className="p-6 flex flex-col h-full">
                     {/* Card Header */}
                     <div className="flex items-start justify-between mb-5 relative group/header">
-                      <div className={`w-12 h-12 rounded-xl flex items-center justify-center transition-colors ${isSolved ? 'bg-emerald-100 text-emerald-600' : 'bg-gray-100 text-zinc-600 group-hover:bg-zinc-900 group-hover:text-white'}`}>
-                        {isSolved ? <CheckCircle2 className="w-6 h-6" /> : <Icon className="w-6 h-6" strokeWidth={1.5} />}
+                      <div className={`w-12 h-12 rounded-xl flex items-center justify-center transition-colors ${isSolved ? 'bg-emerald-100 text-emerald-600' : 'bg-[var(--app-surface-2)] text-[var(--m3e-on-surface-variant)] group-hover:bg-[var(--m3e-inverse-surface)] group-hover:text-[var(--m3e-inverse-on-surface)]'}`}>
+                        {isSolved ? <SymbolIcon name="check_circle" className="text-[24px]" /> : <SymbolIcon name={iconName} className="text-[24px]" />}
                       </div>
 
                       <div className="flex items-center gap-2">
                         {/* Hover Share Button */}
                         <button
                           onClick={(e) => handleShare(e, challenge.id, challenge.title)}
-                          className="opacity-0 group-hover/header:opacity-100 transition-opacity p-1.5 rounded-full hover:bg-gray-100 text-gray-400 hover:text-zinc-900 z-10"
+                          className="opacity-0 group-hover/header:opacity-100 transition-opacity p-1.5 rounded-full hover:bg-[var(--app-surface-2)] text-[var(--m3e-on-surface-variant)] hover:text-[var(--m3e-on-surface)] z-10"
                           title="Share Challenge"
                         >
-                          <Share2 className="w-4 h-4" />
+                          <SymbolIcon name="share" className="text-[16px]" />
                         </button>
 
-                        <Badge variant="outline" className={`${getDifficultyStyle(challenge.difficulty)} px-2.5 py-1 text-[10px] uppercase font-bold tracking-wide border`}>
-                          {challenge.difficulty}
-                        </Badge>
+                        <span className="inline-flex items-center gap-1.5 text-xs font-medium text-[var(--m3e-on-surface-variant)]">
+                          <span
+                            className="h-2 w-2 rounded-full"
+                            style={{ backgroundColor: difficultyColor(challenge.difficulty) }}
+                          />
+                          {challenge.difficulty
+                            ? challenge.difficulty[0].toUpperCase() + challenge.difficulty.slice(1)
+                            : 'Unknown'}
+                        </span>
                       </div>
                     </div>
 
                     {/* Content */}
                     <div className="flex-1">
-                      <h3 className="text-lg font-bold text-zinc-900 mb-2 group-hover:text-blue-600 transition-colors line-clamp-1">
+                      <h3 className="text-lg font-bold text-[var(--m3e-on-surface)] mb-2 group-hover:text-blue-600 transition-colors line-clamp-1">
                         {challenge.title}
                       </h3>
-                      <p className="text-gray-500 text-sm line-clamp-2 leading-relaxed mb-4">
-                        {challenge.description}
+                      <p className="text-[var(--m3e-on-surface-variant)] text-sm line-clamp-2 leading-relaxed mb-4">
+                        {plainPreview(challenge.description)}
                       </p>
                     </div>
 
                     {/* Footer Info */}
-                    <div className="flex items-center justify-between pt-4 border-t border-gray-50 mt-2">
-                      <div className="flex items-center gap-2 flex-wrap">
-                        {category && (
-                          <span className="text-xs font-medium text-gray-500 bg-gray-100 px-2 py-1 rounded-md">
-                            {category.name}
-                          </span>
-                        )}
-                        {challenge.tags && challenge.tags.slice(0, 2).map((tag: string, i: number) => (
-                          <span key={i} className="text-[10px] font-medium text-zinc-600 bg-zinc-100 px-1.5 py-0.5 rounded">
-                            {tag}
+                    <div className="flex items-center justify-between pt-4 border-t border-[var(--m3e-outline-variant)]/30 mt-2">
+                      <div className="flex items-center gap-1.5 flex-wrap">
+                        {cardTags(challenge, category).slice(0, 3).map((tag: string, i: number) => (
+                          <span
+                            key={i}
+                            className="px-2 py-0.5 rounded-md border border-[var(--m3e-outline-variant)]/40 bg-[var(--m3e-surface)] text-[11px] font-mono text-[var(--m3e-on-surface-variant)]"
+                          >
+                            #{tag}
                           </span>
                         ))}
-                        {challenge.tags && challenge.tags.length > 2 && (
-                          <span className="text-[10px] text-gray-400">+{challenge.tags.length - 2}</span>
+                        {cardTags(challenge, category).length > 3 && (
+                          <span className="text-[11px] text-[var(--m3e-on-surface-variant)] font-medium">
+                            +{cardTags(challenge, category).length - 3}
+                          </span>
                         )}
                       </div>
 
                       <div className="text-right">
-                        <span className="block text-lg font-mono font-bold text-zinc-900">{challenge.total_points || challenge.points}</span>
-                        <span className="text-[10px] text-gray-400 uppercase tracking-wider font-semibold">Points</span>
+                        <span className="block text-lg font-mono font-bold text-[var(--m3e-on-surface)]">{challenge.total_points || challenge.points}</span>
+                        <span className="text-[10px] text-[var(--m3e-on-surface-variant)] uppercase tracking-wider font-semibold">Points</span>
                       </div>
                     </div>
 
                     {/* Docker Badge if applicable */}
                     {(challenge.docker_image || challenge.has_docker) && (
-                      <div className="absolute top-4 right-1/2 translate-x-1/2 opacity-0 group-hover:opacity-100 transition-opacity bg-blue-50 text-blue-600 text-[10px] font-bold px-2 py-1 rounded-full border border-blue-100 flex items-center gap-1">
-                        <Container className="w-3 h-3" /> DOCKERIZED
+                      <div className="absolute top-4 right-1/2 translate-x-1/2 opacity-0 group-hover:opacity-100 transition-opacity">
+                        <M3eBadge style={badgeStyle('#E3F0FF', '#0B4A8F')}>
+                          <span className="flex items-center gap-1 font-bold">
+                            <SymbolIcon name="deployed_code" className="text-[12px]" /> DOCKERIZED
+                          </span>
+                        </M3eBadge>
                       </div>
                     )}
-                  </CardContent>
-                </Card>
+                  </div>
+                </M3eCard>
               </motion.div>
             );
           })}
         </div>
 
         {filteredChallenges.length === 0 && (
-          <div className="text-center py-20 border-2 border-dashed border-gray-100 rounded-2xl bg-gray-50/50">
-            <div className="w-16 h-16 bg-white rounded-full flex items-center justify-center mx-auto mb-4 shadow-sm border border-gray-100">
-              <Search className="w-8 h-8 text-gray-300" />
+          <div className="text-center py-20 border-2 border-dashed border-[var(--m3e-outline-variant)]/30 rounded-2xl bg-[var(--app-surface-1)]/50">
+            <div className="w-16 h-16 bg-[var(--m3e-surface)] rounded-full flex items-center justify-center mx-auto mb-4 shadow-sm border border-[var(--m3e-outline-variant)]/30">
+              <SymbolIcon name="search" className="text-[32px] text-[var(--m3e-on-surface-variant)]" />
             </div>
-            <h3 className="text-lg font-semibold text-gray-900">No challenges found</h3>
-            <p className="text-gray-500">Try adjusting your filters or search query.</p>
+            <h3 className="text-lg font-semibold text-[var(--m3e-on-surface)]">No challenges found</h3>
+            <p className="text-[var(--m3e-on-surface-variant)]">Try adjusting your filters or search query.</p>
             <button onClick={() => { setSearchQuery(''); setSelectedCategory('all'); }} className="mt-4 text-blue-600 font-medium hover:underline text-sm">Clear Filters</button>
           </div>
         )}

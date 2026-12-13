@@ -1,8 +1,8 @@
 import { useState, useRef, useEffect } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import { Shield, Check, ChevronLeft, ChevronRight, HelpCircle, CreditCard, Globe, Users, Zap, ArrowRight, Star } from 'lucide-react';
+import { Shield, Check, ChevronLeft, ChevronRight, HelpCircle, CreditCard, Globe, Users, Zap, ArrowRight, Star } from '@/components/MaterialIcons';
 import Footer from '@/components/Footer';
-import { RainbowButton } from '@/components/ui/rainbow-button';
+import { Button } from '@/components/M3eCompat';
 import { FloatingElement } from '@/components/landing/FloatingElement';
 import { motion } from 'framer-motion';
 
@@ -399,9 +399,9 @@ const PricingPage = ({ user }) => {
                     <div className="relative z-10">
                         <h2 className="text-4xl md:text-5xl font-bold text-white mb-6">Start your training today.</h2>
                         <p className="text-lg text-gray-400 max-w-xl mx-auto mb-10">Join the elite community of security professionals using RLabZ to sharpen their skills.</p>
-                        <RainbowButton onClick={() => navigate(user ? '/dashboard' : '/login')} className="px-10 py-4 h-auto text-base">
+                        <Button onClick={() => navigate(user ? '/dashboard' : '/login')} className="px-10 py-4 h-auto text-base">
                             {user ? 'Go to Dashboard' : 'Get Started for Free'}
-                        </RainbowButton>
+                        </Button>
                     </div>
                 </div>
             </section>
