@@ -100,7 +100,7 @@ const Layout = ({ user, children, logout, fullWidth = false }: LayoutProps) => {
             </aside>
 
             {/* Profile - top right */}
-            <header className="fixed top-0 right-0 z-50 p-4 flex justify-end pointer-events-none">
+            <header className="pointer-events-none fixed right-0 top-0 z-50 flex justify-end p-6">
                 <div className="pointer-events-auto"><UserMenu user={user} logout={logout} withNotifications /></div>
             </header>
 
