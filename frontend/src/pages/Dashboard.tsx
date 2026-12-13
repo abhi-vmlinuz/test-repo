@@ -149,10 +149,10 @@ const Dashboard = ({ user, logout }) => {
 
   return (
     <Layout user={user} logout={logout}>
-      <div className="space-y-6 animate-in fade-in slide-in-from-bottom-4 duration-700">
+      <div className="flex flex-col gap-4 lg:h-[calc(100dvh-5rem)] lg:overflow-hidden animate-in fade-in slide-in-from-bottom-4 duration-700">
 
         {/* Header Section */}
-        <div className="flex flex-col md:flex-row justify-between items-end gap-4 border-b border-[var(--m3e-outline-variant)]/30 pb-6">
+        <div className="flex flex-col md:flex-row justify-between items-end gap-4 border-b border-[var(--m3e-outline-variant)]/30 pb-4">
           <div>
             <h1 className="text-2xl font-semibold text-[var(--m3e-on-surface)] tracking-tight">
               Welcome back, {user?.username}
@@ -163,10 +163,10 @@ const Dashboard = ({ user, logout }) => {
         </div>
 
         {/* content grid */}
-        <div className="grid grid-cols-1 lg:grid-cols-4 gap-6">
+        <div className="grid grid-cols-1 gap-6 lg:min-h-0 lg:flex-1 lg:grid-cols-4">
 
           {/* LEFT COLUMN (STATS & CONTENT) */}
-          <div className="lg:col-span-3 space-y-6">
+          <div className="space-y-6 lg:col-span-3 lg:flex lg:min-h-0 lg:flex-col">
 
             {/* Main Stats Row */}
             {stats && (
@@ -240,9 +240,9 @@ const Dashboard = ({ user, logout }) => {
             )}
 
             {/* Performance & Challenges Grid */}
-            <div className="grid grid-cols-1 gap-6 lg:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]">
+            <div className="grid grid-cols-1 gap-6 lg:min-h-0 lg:flex-1 lg:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]">
               {/* Cumulative team scores */}
-              <CumulativeScoresChart isAdmin={isAdmin} className="h-full" />
+              <CumulativeScoresChart isAdmin={isAdmin} className="h-full min-h-0" />
 
               {/* Available Deployments */}
               <M3eCard variant="outlined" className="m3e-card-tonal h-full">
@@ -291,7 +291,7 @@ const Dashboard = ({ user, logout }) => {
           </div>
 
           {/* RIGHT COLUMN (SIDEBAR WIDGETS) */}
-          <div className="flex flex-col gap-6">
+          <div className="flex flex-col gap-4 lg:min-h-0">
 
             {/* Skill Matrix */}
             <M3eCard variant="outlined" className="m3e-card-tonal flex-1">

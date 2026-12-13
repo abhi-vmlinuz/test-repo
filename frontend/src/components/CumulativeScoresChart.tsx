@@ -208,7 +208,7 @@ const CumulativeScoresChart = ({ isAdmin = false, className = '', linesHidden = 
                         <p className="text-sm text-[var(--m3e-on-surface-variant)]">No solves yet</p>
                     </div>
                 ) : (
-                    <div className={`min-h-[280px] flex-1 ${fullscreen ? 'h-[70vh]' : ''}`}>
+                    <div className={`min-h-[200px] flex-1 ${fullscreen ? 'h-[70vh]' : ''}`}>
                         <ResponsiveContainer width="100%" height="100%">
                             <LineChart data={rows} margin={{ top: 8, right: 12, bottom: 0, left: -8 }}>
                                 <CartesianGrid stroke="var(--m3e-outline-variant)" strokeDasharray="3 6" vertical={false} />
