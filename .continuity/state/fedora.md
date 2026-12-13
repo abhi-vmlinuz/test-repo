@@ -1,17 +1,15 @@
 # Auto state (machine-written; do not edit)
 - host: fedora
-- time: 2026-12-13T05:09:19Z
+- time: 2026-12-13T05:09:48Z
 - branch: feat/teams-ui
-- head: fd3ba4e feat(ui): fold notifications and the account menu into one header pill
+- head: 86c9a2c feat(ui): move the participant pages onto M3E surface tokens
 ## Changed files (staged or unstaged)
-M  frontend/src/pages/Challenges.tsx
-M  frontend/src/pages/Leaderboard.tsx
-M  frontend/src/pages/Profile.tsx
-M  frontend/src/pages/VPNAccess.tsx
+M  .continuity/PROGRESS.md
 ?? .hermes/
 ?? frontend/AGENTS.md
 ?? inspire/
 ## Recent commits
+86c9a2c feat(ui): move the participant pages onto M3E surface tokens
 fd3ba4e feat(ui): fold notifications and the account menu into one header pill
 da2ae2c feat(ui): one shared account pill for the participant and admin headers
 b5c0285 chore(continuity): record the neutral surface decision and participant-page audit
@@ -19,4 +17,3 @@ d34c016 fix(ui): neutral M3E surface aliases instead of the green-tinted theme s
 297d905 fix(ui): replace the last focus:ring-gray-900 with the M3E primary ring
 6b9bfcc feat(ui): move the marketing pages onto M3eCompat
 be69c5c feat(ui): map the last dark surfaces to M3E inverse tokens
-033c121 feat(ui): finish the admin M3E sweep
