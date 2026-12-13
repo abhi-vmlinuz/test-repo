@@ -277,7 +277,11 @@ const LoginPage = ({ setUser }) => {
     };
 
     return (
-        <div className="min-h-screen bg-[var(--m3e-surface)] selection:bg-[var(--m3e-primary)] selection:text-[var(--m3e-on-primary)]">
+        <div className="relative min-h-screen overflow-hidden bg-[#F4F7EA] selection:bg-[var(--m3e-primary)] selection:text-[var(--m3e-on-primary)]">
+            {/* full-bleed colour fields */}
+            <div className="pointer-events-none absolute -right-40 -top-48 h-[640px] w-[640px] rounded-full bg-[#C9F27A] opacity-70 blur-3xl" aria-hidden />
+            <div className="pointer-events-none absolute -left-48 top-[28%] h-[560px] w-[560px] rounded-full bg-[#8FD3F4] opacity-60 blur-3xl" aria-hidden />
+            <div className="pointer-events-none absolute -bottom-56 right-[6%] h-[600px] w-[600px] rounded-full bg-[#F6D365] opacity-60 blur-3xl" aria-hidden />
 
             {/* === SESSION CONFLICT MODAL === */}
             <AnimatePresence>
@@ -416,9 +420,9 @@ const LoginPage = ({ setUser }) => {
                 )}
             </AnimatePresence>
 
-            <div className="mx-auto flex min-h-screen w-full max-w-[1440px]">
+            <div className="mx-auto my-4 flex min-h-[calc(100vh-2rem)] w-[calc(100%-1.5rem)] max-w-[1120px] overflow-hidden rounded-[32px] bg-[var(--m3e-surface)] shadow-[0_30px_80px_-30px_rgba(28,27,31,0.45)] sm:my-6 sm:min-h-[calc(100vh-3rem)]">
                 {/* === FORM COLUMN === */}
-                <div className="flex w-full items-center justify-center px-6 py-10 sm:px-10 lg:order-2 lg:w-[46%]">
+                <div className="relative flex w-full items-center justify-center px-5 py-10 sm:px-10 lg:order-2 lg:w-[52%]">
                     <div className="w-full max-w-[400px]">
                         {/* Mobile header */}
                         <div className="mb-10 flex items-center justify-between lg:hidden">
@@ -616,8 +620,8 @@ const LoginPage = ({ setUser }) => {
                 </div>
 
                 {/* === BRAND COLUMN === */}
-                <div className="hidden flex-1 p-4 pr-0 lg:order-1 lg:flex">
-                    <div className="relative flex w-full flex-col justify-between overflow-hidden rounded-[2rem] bg-[#F4F7EA] p-12">
+                <div className="relative hidden bg-[#F4F7EA] py-10 pl-10 pr-8 lg:order-1 lg:flex lg:w-[48%] xl:pl-14">
+                    <div className="relative flex w-full flex-col justify-between">
                         {/* soft colour fields */}
                         <div className="pointer-events-none absolute -right-24 -top-28 h-[420px] w-[420px] rounded-full bg-[#C9F27A] opacity-60 blur-2xl" />
                         <div className="pointer-events-none absolute -left-32 top-[38%] h-[380px] w-[380px] rounded-full bg-[#8FD3F4] opacity-50 blur-2xl" />
