@@ -1,6 +1,6 @@
 import GenericPage from '@/components/GenericPage';
 import { Input, Button } from '@/components/M3eCompat';
-import { Textarea } from '@/components/ui/textarea';
+import { Textarea } from '@/components/M3eCompat';
 
 import { Mail, MessageSquare } from '@/components/MaterialIcons';
 

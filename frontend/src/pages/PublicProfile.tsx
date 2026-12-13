@@ -13,7 +13,7 @@ import SymbolIcon from '@/components/Icon';
 import { Globe, Shield, Zap, Github, Twitter, Linkedin, MapPin } from '@/components/MaterialIcons';
 import { motion } from 'framer-motion';
 
-import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip';
+import { M3eTooltip } from '@m3e/react/tooltip';
 
 const PublicProfile = ({ user, logout }) => {
     const { userId } = useParams();
@@ -61,8 +61,7 @@ const PublicProfile = ({ user, logout }) => {
         };
 
         return (
-            <TooltipProvider delayDuration={100}>
-                <div className="w-full overflow-x-auto pb-2 border-t border-gray-50 pt-6 mt-4 scrollbar-hide touch-pan-x">
+            <div className="w-full overflow-x-auto pb-2 border-t border-gray-50 pt-6 mt-4 scrollbar-hide touch-pan-x">
                     <div className="flex gap-1 min-w-max pb-4 px-1">
                         {Array.from({ length: 53 }).map((_, weekIndex) => (
                             <div key={weekIndex} className="grid grid-rows-7 gap-1">
@@ -73,19 +72,18 @@ const PublicProfile = ({ user, logout }) => {
                                     const count = data[date] || 0;
 
                                     return (
-                                        <Tooltip key={date}>
-                                            <TooltipTrigger asChild>
-                                                <div
-                                                    className={`w-3.5 h-3.5 rounded-[2px] cursor-pointer transition-colors ${getColor(count)}`}
-                                                ></div>
-                                            </TooltipTrigger>
-                                            <TooltipContent className="bg-zinc-900 border-zinc-800 text-white font-medium">
+                                        <div key={date}>
+                                            <div
+                                                id={`public-activity-${date}`}
+                                                className={`w-3.5 h-3.5 rounded-[2px] cursor-pointer transition-colors ${getColor(count)}`}
+                                            ></div>
+                                            <M3eTooltip {...({ for: `public-activity-${date}` } as any)} position="above">
                                                 <div>
                                                     <div className="text-[10px] font-mono opacity-50 mb-0.5">{date}</div>
                                                     <div>{count} {count === 1 ? 'completion' : 'completions'}</div>
                                                 </div>
-                                            </TooltipContent>
-                                        </Tooltip>
+                                            </M3eTooltip>
+                                        </div>
                                     );
                                 })}
                             </div>
@@ -101,7 +99,6 @@ const PublicProfile = ({ user, logout }) => {
                         <span>More</span>
                     </div>
                 </div>
-            </TooltipProvider>
         );
     };
 

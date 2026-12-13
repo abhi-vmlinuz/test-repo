@@ -15,8 +15,7 @@ import { Card, CardContent } from '@/components/M3eCompat';
 import { Button } from '@/components/M3eCompat';
 import { Input } from '@/components/M3eCompat';
 import { Badge } from '@/components/M3eCompat';
-import { Alert, AlertDescription } from '@/components/ui/alert';
-import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from '@/components/ui/accordion';
+import { M3eCallout } from '@m3e/react/callout';
 import { ArrowLeft, Flag, Lightbulb, Play, CheckCircle2, Container, Sparkles, HelpCircle, Send, Terminal, Hash, ChevronRight, Trophy, X, RefreshCw, Square, Clock, FileText, Download, Paperclip, Eye, EyeOff, Share2 } from '@/components/MaterialIcons';
 import { motion } from 'framer-motion';
 import TerminalComponent from '@/components/TerminalComponent';
@@ -814,18 +813,16 @@ const ChallengeDetail = ({ user, logout }) => {
 
               <div className="p-6">
                 {!dockerInstance && dockerStatus !== 'none' && (
-                  <Alert className="mb-4 border-gray-200 bg-gray-50">
-                    <AlertDescription className="text-gray-700 text-sm">
-                      Lab status: <span className="font-semibold">{getDockerStatusLabel()}</span>
-                    </AlertDescription>
-                  </Alert>
+                  <M3eCallout variant="secondary" className="mb-4">
+                    <Icon slot="icon" name="info" />
+                    Lab status: <span className="font-semibold">{getDockerStatusLabel()}</span>
+                  </M3eCallout>
                 )}
                 {startingDocker && (
-                  <Alert className="mb-4 border-gray-200 bg-gray-50">
-                    <AlertDescription className="text-gray-700 text-sm">
-                      Lab status: <span className="font-semibold">Pending</span>
-                    </AlertDescription>
-                  </Alert>
+                  <M3eCallout variant="secondary" className="mb-4">
+                    <Icon slot="icon" name="hourglass_top" />
+                    Lab status: <span className="font-semibold">Pending</span>
+                  </M3eCallout>
                 )}
                 {!dockerInstance ? (
                   <div className="space-y-4">

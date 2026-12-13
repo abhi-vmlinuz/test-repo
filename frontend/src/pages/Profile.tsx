@@ -9,10 +9,10 @@ import SymbolIcon from '@/components/Icon';
 import { Zap, Github, Twitter, Linkedin } from '@/components/MaterialIcons';
 import { Button } from '@/components/M3eCompat';
 import { Input } from '@/components/M3eCompat';
-import { Textarea } from '@/components/ui/textarea';
+import { Textarea } from '@/components/M3eCompat';
 import { motion, AnimatePresence } from 'framer-motion';
 import Cropper from 'react-easy-crop';
-import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip';
+import { M3eTooltip } from '@m3e/react/tooltip';
 
 const Profile = ({ user, logout, setUser }) => {
   const [stats, setStats] = useState(null);
@@ -381,8 +381,7 @@ const Profile = ({ user, logout, setUser }) => {
                 <SymbolIcon name="calendar_month" className="text-[20px] text-zinc-900" />
                 Activity Log
               </h3>
-              <TooltipProvider delayDuration={100}>
-                <div className="w-full overflow-x-auto pb-2 border-t border-gray-50 pt-6 scrollbar-hide touch-pan-x">
+              <div className="w-full overflow-x-auto pb-2 border-t border-gray-50 pt-6 scrollbar-hide touch-pan-x">
                   <div className="flex gap-1 min-w-max pb-4 px-1">
                     {Array.from({ length: 53 }).map((_, weekIndex) => {
                       const today = new Date();
@@ -409,19 +408,18 @@ const Profile = ({ user, logout, setUser }) => {
                             const date = dates[dateIndex];
                             const count = stats.activity[date] || 0;
                             return (
-                              <Tooltip key={date}>
-                                <TooltipTrigger asChild>
-                                  <div
-                                    className={`w-3.5 h-3.5 rounded-[2px] cursor-pointer transition-colors ${getColor(count)}`}
-                                  />
-                                </TooltipTrigger>
-                                <TooltipContent side="top" className="bg-zinc-900 border-zinc-800 text-white font-medium">
+                              <div key={date}>
+                                <div
+                                  id={`activity-${date}`}
+                                  className={`w-3.5 h-3.5 rounded-[2px] cursor-pointer transition-colors ${getColor(count)}`}
+                                />
+                                <M3eTooltip {...({ for: `activity-${date}` } as any)} position="above">
                                   <div>
                                     <div className="text-[10px] font-mono opacity-50 mb-0.5">{date}</div>
                                     <div>{count} {count === 1 ? 'completion' : 'completions'}</div>
                                   </div>
-                                </TooltipContent>
-                              </Tooltip>
+                                </M3eTooltip>
+                              </div>
                             );
                           })}
                         </div>
@@ -438,7 +436,6 @@ const Profile = ({ user, logout, setUser }) => {
                     <span>More</span>
                   </div>
                 </div>
-              </TooltipProvider>
             </div>
           )}
 

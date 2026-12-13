@@ -6,7 +6,7 @@ import { API, toast } from '../App';
 import { InlineLoading } from '@/components/Loading';
 import { Button } from '@/components/M3eCompat';
 import { Input } from '@/components/M3eCompat';
-import { Label } from '@/components/ui/label';
+import { Label } from '@/components/M3eCompat';
 import {
     ArrowLeft, Eye, EyeOff, Mail, Lock, User,
     ArrowRight, Globe, Github, AlertTriangle, Shield, X, Loader2

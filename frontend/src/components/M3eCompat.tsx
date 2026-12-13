@@ -46,6 +46,22 @@ export const Input = forwardRef<HTMLInputElement, any>((props, ref) => (
 ));
 Input.displayName = 'Input';
 
+export const Textarea = forwardRef<HTMLTextAreaElement, any>(({ className = '', ...props }, ref) => (
+    <textarea
+        ref={ref}
+        className={`w-full rounded-xl border border-[var(--m3e-outline)] bg-[var(--m3e-surface-container-low)] px-3 py-2 text-sm text-[var(--m3e-on-surface)] placeholder:text-[var(--m3e-on-surface-variant)] focus:outline-none focus:ring-2 focus:ring-[var(--m3e-primary)] ${className}`}
+        {...props}
+    />
+));
+Textarea.displayName = 'Textarea';
+
+/** M3E has no label element; keep the shadcn API on M3E typography. */
+export const Label = ({ className = '', children, ...props }: any) => (
+    <label className={`text-sm font-medium text-[var(--m3e-on-surface)] ${className}`} {...props}>
+        {children}
+    </label>
+);
+
 /**
  * m3e-badge has no tone API, so a className keeps its semantic colors while a
  * badge without one uses the M3E secondary-container default.

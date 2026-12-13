@@ -6,7 +6,7 @@ import { API, toast } from '../App';
 import { Loading, InlineLoading } from '@/components/Loading';
 import { Button } from '@/components/M3eCompat';
 import { Input } from '@/components/M3eCompat';
-import { Label } from '@/components/ui/label';
+import { Label } from '@/components/M3eCompat';
 import { ArrowLeft, Eye, EyeOff, Lock, CheckCircle, XCircle, Loader2 } from '@/components/MaterialIcons';
 
 const ResetPasswordPage = () => {
