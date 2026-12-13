@@ -225,7 +225,7 @@ const Leaderboard = ({ user, logout }) => {
                           {style && (
                             <span className="inline-block h-6 w-1 rounded-full" style={{ backgroundColor: style.border }} />
                           )}
-                          <span className="font-mono font-semibold text-[var(--m3e-on-surface-variant)]">{team.rank}</span>
+                          <span className="font-mono font-semibold text-[var(--m3e-on-surface-variant)]">{board.frozen ? '–' : team.rank}</span>
                         </span>
                       </td>
                       <td className="px-4 py-3">
@@ -234,7 +234,7 @@ const Leaderboard = ({ user, logout }) => {
                             className="rounded-md px-2 py-0.5 text-xs font-semibold"
                             style={{ backgroundColor: color.bg, color: color.fg }}
                           >
-                            Team #{team.rank}
+                            Hidden
                           </span>
                           {isMine && (
                             <M3eBadge
