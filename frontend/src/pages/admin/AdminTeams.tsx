@@ -152,13 +152,13 @@ const AdminTeams = () => {
       ) : (
         <div className="grid gap-4 lg:grid-cols-2">
           {data.teams.map((team) => (
-            <M3eCard key={team.id} variant="outlined" className="m3e-card-tonal">
+            <div key={team.id} className="overflow-hidden rounded-3xl border border-white/10 bg-[var(--m3e-inverse-surface)] text-[var(--m3e-inverse-on-surface)] shadow-lg">
               <div className="p-6">
               <div className="flex items-start justify-between gap-3">
                 <div className="min-w-0">
                   <h2 className="truncate text-lg font-semibold">{team.name}</h2>
                   <div className="mt-1 flex items-center gap-2">
-                    <SymbolIcon name="key" className="text-[14px] text-muted-foreground" />
+                    <SymbolIcon name="key" className="text-[14px] opacity-60" />
                     <span className="font-mono text-sm tracking-widest">{team.code}</span>
                     <M3eIconButton size="small" variant="standard" onClick={() => copyCode(team.code)} aria-label="Copy code">
                       <SymbolIcon name="content_copy" />
@@ -169,10 +169,10 @@ const AdminTeams = () => {
                   style={{
                     '--m3e-badge-container-color': team.members.length >= team.max_members
                       ? 'var(--m3e-error-container)'
-                      : 'var(--app-surface-2)',
+                      : 'rgba(255,255,255,0.12)',
                     '--m3e-badge-color': team.members.length >= team.max_members
                       ? 'var(--m3e-on-error-container)'
-                      : 'var(--m3e-on-surface-variant)',
+                      : 'var(--m3e-inverse-on-surface)',
                   } as CSSProperties}
                 >
                   {team.members.length}/{team.max_members}
@@ -180,12 +180,12 @@ const AdminTeams = () => {
               </div>
 
               <div className="mt-4 space-y-1.5">
-                {team.members.length === 0 && <p className="text-xs text-muted-foreground">No members yet.</p>}
+                {team.members.length === 0 && <p className="text-xs opacity-60">No members yet.</p>}
                 {team.members.map((member) => (
-                  <div key={member.id} className="flex items-center justify-between gap-3 rounded-lg bg-[var(--m3e-inverse-surface)] px-4 py-2.5 text-sm text-[var(--m3e-inverse-on-surface)]">
+                  <div key={member.id} className="flex items-center justify-between gap-3 rounded-lg bg-[var(--m3e-surface)] px-4 py-2.5 text-sm text-[var(--m3e-on-surface)]">
                     <div className="min-w-0">
                       <span className="font-medium">{member.name}</span>
-                      <span className="ml-2 truncate text-xs text-[var(--m3e-inverse-on-surface)]/70">{member.email}</span>
+                      <span className="ml-2 truncate text-xs text-[var(--m3e-on-surface-variant)]">{member.email}</span>
                     </div>
                     <M3eIconButton
                       size="small"
@@ -214,7 +214,7 @@ const AdminTeams = () => {
                 </M3eButton>
               </div>
               </div>
-            </M3eCard>
+            </div>
           ))}
         </div>
       )}
