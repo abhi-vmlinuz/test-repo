@@ -1,100 +1,95 @@
-import { useRef } from 'react';
-import { motion, useScroll, useTransform } from 'framer-motion';
-import { Zap, Clock, Trophy, Users, Shield, Terminal } from '@/components/MaterialIcons';
+import { M3eCard } from '@m3e/react/card';
+import SymbolIcon from '@/components/Icon';
 import { SectionHeader } from './SectionHeader';
 
 const features = [
     {
-        icon: Zap,
-        title: "Instant Feedback",
-        desc: "Get real-time validation on your flags. No manual grading, no waiting."
+        icon: 'shield_lock',
+        title: 'Isolated labs',
+        desc: 'Every team gets its own sandboxed environment. No interference, no shared boxes.',
     },
     {
-        icon: Terminal,
-        title: "Browser-based Terminal",
-        desc: "Launch a full Kali Linux environment directly in your browser. Zero setup required."
+        icon: 'terminal',
+        title: 'Browser terminal',
+        desc: 'A full Linux workspace in the browser over WireGuard - nothing to install.',
     },
     {
-        icon: Shield,
-        title: "Private Environments",
-        desc: "Each user gets isolated Docker containers. No interference from other players."
+        icon: 'bolt',
+        title: 'Instant validation',
+        desc: 'Flags are checked the moment you submit them. No manual grading, no waiting.',
     },
     {
-        icon: Trophy,
-        title: "Live Leaderboards",
-        desc: "Compete in real-time with global rankings and team-based scoring."
+        icon: 'leaderboard',
+        title: 'Live scoreboard',
+        desc: 'Watch the board move as solves land. Team scoring, updated in real time.',
     },
     {
-        icon: Clock,
-        title: "24/7 Availability",
-        desc: "Practice whenever you want. Our infrastructure scales automatically to meet demand."
+        icon: 'groups',
+        title: 'Team play',
+        desc: 'Form a team, split the challenges and climb the board together.',
     },
     {
-        icon: Users,
-        title: "Community Driven",
-        desc: "Join thousands of security professionals sharing writeups and techniques."
-    }
+        icon: 'route',
+        title: 'Six tracks',
+        desc: 'Web, crypto, forensics, pwn, Linux and competitive programming.',
+    },
+];
+
+const tracks = [
+    { icon: 'language', name: 'Web' },
+    { icon: 'enhanced_encryption', name: 'Crypto' },
+    { icon: 'travel_explore', name: 'Forensics' },
+    { icon: 'memory', name: 'Pwn' },
+    { icon: 'terminal', name: 'Linux' },
+    { icon: 'code', name: 'Competitive Programming' },
 ];
 
 export const Features = () => {
-    const containerRef = useRef(null);
-
     return (
-        <section id="features" ref={containerRef} className="py-32 bg-[var(--app-surface-1)] relative overflow-hidden">
-            {/* Dot Pattern Background */}
-            <div className="absolute inset-0 bg-[radial-gradient(#e5e7eb_1px,transparent_1px)] [background-size:16px_16px] [mask-image:radial-gradient(ellipse_50%_50%_at_50%_50%,#000_70%,transparent_100%)]"></div>
-
-            <div className="max-w-[80rem] mx-auto px-6 relative z-10">
-                <div className="mb-20 md:text-center max-w-3xl mx-auto">
+        <section id="features" className="relative py-24 sm:py-28">
+            <div className="mx-auto max-w-[80rem] px-6 sm:px-10 md:px-16">
+                <div className="mx-auto mb-14 max-w-2xl text-center">
                     <SectionHeader
-                        subtitle="Why Choose RLabZ"
-                        title="Everything You Need to Win"
-                        className="mb-0"
+                        subtitle="Built for the arena"
+                        title="Everything you need to compete"
+                        description="One platform for the whole event - from the first login to the final scoreboard."
                     />
                 </div>
 
-                <motion.div
-                    initial={{ opacity: 0, y: 20 }}
-                    whileInView={{ opacity: 1, y: 0 }}
-                    transition={{ staggerChildren: 0.2, duration: 0.8 }}
-                    viewport={{ once: true, margin: "-100px" }}
-                    className="grid grid-cols-1 md:grid-cols-3 gap-6 auto-rows-[minmax(250px,auto)]"
-                >
-                    {features.map((feature, i) => (
-                        <motion.div
-                            key={i}
-                            variants={{
-                                hidden: { opacity: 0, y: 20 },
-                                visible: { opacity: 1, y: 0 }
-                            }}
-                            className={`group relative m3e-card-tonal p-8 rounded-[2rem] border border-[var(--m3e-outline-variant)] hover:shadow-2xl hover:shadow-blue-500/10 transition-all duration-500 hover:-translate-y-1 overflow-hidden
-                            ${i === 0 || i === 3 || i === 4 ? 'md:col-span-2' : 'md:col-span-1'}`}
-                        >
-                            <div className="absolute inset-0 bg-gradient-to-br from-white via-white to-blue-50 opacity-0 group-hover:opacity-100 transition-opacity duration-500"></div>
-                            <div className="absolute top-0 right-0 w-64 h-64 bg-gradient-to-br from-blue-500/5 to-transparent rounded-full blur-3xl -translate-y-1/2 translate-x-1/2 opacity-0 group-hover:opacity-100 transition-opacity duration-500"></div>
-
-                            <div className="relative z-10 h-full flex flex-col justify-between">
-                                <div>
-                                    <div className="w-14 h-14 bg-[var(--app-surface-2)] rounded-2xl flex items-center justify-center text-[var(--m3e-on-surface)] border border-[var(--m3e-outline-variant)] shadow-sm mb-6 group-hover:scale-110 group-hover:border-blue-100 group-hover:text-blue-600 transition-all duration-300">
-                                        <feature.icon size={26} strokeWidth={1.5} />
-                                    </div>
-                                    <h3 className="text-2xl font-bold text-[var(--m3e-on-surface)] mb-3 tracking-tight">{feature.title}</h3>
-                                    <p className="text-[var(--m3e-on-surface-variant)] leading-relaxed font-medium">
-                                        {feature.desc}
-                                    </p>
-                                </div>
-
-                                {(i === 0 || i === 3 || i === 4) && (
-                                    <div className="mt-8 hidden md:block">
-                                        <div className="h-1 w-12 bg-[var(--app-surface-2)] rounded-full overflow-hidden">
-                                            <div className="h-full bg-blue-500 w-0 group-hover:w-full transition-all duration-700 ease-out"></div>
-                                        </div>
-                                    </div>
-                                )}
+                <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3">
+                    {features.map((feature) => (
+                        <M3eCard key={feature.title} variant="outlined" className="m3e-card-tonal h-full">
+                            <div className="flex h-full flex-col p-7">
+                                <span className="mb-5 flex h-12 w-12 items-center justify-center rounded-2xl bg-[var(--app-surface-2)] text-[var(--m3e-primary)]">
+                                    <SymbolIcon name={feature.icon} className="text-[24px]" />
+                                </span>
+                                <h3 className="text-lg font-bold tracking-tight text-[var(--m3e-on-surface)]">{feature.title}</h3>
+                                <p className="mt-2 text-sm leading-relaxed text-[var(--m3e-on-surface-variant)]">{feature.desc}</p>
                             </div>
-                        </motion.div>
+                        </M3eCard>
                     ))}
-                </motion.div>
+                </div>
+
+                {/* tracks */}
+                <div className="mt-16 rounded-[2rem] border border-[var(--m3e-outline-variant)] bg-[var(--app-surface-1)] p-8 sm:p-10">
+                    <div className="flex flex-col gap-6 md:flex-row md:items-center md:justify-between">
+                        <div>
+                            <p className="text-[11px] font-bold uppercase tracking-[0.18em] text-[var(--m3e-primary)]">Challenge tracks</p>
+                            <h3 className="mt-2 text-2xl font-bold tracking-tight text-[var(--m3e-on-surface)]">Pick your battlefield</h3>
+                        </div>
+                        <ul className="flex flex-wrap gap-2.5">
+                            {tracks.map((track) => (
+                                <li
+                                    key={track.name}
+                                    className="inline-flex items-center gap-2 rounded-full border border-[var(--m3e-outline-variant)] bg-[var(--m3e-surface)] px-4 py-2 text-sm font-medium text-[var(--m3e-on-surface)]"
+                                >
+                                    <SymbolIcon name={track.icon} className="text-[16px] text-[var(--m3e-primary)]" />
+                                    {track.name}
+                                </li>
+                            ))}
+                        </ul>
+                    </div>
+                </div>
             </div>
         </section>
     );

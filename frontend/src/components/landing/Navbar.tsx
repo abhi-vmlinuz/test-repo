@@ -54,9 +54,10 @@ export const Navbar = () => {
         }
     };
 
-    const navItems = [
+    const navItems: { name: string; action?: () => void; link?: string }[] = [
         { name: 'Features', action: () => scrollToSection('features') },
-        { name: 'Pricing', link: '/pricing' },
+        { name: 'How it works', action: () => scrollToSection('how-it-works') },
+        { name: 'FAQ', action: () => scrollToSection('faq') },
     ];
 
     return (
@@ -81,7 +82,7 @@ export const Navbar = () => {
                     {/* Logo */}
                     <Link to="/" className="flex items-center gap-2 group z-50" onClick={() => window.scrollTo(0, 0)}>
                         <div className="w-10 h-10 rounded-xl flex items-center justify-center overflow-hidden transition-transform group-hover:scale-110">
-                            <img src="/logo.png" alt="RLabZ Logo" className="w-full h-full object-cover" />
+                            <img src="/logo.png" alt="RLabZ Logo" className="w-full h-full object-contain" />
                         </div>
                         <span className={`text-xl font-bold tracking-tighter ${logoColor}`}>
                             RLabZ
@@ -120,7 +121,7 @@ export const Navbar = () => {
                             Log in
                         </Link>
                         <Link to="/login">
-                            <M3eButton variant="filled">Get Access</M3eButton>
+                            <M3eButton variant="tonal">Join Euphoria</M3eButton>
                         </Link>
                     </div>
 

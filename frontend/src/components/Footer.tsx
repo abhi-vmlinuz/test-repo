@@ -1,7 +1,5 @@
 import { Link } from 'react-router-dom';
 import SymbolIcon from '@/components/Icon';
-import { M3eShape } from '@m3e/react/shape';
-import type { CSSProperties } from 'react';
 
 const linkGroups = [
     {
@@ -37,68 +35,64 @@ const socials = [
 ];
 
 /**
- * Euphoria footer: the same expressive green panel as the hero, so the page
- * opens and closes with one visual language.
+ * Light footer for the landing page: brand and links on the page surface,
+ * with the green reserved for the CTA above it.
  */
 const Footer = () => (
-    <footer className="relative z-0 -mt-12">
-        <div className="relative overflow-hidden rounded-t-[2.5rem] bg-[var(--m3e-primary-container)] px-6 pb-10 pt-24 text-[var(--m3e-on-primary-container)] sm:px-10 md:px-16">
-            <div className="mx-auto max-w-[88rem]">
-                <div className="relative z-10 flex flex-col gap-12 lg:flex-row lg:justify-between">
-                    <div className="max-w-sm">
-                        <div className="text-3xl font-black tracking-tight">Euphoria</div>
-                        <p className="mt-2 text-sm font-semibold opacity-70">RLabZ CTF · 29-30 January 2027</p>
-                        <p className="mt-4 text-sm leading-relaxed opacity-70">
-                            A self-hosted hacking event: every participant gets an isolated
-                            machine, a live scoreboard and a team to take it on with.
-                        </p>
-                        <div className="mt-6 flex items-center gap-2">
-                            {socials.map((social) => (
-                                <a
-                                    key={social.label}
-                                    href={social.href}
-                                    aria-label={social.label}
-                                    className="flex h-10 w-10 items-center justify-center rounded-full bg-[var(--m3e-surface)]/40 transition-colors hover:bg-[var(--m3e-surface)]/70"
-                                >
-                                    <SymbolIcon name={social.icon} className="text-[20px]" />
-                                </a>
-                            ))}
-                        </div>
+    <footer className="border-t border-[var(--m3e-outline-variant)] bg-[var(--app-surface-1)]">
+        <div className="mx-auto max-w-[80rem] px-6 py-14 sm:px-10 md:px-16">
+            <div className="flex flex-col gap-12 lg:flex-row lg:justify-between">
+                <div className="max-w-sm">
+                    <div className="flex items-center gap-2.5">
+                        <img src="/logo.png" alt="" className="h-8 w-8 object-contain" />
+                        <span className="text-xl font-black tracking-tight text-[var(--m3e-on-surface)]">Euphoria</span>
                     </div>
-
-                    <div className="grid grid-cols-2 gap-10 sm:grid-cols-3">
-                        {linkGroups.map((group) => (
-                            <div key={group.title}>
-                                <div className="mb-3 text-[11px] font-bold uppercase tracking-[0.18em] opacity-60">{group.title}</div>
-                                <ul className="space-y-2">
-                                    {group.links.map((link) => (
-                                        <li key={link.label}>
-                                            <Link to={link.href} className="text-sm font-medium opacity-80 transition-opacity hover:opacity-100">
-                                                {link.label}
-                                            </Link>
-                                        </li>
-                                    ))}
-                                </ul>
-                            </div>
+                    <p className="mt-2 text-sm font-semibold text-[var(--m3e-on-surface-variant)]">RLabZ CTF · 29-30 January 2027</p>
+                    <p className="mt-4 text-sm leading-relaxed text-[var(--m3e-on-surface-variant)]">
+                        A self-hosted hacking event: every participant gets an isolated
+                        machine, a live scoreboard and a team to take it on with.
+                    </p>
+                    <div className="mt-6 flex items-center gap-2">
+                        {socials.map((social) => (
+                            <a
+                                key={social.label}
+                                href={social.href}
+                                aria-label={social.label}
+                                className="flex h-11 w-11 items-center justify-center rounded-full border border-[var(--m3e-outline-variant)] text-[var(--m3e-on-surface-variant)] transition-colors hover:bg-[var(--app-surface-2)] hover:text-[var(--m3e-on-surface)]"
+                            >
+                                <SymbolIcon name={social.icon} className="text-[20px]" />
+                            </a>
                         ))}
                     </div>
                 </div>
 
-                <div className="relative z-10 mt-12 flex flex-col items-start justify-between gap-3 border-t border-[var(--m3e-on-primary-container)]/15 pt-6 text-xs font-medium opacity-60 sm:flex-row sm:items-center">
-                    <span>© 2027 RLabZ. Built for Euphoria.</span>
-                    <span className="inline-flex items-center gap-2">
-                        <SymbolIcon name="lock" className="text-[14px]" />
-                        Self-hosted · no cloud dependency
-                    </span>
+                <div className="grid grid-cols-2 gap-10 sm:grid-cols-3">
+                    {linkGroups.map((group) => (
+                        <div key={group.title}>
+                            <div className="mb-3 text-[11px] font-bold uppercase tracking-[0.18em] text-[var(--m3e-on-surface-variant)]">{group.title}</div>
+                            <ul className="space-y-2">
+                                {group.links.map((link) => (
+                                    <li key={link.label}>
+                                        <Link
+                                            to={link.href}
+                                            className="text-sm font-medium text-[var(--m3e-on-surface)] transition-colors hover:text-[var(--m3e-primary)]"
+                                        >
+                                            {link.label}
+                                        </Link>
+                                    </li>
+                                ))}
+                            </ul>
+                        </div>
+                    ))}
                 </div>
+            </div>
 
-                {/* Decorative shapes echoing the hero */}
-                <div className="pointer-events-none absolute -bottom-10 -right-8 opacity-20" aria-hidden>
-                    <M3eShape name="flower" style={{ '--m3e-shape-container-color': 'var(--m3e-on-primary-container)', '--m3e-shape-size': '180px' } as CSSProperties} />
-                </div>
-                <div className="pointer-events-none absolute -top-6 right-24 opacity-15" aria-hidden>
-                    <M3eShape name="sunny" style={{ '--m3e-shape-container-color': 'var(--m3e-on-primary-container)', '--m3e-shape-size': '90px' } as CSSProperties} />
-                </div>
+            <div className="mt-12 flex flex-col items-start justify-between gap-3 border-t border-[var(--m3e-outline-variant)] pt-6 text-xs font-medium text-[var(--m3e-on-surface-variant)] sm:flex-row sm:items-center">
+                <span>© 2027 RLabZ. Built for Euphoria.</span>
+                <span className="inline-flex items-center gap-2">
+                    <SymbolIcon name="lock" className="text-[14px]" />
+                    Self-hosted · no cloud dependency
+                </span>
             </div>
         </div>
     </footer>

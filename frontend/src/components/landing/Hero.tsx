@@ -1,78 +1,103 @@
 import { useNavigate } from 'react-router-dom';
-import { motion, useReducedMotion } from 'framer-motion';
 import { M3eButton } from '@m3e/react/button';
-import type { CSSProperties } from 'react';
-import ShapeBackdrop from '@/components/ShapeBackdrop';
 import SymbolIcon from '@/components/Icon';
 
+const eventFacts = [
+    { icon: 'groups', label: '200+ participants' },
+    { icon: 'lan', label: 'On-site LAN · Rajagiri' },
+    { icon: 'vpn_lock', label: 'WireGuard-isolated labs' },
+    { icon: 'emoji_events', label: 'Team-based scoring' },
+];
+
 /**
- * Euphoria landing hero: one expressive panel in the event palette with
- * animated M3E shapes, the event pitch and the two entry points.
+ * Landing hero: event pitch, entry points and a terminal preview of what
+ * participants see once their lab is up.
  */
 export const Hero = () => {
     const navigate = useNavigate();
-    const reduce = useReducedMotion();
-
-    const rise = reduce
-        ? {}
-        : {
-            initial: { opacity: 0, y: 24 },
-            animate: { opacity: 1, y: 0 },
-            transition: { duration: 0.6, ease: 'easeOut' as const },
-        };
 
     return (
-        <section className="relative w-full">
-            <div className="relative overflow-hidden rounded-b-[2.5rem] bg-[var(--m3e-primary-container)] px-6 pb-16 pt-28 sm:px-10 md:px-16 md:pb-24 md:pt-32">
-                <ShapeBackdrop />
+        <section className="relative overflow-hidden pb-12 pt-28 sm:pt-32">
+            {/* soft brand fields - static, no animation */}
+            <div aria-hidden className="pointer-events-none absolute -right-40 -top-56 h-[560px] w-[560px] rounded-full bg-[var(--m3e-primary-container)] opacity-50 blur-3xl" />
+            <div aria-hidden className="pointer-events-none absolute -left-56 top-40 h-[460px] w-[460px] rounded-full bg-[var(--m3e-tertiary-container)] opacity-40 blur-3xl" />
 
-                <div className="mx-auto max-w-[88rem]">
-                    <motion.div {...rise} className="relative z-10 max-w-3xl">
-                        <span className="inline-flex items-center gap-2 rounded-full bg-[var(--m3e-surface)]/70 px-4 py-1.5 text-[11px] font-bold uppercase tracking-[0.18em] text-[var(--m3e-on-primary-container)] backdrop-blur">
-                            <SymbolIcon name="event" className="text-[14px]" />
-                            Euphoria CTF · 29-30 January 2027
+            <div className="relative mx-auto grid max-w-[80rem] items-center gap-14 px-6 sm:px-10 md:px-16 lg:grid-cols-[minmax(0,1.05fr)_minmax(0,0.95fr)]">
+                <div>
+                    <span className="inline-flex items-center gap-2 rounded-full border border-[var(--m3e-outline-variant)] bg-[var(--m3e-surface)]/80 px-4 py-1.5 text-[11px] font-bold uppercase tracking-[0.18em] text-[var(--m3e-on-surface-variant)] backdrop-blur">
+                        <span className="relative flex h-2 w-2">
+                            <span className="absolute inline-flex h-full w-full rounded-full bg-[var(--m3e-primary)] opacity-60" />
+                            <span className="relative inline-flex h-2 w-2 rounded-full bg-[var(--m3e-primary)]" />
                         </span>
+                        Euphoria CTF · 29-30 January 2027
+                    </span>
 
-                        <h1 className="mt-6 text-4xl font-black leading-[0.95] tracking-tight text-[var(--m3e-on-primary-container)] sm:text-6xl md:text-7xl">
-                            Euphoria:
-                            <br />
-                            capture the flag,
-                            <br />
-                            own the machine.
-                        </h1>
+                    <h1 className="mt-6 text-[2.6rem] font-black leading-[1.02] tracking-tight text-[var(--m3e-on-surface)] sm:text-6xl md:text-[4.2rem]">
+                        Capture the flag.
+                        <br />
+                        Own the <span className="text-[var(--m3e-primary)]">machine.</span>
+                    </h1>
 
-                        <p className="mt-6 max-w-xl text-base font-medium leading-relaxed text-[var(--m3e-on-primary-container)]/80 sm:text-lg">
-                            Two days of web, crypto, forensics, pwn and competitive programming.
-                            Every participant gets their own isolated lab over WireGuard, a live
-                            scoreboard, and a team to take it on with.
-                        </p>
+                    <p className="mt-6 max-w-xl text-base font-medium leading-relaxed text-[var(--m3e-on-surface-variant)] sm:text-lg">
+                        Two days of hands-on security: web, crypto, forensics, pwn, Linux and
+                        competitive programming. Every team gets its own isolated lab, a live
+                        scoreboard and real flags to chase.
+                    </p>
 
-                        <div className="mt-8 flex flex-wrap items-center gap-3">
-                            <M3eButton variant="filled" onClick={() => navigate('/login')}>
-                                <span className="inline-flex items-center gap-2 leading-none">
-                                    Join the event
-                                    <SymbolIcon name="arrow_forward" className="text-[16px]" />
-                                </span>
-                            </M3eButton>
-                            <M3eButton
-                                variant="filled"
-                                onClick={() => navigate('/challenges')}
-                                style={{
-                                    '--m3e-filled-button-container-color': 'var(--m3e-surface)',
-                                    '--m3e-filled-button-label-text-color': 'var(--m3e-on-surface)',
-                                    '--m3e-filled-button-icon-color': 'var(--m3e-on-surface)',
-                                } as CSSProperties}
-                            >
-                                View challenges
-                            </M3eButton>
+                    <div className="mt-8 flex flex-wrap items-center gap-3">
+                        <M3eButton variant="filled" onClick={() => navigate('/login')}>
+                            <span className="inline-flex items-center gap-2 leading-none">
+                                Join the event
+                                <SymbolIcon name="arrow_forward" className="text-[16px]" />
+                            </span>
+                        </M3eButton>
+                        <M3eButton variant="outlined" onClick={() => navigate('/challenges')}>
+                            Explore challenges
+                        </M3eButton>
+                    </div>
+
+                    <ul className="mt-10 flex flex-wrap gap-x-8 gap-y-3 text-sm font-semibold text-[var(--m3e-on-surface-variant)]">
+                        {eventFacts.map((fact) => (
+                            <li key={fact.label} className="inline-flex items-center gap-2">
+                                <SymbolIcon name={fact.icon} className="text-[18px] text-[var(--m3e-primary)]" />
+                                {fact.label}
+                            </li>
+                        ))}
+                    </ul>
+                </div>
+
+                {/* terminal preview */}
+                <div className="relative mx-auto w-full max-w-[520px]">
+                    <div className="overflow-hidden rounded-[1.5rem] border border-[var(--m3e-outline-variant)] bg-[#0b0b0b] shadow-[0_30px_60px_-30px_rgba(0,0,0,0.55)]">
+                        <div className="flex items-center gap-2 border-b border-white/10 bg-[#161616] px-5 py-3">
+                            <span className="h-2.5 w-2.5 rounded-full bg-[#FF5F57]" />
+                            <span className="h-2.5 w-2.5 rounded-full bg-[#FEBC2E]" />
+                            <span className="h-2.5 w-2.5 rounded-full bg-[#28C840]" />
+                            <span className="ml-3 font-mono text-[11px] text-white/40">team@euphoria: ~</span>
                         </div>
-
-                        <div className="mt-10 flex flex-wrap gap-x-8 gap-y-2 text-sm font-semibold text-[var(--m3e-on-primary-container)]/70">
-                            <span className="inline-flex items-center gap-2"><SymbolIcon name="groups" className="text-[16px]" /> 200+ participants</span>
-                            <span className="inline-flex items-center gap-2"><SymbolIcon name="leaderboard" className="text-[16px]" /> Live scoreboard</span>
-                            <span className="inline-flex items-center gap-2"><SymbolIcon name="vpn_lock" className="text-[16px]" /> WireGuard-isolated labs</span>
+                        <div className="space-y-1.5 p-5 font-mono text-[12px] leading-relaxed sm:text-[13px]">
+                            <div className="text-white/90"><span className="text-[#C9F27A]">➜</span> rlabz connect</div>
+                            <div className="text-white/50">WireGuard tunnel ............ <span className="text-[#C9F27A]">up</span></div>
+                            <div className="text-white/50">lab 10.13.37.4 ............... <span className="text-[#C9F27A]">ready</span></div>
+                            <div className="pt-2 text-white/90"><span className="text-[#C9F27A]">➜</span> ./solve web/first-blood</div>
+                            <div className="text-white/50">submitting flag ...</div>
+                            <div className="text-[#C9F27A]">accepted · +100 pts · rank #12</div>
+                            <div className="flex items-center gap-1 pt-1 text-white/60">
+                                <span>team scoreboard updating</span>
+                                <span className="inline-block h-3 w-1.5 animate-pulse bg-white/60" />
+                            </div>
                         </div>
-                    </motion.div>
+                    </div>
+
+                    <div className="mt-4 hidden items-center gap-3 rounded-2xl border border-[var(--m3e-outline-variant)] bg-[var(--m3e-surface)] px-4 py-3 shadow-sm sm:flex">
+                        <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-[var(--m3e-primary-container)] text-[var(--m3e-on-primary-container)]">
+                            <SymbolIcon name="leaderboard" className="text-[20px]" />
+                        </span>
+                        <div className="leading-tight">
+                            <p className="text-[11px] font-bold uppercase tracking-wide text-[var(--m3e-on-surface-variant)]">Live scoreboard</p>
+                            <p className="text-sm font-semibold text-[var(--m3e-on-surface)]">Every flag, instantly</p>
+                        </div>
+                    </div>
                 </div>
             </div>
         </section>
