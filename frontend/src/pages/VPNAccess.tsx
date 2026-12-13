@@ -6,6 +6,7 @@ import { Loading, InlineLoading } from '@/components/Loading';
 import { M3eCard } from '@m3e/react/card';
 import { M3eButton } from '@m3e/react/button';
 import { M3eBadge } from '@m3e/react/badge';
+import { M3eFilterChip, M3eFilterChipSet } from '@m3e/react/chips';
 import { M3eIconButton } from '@m3e/react/icon-button';
 import { M3eCallout } from '@m3e/react/callout';
 import { motion, AnimatePresence } from 'framer-motion';
@@ -451,30 +452,35 @@ const VPNAccess = ({ user, logout }) => {
             <motion.div initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.1 }}>
               <M3eCard variant="outlined" className="m3e-card-tonal overflow-hidden">
                 <div className="p-6 sm:p-8">
-                  <h2 className="flex items-center gap-2 text-base font-bold text-[var(--m3e-on-surface)]">
-                    <SymbolIcon name="terminal" className="text-[18px] text-[var(--m3e-on-surface-variant)]" />
-                    Connect from the CLI
-                  </h2>
-                  <p className="mt-1 text-sm text-[var(--m3e-on-surface-variant)]">Pick your platform - replace <code className="font-mono text-xs">&lt;username&gt;</code> with your account.</p>
+                  <div className="flex flex-wrap items-center gap-3">
+                    <h2 className="text-2xl font-bold tracking-tight text-[var(--m3e-on-surface)]">Connect from the CLI</h2>
+                    <span className="inline-flex items-center rounded-full border border-[var(--m3e-outline-variant)] px-3 py-1 text-[10px] font-bold uppercase tracking-widest text-[var(--m3e-on-surface-variant)]">
+                      WireGuard
+                    </span>
+                  </div>
+                  <p className="mt-2 max-w-lg text-sm leading-relaxed text-[var(--m3e-on-surface-variant)]">
+                    Pick your platform - replace{' '}
+                    <code className="rounded bg-[var(--app-surface-2)] px-1.5 py-0.5 font-mono text-[11px] text-[var(--m3e-on-surface)]">&lt;username&gt;</code>{' '}
+                    with your account.
+                  </p>
 
-                  <div className="mt-5 flex flex-wrap gap-2">
+                  <M3eFilterChipSet className="mt-6">
                     {PLATFORMS.map(p => (
-                      <M3eButton
+                      <M3eFilterChip
                         key={p.id}
-                        variant={activePlatform === p.id ? 'filled' : 'outlined'}
-                        size="small"
+                        selected={activePlatform === p.id}
                         onClick={() => setActivePlatform(p.id)}
                       >
                         <span className="inline-flex items-center gap-2">
                           <SymbolIcon name={p.icon} className="text-[16px]" />
                           {p.label}
                         </span>
-                      </M3eButton>
+                      </M3eFilterChip>
                     ))}
-                  </div>
+                  </M3eFilterChipSet>
 
-                  <div className="mt-4 overflow-hidden rounded-2xl border border-[var(--m3e-outline-variant)]/40 bg-[var(--app-surface-2)]">
-                    <div className="flex h-11 items-center justify-between gap-3 border-b border-[var(--m3e-outline-variant)]/30 pl-4 pr-2">
+                  <div className="mt-5 overflow-hidden rounded-2xl border border-[var(--m3e-outline-variant)]/50 bg-[var(--app-surface-2)]">
+                    <div className="flex h-11 items-center justify-between gap-3 border-b border-[var(--m3e-outline-variant)]/40 pl-4 pr-2">
                       <span className="flex min-w-0 items-center gap-2 text-[10px] font-bold uppercase tracking-wider text-[var(--m3e-on-surface-variant)]">
                         <SymbolIcon name={platform.icon} className="shrink-0 text-[14px]" />
                         <span className="truncate">{platform.label} commands</span>
@@ -487,24 +493,45 @@ const VPNAccess = ({ user, logout }) => {
                         <SymbolIcon name="content_copy" className="text-[16px]" />
                       </M3eIconButton>
                     </div>
-                    <pre className="overflow-x-auto py-3 font-mono text-[11px] leading-6">
-                      {platform.lines.map((line, i) => (
-                        <div
-                          key={i}
-                          className={`px-4 ${line.trim().startsWith('#')
-                            ? 'text-[var(--m3e-on-surface-variant)]'
-                            : 'text-[var(--m3e-on-surface)]'}`}
-                        >
-                          {line || '\u00A0'}
-                        </div>
-                      ))}
+                    <pre className="overflow-x-auto py-3 font-mono text-[12.5px] leading-7">
+                      {platform.lines.map((line, i) => {
+                        const isComment = line.trim().startsWith('#');
+                        return (
+                          <div
+                            key={i}
+                            className={`px-4 ${isComment ? 'text-[var(--m3e-on-surface-variant)]' : 'text-[var(--m3e-on-surface)]'}`}
+                          >
+                            {line
+                              ? line.split(/(<username>)/g).map((part, j) =>
+                                  part === '<username>' ? (
+                                    <span
+                                      key={j}
+                                      className="rounded bg-[var(--m3e-primary-container)] px-1 text-[var(--m3e-on-primary-container)]"
+                                    >
+                                      &lt;username&gt;
+                                    </span>
+                                  ) : (
+                                    <span key={j}>{part}</span>
+                                  )
+                                )
+                              : '\u00A0'}
+                          </div>
+                        );
+                      })}
                     </pre>
                   </div>
 
                   <M3eCallout variant="secondary" className="mt-4">
                     <SymbolIcon slot="icon" name="bolt" />
                     <span className="leading-relaxed">
-                      Short on time? Run <code className="rounded bg-[var(--app-surface-2)] px-1.5 py-0.5 font-mono text-[11px]">wg-quick up /full/path/to/{user?.username || 'you'}.conf</code> without copying the file into <code className="rounded bg-[var(--app-surface-2)] px-1.5 py-0.5 font-mono text-[11px]">/etc/wireguard</code>
+                      Short on time? Run{' '}
+                      <code className="rounded bg-[var(--m3e-on-primary-container)]/10 px-1.5 py-0.5 font-mono text-[11px]">
+                        wg-quick up /full/path/to/{user?.username || 'you'}.conf
+                      </code>{' '}
+                      without copying the file into{' '}
+                      <code className="rounded bg-[var(--m3e-on-primary-container)]/10 px-1.5 py-0.5 font-mono text-[11px]">
+                        /etc/wireguard
+                      </code>
                     </span>
                   </M3eCallout>
                 </div>

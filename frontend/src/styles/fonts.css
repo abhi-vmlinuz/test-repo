@@ -8,17 +8,44 @@
   font-display: swap;
 }
 
-/* TEMP: 'Source Code Pro' aliased to Google Sans Bold for a side-by-side look.
-   Restore the SourceCodePro-Variable.ttf src (and drop the rule below) to revert. */
+/* Google Sans Code - the code/monospace face. Static weights from the
+   upstream release; the proportional cuts are not used. */
 @font-face {
-  font-family: 'Source Code Pro';
-  src: url('/fonts/GoogleSans-Variable.woff2') format('woff2'),
-       url('/fonts/GoogleSans-Variable.ttf') format('truetype');
-  font-weight: 100 900;
+  font-family: 'Google Sans Code';
+  src: url('/fonts/GoogleSansCode-Regular.ttf') format('truetype');
+  font-weight: 400;
   font-style: normal;
   font-display: swap;
 }
 
-code, pre, kbd, samp, .font-mono {
-  font-weight: 700 !important;
+@font-face {
+  font-family: 'Google Sans Code';
+  src: url('/fonts/GoogleSansCode-Italic.ttf') format('truetype');
+  font-weight: 400;
+  font-style: italic;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'Google Sans Code';
+  src: url('/fonts/GoogleSansCode-Medium.ttf') format('truetype');
+  font-weight: 500;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'Google Sans Code';
+  src: url('/fonts/GoogleSansCode-SemiBold.ttf') format('truetype');
+  font-weight: 600;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'Google Sans Code';
+  src: url('/fonts/GoogleSansCode-Bold.ttf') format('truetype');
+  font-weight: 700;
+  font-style: normal;
+  font-display: swap;
 }
