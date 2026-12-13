@@ -1,15 +1,15 @@
 # Auto state (machine-written; do not edit)
 - host: fedora
-- time: 2026-12-13T05:51:23Z
+- time: 2026-12-13T05:51:59Z
 - branch: feat/teams-ui
-- head: d898b61 fix(ui): step the cumulative chart from live team scores and only hide lines while frozen
+- head: 3a88833 feat(ui): pick category icons from Material Symbols and show them in deployments
 ## Changed files (staged or unstaged)
-M  frontend/src/pages/Dashboard.tsx
-M  frontend/src/pages/admin/AdminCategories.tsx
+M  frontend/src/styles/fonts.css
 ?? .hermes/
 ?? frontend/AGENTS.md
 ?? inspire/
 ## Recent commits
+3a88833 feat(ui): pick category icons from Material Symbols and show them in deployments
 d898b61 fix(ui): step the cumulative chart from live team scores and only hide lines while frozen
 366f97a fix(ui): show team names again once the scoreboard is unfrozen
 1fce4c3 feat(ui): difficulty as a colour dot and capitalised label in the admin table
@@ -17,4 +17,3 @@ d898b61 fix(ui): step the cumulative chart from live team scores and only hide l
 71cc4e0 chore(continuity): static pages removed, migration status
 96bb240 chore(ui): remove the unused static legal pages
 d72e1ac feat(ui): mask names and ranks on the frozen scoreboard
-5cd636e feat(ui): accessible radio semantics for the category colour swatches

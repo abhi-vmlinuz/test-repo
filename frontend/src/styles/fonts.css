@@ -7,10 +7,16 @@
   font-display: swap;
 }
 
+/* TEMP: 'Source Code Pro' aliased to Google Sans Bold for a side-by-side look.
+   Restore the SourceCodePro-Variable.ttf src (and drop the rule below) to revert. */
 @font-face {
   font-family: 'Source Code Pro';
-  src: url('/fonts/SourceCodePro-Variable.ttf') format('truetype');
-  font-weight: 200 900;
+  src: url('/fonts/GoogleSans-Variable.ttf') format('truetype');
+  font-weight: 100 900;
   font-style: normal;
   font-display: swap;
+}
+
+code, pre, kbd, samp, .font-mono {
+  font-weight: 700 !important;
 }
