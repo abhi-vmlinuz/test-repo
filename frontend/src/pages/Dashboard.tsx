@@ -11,6 +11,7 @@ import { M3eCard } from '@m3e/react/card';
 import { M3eCircularProgressIndicator, M3eLinearProgressIndicator } from '@m3e/react/progress-indicator';
 import Layout from '@/components/Layout';
 import CumulativeScoresChart from '@/components/CumulativeScoresChart';
+import TopTeamsCard from '@/components/TopTeamsCard';
 import { Skeleton } from '@/components/Loading';
 
 /** Eases a number from 0 to its target whenever it mounts or the target changes. */
@@ -352,10 +353,10 @@ const Dashboard = ({ user, logout }) => {
           </div>
 
           {/* RIGHT COLUMN (SIDEBAR WIDGETS) */}
-          <div className="space-y-6">
+          <div className="flex flex-col gap-6">
 
             {/* Skill Matrix */}
-            <M3eCard variant="outlined" className="m3e-card-tonal">
+            <M3eCard variant="outlined" className="m3e-card-tonal flex-1">
               <div className="flex items-center justify-between px-6 py-4">
                 <h3 className="text-sm font-bold uppercase tracking-wide text-[var(--m3e-on-surface)]">Skill Category</h3>
                 <Icon name="radar" className="text-[18px] text-[var(--m3e-on-surface-variant)]" />
@@ -383,6 +384,8 @@ const Dashboard = ({ user, logout }) => {
                 )}
               </div>
             </M3eCard>
+
+            <TopTeamsCard className="flex-1" />
 
           </div>
 
