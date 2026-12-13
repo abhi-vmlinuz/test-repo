@@ -58,7 +58,6 @@ export const Navbar = () => {
         { name: 'Features', action: () => scrollToSection('features') },
         { name: 'Modules', action: () => scrollToSection('modules') },
         { name: 'Pricing', link: '/pricing' },
-        { name: 'Docs', link: '/documentation' },
     ];
 
     return (

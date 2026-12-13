@@ -23,10 +23,6 @@ import Careers from '@/pages/Careers';
 import Contact from '@/pages/Contact';
 import Blog from '@/pages/Blog';
 import Community from '@/pages/Community';
-import Documentation from '@/pages/Documentation';
-import Terms from '@/pages/Terms';
-import Privacy from '@/pages/Privacy';
-import Cookie from '@/pages/Cookie';
 
 // Admin Pages
 import AdminLayout from '@/pages/admin/AdminLayout';
@@ -131,10 +127,6 @@ function App() {
             <Route path="/contact" element={<Contact />} />
             <Route path="/blog" element={<Blog />} />
             <Route path="/community" element={<Community />} />
-            <Route path="/documentation" element={<Documentation />} />
-            <Route path="/terms" element={<Terms />} />
-            <Route path="/privacy" element={<Privacy />} />
-            <Route path="/cookie" element={<Cookie />} />
 
             {/* Protected CTF routes */}
             <Route path="/team" element={user ? <TeamGate user={user} setUser={setUser} logout={logout} /> : <Navigate to="/login" />} />

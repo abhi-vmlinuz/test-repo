@@ -48,7 +48,6 @@ const Footer = () => {
             { label: 'Docker Labs', href: '/challenges' }, // Redirect to challenges for now
         ],
         Resources: [
-            { label: 'Documentation', href: '/documentation' },
             { label: 'Blog', href: '/blog' },
             { label: 'Community', href: '/community' },
             { label: 'Discord', href: 'https://discord.gg/rlabz' }, // Example Discord link
@@ -58,11 +57,6 @@ const Footer = () => {
             { label: 'Pricing', href: '/pricing' },
             { label: 'Careers', href: '/careers' },
             { label: 'Contact', href: '/contact' },
-        ],
-        Legal: [
-            { label: 'Terms of Service', href: '/terms' },
-            { label: 'Privacy Policy', href: '/privacy' },
-            { label: 'Cookie Policy', href: '/cookie' },
         ],
     };
 
