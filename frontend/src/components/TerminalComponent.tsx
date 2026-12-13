@@ -301,7 +301,7 @@ const TerminalComponent = ({
                             } as CSSProperties}
                         >
                             <span className="font-mono">
-                                {status === 'connected' ? 'kali@nexus:~' : `Status: ${status}`}
+                                {status === 'connected' ? 'euphoria-webshell:~' : `Status: ${status}`}
                             </span>
                         </M3eBadge>
                     </div>
