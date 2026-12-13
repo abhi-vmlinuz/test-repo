@@ -74,6 +74,9 @@ const ChallengeDetail = ({ user, logout }) => {
 
   // Terminal State
   const [terminalVmId, setTerminalVmId] = useState<string | null>(null);
+  // Set when the user closes the terminal on purpose, so the 30s session poll
+  // doesn't silently reopen it. Cleared when they ask for it again.
+  const terminalDismissed = useRef(false);
   const [startingTerminal, setStartingTerminal] = useState(false);
   const [showOsModal, setShowOsModal] = useState(false);
   // The AttackBox session as the engine sees it. Kept separate from the
@@ -88,8 +91,11 @@ const ChallengeDetail = ({ user, logout }) => {
         setAttackboxSession(res.data);
         // Reattach the terminal: after a reload, tab close or logout/login
         // this is what makes the AttackBox come back instead of showing
-        // "Start" while the pod is already running.
-        setTerminalVmId((prev) => prev ?? res.data.session_id);
+        // "Start" while the pod is already running. But once the user closes
+        // the terminal on purpose, leave it closed until they reopen it.
+        if (!terminalDismissed.current) {
+          setTerminalVmId((prev) => prev ?? res.data.session_id);
+        }
       } else {
         setAttackboxSession(null);
       }
@@ -138,6 +144,7 @@ const ChallengeDetail = ({ user, logout }) => {
   }, [attackboxSession?.expires_at]);
 
   const handleOpenTerminalModal = () => {
+    terminalDismissed.current = false;
     if (attackboxSession?.session_id) {
       // Running: just reattach, never spawn a second pod.
       setTerminalVmId(attackboxSession.session_id);
@@ -156,6 +163,7 @@ const ChallengeDetail = ({ user, logout }) => {
       });
 
       if (res.data.success) {
+        terminalDismissed.current = false;
         setTerminalVmId(res.data.session_id);
         setAttackboxSession({
           session_id: res.data.session_id,
@@ -176,6 +184,7 @@ const ChallengeDetail = ({ user, logout }) => {
   // Closing the terminal detaches it. The pod keeps running, like any normal
   // remote session; only the explicit Stop button destroys it.
   const handleDetachTerminal = () => {
+    terminalDismissed.current = true;
     setTerminalVmId(null);
   };
 
@@ -876,9 +885,9 @@ const ChallengeDetail = ({ user, logout }) => {
                         ? "Preparing your lab environment - the machine IP will appear in a minute."
                         : 'Start a private lab instance to access the challenge environment.'}
                     </p>
-                    <div className="flex items-start gap-3 rounded-2xl bg-[var(--m3e-secondary-container)]/60 p-4 text-xs leading-relaxed text-[var(--m3e-on-secondary-container)]">
-                      <SymbolIcon name="vpn_lock" className="mt-0.5 shrink-0 text-[16px]" />
-                      <span>
+                    <div className="flex items-center gap-3 rounded-2xl bg-[var(--m3e-secondary-container)]/60 p-4 text-xs leading-relaxed text-[var(--m3e-on-secondary-container)]">
+                      <SymbolIcon name="vpn_lock" className="shrink-0 text-[16px] leading-none" />
+                      <span className="min-w-0">
                         This instance can only be accessed through our VPN. Download your configuration{' '}
                         <a href="/access" className="font-bold underline">here</a>.
                       </span>
@@ -1130,22 +1139,20 @@ const ChallengeDetail = ({ user, logout }) => {
 
               <div className="p-6">
                 <form onSubmit={handleSubmitFlag} className="space-y-3">
-                  <div className="flex flex-col gap-3 sm:flex-row sm:items-stretch">
-                    <M3eFormField variant="outlined" className="flex-1">
-                      <input
-                        placeholder="CTF{...}"
-                        value={flagInput}
-                        onChange={(e) => setFlagInput(e.target.value)}
-                        disabled={isSolved || submitting}
-                        className="w-full bg-transparent px-5 py-3.5 font-mono text-base tracking-wide text-[var(--m3e-on-surface)] outline-none placeholder:text-[var(--m3e-on-surface-variant)] disabled:opacity-60"
-                        data-testid="flag-input"
-                      />
-                    </M3eFormField>
+                  <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
+                    <input
+                      placeholder="CTF{...}"
+                      value={flagInput}
+                      onChange={(e) => setFlagInput(e.target.value)}
+                      disabled={isSolved || submitting}
+                      className="h-12 w-full rounded-xl border border-[var(--m3e-outline-variant)]/50 bg-[var(--app-surface-2)] px-5 font-mono text-sm tracking-wide text-[var(--m3e-on-surface)] outline-none transition-colors placeholder:text-[var(--m3e-on-surface-variant)] focus:border-[var(--m3e-primary)] focus:ring-2 focus:ring-[var(--m3e-primary)]/20 disabled:opacity-60 sm:flex-1"
+                      data-testid="flag-input"
+                    />
                     <M3eButton
                       variant="filled"
                       onClick={(e) => { e.preventDefault(); handleSubmitFlag(e); }}
                       disabled={isSolved || submitting || !flagInput.trim()}
-                      className="sm:min-w-[170px]"
+                      className="h-12 sm:min-w-[170px]"
                       data-testid="submit-flag-button"
                     >
                       {submitting ? (
@@ -1257,6 +1264,14 @@ const ChallengeDetail = ({ user, logout }) => {
                           <span className="font-mono text-[var(--m3e-on-surface-variant)]">TTL from the engine</span>
                         )}
                       </div>
+                      {attackboxSession.expires_at && (
+                        <M3eLinearProgressIndicator
+                          value={attackboxElapsedPct}
+                          max={100}
+                          variant={attackboxElapsedPct >= 10 ? 'wavy' : 'flat'}
+                          style={{ '--m3e-linear-progress-indicator-thickness': '4px', marginBottom: '12px' } as CSSProperties}
+                        />
+                      )}
                       <div className="flex flex-wrap gap-2">
                         <M3eButton variant="filled" onClick={handleOpenTerminalModal}>
                           <SymbolIcon slot="icon" name="terminal" className="text-[16px]" />
