@@ -149,7 +149,7 @@ const Leaderboard = ({ user, logout }) => {
         )}
 
         {/* Stats */}
-        {stats && (
+        {stats && !board.frozen && (
           <div className="space-y-3">
             <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
               <StatTile label="Active Teams" value={stats.active_teams} />
@@ -172,7 +172,8 @@ const Leaderboard = ({ user, logout }) => {
           </div>
         )}
 
-        {/* Search */}
+        {/* Search is meaningless while everything is hidden */}
+        {!board.frozen && (
         <div className="relative">
           <SymbolIcon
             name="search"
@@ -185,6 +186,8 @@ const Leaderboard = ({ user, logout }) => {
             className="h-12 w-full rounded-full border border-[var(--m3e-outline-variant)]/40 bg-[var(--m3e-surface)] pl-12 pr-4 text-sm text-[var(--m3e-on-surface)] shadow-sm placeholder:text-[var(--m3e-on-surface-variant)] focus:border-[var(--m3e-outline-variant)] focus:outline-none"
           />
         </div>
+
+        )}
 
         {/* Standings */}
         <div className="overflow-hidden rounded-2xl border border-[var(--m3e-outline-variant)]/40 bg-[var(--m3e-surface)]">
@@ -207,7 +210,13 @@ const Leaderboard = ({ user, logout }) => {
                   </td>
                 </tr>
               )}
-              {filteredTeams.map((team) => {
+              {board.frozen ? (
+                <tr>
+                  <td colSpan={6} className="px-4 py-16 text-center text-[var(--m3e-on-surface-variant)]">
+                    Standings are hidden while the scoreboard is frozen.
+                  </td>
+                </tr>
+              ) : filteredTeams.map((team) => {
                 const isMine = user?.team_id && team.id === user.team_id;
                 const style = RANK_STYLE[team.rank - 1];
                 const color = teamColor(team.id);
