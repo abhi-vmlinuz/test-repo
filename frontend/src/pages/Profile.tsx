@@ -1,18 +1,26 @@
 import { useState, useEffect } from 'react';
+import type { CSSProperties } from 'react';
 import axios from 'axios';
 import { API, toast } from '../App';
 import Layout from '@/components/Layout';
 import { LoadingScreen, InlineLoading } from '@/components/Loading';
 import { M3eLinearProgressIndicator } from '@m3e/react/progress-indicator';
-import { Badge } from '@/components/M3eCompat';
+import { M3eCard } from '@m3e/react/card';
+import { M3eBadge } from '@m3e/react/badge';
+import { M3eButton } from '@m3e/react/button';
+import { M3eIconButton } from '@m3e/react/icon-button';
+import { M3eTooltip } from '@m3e/react/tooltip';
 import SymbolIcon from '@/components/Icon';
-import { Zap, Github, Twitter, Linkedin } from '@/components/MaterialIcons';
-import { Button } from '@/components/M3eCompat';
 import { Input } from '@/components/M3eCompat';
 import { Textarea } from '@/components/M3eCompat';
 import { motion, AnimatePresence } from 'framer-motion';
 import Cropper from 'react-easy-crop';
-import { M3eTooltip } from '@m3e/react/tooltip';
+
+/**
+ * Contribution (activity) chart is parked for now.
+ * Keep the code below intact and flip this flag to true to bring it back.
+ */
+const SHOW_CONTRIBUTION_CHART: boolean = false;
 
 const Profile = ({ user, logout, setUser }) => {
   const [stats, setStats] = useState(null);
@@ -202,187 +210,185 @@ const Profile = ({ user, logout, setUser }) => {
     ? Math.round((stats.challenges_solved / stats.total_challenges) * 100)
     : 0;
 
-  // Calculate achievements
-  const achievements = [
-    {
-      name: 'First Blood',
-      description: 'Solve your first challenge',
-      earned: stats?.challenges_solved > 0,
-      icon: 'shield'
-    },
-    {
-      name: 'Getting Started',
-      description: 'Earn 100 points',
-      earned: user.score >= 100,
-      icon: 'bolt'
-    },
-    {
-      name: 'Halfway There',
-      description: 'Complete 50% of challenges',
-      earned: completionPercentage >= 50,
-      icon: 'military_tech'
-    },
-    {
-      name: 'Master Hacker',
-      description: 'Complete all challenges',
-      earned: completionPercentage === 100,
-      icon: 'emoji_events'
-    }
-  ];
-
   return (
     <Layout user={user} logout={logout}>
-      <div className="mb-8 px-4 sm:px-0">
-        <h1 className="text-2xl sm:text-4xl font-extrabold text-[var(--m3e-on-surface)] mb-2 tracking-tight">User Profile</h1>
-        <p className="text-base sm:text-lg text-[var(--m3e-on-surface-variant)]">Manage your identity and track your progress.</p>
+      {/* Page header */}
+      <div className="mb-8">
+        <p className="text-xs font-semibold uppercase tracking-[0.18em] text-[var(--m3e-on-surface-variant)]">Account</p>
+        <h1 className="mt-1 text-2xl font-semibold tracking-tight text-[var(--m3e-on-surface)] sm:text-3xl">Profile</h1>
+        <p className="mt-1 text-sm text-[var(--m3e-on-surface-variant)]">Your identity, team and challenge progress.</p>
       </div>
 
-      <div className="flex flex-col lg:grid lg:grid-cols-12 gap-6 sm:gap-8 px-4 sm:px-0 pb-8 w-full max-w-full overflow-x-hidden">
-        {/* Left Column: Identity Card */}
+      <div className="mx-auto grid w-full max-w-6xl grid-cols-1 gap-6 pb-8 lg:grid-cols-12">
+        {/* Left column: identity */}
         <div className="w-full lg:col-span-4">
-          <div className="bg-[var(--m3e-inverse-surface)] rounded-2xl p-4 sm:p-6 lg:p-8 text-[var(--m3e-inverse-on-surface)] shadow-xl relative overflow-hidden lg:sticky lg:top-24 w-full max-w-full">
-            {/* Background Effects */}
-            <div className="absolute top-0 right-0 w-32 sm:w-64 h-32 sm:h-64 bg-[var(--m3e-surface)]/5 rounded-full blur-3xl -translate-y-1/2 translate-x-1/2 pointer-events-none"></div>
-
-            <div className="flex flex-col items-center text-center relative z-10 w-full">
+          <M3eCard variant="outlined" className="m3e-card-tonal lg:sticky lg:top-6">
+            <div className="flex w-full flex-col items-center p-6 text-center">
               {user.avatar_url ? (
                 <img
                   src={user.avatar_url}
                   alt={user.username || user.name}
-                  className="w-20 h-20 sm:w-24 sm:h-24 rounded-2xl object-cover border-2 border-white/20 shadow-2xl mb-4 sm:mb-6"
+                  className="mb-4 h-20 w-20 rounded-2xl border border-[var(--m3e-outline-variant)] object-cover shadow-sm sm:h-24 sm:w-24"
                 />
               ) : (
-                <div className="w-20 h-20 sm:w-24 sm:h-24 bg-gradient-to-br from-[var(--m3e-inverse-surface)] to-black rounded-2xl flex items-center justify-center text-[var(--m3e-inverse-on-surface)] text-2xl sm:text-3xl font-bold mb-4 sm:mb-6 border border-[var(--m3e-inverse-on-surface)]/10 shadow-2xl">
+                <div className="mb-4 flex h-20 w-20 items-center justify-center rounded-2xl bg-[var(--m3e-primary-container)] text-2xl font-bold text-[var(--m3e-on-primary-container)] sm:h-24 sm:w-24 sm:text-3xl">
                   {(user.username || user.name)?.substring(0, 2).toUpperCase()}
                 </div>
               )}
 
-              <h2 className="text-xl sm:text-2xl font-bold text-[var(--m3e-inverse-on-surface)] mb-1 tracking-tight truncate w-full px-2" data-testid="profile-username">
+              <h2 className="w-full truncate px-2 text-xl font-semibold tracking-tight text-[var(--m3e-on-surface)] sm:text-2xl" data-testid="profile-username">
                 {user.username || user.name}
               </h2>
 
+              {/* Team membership */}
+              {user.team_name && (
+                <M3eBadge
+                  className="mt-2"
+                  style={{
+                    '--m3e-badge-container-color': 'var(--m3e-secondary-container)',
+                    '--m3e-badge-color': 'var(--m3e-on-secondary-container)'
+                  } as CSSProperties}
+                >
+                  <span className="inline-flex items-center gap-1">
+                    <SymbolIcon name="groups" className="text-[13px]" />
+                    {user.team_name}
+                  </span>
+                </M3eBadge>
+              )}
+
               {/* Bio */}
               {user.bio && (
-                <p className="text-[var(--m3e-on-surface-variant)] text-sm text-center mt-2 mb-4 max-w-xs leading-relaxed">
+                <p className="mt-3 max-w-xs text-center text-sm leading-relaxed text-[var(--m3e-on-surface-variant)]">
                   {user.bio}
                 </p>
               )}
 
-              {/* Social Links */}
+              {/* Social links */}
               {user.social_links && Object.values(user.social_links).some(v => v) && (
-                <div className="flex items-center justify-center gap-3 mb-4">
+                <div className="mt-4 flex items-center justify-center gap-2">
                   {user.social_links.github && (
                     <a href={user.social_links.github} target="_blank" rel="noopener noreferrer"
-                      className="p-2 bg-[var(--m3e-surface)]/10 rounded-lg hover:bg-[var(--m3e-surface)]/20 transition-colors">
-                      <img src="/github-mark.svg" className="w-4 h-4 invert opacity-70" alt="GitHub" />
+                      className="rounded-lg bg-[var(--app-surface-1)] p-2 transition-colors hover:bg-[var(--app-surface-2)]">
+                      <img src="/github-mark.svg" className="h-4 w-4 opacity-70" alt="GitHub" />
                     </a>
                   )}
                   {user.social_links.linkedin && (
                     <a href={user.social_links.linkedin} target="_blank" rel="noopener noreferrer"
-                      className="p-2 bg-[var(--m3e-surface)]/10 rounded-lg hover:bg-[var(--m3e-surface)]/20 transition-colors">
-                      <img src="/linkedin-mono.svg" className="w-4 h-4" style={{ filter: 'invert(0.7)' }} alt="LinkedIn" />
+                      className="rounded-lg bg-[var(--app-surface-1)] p-2 transition-colors hover:bg-[var(--app-surface-2)]">
+                      <img src="/linkedin-mono.svg" className="h-4 w-4 opacity-70" alt="LinkedIn" />
                     </a>
                   )}
                   {user.social_links.twitter && (
                     <a href={user.social_links.twitter} target="_blank" rel="noopener noreferrer"
-                      className="p-2 bg-[var(--m3e-surface)]/10 rounded-lg hover:bg-[var(--m3e-surface)]/20 transition-colors">
-                      <img src="/x.svg" className="w-4 h-4 invert opacity-70" alt="X" />
+                      className="rounded-lg bg-[var(--app-surface-1)] p-2 transition-colors hover:bg-[var(--app-surface-2)]">
+                      <img src="/x.svg" className="h-4 w-4 opacity-70" alt="X" />
                     </a>
                   )}
                   {user.social_links.website && (
                     <a href={user.social_links.website} target="_blank" rel="noopener noreferrer"
-                      className="p-2 bg-[var(--m3e-surface)]/10 rounded-lg hover:bg-[var(--m3e-surface)]/20 transition-colors">
+                      className="rounded-lg bg-[var(--app-surface-1)] p-2 transition-colors hover:bg-[var(--app-surface-2)]">
                       <SymbolIcon name="public" className="text-[16px] text-[var(--m3e-on-surface-variant)]" />
                     </a>
                   )}
                   {user.social_links.instagram && (
                     <a href={user.social_links.instagram} target="_blank" rel="noopener noreferrer"
-                      className="p-2 bg-[var(--m3e-surface)]/10 rounded-lg hover:bg-[var(--m3e-surface)]/20 transition-colors">
-                      <img src="/instagram-mono.svg" className="w-4 h-4 text-[var(--m3e-on-surface-variant)]" style={{ filter: 'invert(0.7)' }} alt="Instagram" />
+                      className="rounded-lg bg-[var(--app-surface-1)] p-2 transition-colors hover:bg-[var(--app-surface-2)]">
+                      <img src="/instagram-mono.svg" className="h-4 w-4 opacity-70" alt="Instagram" />
                     </a>
                   )}
                 </div>
               )}
 
-              <div className="w-full pt-4 sm:pt-8 border-t border-[var(--m3e-inverse-on-surface)]/10">
-                <div className="flex items-center justify-center gap-2 sm:gap-3 mb-1 sm:mb-2">
-                  <SymbolIcon name="emoji_events" className="text-[24px] text-yellow-400" />
-                  <span className="text-3xl sm:text-5xl font-black font-mono tracking-tighter" data-testid="profile-score">
+              {/* Score */}
+              <div className="mt-6 w-full border-t border-[var(--m3e-outline-variant)] pt-6">
+                <div className="flex items-center justify-center gap-2">
+                  <SymbolIcon name="emoji_events" className="text-[24px] text-[var(--m3e-primary)]" />
+                  <span className="font-mono text-3xl font-bold tracking-tighter text-[var(--m3e-on-surface)] sm:text-5xl" data-testid="profile-score">
                     {user.score}
                   </span>
                 </div>
-                <p className="text-[10px] sm:text-xs text-[var(--m3e-on-surface-variant)] uppercase tracking-widest font-semibold">Total Reputation Points</p>
+                <p className="mt-1 text-[10px] font-semibold uppercase tracking-widest text-[var(--m3e-on-surface-variant)] sm:text-xs">Total Reputation Points</p>
               </div>
 
-              <div className="w-full pt-4 sm:pt-6 mt-4 sm:mt-6 border-t border-[var(--m3e-inverse-on-surface)]/10 grid grid-cols-2 gap-4">
+              {/* Solved / complete */}
+              <div className="mt-6 grid w-full grid-cols-2 gap-4 border-t border-[var(--m3e-outline-variant)] pt-6">
                 <div className="text-center">
-                  <p className="text-lg sm:text-2xl font-bold text-[var(--m3e-inverse-on-surface)]">{stats?.challenges_solved || 0}</p>
-                  <p className="text-[10px] text-[var(--m3e-on-surface-variant)] uppercase tracking-wide">Solved</p>
+                  <p className="text-lg font-bold text-[var(--m3e-on-surface)] sm:text-2xl">{stats?.challenges_solved || 0}</p>
+                  <p className="text-[10px] uppercase tracking-wide text-[var(--m3e-on-surface-variant)]">Solved</p>
                 </div>
-                <div className="text-center border-l border-[var(--m3e-inverse-on-surface)]/10">
-                  <p className="text-lg sm:text-2xl font-bold text-[var(--m3e-inverse-on-surface)]">{completionPercentage}%</p>
-                  <p className="text-[10px] text-[var(--m3e-on-surface-variant)] uppercase tracking-wide">Complete</p>
+                <div className="border-l border-[var(--m3e-outline-variant)] text-center">
+                  <p className="text-lg font-bold text-[var(--m3e-on-surface)] sm:text-2xl">{completionPercentage}%</p>
+                  <p className="text-[10px] uppercase tracking-wide text-[var(--m3e-on-surface-variant)]">Complete</p>
                 </div>
               </div>
 
-              <div className="w-full mt-8 space-y-3">
-                <button
-                  onClick={() => setShowEditModal(true)}
-                  className="flex items-center justify-center gap-2 w-full py-3 px-4 bg-[var(--m3e-surface)] text-black hover:bg-[var(--app-surface-2)] rounded-xl transition-all font-bold text-sm"
-                >
-                  <SymbolIcon name="edit" className="text-[16px]" />
-                  Edit Profile
-                </button>
-                <button
-                  onClick={logout}
-                  className="flex items-center justify-center gap-2 w-full py-3 px-4 bg-red-500/10 text-red-400 hover:bg-red-500/20 border border-red-500/20 rounded-xl transition-all font-bold text-sm"
-                >
-                  <SymbolIcon name="logout" className="text-[16px]" />
-                  Sign Out
-                </button>
+              {/* Actions */}
+              <div className="mt-6 w-full space-y-3">
+                <M3eButton onClick={() => setShowEditModal(true)} className="w-full">
+                  <span className="inline-flex items-center gap-2">
+                    <SymbolIcon name="edit" className="text-[16px]" />
+                    Edit Profile
+                  </span>
+                </M3eButton>
+                <M3eButton variant="text" onClick={logout} className="w-full">
+                  <span className="inline-flex items-center gap-2 text-[var(--m3e-error)]">
+                    <SymbolIcon name="logout" className="text-[16px]" />
+                    Sign Out
+                  </span>
+                </M3eButton>
               </div>
             </div>
-          </div>
+          </M3eCard>
         </div>
 
-        {/* Right Column: Stats & Details */}
-        <div className="lg:col-span-8 space-y-8">
+        {/* Right column: stats & details */}
+        <div className="space-y-6 lg:col-span-8">
 
-          {/* Category Progress */}
-          <div className="bg-[var(--m3e-surface)] rounded-2xl border border-[var(--m3e-outline-variant)]/40 shadow-sm p-4 sm:p-8">
-            <h3 className="text-lg font-bold text-[var(--m3e-on-surface)] mb-6 uppercase tracking-wide flex items-center gap-2">
-              <SymbolIcon name="target" className="text-[20px] text-[var(--m3e-on-surface)]" />
-              Skill Proficiency
-            </h3>
-            <div className="space-y-6">
-              {stats?.category_stats?.map((cat, idx) => {
-                const percentage = cat.total > 0 ? (cat.solved / cat.total) * 100 : 0;
-                return (
-                  <div key={idx} className="group">
-                    <div className="flex justify-between items-center mb-2">
-                      <span className="text-sm font-bold text-[var(--m3e-on-surface)]">{cat.category}</span>
-                      <span className="text-xs font-mono text-[var(--m3e-on-surface-variant)]">{cat.solved} / {cat.total}</span>
-                    </div>
-                    <M3eLinearProgressIndicator
-                      value={percentage}
-                      max={100}
-                      style={{ '--m3e-linear-progress-indicator-thickness': '12px' } as React.CSSProperties}
-                    />
-                  </div>
-                );
-              })}
+          {/* Categories solved */}
+          <M3eCard variant="outlined" className="m3e-card-tonal">
+            <div className="p-6">
+              <div className="mb-5 flex items-center justify-between gap-3">
+                <h3 className="flex items-center gap-2 text-sm font-bold uppercase tracking-wide text-[var(--m3e-on-surface)]">
+                  <SymbolIcon name="target" className="text-[18px]" />
+                  Categories Solved
+                </h3>
+                <span className="text-xs text-[var(--m3e-on-surface-variant)]">{stats?.challenges_solved || 0} solved</span>
+              </div>
+              {stats?.category_stats?.length ? (
+                <div className="space-y-5">
+                  {stats.category_stats.map((cat, idx) => {
+                    const percentage = cat.total > 0 ? (cat.solved / cat.total) * 100 : 0;
+                    return (
+                      <div key={idx}>
+                        <div className="mb-1.5 flex items-center justify-between gap-3">
+                          <span className="text-sm font-medium text-[var(--m3e-on-surface)]">{cat.category}</span>
+                          <span className="font-mono text-xs text-[var(--m3e-on-surface-variant)]">{cat.solved} / {cat.total}</span>
+                        </div>
+                        <M3eLinearProgressIndicator
+                          value={percentage}
+                          max={100}
+                          style={{ '--m3e-linear-progress-indicator-thickness': '12px' } as CSSProperties}
+                        />
+                      </div>
+                    );
+                  })}
+                </div>
+              ) : (
+                <p className="py-2 text-sm text-[var(--m3e-on-surface-variant)]">No category progress yet.</p>
+              )}
             </div>
-          </div>
+          </M3eCard>
 
-          {/* Activity Calendar */}
-          {stats?.activity && (
-            <div className="bg-[var(--m3e-surface)] rounded-2xl border border-[var(--m3e-outline-variant)]/40 shadow-sm p-4 sm:p-8 w-full max-w-full overflow-hidden">
-              <h3 className="text-lg font-bold text-[var(--m3e-on-surface)] mb-6 uppercase tracking-wide flex items-center gap-2">
-                <SymbolIcon name="calendar_month" className="text-[20px] text-[var(--m3e-on-surface)]" />
-                Activity Log
-              </h3>
-              <div className="w-full overflow-x-auto pb-2 border-t border-[var(--m3e-outline-variant)]/30 pt-6 scrollbar-hide touch-pan-x">
-                  <div className="flex gap-1 min-w-max pb-4 px-1">
+          {/* Contribution chart - parked for now; code kept intact for later. */}
+          {SHOW_CONTRIBUTION_CHART && stats?.activity && (
+            <M3eCard variant="outlined" className="m3e-card-tonal">
+              <div className="w-full max-w-full overflow-hidden p-6">
+                <h3 className="mb-6 flex items-center gap-2 text-sm font-bold uppercase tracking-wide text-[var(--m3e-on-surface)]">
+                  <SymbolIcon name="calendar_month" className="text-[18px]" />
+                  Activity Log
+                </h3>
+                <div className="scrollbar-hide w-full touch-pan-x overflow-x-auto border-t border-[var(--m3e-outline-variant)] pb-2 pt-6">
+                  <div className="flex min-w-max gap-1 px-1 pb-4">
                     {Array.from({ length: 53 }).map((_, weekIndex) => {
                       const today = new Date();
                       const dates = [];
@@ -394,10 +400,10 @@ const Profile = ({ user, logout, setUser }) => {
 
                       const getColor = (count) => {
                         if (!count) return 'bg-[var(--app-surface-2)]';
-                        if (count === 1) return 'bg-emerald-200';
-                        if (count <= 3) return 'bg-emerald-300';
-                        if (count <= 6) return 'bg-emerald-400';
-                        return 'bg-emerald-500';
+                        if (count === 1) return 'bg-[var(--m3e-primary-container)] opacity-40';
+                        if (count <= 3) return 'bg-[var(--m3e-primary-container)] opacity-60';
+                        if (count <= 6) return 'bg-[var(--m3e-primary-container)] opacity-80';
+                        return 'bg-[var(--m3e-primary)]';
                       };
 
                       return (
@@ -411,11 +417,11 @@ const Profile = ({ user, logout, setUser }) => {
                               <div key={date}>
                                 <div
                                   id={`activity-${date}`}
-                                  className={`w-3.5 h-3.5 rounded-[2px] cursor-pointer transition-colors ${getColor(count)}`}
+                                  className={`h-3.5 w-3.5 cursor-pointer rounded-[2px] transition-colors ${getColor(count)}`}
                                 />
                                 <M3eTooltip {...({ for: `activity-${date}` } as any)} position="above">
                                   <div>
-                                    <div className="text-[10px] font-mono opacity-50 mb-0.5">{date}</div>
+                                    <div className="mb-0.5 font-mono text-[10px] opacity-50">{date}</div>
                                     <div>{count} {count === 1 ? 'completion' : 'completions'}</div>
                                   </div>
                                 </M3eTooltip>
@@ -426,189 +432,177 @@ const Profile = ({ user, logout, setUser }) => {
                       );
                     })}
                   </div>
-                  <div className="flex items-center gap-2 mt-4 text-[10px] text-[var(--m3e-on-surface-variant)] justify-end uppercase tracking-widest font-bold">
+                  <div className="mt-4 flex items-center justify-end gap-2 text-[10px] font-bold uppercase tracking-widest text-[var(--m3e-on-surface-variant)]">
                     <span>Less</span>
-                    <div className="w-3 h-3 bg-[var(--app-surface-2)] rounded-[2px]" />
-                    <div className="w-3 h-3 bg-emerald-200 rounded-[2px]" />
-                    <div className="w-3 h-3 bg-emerald-300 rounded-[2px]" />
-                    <div className="w-3 h-3 bg-emerald-400 rounded-[2px]" />
-                    <div className="w-3 h-3 bg-emerald-500 rounded-[2px]" />
+                    <div className="h-3 w-3 rounded-[2px] bg-[var(--app-surface-2)]" />
+                    <div className="h-3 w-3 rounded-[2px] bg-[var(--m3e-primary-container)] opacity-40" />
+                    <div className="h-3 w-3 rounded-[2px] bg-[var(--m3e-primary-container)] opacity-60" />
+                    <div className="h-3 w-3 rounded-[2px] bg-[var(--m3e-primary-container)] opacity-80" />
+                    <div className="h-3 w-3 rounded-[2px] bg-[var(--m3e-primary)]" />
                     <span>More</span>
                   </div>
                 </div>
-            </div>
+              </div>
+            </M3eCard>
           )}
 
-          {/* Achievements */}
-          <div className="bg-[var(--m3e-surface)] rounded-2xl border border-[var(--m3e-outline-variant)]/40 shadow-sm p-4 sm:p-8 w-full max-w-full overflow-hidden">
-            <h3 className="text-lg font-bold text-[var(--m3e-on-surface)] mb-6 uppercase tracking-wide flex items-center gap-2">
-              <SymbolIcon name="military_tech" className="text-[20px] text-[var(--m3e-on-surface)]" />
-              Achievements
-            </h3>
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 sm:gap-4">
-              {achievements.map((achievement, idx) => (
-                <div
-                  key={idx}
-                  className={`flex items-start gap-3 sm:gap-4 p-3 sm:p-4 rounded-xl border transition-all ${achievement.earned
-                    ? 'bg-[var(--m3e-inverse-surface)] border-[var(--m3e-inverse-surface)] text-[var(--m3e-inverse-on-surface)]'
-                    : 'bg-[var(--app-surface-1)] border-[var(--m3e-outline-variant)]/30 text-[var(--m3e-on-surface-variant)] grayscale'
-                    }`}
-                >
-                  <div className={`p-1.5 sm:p-2 rounded-lg ${achievement.earned ? 'bg-[var(--m3e-surface)]/10' : 'bg-[var(--app-surface-3)]'}`}>
-                    <SymbolIcon name={achievement.icon} className="text-[20px] sm:text-[24px]" />
+          {/* Account details */}
+          <M3eCard variant="outlined" className="m3e-card-tonal">
+            <div className="p-6">
+              <h3 className="mb-5 flex items-center gap-2 text-sm font-bold uppercase tracking-wide text-[var(--m3e-on-surface)]">
+                <SymbolIcon name="person" className="text-[18px]" />
+                Account Data
+              </h3>
+              <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
+                <div className="rounded-xl border border-[var(--m3e-outline-variant)] bg-[var(--app-surface-1)] p-4">
+                  <div className="mb-2 flex items-center gap-3">
+                    <SymbolIcon name="mail" className="text-[16px] text-[var(--m3e-on-surface-variant)]" />
+                    <p className="text-xs font-bold uppercase text-[var(--m3e-on-surface-variant)]">Email Address</p>
                   </div>
-                  <div className="min-w-0">
-                    <p className={`font-bold text-xs sm:text-sm ${achievement.earned ? 'text-[var(--m3e-inverse-on-surface)]' : 'text-[var(--m3e-on-surface-variant)]'} truncate`}>{achievement.name}</p>
-                    <p className="text-[10px] sm:text-xs mt-0.5 sm:mt-1 opacity-80 line-clamp-2">{achievement.description}</p>
+                  <p className="break-all pl-7 font-medium text-[var(--m3e-on-surface)]">{user.email}</p>
+                </div>
+                <div className="rounded-xl border border-[var(--m3e-outline-variant)] bg-[var(--app-surface-1)] p-4">
+                  <div className="mb-2 flex items-center gap-3">
+                    <SymbolIcon name="calendar_month" className="text-[16px] text-[var(--m3e-on-surface-variant)]" />
+                    <p className="text-xs font-bold uppercase text-[var(--m3e-on-surface-variant)]">Member Since</p>
                   </div>
+                  <p className="pl-7 font-medium text-[var(--m3e-on-surface)]">
+                    {user.created_at
+                      ? new Date(user.created_at).toLocaleDateString('en-US', {
+                        month: 'long',
+                        day: 'numeric',
+                        year: 'numeric'
+                      })
+                      : 'Not available'
+                    }
+                  </p>
                 </div>
-              ))}
-            </div>
-          </div>
-
-          {/* Account Details */}
-          <div className="bg-[var(--m3e-surface)] rounded-2xl border border-[var(--m3e-outline-variant)]/40 shadow-sm p-4 sm:p-8">
-            <h3 className="text-lg font-bold text-[var(--m3e-on-surface)] mb-6 uppercase tracking-wide flex items-center gap-2">
-              <SymbolIcon name="person" className="text-[20px] text-[var(--m3e-on-surface)]" />
-              Account Data
-            </h3>
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-4 sm:gap-6">
-              <div className="p-4 bg-[var(--app-surface-1)] rounded-xl border border-[var(--m3e-outline-variant)]/30">
-                <div className="flex items-center gap-3 mb-2">
-                  <SymbolIcon name="mail" className="text-[16px] text-[var(--m3e-on-surface-variant)]" />
-                  <p className="text-xs font-bold text-[var(--m3e-on-surface-variant)] uppercase">Email Address</p>
+                <div className="rounded-xl border border-[var(--m3e-outline-variant)] bg-[var(--app-surface-1)] p-4">
+                  <div className="mb-2 flex items-center gap-3">
+                    <SymbolIcon name="groups" className="text-[16px] text-[var(--m3e-on-surface-variant)]" />
+                    <p className="text-xs font-bold uppercase text-[var(--m3e-on-surface-variant)]">Team</p>
+                  </div>
+                  <p className={`pl-7 font-medium ${user.team_name ? 'text-[var(--m3e-on-surface)]' : 'text-[var(--m3e-on-surface-variant)]'}`}>
+                    {user.team_name || 'No team yet'}
+                  </p>
                 </div>
-                <p className="text-[var(--m3e-on-surface)] font-medium pl-7">{user.email}</p>
-              </div>
-              <div className="p-4 bg-[var(--app-surface-1)] rounded-xl border border-[var(--m3e-outline-variant)]/30">
-                <div className="flex items-center gap-3 mb-2">
-                  <SymbolIcon name="calendar_month" className="text-[16px] text-[var(--m3e-on-surface-variant)]" />
-                  <p className="text-xs font-bold text-[var(--m3e-on-surface-variant)] uppercase">Member Since</p>
-                </div>
-                <p className="text-[var(--m3e-on-surface)] font-medium pl-7">
-                  {user.created_at
-                    ? new Date(user.created_at).toLocaleDateString('en-US', {
-                      month: 'long',
-                      day: 'numeric',
-                      year: 'numeric'
-                    })
-                    : 'Not available'
-                  }
-                </p>
               </div>
             </div>
-          </div>
+          </M3eCard>
 
-          {/* Connected Accounts */}
-          <div className="bg-[var(--m3e-surface)] rounded-2xl border border-[var(--m3e-outline-variant)]/40 shadow-sm p-4 sm:p-8">
-            <h3 className="text-lg font-bold text-[var(--m3e-on-surface)] mb-6 uppercase tracking-wide flex items-center gap-2">
-              <SymbolIcon name="shield" className="text-[20px] text-[var(--m3e-on-surface)]" />
-              Connected Accounts
-            </h3>
-            <div className="space-y-4">
-              {/* Google */}
-              <div className="flex items-center justify-between p-4 bg-[var(--app-surface-1)] rounded-xl border border-[var(--m3e-outline-variant)]/30">
-                <div className="flex items-center gap-3">
-                  <div className="w-10 h-10 rounded-lg bg-[var(--m3e-surface)] border border-[var(--m3e-outline-variant)]/40 flex items-center justify-center">
-                    <img src="/google-logo.svg" className="w-5 h-5" alt="Google" />
+          {/* Connected accounts */}
+          <M3eCard variant="outlined" className="m3e-card-tonal">
+            <div className="p-6">
+              <h3 className="mb-5 flex items-center gap-2 text-sm font-bold uppercase tracking-wide text-[var(--m3e-on-surface)]">
+                <SymbolIcon name="shield" className="text-[18px]" />
+                Connected Accounts
+              </h3>
+              <div className="space-y-4">
+                {/* Google */}
+                <div className="flex items-center justify-between gap-3 rounded-xl border border-[var(--m3e-outline-variant)] bg-[var(--app-surface-1)] p-4">
+                  <div className="flex items-center gap-3">
+                    <div className="flex h-10 w-10 items-center justify-center rounded-lg border border-[var(--m3e-outline-variant)] bg-[var(--m3e-surface)]">
+                      <img src="/google-logo.svg" className="h-5 w-5" alt="Google" />
+                    </div>
+                    <div>
+                      <p className="font-semibold text-[var(--m3e-on-surface)]">Google</p>
+                      <p className="text-xs text-[var(--m3e-on-surface-variant)]">
+                        {user.google_id ? 'Connected' : 'Not connected'}
+                      </p>
+                    </div>
                   </div>
-                  <div>
-                    <p className="font-semibold text-[var(--m3e-on-surface)]">Google</p>
-                    <p className="text-xs text-[var(--m3e-on-surface-variant)]">
-                      {user.google_id ? 'Connected' : 'Not connected'}
-                    </p>
-                  </div>
+                  {user.google_id ? (
+                    <M3eBadge
+                      style={{
+                        '--m3e-badge-container-color': 'var(--m3e-secondary-container)',
+                        '--m3e-badge-color': 'var(--m3e-on-secondary-container)'
+                      } as CSSProperties}
+                    >
+                      Linked
+                    </M3eBadge>
+                  ) : (
+                    <M3eButton variant="tonal" onClick={() => window.location.href = `${API}/auth/google/login`}>
+                      <span className="inline-flex items-center gap-2">Connect</span>
+                    </M3eButton>
+                  )}
                 </div>
-                {user.google_id ? (
-                  <span className="px-3 py-1 bg-emerald-100 text-emerald-700 text-xs font-bold rounded-full">
-                    Linked
-                  </span>
-                ) : (
-                  <button
-                    onClick={() => window.location.href = `${API}/auth/google/login`}
-                    className="px-4 py-2 bg-[var(--m3e-inverse-surface)] text-[var(--m3e-inverse-on-surface)] text-xs font-bold rounded-lg hover:bg-[var(--m3e-inverse-surface)]/90 transition-colors"
-                  >
-                    Connect
-                  </button>
-                )}
-              </div>
 
-              {/* GitHub */}
-              <div className="flex items-center justify-between p-4 bg-[var(--app-surface-1)] rounded-xl border border-[var(--m3e-outline-variant)]/30">
-                <div className="flex items-center gap-3">
-                  <div className="w-10 h-10 rounded-lg bg-[var(--m3e-surface)] border border-[var(--m3e-outline-variant)]/40 flex items-center justify-center">
-                    <img src="/github-mark.svg" className="w-5 h-5" alt="GitHub" />
+                {/* GitHub */}
+                <div className="flex items-center justify-between gap-3 rounded-xl border border-[var(--m3e-outline-variant)] bg-[var(--app-surface-1)] p-4">
+                  <div className="flex items-center gap-3">
+                    <div className="flex h-10 w-10 items-center justify-center rounded-lg border border-[var(--m3e-outline-variant)] bg-[var(--m3e-surface)]">
+                      <img src="/github-mark.svg" className="h-5 w-5" alt="GitHub" />
+                    </div>
+                    <div>
+                      <p className="font-semibold text-[var(--m3e-on-surface)]">GitHub</p>
+                      <p className="text-xs text-[var(--m3e-on-surface-variant)]">
+                        {user.github_id ? 'Connected' : 'Not connected'}
+                      </p>
+                    </div>
                   </div>
-                  <div>
-                    <p className="font-semibold text-[var(--m3e-on-surface)]">GitHub</p>
-                    <p className="text-xs text-[var(--m3e-on-surface-variant)]">
-                      {user.github_id ? 'Connected' : 'Not connected'}
-                    </p>
-                  </div>
+                  {user.github_id ? (
+                    <M3eBadge
+                      style={{
+                        '--m3e-badge-container-color': 'var(--m3e-secondary-container)',
+                        '--m3e-badge-color': 'var(--m3e-on-secondary-container)'
+                      } as CSSProperties}
+                    >
+                      Linked
+                    </M3eBadge>
+                  ) : (
+                    <M3eButton variant="tonal" onClick={() => window.location.href = `${API}/auth/github/login`}>
+                      <span className="inline-flex items-center gap-2">Connect</span>
+                    </M3eButton>
+                  )}
                 </div>
-                {user.github_id ? (
-                  <span className="px-3 py-1 bg-emerald-100 text-emerald-700 text-xs font-bold rounded-full">
-                    Linked
-                  </span>
-                ) : (
-                  <button
-                    onClick={() => window.location.href = `${API}/auth/github/login`}
-                    className="px-4 py-2 bg-[var(--m3e-inverse-surface)] text-[var(--m3e-inverse-on-surface)] text-xs font-bold rounded-lg hover:bg-[var(--m3e-inverse-surface)]/90 transition-colors"
-                  >
-                    Connect
-                  </button>
-                )}
               </div>
             </div>
-          </div>
+          </M3eCard>
 
         </div>
       </div>
 
       {/* Edit Profile Modal */}
       {showEditModal && (
-        <div className="fixed inset-0 bg-black/50 backdrop-blur-sm flex items-center justify-center z-50 p-4">
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-[rgba(28,27,31,0.32)] p-4 backdrop-blur-sm">
           <motion.div
             initial={{ opacity: 0, scale: 0.9 }}
             animate={{ opacity: 1, scale: 1 }}
-            className="bg-[var(--m3e-surface)] rounded-2xl w-full max-w-md shadow-2xl overflow-hidden"
+            className="w-full max-w-md overflow-hidden rounded-2xl bg-[var(--m3e-surface)] shadow-2xl"
           >
-            <div className="border-b border-[var(--m3e-outline-variant)]/30 p-6 flex items-center justify-between bg-[var(--app-surface-1)]/50">
+            <div className="flex items-center justify-between border-b border-[var(--m3e-outline-variant)]/40 bg-[var(--app-surface-1)] p-6">
               <h2 className="text-xl font-bold text-[var(--m3e-on-surface)]">Edit Profile</h2>
-              <button
-                onClick={() => setShowEditModal(false)}
-                className="p-2 hover:bg-[var(--app-surface-3)] rounded-full transition-colors"
-              >
+              <M3eIconButton onClick={() => setShowEditModal(false)} aria-label="Close">
                 <SymbolIcon name="close" className="text-[20px] text-[var(--m3e-on-surface-variant)]" />
-              </button>
+              </M3eIconButton>
             </div>
 
-            <div className="p-6 space-y-6 max-h-[70vh] overflow-y-auto custom-scrollbar">
+            <div className="custom-scrollbar max-h-[70vh] space-y-6 overflow-y-auto p-6">
               {/* Identity Section */}
-              <div className="flex flex-col items-center mb-6">
-                <div className="relative group cursor-pointer mb-3">
-                  <div className="w-24 h-24 rounded-full overflow-hidden border-4 border-[var(--m3e-outline-variant)]/30 group-hover:border-[var(--m3e-outline-variant)] transition-colors bg-[var(--app-surface-1)]">
+              <div className="mb-6 flex flex-col items-center">
+                <div className="group relative mb-3 cursor-pointer">
+                  <div className="h-24 w-24 overflow-hidden rounded-full border-4 border-[var(--m3e-outline-variant)]/30 bg-[var(--app-surface-1)] transition-colors group-hover:border-[var(--m3e-outline-variant)]">
                     {(user.avatar_url || uploadingAvatar) ? (
-                      <img src={user.avatar_url} className={`w-full h-full object-cover ${uploadingAvatar ? 'opacity-50' : ''}`} />
+                      <img src={user.avatar_url} className={`h-full w-full object-cover ${uploadingAvatar ? 'opacity-50' : ''}`} />
                     ) : (
-                      <div className="w-full h-full bg-[var(--m3e-inverse-surface)] flex items-center justify-center text-[var(--m3e-inverse-on-surface)] text-2xl font-bold">
+                      <div className="flex h-full w-full items-center justify-center bg-[var(--m3e-primary-container)] text-2xl font-bold text-[var(--m3e-on-primary-container)]">
                         {(user.username || user.name)?.substring(0, 2).toUpperCase()}
                       </div>
                     )}
                   </div>
-                  <label className="absolute inset-0 flex items-center justify-center bg-black/40 opacity-0 group-hover:opacity-100 transition-opacity rounded-full cursor-pointer">
-                    <SymbolIcon name="photo_camera" className="text-[32px] text-[var(--m3e-inverse-on-surface)]" />
+                  <label className="absolute inset-0 flex cursor-pointer items-center justify-center rounded-full bg-[rgba(28,27,31,0.4)] opacity-0 transition-opacity group-hover:opacity-100">
+                    <SymbolIcon name="photo_camera" className="text-[32px] text-[var(--m3e-surface)]" />
                     <input type="file" className="hidden" accept="image/*" onChange={handleFileSelect} disabled={uploadingAvatar} />
                   </label>
                   {uploadingAvatar && <div className="absolute inset-0 flex items-center justify-center"><InlineLoading size={24} /></div>}
                 </div>
                 <div className="text-center">
-                  <p className="text-xs font-bold text-[var(--m3e-on-surface-variant)] uppercase tracking-widest mb-2">Profile Picture</p>
+                  <p className="mb-2 text-xs font-bold uppercase tracking-widest text-[var(--m3e-on-surface-variant)]">Profile Picture</p>
                   {user.avatar_url && (
                     <button
                       type="button"
                       onClick={handleResetAvatar}
-                      className="text-xs text-red-500 hover:text-red-700 font-medium transition-colors"
+                      className="text-xs font-medium text-[var(--m3e-error)] transition-colors hover:opacity-80"
                     >
                       Remove & Reset to Default
                     </button>
@@ -619,92 +613,92 @@ const Profile = ({ user, logout, setUser }) => {
               <div className="space-y-4">
                 <div className="grid grid-cols-2 gap-4">
                   <div>
-                    <label className="block text-xs font-bold text-[var(--m3e-on-surface-variant)] uppercase mb-1.5">Username</label>
+                    <label className="mb-1.5 block text-xs font-bold uppercase text-[var(--m3e-on-surface-variant)]">Username</label>
                     <Input
                       value={editForm.username}
                       onChange={(e) => setEditForm({ ...editForm, username: e.target.value })}
-                      className="bg-[var(--app-surface-1)] border-[var(--m3e-outline-variant)]/40"
+                      className="border-[var(--m3e-outline-variant)]/40 bg-[var(--app-surface-1)]"
                       placeholder="Username"
                     />
                   </div>
                   <div>
-                    <label className="block text-xs font-bold text-[var(--m3e-on-surface-variant)] uppercase mb-1.5">Email</label>
+                    <label className="mb-1.5 block text-xs font-bold uppercase text-[var(--m3e-on-surface-variant)]">Email</label>
                     <Input
                       value={editForm.email}
                       onChange={(e) => setEditForm({ ...editForm, email: e.target.value })}
-                      className="bg-[var(--app-surface-1)] border-[var(--m3e-outline-variant)]/40"
+                      className="border-[var(--m3e-outline-variant)]/40 bg-[var(--app-surface-1)]"
                       placeholder="Email"
                     />
                   </div>
                 </div>
 
                 <div>
-                  <label className="block text-xs font-bold text-[var(--m3e-on-surface-variant)] uppercase mb-1.5">Bio</label>
+                  <label className="mb-1.5 block text-xs font-bold uppercase text-[var(--m3e-on-surface-variant)]">Bio</label>
                   <Textarea
                     value={editForm.bio}
                     onChange={(e) => setEditForm({ ...editForm, bio: e.target.value })}
-                    className="bg-[var(--app-surface-1)] border-[var(--m3e-outline-variant)]/40 min-h-[100px] resize-none"
+                    className="min-h-[100px] resize-none border-[var(--m3e-outline-variant)]/40 bg-[var(--app-surface-1)]"
                     placeholder="Tell the world about yourself..."
                     maxLength={500}
                   />
-                  <p className="text-right text-[10px] text-[var(--m3e-on-surface-variant)] mt-1">{editForm.bio?.length || 0}/500</p>
+                  <p className="mt-1 text-right text-[10px] text-[var(--m3e-on-surface-variant)]">{editForm.bio?.length || 0}/500</p>
                 </div>
 
                 <div>
-                  <label className="block text-xs font-bold text-[var(--m3e-on-surface-variant)] uppercase mb-3">Social Connections</label>
+                  <label className="mb-3 block text-xs font-bold uppercase text-[var(--m3e-on-surface-variant)]">Social Connections</label>
                   <div className="grid grid-cols-1 gap-3">
                     <div className="relative">
-                      <div className="absolute left-3 top-1/2 -translate-y-1/2 w-5 h-5 flex items-center justify-center">
-                        <img src="/github-mark.svg" className="w-4 h-4 opacity-70" alt="GitHub" />
+                      <div className="absolute left-3 top-1/2 flex h-5 w-5 -translate-y-1/2 items-center justify-center">
+                        <img src="/github-mark.svg" className="h-4 w-4 opacity-70" alt="GitHub" />
                       </div>
                       <Input
                         value={editForm.social_links?.github || ''}
                         onChange={(e) => setEditForm({ ...editForm, social_links: { ...editForm.social_links, github: e.target.value } })}
-                        className="pl-10 bg-[var(--app-surface-1)] border-[var(--m3e-outline-variant)]/40"
+                        className="border-[var(--m3e-outline-variant)]/40 bg-[var(--app-surface-1)] pl-10"
                         placeholder="GitHub URL"
                       />
                     </div>
                     <div className="relative">
-                      <div className="absolute left-3 top-1/2 -translate-y-1/2 w-5 h-5 flex items-center justify-center">
-                        <img src="/linkedin-mono.svg" className="w-4 h-4 opacity-70" alt="LinkedIn" />
+                      <div className="absolute left-3 top-1/2 flex h-5 w-5 -translate-y-1/2 items-center justify-center">
+                        <img src="/linkedin-mono.svg" className="h-4 w-4 opacity-70" alt="LinkedIn" />
                       </div>
                       <Input
                         value={editForm.social_links?.linkedin || ''}
                         onChange={(e) => setEditForm({ ...editForm, social_links: { ...editForm.social_links, linkedin: e.target.value } })}
-                        className="pl-10 bg-[var(--app-surface-1)] border-[var(--m3e-outline-variant)]/40"
+                        className="border-[var(--m3e-outline-variant)]/40 bg-[var(--app-surface-1)] pl-10"
                         placeholder="LinkedIn URL"
                       />
                     </div>
                     <div className="relative">
-                      <div className="absolute left-3 top-1/2 -translate-y-1/2 w-5 h-5 flex items-center justify-center">
-                        <img src="/x.svg" className="w-4 h-4 opacity-70" alt="X (Twitter)" />
+                      <div className="absolute left-3 top-1/2 flex h-5 w-5 -translate-y-1/2 items-center justify-center">
+                        <img src="/x.svg" className="h-4 w-4 opacity-70" alt="X (Twitter)" />
                       </div>
                       <Input
                         value={editForm.social_links?.twitter || ''}
                         onChange={(e) => setEditForm({ ...editForm, social_links: { ...editForm.social_links, twitter: e.target.value } })}
-                        className="pl-10 bg-[var(--app-surface-1)] border-[var(--m3e-outline-variant)]/40"
+                        className="border-[var(--m3e-outline-variant)]/40 bg-[var(--app-surface-1)] pl-10"
                         placeholder="X (Twitter) URL"
                       />
                     </div>
                     <div className="relative">
-                      <div className="absolute left-3 top-1/2 -translate-y-1/2 w-5 h-5 flex items-center justify-center">
+                      <div className="absolute left-3 top-1/2 flex h-5 w-5 -translate-y-1/2 items-center justify-center">
                         <SymbolIcon name="public" className="text-[16px] text-[var(--m3e-on-surface-variant)]" />
                       </div>
                       <Input
                         value={editForm.social_links?.website || ''}
                         onChange={(e) => setEditForm({ ...editForm, social_links: { ...editForm.social_links, website: e.target.value } })}
-                        className="pl-10 bg-[var(--app-surface-1)] border-[var(--m3e-outline-variant)]/40"
+                        className="border-[var(--m3e-outline-variant)]/40 bg-[var(--app-surface-1)] pl-10"
                         placeholder="Personal Website URL"
                       />
                     </div>
                     <div className="relative">
-                      <div className="absolute left-3 top-1/2 -translate-y-1/2 w-5 h-5 flex items-center justify-center">
-                        <img src="/instagram-mono.svg" className="w-4 h-4 opacity-70" alt="Instagram" />
+                      <div className="absolute left-3 top-1/2 flex h-5 w-5 -translate-y-1/2 items-center justify-center">
+                        <img src="/instagram-mono.svg" className="h-4 w-4 opacity-70" alt="Instagram" />
                       </div>
                       <Input
                         value={editForm.social_links?.instagram || ''}
                         onChange={(e) => setEditForm({ ...editForm, social_links: { ...editForm.social_links, instagram: e.target.value } })}
-                        className="pl-10 bg-[var(--app-surface-1)] border-[var(--m3e-outline-variant)]/40"
+                        className="border-[var(--m3e-outline-variant)]/40 bg-[var(--app-surface-1)] pl-10"
                         placeholder="Instagram URL"
                       />
                     </div>
@@ -713,49 +707,45 @@ const Profile = ({ user, logout, setUser }) => {
               </div>
             </div>
 
-            <div className="border-t border-[var(--m3e-outline-variant)]/30 p-6 flex justify-end gap-3 bg-[var(--app-surface-1)]/50">
-              <Button
-                variant="ghost"
+            <div className="flex justify-end gap-3 border-t border-[var(--m3e-outline-variant)]/40 bg-[var(--app-surface-1)] p-6">
+              <M3eButton
+                variant="text"
                 onClick={() => setShowEditModal(false)}
-                className="text-[var(--m3e-on-surface-variant)] hover:text-[var(--m3e-on-surface)]"
               >
-                Cancel
-              </Button>
-              <Button
+                <span className="inline-flex items-center gap-2">Cancel</span>
+              </M3eButton>
+              <M3eButton
                 onClick={handleUpdateProfile}
                 disabled={saving}
-                className="bg-[var(--m3e-inverse-surface)] hover:bg-[var(--m3e-inverse-surface)]/90 text-[var(--m3e-inverse-on-surface)] px-6 font-bold"
               >
-                {saving ? 'Saving...' : 'Save Changes'}
-              </Button>
+                <span className="inline-flex items-center gap-2">{saving ? 'Saving...' : 'Save Changes'}</span>
+              </M3eButton>
             </div>
           </motion.div>
         </div>
       )}
+
       {/* Image Cropper Modal */}
       <AnimatePresence>
         {cropImage && (
-          <div className="fixed inset-0 bg-black/90 backdrop-blur-md flex items-center justify-center z-[100] p-4 md:p-8">
+          <div className="fixed inset-0 z-[100] flex items-center justify-center bg-[rgba(28,27,31,0.5)] p-4 backdrop-blur-md md:p-8">
             <motion.div
               initial={{ opacity: 0, scale: 0.9, y: 20 }}
               animate={{ opacity: 1, scale: 1, y: 0 }}
               exit={{ opacity: 0, scale: 0.9, y: 20 }}
-              className="bg-[var(--m3e-inverse-surface)] rounded-3xl w-full max-w-2xl shadow-2xl overflow-hidden border border-[var(--m3e-inverse-on-surface)]/10"
+              className="w-full max-w-2xl overflow-hidden rounded-3xl border border-[var(--m3e-outline-variant)] bg-[var(--m3e-surface)] shadow-2xl"
             >
-              <div className="p-6 border-b border-[var(--m3e-inverse-on-surface)]/10 flex items-center justify-between bg-[var(--m3e-inverse-surface)]/50">
+              <div className="flex items-center justify-between border-b border-[var(--m3e-outline-variant)]/40 bg-[var(--app-surface-1)] p-6">
                 <div>
-                  <h2 className="text-xl font-bold text-[var(--m3e-inverse-on-surface)] tracking-tight">Crop Profile Image</h2>
-                  <p className="text-xs text-[var(--m3e-on-surface-variant)] mt-1 uppercase tracking-widest font-semibold text-center">Drag to reposition, use slider to zoom</p>
+                  <h2 className="text-xl font-bold tracking-tight text-[var(--m3e-on-surface)]">Crop Profile Image</h2>
+                  <p className="mt-1 text-xs font-semibold uppercase tracking-widest text-[var(--m3e-on-surface-variant)]">Drag to reposition, use slider to zoom</p>
                 </div>
-                <button
-                  onClick={() => setCropImage(null)}
-                  className="p-2 hover:bg-[var(--m3e-surface)]/10 rounded-full transition-colors text-[var(--m3e-inverse-on-surface)]"
-                >
-                  <SymbolIcon name="close" className="text-[20px]" />
-                </button>
+                <M3eIconButton onClick={() => setCropImage(null)} aria-label="Close">
+                  <SymbolIcon name="close" className="text-[20px] text-[var(--m3e-on-surface-variant)]" />
+                </M3eIconButton>
               </div>
 
-              <div className="relative h-[400px] w-full bg-black">
+              <div className="relative h-[400px] w-full bg-[var(--app-surface-2)]">
                 <Cropper
                   image={cropImage}
                   crop={crop}
@@ -769,9 +759,9 @@ const Profile = ({ user, logout, setUser }) => {
                 />
               </div>
 
-              <div className="p-8 space-y-8 bg-[var(--m3e-inverse-surface)]">
+              <div className="space-y-8 bg-[var(--m3e-surface)] p-8">
                 <div className="space-y-4">
-                  <div className="flex justify-between text-xs font-bold text-[var(--m3e-on-surface-variant)] uppercase tracking-widest">
+                  <div className="flex justify-between text-xs font-bold uppercase tracking-widest text-[var(--m3e-on-surface-variant)]">
                     <span>Zoom Level</span>
                     <span>{Math.round(zoom * 100)}%</span>
                   </div>
@@ -783,30 +773,30 @@ const Profile = ({ user, logout, setUser }) => {
                     step={0.1}
                     aria-labelledby="Zoom"
                     onChange={(e) => setZoom(parseFloat(e.target.value))}
-                    className="w-full h-1.5 bg-[var(--m3e-surface)]/10 rounded-lg appearance-none cursor-pointer accent-white"
+                    className="h-1.5 w-full cursor-pointer appearance-none rounded-lg bg-[var(--app-surface-2)] accent-[var(--m3e-primary)]"
                   />
                 </div>
 
                 <div className="flex justify-end gap-3 pt-4">
-                  <Button
-                    variant="ghost"
+                  <M3eButton
+                    variant="text"
                     onClick={() => setCropImage(null)}
-                    className="text-[var(--m3e-inverse-on-surface)] hover:bg-[var(--m3e-surface)]/10 px-6"
                   >
-                    Cancel
-                  </Button>
-                  <Button
+                    <span className="inline-flex items-center gap-2">Cancel</span>
+                  </M3eButton>
+                  <M3eButton
                     onClick={handleAvatarUpload}
                     disabled={uploadingAvatar}
-                    className="bg-[var(--m3e-surface)] text-black hover:bg-[var(--app-surface-3)] px-8 font-black uppercase tracking-widest text-xs h-12 shadow-xl"
                   >
-                    {uploadingAvatar ? (
-                      <div className="flex items-center gap-2">
-                        <InlineLoading />
-                        Saving...
-                      </div>
-                    ) : 'Save Portrait'}
-                  </Button>
+                    <span className="inline-flex items-center gap-2">
+                      {uploadingAvatar ? (
+                        <>
+                          <InlineLoading />
+                          Saving...
+                        </>
+                      ) : 'Save Portrait'}
+                    </span>
+                  </M3eButton>
                 </div>
               </div>
             </motion.div>
