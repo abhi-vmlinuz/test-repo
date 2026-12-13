@@ -152,10 +152,20 @@ const Dashboard = ({ user, logout }) => {
     }
   };
 
+  const getDifficultyBadgeStyle = (difficulty): React.CSSProperties => {
+    const tones = {
+      easy: ['#D7F5DC', '#0A5220'],
+      medium: ['#FFF0CF', '#5C4300'],
+      hard: ['#FFDAD6', '#8C1D18'],
+    } as const;
+    const [container, color] = tones[difficulty as keyof typeof tones] ?? ['#E8E8E5', '#46463F'];
+    return { '--m3e-badge-container-color': container, '--m3e-badge-color': color } as React.CSSProperties;
+  };
+
   const getSkillData = () => {
     if (!stats?.category_stats) return [];
     return stats.category_stats.map(cat => ({
-      name: cat.category.substring(0, 8),
+      name: cat.category,
       value: cat.total > 0 ? Math.round((cat.solved / cat.total) * 100) : 0
     }));
   };
@@ -326,45 +336,39 @@ const Dashboard = ({ user, logout }) => {
               </Card>
 
               {/* Available Deployments */}
-              <Card className="shadow-none border-gray-200 h-full">
-                <CardHeader className="px-6 py-4 border-b border-gray-100">
-                  <div className="flex justify-between items-center">
-                    <CardTitle className="text-sm font-bold text-zinc-900 uppercase tracking-wide flex items-center gap-2">
-                      <Icon name="terminal" className="text-[16px]" /> Deployments
-                    </CardTitle>
-                    <Link to="/challenges" className="text-xs font-medium text-gray-500 hover:text-zinc-900 transition-colors flex items-center gap-1 group">
-                      View All <Icon name="arrow_forward" className="text-[12px] transition-transform group-hover:translate-x-0.5" />
-                    </Link>
-                  </div>
-                </CardHeader>
-                <CardContent className="p-0">
-                  <div className="divide-y divide-gray-50">
-                    {recentChallenges.length > 0 ? recentChallenges.map(challenge => (
-                      <div key={challenge.id} onClick={() => navigate(`/challenges/${challenge.id}`)} className="p-4 hover:bg-gray-50 transition-colors cursor-pointer group">
-                        <div className="flex justify-between items-start">
-                          <div className="flex gap-3.5">
-                            <div className="w-9 h-9 rounded-lg bg-gray-50 border border-gray-100 flex items-center justify-center group-hover:border-zinc-200 transition-colors">
-                              <Icon name="shield" className="text-[16px] text-gray-400 group-hover:text-zinc-900 transition-colors" />
-                            </div>
-                            <div>
-                              <h4 className="font-semibold text-sm text-zinc-900 group-hover:text-blue-600 transition-colors">{challenge.title}</h4>
-                              <p className="text-xs text-gray-500 mt-0.5 line-clamp-1">{challenge.description}</p>
-                            </div>
-                          </div>
-                          <Badge variant="outline" className={`${getDifficultyStyle(challenge.difficulty)} border rounded px-1.5 py-0.5 text-[10px] uppercase font-bold tracking-wider`}>
-                            {challenge.difficulty}
-                          </Badge>
+              <M3eCard variant="outlined" className="m3e-card-tonal h-full">
+                <div className="flex items-center justify-between px-6 py-4">
+                  <h3 className="flex items-center gap-2 text-sm font-bold uppercase tracking-wide text-[var(--m3e-on-surface)]">
+                    <Icon name="terminal" className="text-[16px]" /> Deployments
+                  </h3>
+                  <Link to="/challenges" className="group flex items-center gap-1 text-xs font-medium text-[var(--m3e-on-surface-variant)] transition-colors hover:text-[var(--m3e-on-surface)]">
+                    View All <Icon name="arrow_forward" className="text-[12px] transition-transform group-hover:translate-x-0.5" />
+                  </Link>
+                </div>
+                <div className="space-y-1 px-3 pb-3">
+                  {recentChallenges.length > 0 ? recentChallenges.map(challenge => (
+                    <div key={challenge.id} onClick={() => navigate(`/challenges/${challenge.id}`)} className="group flex cursor-pointer items-start justify-between gap-3 rounded-xl px-3 py-3 transition-colors hover:bg-[var(--app-surface-1)]">
+                      <div className="flex min-w-0 gap-3">
+                        <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-[var(--app-surface-2)]">
+                          <Icon name="shield" className="text-[16px] text-[var(--m3e-on-surface-variant)] transition-colors group-hover:text-[var(--m3e-primary)]" />
+                        </div>
+                        <div className="min-w-0">
+                          <h4 className="truncate text-sm font-semibold text-[var(--m3e-on-surface)] transition-colors group-hover:text-[var(--m3e-primary)]">{challenge.title}</h4>
+                          <p className="mt-0.5 line-clamp-1 text-xs text-[var(--m3e-on-surface-variant)]">{challenge.description}</p>
                         </div>
                       </div>
-                    )) : (
-                      <div className="p-8 text-center">
-                        <Icon name="terminal" className="text-[32px] text-gray-200 mx-auto mb-2 block" />
-                        <p className="text-sm text-gray-400">No active deployments</p>
-                      </div>
-                    )}
-                  </div>
-                </CardContent>
-              </Card>
+                      <M3eBadge style={getDifficultyBadgeStyle(challenge.difficulty)} className="shrink-0 uppercase">
+                        {challenge.difficulty}
+                      </M3eBadge>
+                    </div>
+                  )) : (
+                    <div className="px-3 py-8 text-center">
+                      <Icon name="terminal" className="mx-auto mb-2 block text-[32px] text-[var(--m3e-outline-variant)]" />
+                      <p className="text-sm text-[var(--m3e-on-surface-variant)]">No active deployments</p>
+                    </div>
+                  )}
+                </div>
+              </M3eCard>
             </div>
 
           </div>
@@ -372,51 +376,31 @@ const Dashboard = ({ user, logout }) => {
           {/* RIGHT COLUMN (SIDEBAR WIDGETS) */}
           <div className="space-y-6">
 
-            {/* Minimal Radar Chart */}
-            <M3eCard variant="outlined" className="overflow-hidden">
-              <div className="px-6 py-4 border-b border-gray-100">
-                <h3 className="text-sm font-bold text-zinc-900 uppercase tracking-wide text-center">Skill Matrix</h3>
+            {/* Skill Matrix */}
+            <M3eCard variant="outlined" className="m3e-card-tonal">
+              <div className="flex items-center justify-between px-6 py-4">
+                <h3 className="text-sm font-bold uppercase tracking-wide text-[var(--m3e-on-surface)]">Skill Matrix</h3>
+                <Icon name="radar" className="text-[18px] text-[var(--m3e-on-surface-variant)]" />
               </div>
-              <div className="p-6 flex flex-col items-center justify-center relative min-h-[260px]">
+              <div className="px-6 pb-6">
                 {skillData.length > 0 && skillData.some(s => s.value > 0) ? (
-                  <div className="relative w-full aspect-square max-w-[200px]">
-                    <svg viewBox="0 0 200 200" className="w-full h-full">
-                      {/* Grid */}
-                      {[1, 0.75, 0.5, 0.25].map((scale, i) => (
-                        <polygon key={i}
-                          points="100,20 176,64 176,152 100,196 24,152 24,64"
-                          transform={`translate(100, 108) scale(${scale}) translate(-100, -108)`}
-                          fill="none" stroke="#f3f4f6" strokeWidth="1"
-                          className="text-gray-100"
-                        />
-                      ))}
-                      {/* Data */}
-                      <polygon
-                        points={skillData.map((s, i) => {
-                          const angle = (i * 2 * Math.PI / 5) - Math.PI / 2;
-                          const r = 88 * (s.value / 100);
-                          return `${100 + r * Math.cos(angle)},${108 + r * Math.sin(angle)}`;
-                        }).join(' ')}
-                        fill="rgba(24, 24, 27, 0.05)" stroke="#18181b" strokeWidth="2"
-                      />
-                    </svg>
-                    {/* Labels - Simplified */}
-                    {skillData.map((s, i) => {
-                      const angle = (i * 2 * Math.PI / 5) - Math.PI / 2;
-                      return (
-                        <div key={i} className="absolute text-[10px] font-bold text-gray-400 transform -translate-x-1/2 -translate-y-1/2 whitespace-nowrap"
-                          style={{ left: `${50 + 42 * Math.cos(angle)}%`, top: `${54 + 42 * Math.sin(angle)}%` }}>
-                          {s.name}
+                  <div className="space-y-4">
+                    {skillData.map((s) => (
+                      <div key={s.name}>
+                        <div className="mb-1.5 flex items-center justify-between text-xs">
+                          <span className="font-medium text-[var(--m3e-on-surface)]">{s.name}</span>
+                          <span className="tabular-nums text-[var(--m3e-on-surface-variant)]">{s.value}%</span>
                         </div>
-                      );
-                    })}
+                        <AnimatedBar value={s.value} max={100} />
+                      </div>
+                    ))}
                   </div>
                 ) : (
-                  <div className="text-center">
-                    <div className="w-16 h-16 bg-gray-50 rounded-full flex items-center justify-center mx-auto mb-3">
-                      <Icon name="trending_up" className="text-[24px] text-gray-300" />
+                  <div className="py-6 text-center">
+                    <div className="mx-auto mb-3 flex h-16 w-16 items-center justify-center rounded-full bg-[var(--app-surface-2)]">
+                      <Icon name="trending_up" className="text-[24px] text-[var(--m3e-outline)]" />
                     </div>
-                    <p className="text-xs text-gray-400">Solve challenges to generate your matrix</p>
+                    <p className="text-xs text-[var(--m3e-on-surface-variant)]">Solve challenges to generate your matrix</p>
                   </div>
                 )}
               </div>
