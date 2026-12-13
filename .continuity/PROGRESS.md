@@ -4,6 +4,7 @@ _Rewrite this file each session. Don't let it grow forever._
 
 ## Last known state
 
+- 2026-12-13: M3E cleanup pass (this session): lucide icons replaced app-wide by the Material Symbols shim `frontend/src/components/MaterialIcons.tsx` (101 ligatures verified against the bundled font), admin shadcn Input/Badge/Button imports moved to `M3eCompat`, `AdminLayout`/`AdminTeams`/`AdminSubmissions` reworked to M3E tokens with no hard borders, and ~536 lines of gray/zinc/white classes normalized to M3E tokens across 11 admin pages. `AdminImageRegistry.tsx` was mid-edit by the other frontend agent - left untouched. Remaining: raw `<button>`s and legacy colored buttons on AdminChallenges/AdminImageRegistry/AdminNotifications.
 - `rlabz-ctf` is on branch `feat/teams-ui` (shared with another frontend
   agent), clean tree. `feat/teams` (teams backend) is PR #25, still a draft.
 - The M3E UI migration is done for: all 12 admin pages, the functional

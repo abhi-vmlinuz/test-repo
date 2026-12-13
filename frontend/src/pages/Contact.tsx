@@ -2,7 +2,7 @@ import GenericPage from '@/components/GenericPage';
 import { Input, Button } from '@/components/M3eCompat';
 import { Textarea } from '@/components/ui/textarea';
 
-import { Mail, MessageSquare } from 'lucide-react';
+import { Mail, MessageSquare } from '@/components/MaterialIcons';
 
 const Contact = () => {
     return (

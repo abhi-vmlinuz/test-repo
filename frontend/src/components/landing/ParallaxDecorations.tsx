@@ -1,7 +1,7 @@
 import { useRef } from 'react';
 import { motion, useScroll, useTransform } from 'framer-motion';
 import { FloatingElement } from './FloatingElement';
-import { Wifi, Database, Key, Server, Hash, Radio, Globe, Trophy, Box, Bug, ShieldAlert } from 'lucide-react';
+import { Wifi, Database, Key, Server, Hash, Radio, Globe, Trophy, Box, Bug, ShieldAlert } from '@/components/MaterialIcons';
 
 export const ParallaxDecorations = () => {
     return (

@@ -27,10 +27,10 @@ const AdminDashboard = () => {
         return (
             <div className="p-8">
                 <div className="animate-pulse space-y-6">
-                    <div className="h-8 bg-gray-200 rounded w-48" />
+                    <div className="h-8 bg-[var(--app-surface-3)] rounded w-48" />
                     <div className="grid grid-cols-4 gap-6">
                         {[1, 2, 3, 4].map(i => (
-                            <div key={i} className="h-32 bg-gray-200 rounded-2xl" />
+                            <div key={i} className="h-32 bg-[var(--app-surface-3)] rounded-2xl" />
                         ))}
                     </div>
                 </div>
@@ -88,7 +88,7 @@ const AdminDashboard = () => {
                                 <div key={user.id} className="flex items-center justify-between">
                                     <div className="flex items-center gap-3">
                                         <span className={`flex h-8 w-8 items-center justify-center rounded-full text-sm font-bold ${idx === 0 ? 'bg-amber-100 text-amber-600' :
-                                            idx === 1 ? 'bg-gray-200 text-gray-600' :
+                                            idx === 1 ? 'bg-[var(--app-surface-3)] text-[var(--m3e-on-surface-variant)]' :
                                                 idx === 2 ? 'bg-orange-100 text-orange-600' :
                                                     'bg-[var(--m3e-surface-container-high)] text-[var(--m3e-on-surface-variant)]'
                                             }`}>

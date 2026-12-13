@@ -1,6 +1,6 @@
 import { useRef } from 'react';
 import { motion, useScroll, useTransform } from 'framer-motion';
-import { Zap, Clock, Trophy, Users, Shield, Terminal } from 'lucide-react';
+import { Zap, Clock, Trophy, Users, Shield, Terminal } from '@/components/MaterialIcons';
 import { SectionHeader } from './SectionHeader';
 
 const features = [

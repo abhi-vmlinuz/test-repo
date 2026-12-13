@@ -24,7 +24,7 @@ import {
     Plus,
     AlertCircle,
     RefreshCw
-} from 'lucide-react';
+} from '@/components/MaterialIcons';
 
 interface TestCase {
     id?: number;

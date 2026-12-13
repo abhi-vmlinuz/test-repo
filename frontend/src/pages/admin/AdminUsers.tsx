@@ -2,8 +2,8 @@ import { useState, useEffect } from 'react';
 import type { CSSProperties } from 'react';
 import axios from 'axios';
 import { API, toast } from '../../App';
-import { Search, Ban, RotateCcw, Crown, UserCog, X, Trash2 } from 'lucide-react';
-import { Input } from '@/components/ui/input';
+import { Search, Ban, RotateCcw, Crown, UserCog, X, Trash2 } from '@/components/MaterialIcons';
+import { Input } from '@/components/M3eCompat';
 import Icon from '@/components/Icon';
 import { M3eBadge } from '@m3e/react/badge';
 import { M3eButton } from '@m3e/react/button';
@@ -162,7 +162,7 @@ const AdminUsers = ({ user: currentAdmin }) => {
             <div className="p-8">
                 <div className="animate-pulse space-y-4">
                     {[1, 2, 3].map(i => (
-                        <div key={i} className="h-16 bg-gray-200 rounded-xl" />
+                        <div key={i} className="h-16 bg-[var(--app-surface-3)] rounded-xl" />
                     ))}
                 </div>
             </div>
@@ -299,7 +299,7 @@ const AdminUsers = ({ user: currentAdmin }) => {
                 </table>
 
                 {filteredUsers.length === 0 && (
-                    <div className="text-center py-12 text-gray-400">
+                    <div className="text-center py-12 text-[var(--m3e-on-surface-variant)]">
                         No users found
                     </div>
                 )}

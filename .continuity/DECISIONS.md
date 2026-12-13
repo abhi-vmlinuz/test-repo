@@ -122,3 +122,11 @@ Append-only. Newest at the bottom. Don't edit old entries; supersede them with a
 - Because: the event runs on a venue network that may have no internet access, a CDN font would silently fall back and change every page's layout; local files also avoid sending participant traffic to a third party. The user supplied the Google Sans / Source Code Pro archives and asked to drop Inter.
 - Trade-off: the Material Symbols variable TTF is ~10.8 MB and the two text fonts ~5.2 MB in the repo - the symbol font should be subset to the glyphs actually used before the event; `font-display: swap` avoids blocking first paint.
 - Revisit if: the bundle size becomes a loading problem on participant phones over WiFi, or the licence terms require attribution somewhere visible.
+
+## D-015: One Material Symbols shim replaces lucide across the app
+- Date: 2026-12-13
+- Chose: `frontend/src/components/MaterialIcons.tsx` exports the same component names as the lucide imports it replaces (Search, Trash2, Edit2, ...), each rendering the M3E icon font glyph via `Icon`. Every non-shadcn file imports from it instead of `lucide-react`; `lucide-react` survives only inside the unused shadcn primitives.
+- Over: rewriting every JSX icon usage by hand across ~25 files, or leaving lucide beside the M3E components.
+- Because: M3E's icon system is Material Symbols (`m3e-icon` falls back to the same font), so the shim removes the old icon language with one import-line change per file and no JSX churn. All 101 mapped ligatures were verified against the bundled font with `hb-shape` (each shapes to exactly one glyph).
+- Trade-off: the shim is a translation table to maintain; a lucide-only prop (`strokeWidth`, `fill`) is dropped, and glyph size is inferred from `w-*`/`h-*` classes when no `size` prop is given.
+- Revisit if: M3E ships a React icon API we can use directly, or a page needs an icon the font lacks.

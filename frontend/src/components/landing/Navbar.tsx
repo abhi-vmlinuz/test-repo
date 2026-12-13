@@ -2,7 +2,7 @@ import { M3eButton } from '@m3e/react/button';
 import { useState, useEffect } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { motion, useScroll, useTransform, AnimatePresence } from 'framer-motion';
-import { Menu, X } from 'lucide-react';
+import { Menu, X } from '@/components/MaterialIcons';
 
 export const Navbar = () => {
     const { scrollY } = useScroll();

@@ -145,7 +145,7 @@ const AdminActiveSessions = () => {
                                                     <div className="relative">
                                                         <img
                                                             src={session.user_avatar || `https://ui-avatars.com/api/?name=${encodeURIComponent(session.user_name || 'U')}&background=18181b&color=fff`}
-                                                            className="w-10 h-10 rounded-xl object-cover border border-gray-100 shadow-sm"
+                                                            className="w-10 h-10 rounded-xl object-cover border border-[var(--m3e-outline-variant)]/30 shadow-sm"
                                                             alt=""
                                                             onError={(e) => { (e.target as HTMLImageElement).src = `https://ui-avatars.com/api/?name=${encodeURIComponent(session.user_name || 'U')}&background=18181b&color=fff`; }}
                                                         />
@@ -159,13 +159,13 @@ const AdminActiveSessions = () => {
                                             </td>
                                             <td className="px-6 py-4">
                                                 <div className="space-y-1.5">
-                                                    <div className="flex items-center gap-2 text-sm text-zinc-700">
-                                                        <SymbolIcon name="public" className="text-[14px] text-gray-400" />
-                                                        <span className="font-mono bg-zinc-100 border border-zinc-200 px-1.5 py-0.5 rounded text-xs text-zinc-600">
+                                                    <div className="flex items-center gap-2 text-sm text-[var(--m3e-on-surface)]">
+                                                        <SymbolIcon name="public" className="text-[14px] text-[var(--m3e-on-surface-variant)]" />
+                                                        <span className="font-mono bg-zinc-100 border border-zinc-200 px-1.5 py-0.5 rounded text-xs text-[var(--m3e-on-surface-variant)]">
                                                             {session.ip_address}
                                                         </span>
                                                     </div>
-                                                    <div className="text-xs text-gray-400 truncate max-w-[200px] flex items-center gap-2" title={session.user_agent}>
+                                                    <div className="text-xs text-[var(--m3e-on-surface-variant)] truncate max-w-[200px] flex items-center gap-2" title={session.user_agent}>
                                                         <SymbolIcon name="monitor" className="text-[14px]" />
                                                         {session.user_agent.split(')')[0] + ')'}
                                                     </div>
@@ -173,11 +173,11 @@ const AdminActiveSessions = () => {
                                             </td>
                                             <td className="px-6 py-4">
                                                 <div className="space-y-1.5">
-                                                    <div className="flex items-center gap-2 text-xs text-zinc-600" title="Last Active">
+                                                    <div className="flex items-center gap-2 text-xs text-[var(--m3e-on-surface-variant)]" title="Last Active">
                                                         <SymbolIcon name="schedule" className="text-[14px] text-amber-500" />
                                                         <span className="font-medium">Active:</span> {new Date(session.last_activity_at).toLocaleTimeString()}
                                                     </div>
-                                                    <div className="flex items-center gap-2 text-xs text-gray-400" title="Login Time">
+                                                    <div className="flex items-center gap-2 text-xs text-[var(--m3e-on-surface-variant)]" title="Login Time">
                                                         <SymbolIcon name="calendar_month" className="text-[14px]" />
                                                         <span>Login:</span> {new Date(session.created_at).toLocaleString()}
                                                     </div>

@@ -9,7 +9,7 @@ import { M3eSwitch } from '@m3e/react/switch';
 import {
     ServerCog, Gauge, Boxes, Network, HardDrive, ShieldCheck,
     RefreshCw, Save, Play, AlertTriangle, Pause,
-} from 'lucide-react';
+} from '@/components/MaterialIcons';
 
 // Local M3E-styled primitives: this page's layout uses cards everywhere and
 // M3E has no card-with-header API matching it, so the shells are kept while
@@ -134,7 +134,7 @@ const SectionHeader = ({ icon: Icon, title, description, actions }: {
     <CardHeader className="flex flex-row items-start justify-between gap-4 space-y-0">
         <div>
             <CardTitle className="flex items-center gap-2 text-lg">
-                <Icon className="w-5 h-5 text-gray-500" />
+                <Icon className="w-5 h-5 text-[var(--m3e-on-surface-variant)]" />
                 {title}
             </CardTitle>
             {description && <CardDescription className="mt-1">{description}</CardDescription>}
@@ -145,7 +145,7 @@ const SectionHeader = ({ icon: Icon, title, description, actions }: {
 
 const EmptyRow = ({ colSpan, message }: { colSpan: number; message: string }) => (
     <tr>
-        <td colSpan={colSpan} className="py-8 text-center text-sm text-gray-400">{message}</td>
+        <td colSpan={colSpan} className="py-8 text-center text-sm text-[var(--m3e-on-surface-variant)]">{message}</td>
     </tr>
 );
 
@@ -369,18 +369,18 @@ const AdminInfra = () => {
         <div className="m3e-form-fields space-y-8">
             <div className="flex items-center justify-between">
                 <div>
-                    <h1 className="text-3xl font-bold text-zinc-900 flex items-center gap-3">
+                    <h1 className="text-3xl font-bold text-[var(--m3e-on-surface)] flex items-center gap-3">
                         <ServerCog className="w-8 h-8 text-blue-500" />
                         Infrastructure
                     </h1>
-                    <p className="text-gray-500 mt-1">
+                    <p className="text-[var(--m3e-on-surface-variant)] mt-1">
                         Engine runtime limits, cluster capacity and live workloads
                         {config ? ` · ${config.mode} mode` : ''}
                     </p>
                 </div>
                 <div className="flex items-center gap-3">
                     {lastUpdated && (
-                        <span className="text-xs text-gray-400">
+                        <span className="text-xs text-[var(--m3e-on-surface-variant)]">
                             updated {lastUpdated.toLocaleTimeString()}
                         </span>
                     )}
@@ -399,7 +399,7 @@ const AdminInfra = () => {
             )}
 
             {/* Runtime config */}
-            <Card className="border border-gray-200 bg-white">
+            <Card className="border border-[var(--m3e-outline-variant)]/40 bg-[var(--m3e-surface)]">
                 <SectionHeader
                     icon={Gauge}
                     title="Runtime Config"
@@ -410,7 +410,7 @@ const AdminInfra = () => {
                         <>
                             <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
                                 <label className="space-y-1.5 text-sm">
-                                    <span className="font-medium text-gray-700">Max concurrent sessions</span>
+                                    <span className="font-medium text-[var(--m3e-on-surface)]">Max concurrent sessions</span>
                                     <Input
                                         type="number"
                                         min={0}
@@ -419,7 +419,7 @@ const AdminInfra = () => {
                                     />
                                 </label>
                                 <label className="space-y-1.5 text-sm">
-                                    <span className="font-medium text-gray-700">Max sessions per user</span>
+                                    <span className="font-medium text-[var(--m3e-on-surface)]">Max sessions per user</span>
                                     <Input
                                         type="number"
                                         min={1}
@@ -428,7 +428,7 @@ const AdminInfra = () => {
                                     />
                                 </label>
                                 <label className="space-y-1.5 text-sm">
-                                    <span className="font-medium text-gray-700">Default TTL (minutes)</span>
+                                    <span className="font-medium text-[var(--m3e-on-surface)]">Default TTL (minutes)</span>
                                     <Input
                                         type="number"
                                         min={1}
@@ -437,21 +437,21 @@ const AdminInfra = () => {
                                     />
                                 </label>
                                 <label className="space-y-1.5 text-sm">
-                                    <span className="font-medium text-gray-700">Default CPU limit</span>
+                                    <span className="font-medium text-[var(--m3e-on-surface)]">Default CPU limit</span>
                                     <Input
                                         value={configDraft.default_cpu_limit}
                                         onChange={(e) => patchDraft({ default_cpu_limit: e.target.value })}
                                     />
                                 </label>
                                 <label className="space-y-1.5 text-sm">
-                                    <span className="font-medium text-gray-700">Default memory limit</span>
+                                    <span className="font-medium text-[var(--m3e-on-surface)]">Default memory limit</span>
                                     <Input
                                         value={configDraft.default_memory_limit}
                                         onChange={(e) => patchDraft({ default_memory_limit: e.target.value })}
                                     />
                                 </label>
                                 <label className="space-y-1.5 text-sm">
-                                    <span className="font-medium text-gray-700">Environment TTL (minutes)</span>
+                                    <span className="font-medium text-[var(--m3e-on-surface)]">Environment TTL (minutes)</span>
                                     <Input
                                         type="number"
                                         min={1}
@@ -460,7 +460,7 @@ const AdminInfra = () => {
                                     />
                                 </label>
                                 <label className="space-y-1.5 text-sm md:col-span-2">
-                                    <span className="font-medium text-gray-700">Environment image</span>
+                                    <span className="font-medium text-[var(--m3e-on-surface)]">Environment image</span>
                                     <Input
                                         list="env-image-options"
                                         value={configDraft.env_image}
@@ -472,14 +472,14 @@ const AdminInfra = () => {
                                             <option key={img} value={img} />
                                         ))}
                                     </datalist>
-                                    <span className="text-xs text-gray-400">
+                                    <span className="text-xs text-[var(--m3e-on-surface-variant)]">
                                         Images present on the cluster nodes. You can still type any reference.
                                     </span>
                                 </label>
-                                <div className="flex items-center justify-between rounded-lg border border-gray-200 px-4 py-3">
+                                <div className="flex items-center justify-between rounded-lg border border-[var(--m3e-outline-variant)]/40 px-4 py-3">
                                     <div>
-                                        <p className="text-sm font-medium text-gray-700">Pause spawns</p>
-                                        <p className="text-xs text-gray-400">Stops new sessions immediately</p>
+                                        <p className="text-sm font-medium text-[var(--m3e-on-surface)]">Pause spawns</p>
+                                        <p className="text-xs text-[var(--m3e-on-surface-variant)]">Stops new sessions immediately</p>
                                     </div>
                                     <M3eSwitch
                                         checked={spawnsPaused}
@@ -487,8 +487,8 @@ const AdminInfra = () => {
                                     />
                                 </div>
                             </div>
-                            <div className="flex items-center justify-between gap-4 pt-2 border-t border-gray-100">
-                                <p className="text-xs text-gray-400">
+                            <div className="flex items-center justify-between gap-4 pt-2 border-t border-[var(--m3e-outline-variant)]/30">
+                                <p className="text-xs text-[var(--m3e-on-surface-variant)]">
                                     Reconciler: every {config?.reconciler.reconcile_interval} · {config?.reconciler.max_workers} workers
                                     {config ? ` · namespace ${config.k3s_namespace}` : ''}
                                 </p>
@@ -499,13 +499,13 @@ const AdminInfra = () => {
                             </div>
                         </>
                     ) : (
-                        <p className="py-8 text-center text-sm text-gray-400">Config unavailable</p>
+                        <p className="py-8 text-center text-sm text-[var(--m3e-on-surface-variant)]">Config unavailable</p>
                     )}
                 </CardContent>
             </Card>
 
             {/* Capacity: quotas + limit ranges */}
-            <Card className="border border-gray-200 bg-white">
+            <Card className="border border-[var(--m3e-outline-variant)]/40 bg-[var(--m3e-surface)]">
                 <SectionHeader
                     icon={HardDrive}
                     title="Cluster Capacity"
@@ -525,17 +525,17 @@ const AdminInfra = () => {
                     )}
 
                     <div>
-                        <h3 className="text-sm font-semibold text-gray-700 uppercase tracking-wide mb-3">Resource Quotas</h3>
+                        <h3 className="text-sm font-semibold text-[var(--m3e-on-surface)] uppercase tracking-wide mb-3">Resource Quotas</h3>
                         {quotas.length === 0 ? (
-                            <p className="py-6 text-center text-sm text-gray-400">No quotas in this namespace</p>
+                            <p className="py-6 text-center text-sm text-[var(--m3e-on-surface-variant)]">No quotas in this namespace</p>
                         ) : (
                             <div className="space-y-6">
                                 {quotas.map((quota) => (
-                                    <div key={quota.name} className="rounded-lg border border-gray-200">
-                                        <div className="flex items-center justify-between px-4 py-3 border-b border-gray-100 bg-gray-50 rounded-t-lg">
+                                    <div key={quota.name} className="rounded-lg border border-[var(--m3e-outline-variant)]/40">
+                                        <div className="flex items-center justify-between px-4 py-3 border-b border-[var(--m3e-outline-variant)]/30 bg-[var(--app-surface-1)] rounded-t-lg">
                                             <div className="flex items-center gap-2">
                                                 <Badge variant="outline" className="font-mono">{quota.name}</Badge>
-                                                <span className="text-xs text-gray-400">blank removes a key</span>
+                                                <span className="text-xs text-[var(--m3e-on-surface-variant)]">blank removes a key</span>
                                             </div>
                                             <M3eButton
                                                 variant="outlined"
@@ -548,7 +548,7 @@ const AdminInfra = () => {
                                         </div>
                                         <table className="w-full text-sm">
                                             <thead>
-                                                <tr className="border-b border-gray-100 text-left text-gray-500">
+                                                <tr className="border-b border-[var(--m3e-outline-variant)]/30 text-left text-[var(--m3e-on-surface-variant)]">
                                                     <th className="py-2 px-4 font-medium">Resource</th>
                                                     <th className="py-2 px-4 font-medium">Hard limit</th>
                                                     <th className="py-2 px-4 font-medium">Used</th>
@@ -557,7 +557,7 @@ const AdminInfra = () => {
                                             <tbody>
                                                 {Object.keys({ ...quota.hard, ...quota.used }).sort().map((key) => (
                                                     <tr key={key} className="border-b border-gray-50 last:border-0">
-                                                        <td className="py-2 px-4 font-mono text-xs text-gray-600">{key}</td>
+                                                        <td className="py-2 px-4 font-mono text-xs text-[var(--m3e-on-surface-variant)]">{key}</td>
                                                         <td className="py-2 px-4">
                                                             <Input
                                                                 className="h-8 max-w-[160px] font-mono text-xs"
@@ -569,7 +569,7 @@ const AdminInfra = () => {
                                                                 }))}
                                                             />
                                                         </td>
-                                                        <td className="py-2 px-4 font-mono text-xs text-gray-600">{quota.used[key] ?? '-'}</td>
+                                                        <td className="py-2 px-4 font-mono text-xs text-[var(--m3e-on-surface-variant)]">{quota.used[key] ?? '-'}</td>
                                                     </tr>
                                                 ))}
                                             </tbody>
@@ -581,16 +581,16 @@ const AdminInfra = () => {
                     </div>
 
                     <div>
-                        <h3 className="text-sm font-semibold text-gray-700 uppercase tracking-wide mb-3">Limit Ranges</h3>
+                        <h3 className="text-sm font-semibold text-[var(--m3e-on-surface)] uppercase tracking-wide mb-3">Limit Ranges</h3>
                         {limitRanges.length === 0 ? (
-                            <p className="py-6 text-center text-sm text-gray-400">No limit ranges in this namespace</p>
+                            <p className="py-6 text-center text-sm text-[var(--m3e-on-surface-variant)]">No limit ranges in this namespace</p>
                         ) : (
                             <div className="space-y-6">
                                 {limitRanges.map((limit) => {
                                     const draft = limitDrafts[limit.name] || limit;
                                     return (
-                                        <div key={limit.name} className="rounded-lg border border-gray-200">
-                                            <div className="flex items-center justify-between px-4 py-3 border-b border-gray-100 bg-gray-50 rounded-t-lg">
+                                        <div key={limit.name} className="rounded-lg border border-[var(--m3e-outline-variant)]/40">
+                                            <div className="flex items-center justify-between px-4 py-3 border-b border-[var(--m3e-outline-variant)]/30 bg-[var(--app-surface-1)] rounded-t-lg">
                                                 <Badge variant="outline" className="font-mono">{limit.name}</Badge>
                                                 <M3eButton
                                                     variant="outlined"
@@ -609,7 +609,7 @@ const AdminInfra = () => {
                                                     ['default_request_memory', 'Request memory'],
                                                 ] as const).map(([field, label]) => (
                                                     <label key={field} className="space-y-1.5 text-sm">
-                                                        <span className="text-xs font-medium text-gray-500">{label}</span>
+                                                        <span className="text-xs font-medium text-[var(--m3e-on-surface-variant)]">{label}</span>
                                                         <Input
                                                             className="font-mono text-xs"
                                                             value={draft[field] ?? ''}
@@ -632,14 +632,14 @@ const AdminInfra = () => {
 
             {/* Cluster workloads */}
             <div className="grid grid-cols-1 xl:grid-cols-2 gap-6">
-                <Card className="border border-gray-200 bg-white">
+                <Card className="border border-[var(--m3e-outline-variant)]/40 bg-[var(--m3e-surface)]">
                     <SectionHeader
                         icon={Boxes}
                         title={`Pods (${visiblePods.length})`}
                         description="Workloads in the nexus namespace, refreshed every 10s"
                         actions={
                             <div className="flex items-center gap-3">
-                                <label className="flex items-center gap-2 text-xs text-gray-500 cursor-pointer select-none">
+                                <label className="flex items-center gap-2 text-xs text-[var(--m3e-on-surface-variant)] cursor-pointer select-none">
                                     <input
                                         type="checkbox"
                                         checked={showCompletedPods}
@@ -656,8 +656,8 @@ const AdminInfra = () => {
                     <CardContent>
                         <div className="overflow-x-auto max-h-[420px] overflow-y-auto">
                             <table className="w-full text-sm">
-                                <thead className="sticky top-0 bg-white">
-                                    <tr className="border-b border-gray-200 text-left text-gray-500">
+                                <thead className="sticky top-0 bg-[var(--m3e-surface)]">
+                                    <tr className="border-b border-[var(--m3e-outline-variant)]/40 text-left text-[var(--m3e-on-surface-variant)]">
                                         <th className="py-2 px-3 font-medium">Pod</th>
                                         <th className="py-2 px-3 font-medium">Status</th>
                                         <th className="py-2 px-3 font-medium">Ready</th>
@@ -670,7 +670,7 @@ const AdminInfra = () => {
                                     {visiblePods.map((pod) => (
                                         <tr key={pod.name} className="border-b border-gray-50 last:border-0">
                                             <td className="py-2 px-3">
-                                                <p className="font-mono text-xs text-gray-800 truncate max-w-[220px]" title={pod.name}>{pod.name}</p>
+                                                <p className="font-mono text-xs text-[var(--m3e-on-surface)] truncate max-w-[220px]" title={pod.name}>{pod.name}</p>
                                                 {pod.error && <p className="text-[11px] text-red-500">{pod.error}</p>}
                                             </td>
                                             <td className="py-2 px-3">
@@ -688,9 +688,9 @@ const AdminInfra = () => {
                                             </td>
                                             <td className="py-2 px-3 font-mono text-xs">{pod.ready}</td>
                                             <td className="py-2 px-3">
-                                                <span className={pod.restarts > 0 ? 'text-amber-600 font-medium' : 'text-gray-500'}>{pod.restarts}</span>
+                                                <span className={pod.restarts > 0 ? 'text-amber-600 font-medium' : 'text-[var(--m3e-on-surface-variant)]'}>{pod.restarts}</span>
                                             </td>
-                                            <td className="py-2 px-3 text-xs text-gray-500">{formatAge(pod.age_seconds)}</td>
+                                            <td className="py-2 px-3 text-xs text-[var(--m3e-on-surface-variant)]">{formatAge(pod.age_seconds)}</td>
                                         </tr>
                                     ))}
                                 </tbody>
@@ -700,7 +700,7 @@ const AdminInfra = () => {
                 </Card>
 
                 <div className="space-y-6">
-                    <Card className="border border-gray-200 bg-white">
+                    <Card className="border border-[var(--m3e-outline-variant)]/40 bg-[var(--m3e-surface)]">
                         <SectionHeader
                             icon={ServerCog}
                             title={`Nodes (${nodes.length})`}
@@ -714,7 +714,7 @@ const AdminInfra = () => {
                         <CardContent>
                             <table className="w-full text-sm">
                                 <thead>
-                                    <tr className="border-b border-gray-200 text-left text-gray-500">
+                                    <tr className="border-b border-[var(--m3e-outline-variant)]/40 text-left text-[var(--m3e-on-surface-variant)]">
                                         <th className="py-2 px-3 font-medium">Node</th>
                                         <th className="py-2 px-3 font-medium">Status</th>
                                         <th className="py-2 px-3 font-medium">Pods</th>
@@ -726,7 +726,7 @@ const AdminInfra = () => {
                                     {nodes.length === 0 && <EmptyRow colSpan={5} message="No nodes" />}
                                     {nodes.map((node) => (
                                         <tr key={node.name} className="border-b border-gray-50 last:border-0">
-                                            <td className="py-2 px-3 font-mono text-xs text-gray-800">{node.name}</td>
+                                            <td className="py-2 px-3 font-mono text-xs text-[var(--m3e-on-surface)]">{node.name}</td>
                                             <td className="py-2 px-3">
                                                 <Badge
                                                     variant="outline"
@@ -738,8 +738,8 @@ const AdminInfra = () => {
                                                 </Badge>
                                             </td>
                                             <td className="py-2 px-3 font-mono text-xs">{node.pods_ready}/{node.pods_max}</td>
-                                            <td className="py-2 px-3 text-xs text-gray-500">{node.cpu_percent}%</td>
-                                            <td className="py-2 px-3 text-xs text-gray-500">{node.memory_percent}%</td>
+                                            <td className="py-2 px-3 text-xs text-[var(--m3e-on-surface-variant)]">{node.cpu_percent}%</td>
+                                            <td className="py-2 px-3 text-xs text-[var(--m3e-on-surface-variant)]">{node.memory_percent}%</td>
                                         </tr>
                                     ))}
                                 </tbody>
@@ -747,7 +747,7 @@ const AdminInfra = () => {
                         </CardContent>
                     </Card>
 
-                    <Card className="border border-gray-200 bg-white">
+                    <Card className="border border-[var(--m3e-outline-variant)]/40 bg-[var(--m3e-surface)]">
                         <SectionHeader
                             icon={Network}
                             title={`Network Policies (${policies.length})`}
@@ -762,16 +762,16 @@ const AdminInfra = () => {
                             {policies.length === 0 ? (
                                 <div className="py-6 text-center">
                                     <AlertTriangle className="w-8 h-8 mx-auto mb-2 text-amber-400" />
-                                    <p className="text-sm text-gray-400">No network policies found</p>
+                                    <p className="text-sm text-[var(--m3e-on-surface-variant)]">No network policies found</p>
                                 </div>
                             ) : (
                                 <div className="space-y-2">
                                     {policies.map((policy) => (
-                                        <div key={`${policy.namespace}/${policy.name}`} className="flex items-center justify-between rounded-lg border border-gray-100 px-3 py-2">
+                                        <div key={`${policy.namespace}/${policy.name}`} className="flex items-center justify-between rounded-lg border border-[var(--m3e-outline-variant)]/30 px-3 py-2">
                                             <div className="flex items-center gap-2">
                                                 <ShieldCheck className="w-4 h-4 text-emerald-500" />
-                                                <span className="font-mono text-xs text-gray-700">{policy.name}</span>
-                                                <span className="text-xs text-gray-400">{policy.namespace}</span>
+                                                <span className="font-mono text-xs text-[var(--m3e-on-surface)]">{policy.name}</span>
+                                                <span className="text-xs text-[var(--m3e-on-surface-variant)]">{policy.namespace}</span>
                                             </div>
                                             <Badge variant="outline" className="border-emerald-200 text-emerald-700 bg-emerald-50">{policy.status}</Badge>
                                         </div>

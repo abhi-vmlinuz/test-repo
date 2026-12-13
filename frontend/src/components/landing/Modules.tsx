@@ -1,6 +1,6 @@
 import { useRef } from 'react';
 import { motion, useScroll, useTransform } from 'framer-motion';
-import { Shield, Terminal, Globe, Lock } from 'lucide-react';
+import { Shield, Terminal, Globe, Lock } from '@/components/MaterialIcons';
 import { TiltCard } from './TiltCard';
 import { SectionHeader } from './SectionHeader';
 

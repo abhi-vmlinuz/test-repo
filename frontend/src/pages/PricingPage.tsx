@@ -1,6 +1,6 @@
 import { useState, useRef, useEffect } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import { Shield, Check, ChevronLeft, ChevronRight, HelpCircle, CreditCard, Globe, Users, Zap, ArrowRight, Star } from 'lucide-react';
+import { Shield, Check, ChevronLeft, ChevronRight, HelpCircle, CreditCard, Globe, Users, Zap, ArrowRight, Star } from '@/components/MaterialIcons';
 import Footer from '@/components/Footer';
 import { RainbowButton } from '@/components/ui/rainbow-button';
 import { FloatingElement } from '@/components/landing/FloatingElement';

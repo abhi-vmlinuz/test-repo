@@ -1,6 +1,6 @@
 import GenericPage from '@/components/GenericPage';
 import { Button } from '@/components/ui/button';
-import { MessageCircle, Github, Twitter } from 'lucide-react';
+import { MessageCircle, Github, Twitter } from '@/components/MaterialIcons';
 
 const Community = () => {
     return (

@@ -8,7 +8,7 @@ import { Button } from '@/components/M3eCompat';
 import { Badge } from '@/components/M3eCompat';
 import { motion, AnimatePresence } from 'framer-motion';
 import SymbolIcon from '@/components/Icon';
-import { Shield, CheckCircle2, Zap, ChevronUp, ExternalLink, ArrowRight, XCircle } from 'lucide-react';
+import { Shield, CheckCircle2, Zap, ChevronUp, ExternalLink, ArrowRight, XCircle } from '@/components/MaterialIcons';
 import QRCode from 'qrcode';
 
 // VPN API is proxied through nginx at /api/vpn/ -> Nexus Engine

@@ -7,7 +7,7 @@ import { Loading, InlineLoading } from '@/components/Loading';
 import { Button } from '@/components/M3eCompat';
 import { Input } from '@/components/M3eCompat';
 import { Label } from '@/components/ui/label';
-import { ArrowLeft, Eye, EyeOff, Lock, CheckCircle, XCircle, Loader2 } from 'lucide-react';
+import { ArrowLeft, Eye, EyeOff, Lock, CheckCircle, XCircle, Loader2 } from '@/components/MaterialIcons';
 
 const ResetPasswordPage = () => {
     const navigate = useNavigate();

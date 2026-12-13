@@ -1,6 +1,6 @@
 import { useRef } from 'react';
 import { motion, useScroll, useTransform } from 'framer-motion';
-import { Shield, Terminal, Cpu, Lock, ArrowRight, Activity, Bug, Biohazard, Gamepad2, Skull, Eye } from 'lucide-react';
+import { Shield, Terminal, Cpu, Lock, ArrowRight, Activity, Bug, Biohazard, Gamepad2, Skull, Eye } from '@/components/MaterialIcons';
 import { FloatingElement } from './FloatingElement';
 import { M3eButton } from '@m3e/react/button';
 import { Link } from 'react-router-dom';

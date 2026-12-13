@@ -10,7 +10,7 @@ import { Label } from '@/components/ui/label';
 import {
     ArrowLeft, Eye, EyeOff, Mail, Lock, User,
     ArrowRight, Globe, Github, AlertTriangle, Shield, X, Loader2
-} from 'lucide-react';
+} from '@/components/MaterialIcons';
 import { FloatingElement } from '@/components/landing/FloatingElement';
 
 const getErrorMessage = (error: any, defaultMsg: string): string => {

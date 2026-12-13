@@ -6,7 +6,7 @@ import { LoadingScreen, InlineLoading } from '@/components/Loading';
 import { M3eLinearProgressIndicator } from '@m3e/react/progress-indicator';
 import { Badge } from '@/components/M3eCompat';
 import SymbolIcon from '@/components/Icon';
-import { Zap, Github, Twitter, Linkedin } from 'lucide-react';
+import { Zap, Github, Twitter, Linkedin } from '@/components/MaterialIcons';
 import { Button } from '@/components/M3eCompat';
 import { Input } from '@/components/M3eCompat';
 import { Textarea } from '@/components/ui/textarea';

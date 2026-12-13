@@ -10,7 +10,7 @@ import { M3eCard } from '@m3e/react/card';
 import { M3eLinearProgressIndicator } from '@m3e/react/progress-indicator';
 import { Badge } from '@/components/M3eCompat';
 import SymbolIcon from '@/components/Icon';
-import { Globe, Shield, Zap, Github, Twitter, Linkedin, MapPin } from 'lucide-react';
+import { Globe, Shield, Zap, Github, Twitter, Linkedin, MapPin } from '@/components/MaterialIcons';
 import { motion } from 'framer-motion';
 
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip';

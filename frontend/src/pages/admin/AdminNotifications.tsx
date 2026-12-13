@@ -5,10 +5,10 @@ import { InlineLoading } from '@/components/Loading';
 import {
     Bell, Send, Users, User, Search, X, Check, MessageCircle,
     Megaphone, Clock, ChevronDown, Trash2, Loader2
-} from 'lucide-react';
-import { Button } from '@/components/ui/button';
-import { Input } from '@/components/ui/input';
-import { Badge } from '@/components/ui/badge';
+} from '@/components/MaterialIcons';
+import { Button } from '@/components/M3eCompat';
+import { Input } from '@/components/M3eCompat';
+import { Badge } from '@/components/M3eCompat';
 import type { CSSProperties } from 'react';
 import SymbolIcon from '@/components/Icon';
 import { M3eBadge } from '@m3e/react/badge';
@@ -140,8 +140,8 @@ const AdminNotifications = ({ user }) => {
         return (
             <div className="p-8">
                 <div className="animate-pulse space-y-6">
-                    <div className="h-8 bg-gray-200 rounded w-48" />
-                    <div className="h-64 bg-gray-200 rounded-2xl" />
+                    <div className="h-8 bg-[var(--app-surface-3)] rounded w-48" />
+                    <div className="h-64 bg-[var(--app-surface-3)] rounded-2xl" />
                 </div>
             </div>
         );
@@ -249,7 +249,7 @@ const AdminNotifications = ({ user }) => {
                 <div className="m3e-form-fields p-1 space-y-6">
                             {/* Type Selection */}
                             <div>
-                                <label className="block text-sm font-medium text-gray-700 mb-2">Type</label>
+                                <label className="block text-sm font-medium text-[var(--m3e-on-surface)] mb-2">Type</label>
                                 <div className="flex gap-3">
                                     <button
                                         onClick={() => setType('announcement')}
@@ -276,7 +276,7 @@ const AdminNotifications = ({ user }) => {
 
                             {/* Target Selection */}
                             <div>
-                                <label className="block text-sm font-medium text-gray-700 mb-2">Recipients</label>
+                                <label className="block text-sm font-medium text-[var(--m3e-on-surface)] mb-2">Recipients</label>
                                 <div className="flex gap-3">
                                     <button
                                         onClick={() => setTargetType('all')}
@@ -304,12 +304,12 @@ const AdminNotifications = ({ user }) => {
                             {/* User Search (for specific users) */}
                             {targetType === 'specific' && (
                                 <div>
-                                    <label className="block text-sm font-medium text-gray-700 mb-2">Search Users</label>
+                                    <label className="block text-sm font-medium text-[var(--m3e-on-surface)] mb-2">Search Users</label>
                                     <div className="relative">
                                         {searching ? (
                                             <InlineLoading className="absolute left-3 top-1/2 -translate-y-1/2" />
                                         ) : (
-                                            <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400" />
+                                            <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-[var(--m3e-on-surface-variant)]" />
                                         )}
                                         <Input
                                             value={searchQuery}
@@ -322,19 +322,19 @@ const AdminNotifications = ({ user }) => {
 
                                     {/* Search Results */}
                                     {searchResults.length > 0 && (
-                                        <div className="mt-2 border border-gray-200 rounded-xl overflow-hidden max-h-48 overflow-y-auto">
+                                        <div className="mt-2 border border-[var(--m3e-outline-variant)]/40 rounded-xl overflow-hidden max-h-48 overflow-y-auto">
                                             {searchResults.map((resultUser) => (
                                                 <div
                                                     key={resultUser.id}
                                                     onClick={() => addUser(resultUser)}
-                                                    className="p-3 hover:bg-gray-50 cursor-pointer flex items-center gap-3 border-b border-gray-100 last:border-0"
+                                                    className="p-3 hover:bg-[var(--app-surface-1)] cursor-pointer flex items-center gap-3 border-b border-[var(--m3e-outline-variant)]/30 last:border-0"
                                                 >
-                                                    <div className="w-8 h-8 bg-gray-200 rounded-full flex items-center justify-center text-xs font-bold text-gray-600">
+                                                    <div className="w-8 h-8 bg-[var(--app-surface-3)] rounded-full flex items-center justify-center text-xs font-bold text-[var(--m3e-on-surface-variant)]">
                                                         {resultUser.username.substring(0, 2).toUpperCase()}
                                                     </div>
                                                     <div>
-                                                        <p className="text-sm font-medium text-gray-900">{resultUser.username}</p>
-                                                        <p className="text-xs text-gray-400">{resultUser.email}</p>
+                                                        <p className="text-sm font-medium text-[var(--m3e-on-surface)]">{resultUser.username}</p>
+                                                        <p className="text-xs text-[var(--m3e-on-surface-variant)]">{resultUser.email}</p>
                                                     </div>
                                                 </div>
                                             ))}
@@ -343,7 +343,7 @@ const AdminNotifications = ({ user }) => {
 
                                     {/* No results message */}
                                     {searchFocused && !searching && searchResults.length === 0 && (
-                                        <div className="mt-2 p-4 border border-gray-200 rounded-xl text-center text-sm text-gray-400">
+                                        <div className="mt-2 p-4 border border-[var(--m3e-outline-variant)]/40 rounded-xl text-center text-sm text-[var(--m3e-on-surface-variant)]">
                                             No users found
                                         </div>
                                     )}
@@ -374,7 +374,7 @@ const AdminNotifications = ({ user }) => {
 
                             {/* Title */}
                             <div>
-                                <label className="block text-sm font-medium text-gray-700 mb-2">Title</label>
+                                <label className="block text-sm font-medium text-[var(--m3e-on-surface)] mb-2">Title</label>
                                 <Input
                                     value={title}
                                     onChange={(e) => setTitle(e.target.value)}
@@ -384,12 +384,12 @@ const AdminNotifications = ({ user }) => {
 
                             {/* Message */}
                             <div>
-                                <label className="block text-sm font-medium text-gray-700 mb-2">Message</label>
+                                <label className="block text-sm font-medium text-[var(--m3e-on-surface)] mb-2">Message</label>
                                 <textarea
                                     value={message}
                                     onChange={(e) => setMessage(e.target.value)}
                                     placeholder="Write your message here..."
-                                    className="w-full border border-gray-200 rounded-xl p-3 text-sm h-32 resize-none focus:outline-none focus:ring-2 focus:ring-gray-900 focus:border-transparent"
+                                    className="w-full border border-[var(--m3e-outline-variant)]/40 rounded-xl p-3 text-sm h-32 resize-none focus:outline-none focus:ring-2 focus:ring-gray-900 focus:border-transparent"
                                 />
                             </div>
                         </div>

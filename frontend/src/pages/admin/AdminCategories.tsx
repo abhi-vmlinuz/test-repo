@@ -3,7 +3,7 @@ import type { CSSProperties } from 'react';
 import axios from 'axios';
 import { API, toast } from '../../App';
 import SymbolIcon from '@/components/Icon';
-import { Input } from '@/components/ui/input';
+import { Input } from '@/components/M3eCompat';
 import { M3eButton } from '@m3e/react/button';
 import { M3eDialog } from '@m3e/react/dialog';
 import { M3eIconButton } from '@m3e/react/icon-button';
@@ -106,7 +106,7 @@ const AdminCategories = () => {
             <div className="p-8">
                 <div className="animate-pulse space-y-4">
                     {[1, 2, 3].map(i => (
-                        <div key={i} className="h-20 bg-gray-200 rounded-xl" />
+                        <div key={i} className="h-20 bg-[var(--app-surface-3)] rounded-xl" />
                     ))}
                 </div>
             </div>
@@ -118,8 +118,8 @@ const AdminCategories = () => {
             {/* Header */}
             <div className="flex items-center justify-between mb-8">
                 <div>
-                    <h1 className="text-3xl font-bold text-gray-900">Categories</h1>
-                    <p className="text-gray-500 mt-1">{categories.length} categories total</p>
+                    <h1 className="text-3xl font-bold text-[var(--m3e-on-surface)]">Categories</h1>
+                    <p className="text-[var(--m3e-on-surface-variant)] mt-1">{categories.length} categories total</p>
                 </div>
                 <M3eButton variant="filled" onClick={openCreateModal}>
                     New Category
@@ -193,7 +193,7 @@ const AdminCategories = () => {
                 <form onSubmit={handleSubmit} className="m3e-form-fields p-1 space-y-6">
                             {/* Name */}
                             <div>
-                                <label className="block text-sm font-medium text-gray-700 mb-2">Name</label>
+                                <label className="block text-sm font-medium text-[var(--m3e-on-surface)] mb-2">Name</label>
                                 <Input
                                     type="text"
                                     value={formData.name}
@@ -205,37 +205,37 @@ const AdminCategories = () => {
 
                             {/* Description */}
                             <div>
-                                <label className="block text-sm font-medium text-gray-700 mb-2">Description</label>
+                                <label className="block text-sm font-medium text-[var(--m3e-on-surface)] mb-2">Description</label>
                                 <textarea
                                     value={formData.description}
                                     onChange={(e) => setFormData(prev => ({ ...prev, description: e.target.value }))}
                                     required
                                     rows={3}
-                                    className="w-full px-4 py-3 border border-gray-200 rounded-xl focus:ring-2 focus:ring-indigo-500 focus:border-transparent"
+                                    className="w-full px-4 py-3 border border-[var(--m3e-outline-variant)]/40 rounded-xl focus:ring-2 focus:ring-indigo-500 focus:border-transparent"
                                     placeholder="Web vulnerabilities and exploitation techniques"
                                 />
                             </div>
 
                             {/* Icon */}
                             <div>
-                                <label className="block text-sm font-medium text-gray-700 mb-2">Icon</label>
+                                <label className="block text-sm font-medium text-[var(--m3e-on-surface)] mb-2">Icon</label>
                                 <select
                                     value={formData.icon}
                                     onChange={(e) => setFormData(prev => ({ ...prev, icon: e.target.value }))}
-                                    className="w-full px-4 py-3 border border-gray-200 rounded-xl focus:ring-2 focus:ring-indigo-500"
+                                    className="w-full px-4 py-3 border border-[var(--m3e-outline-variant)]/40 rounded-xl focus:ring-2 focus:ring-indigo-500"
                                 >
                                     {AVAILABLE_ICONS.map(icon => (
                                         <option key={icon} value={icon}>{icon}</option>
                                     ))}
                                 </select>
-                                <p className="text-xs text-gray-400 mt-1">
+                                <p className="text-xs text-[var(--m3e-on-surface-variant)] mt-1">
                                     Icons from Lucide React
                                 </p>
                             </div>
 
                             {/* Color */}
                             <div>
-                                <label className="block text-sm font-medium text-gray-700 mb-2">Color</label>
+                                <label className="block text-sm font-medium text-[var(--m3e-on-surface)] mb-2">Color</label>
                                 <div className="grid grid-cols-5 gap-3">
                                     {AVAILABLE_COLORS.map(colorOption => (
                                         <button
@@ -248,7 +248,7 @@ const AdminCategories = () => {
                                         />
                                     ))}
                                 </div>
-                                <p className="text-xs text-gray-400 mt-2">
+                                <p className="text-xs text-[var(--m3e-on-surface-variant)] mt-2">
                                     Selected: <span className="font-mono">{formData.color}</span>
                                 </p>
                             </div>

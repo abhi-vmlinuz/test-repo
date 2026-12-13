@@ -4,7 +4,7 @@ import { Terminal } from '@xterm/xterm';
 import { FitAddon } from '@xterm/addon-fit';
 import { WebLinksAddon } from '@xterm/addon-web-links';
 import '@xterm/xterm/css/xterm.css';
-import { Maximize2, Minimize2, X, RefreshCw, ExternalLink } from 'lucide-react';
+import { Maximize2, Minimize2, X, RefreshCw, ExternalLink } from '@/components/MaterialIcons';
 import { M3eBadge } from '@m3e/react/badge';
 import { M3eIconButton } from '@m3e/react/icon-button';
 

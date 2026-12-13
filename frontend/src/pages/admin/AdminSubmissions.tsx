@@ -46,7 +46,7 @@ const AdminSubmissions = () => {
             <div className="p-8">
                 <div className="animate-pulse space-y-4">
                     {[1, 2, 3, 4, 5].map(i => (
-                        <div key={i} className="h-16 bg-gray-200 rounded-xl" />
+                        <div key={i} className="h-16 rounded-xl bg-[var(--app-surface-2)]" />
                     ))}
                 </div>
             </div>
@@ -79,9 +79,9 @@ const AdminSubmissions = () => {
             </div>
 
             {/* Submissions Table */}
-            <div className="overflow-hidden rounded-2xl border border-[var(--m3e-outline-variant)] bg-[var(--m3e-surface)]">
+            <div className="overflow-hidden rounded-2xl bg-[var(--app-surface-1)]">
                 <table className="w-full">
-                    <thead className="border-b border-[var(--m3e-outline-variant)] bg-[var(--m3e-surface-container-low)]">
+                    <thead className="bg-[var(--app-surface-2)]">
                         <tr>
                             <th className="text-left px-6 py-4 text-sm font-semibold text-[var(--m3e-on-surface-variant)]">User</th>
                             <th className="text-left px-6 py-4 text-sm font-semibold text-[var(--m3e-on-surface-variant)]">Challenge</th>
@@ -93,7 +93,7 @@ const AdminSubmissions = () => {
                     </thead>
                     <tbody>
                         {submissions.map((sub, idx) => (
-                            <tr key={idx} className="border-b border-[var(--m3e-outline-variant)]/50 last:border-0 hover:bg-[var(--m3e-surface-container-low)]">
+                            <tr key={idx} className="border-b border-[var(--m3e-outline-variant)]/30 last:border-0 hover:bg-[var(--app-surface-2)]">
                                 <td className="px-6 py-4">
                                     <p className="font-medium text-[var(--m3e-on-surface)]">{sub.username}</p>
                                 </td>
@@ -130,17 +130,17 @@ const AdminSubmissions = () => {
 
             {/* Stats */}
             <div className="mt-6 grid grid-cols-1 gap-4 sm:grid-cols-3">
-                <div className="rounded-xl border border-[var(--m3e-outline-variant)] bg-[var(--m3e-surface)] p-4 text-center">
+                <div className="rounded-2xl bg-[var(--app-surface-1)] p-4 text-center">
                     <p className="text-2xl font-bold text-[var(--m3e-on-surface)]">{submissions.length}</p>
                     <p className="text-xs text-[var(--m3e-on-surface-variant)]">Total Records</p>
                 </div>
-                <div className="rounded-xl border border-[var(--m3e-outline-variant)] bg-[var(--m3e-primary-container)] p-4 text-center">
+                <div className="rounded-2xl bg-[var(--m3e-primary-container)] p-4 text-center">
                     <p className="text-2xl font-bold text-[var(--m3e-on-primary-container)]">
                         {submissions.filter(s => s.solved).length}
                     </p>
                     <p className="text-xs text-[var(--m3e-on-primary-container)]">Solved</p>
                 </div>
-                <div className="rounded-xl border border-[var(--m3e-outline-variant)] bg-[var(--m3e-surface-container-low)] p-4 text-center">
+                <div className="rounded-2xl bg-[var(--app-surface-1)] p-4 text-center">
                     <p className="text-2xl font-bold text-[var(--m3e-on-surface-variant)]">
                         {submissions.filter(s => !s.solved).length}
                     </p>

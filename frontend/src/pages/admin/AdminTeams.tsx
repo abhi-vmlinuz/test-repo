@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import type { CSSProperties } from 'react';
 import axios from 'axios';
 import { API, toast } from '@/App';
 import { LoadingScreen, InlineLoading } from '@/components/Loading';
@@ -6,10 +7,11 @@ import { M3eCard } from '@m3e/react/card';
 import { M3eButton } from '@m3e/react/button';
 import { M3eBadge } from '@m3e/react/badge';
 import { M3eDialog } from '@m3e/react/dialog';
+import { M3eIconButton } from '@m3e/react/icon-button';
 import SymbolIcon from '@/components/Icon';
 
 const inputClass =
-  'w-full rounded-xl border border-border bg-transparent px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-primary';
+  'w-full rounded-xl border border-[var(--m3e-outline)] bg-[var(--m3e-surface-container-low)] px-3 py-2 text-sm text-[var(--m3e-on-surface)] focus:outline-none focus:ring-2 focus:ring-[var(--m3e-primary)]';
 
 /**
  * Admin team management: create, rename, resize, delete teams, regenerate
@@ -158,17 +160,23 @@ const AdminTeams = () => {
                   <div className="mt-1 flex items-center gap-2">
                     <SymbolIcon name="key" className="text-[14px] text-muted-foreground" />
                     <span className="font-mono text-sm tracking-widest">{team.code}</span>
-                    <button onClick={() => copyCode(team.code)} className="text-muted-foreground hover:text-foreground" title="Copy code">
-                      <SymbolIcon name="content_copy" className="text-[14px]" />
-                    </button>
+                    <M3eIconButton size="small" variant="standard" onClick={() => copyCode(team.code)} aria-label="Copy code">
+                      <SymbolIcon name="content_copy" />
+                    </M3eIconButton>
                   </div>
                 </div>
-                <span className={`rounded-full px-2.5 py-0.5 text-xs font-medium ${team.members.length >= team.max_members
-                  ? 'bg-[var(--m3e-error-container)] text-[var(--m3e-on-error-container)]'
-                  : 'bg-[var(--app-surface-2)] text-[var(--m3e-on-surface-variant)]'
-                  }`}>
+                <M3eBadge
+                  style={{
+                    '--m3e-badge-container-color': team.members.length >= team.max_members
+                      ? 'var(--m3e-error-container)'
+                      : 'var(--app-surface-2)',
+                    '--m3e-badge-color': team.members.length >= team.max_members
+                      ? 'var(--m3e-on-error-container)'
+                      : 'var(--m3e-on-surface-variant)',
+                  } as CSSProperties}
+                >
                   {team.members.length}/{team.max_members}
-                </span>
+                </M3eBadge>
               </div>
 
               <div className="mt-4 space-y-1.5">
@@ -179,13 +187,14 @@ const AdminTeams = () => {
                       <span className="font-medium">{member.name}</span>
                       <span className="ml-2 truncate text-xs text-muted-foreground">{member.email}</span>
                     </div>
-                    <button
+                    <M3eIconButton
+                      size="small"
+                      variant="standard"
                       onClick={() => handleRemoveMember(team, member)}
-                      className="shrink-0 rounded-full p-1 text-muted-foreground hover:bg-[var(--app-surface-2)] hover:text-destructive"
-                      title="Remove from team"
+                      aria-label="Remove from team"
                     >
-                      <SymbolIcon name="person_remove" className="text-[16px]" />
-                    </button>
+                      <SymbolIcon name="person_remove" />
+                    </M3eIconButton>
                   </div>
                 ))}
               </div>

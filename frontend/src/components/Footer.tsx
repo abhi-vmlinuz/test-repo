@@ -1,7 +1,7 @@
 import { M3eButton } from '@m3e/react/button';
 import { useRef } from 'react';
 import { Link } from 'react-router-dom';
-import { Shield, Mail, Twitter, Github, Linkedin, MessageCircle, Terminal, Command } from 'lucide-react';
+import { Shield, Mail, Twitter, Github, Linkedin, MessageCircle, Terminal, Command } from '@/components/MaterialIcons';
 import { motion, useScroll, useTransform } from 'framer-motion';
 
 const Keycap = ({ label, className, delay = 0, depth = 1 }: { label: React.ReactNode, className?: string, delay?: number, depth?: number }) => {
