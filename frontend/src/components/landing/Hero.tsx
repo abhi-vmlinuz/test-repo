@@ -1,6 +1,7 @@
 import { useNavigate } from 'react-router-dom';
 import { motion, useReducedMotion } from 'framer-motion';
 import { M3eButton } from '@m3e/react/button';
+import type { CSSProperties } from 'react';
 import ShapeBackdrop from '@/components/ShapeBackdrop';
 import SymbolIcon from '@/components/Icon';
 
@@ -21,11 +22,11 @@ export const Hero = () => {
         };
 
     return (
-        <section className="relative w-full px-4 pb-14 pt-28 md:px-8">
-            <div className="mx-auto max-w-[88rem]">
-                <div className="relative overflow-hidden rounded-[2.5rem] bg-[var(--m3e-primary-container)] px-6 py-16 sm:px-10 md:px-16 md:py-24">
-                    <ShapeBackdrop />
+        <section className="relative w-full pt-24">
+            <div className="relative overflow-hidden rounded-b-[2.5rem] bg-[var(--m3e-primary-container)] px-6 pb-16 pt-10 sm:px-10 md:px-16 md:pb-24 md:pt-14">
+                <ShapeBackdrop />
 
+                <div className="mx-auto max-w-[88rem]">
                     <motion.div {...rise} className="relative z-10 max-w-3xl">
                         <span className="inline-flex items-center gap-2 rounded-full bg-[var(--m3e-surface)]/70 px-4 py-1.5 text-[11px] font-bold uppercase tracking-[0.18em] text-[var(--m3e-on-primary-container)] backdrop-blur">
                             <SymbolIcon name="event" className="text-[14px]" />
@@ -53,7 +54,15 @@ export const Hero = () => {
                                     <SymbolIcon name="arrow_forward" className="text-[16px]" />
                                 </span>
                             </M3eButton>
-                            <M3eButton variant="outlined" onClick={() => navigate('/challenges')}>
+                            <M3eButton
+                                variant="filled"
+                                onClick={() => navigate('/challenges')}
+                                style={{
+                                    '--m3e-filled-button-container-color': 'var(--m3e-surface)',
+                                    '--m3e-filled-button-label-text-color': 'var(--m3e-on-surface)',
+                                    '--m3e-filled-button-icon-color': 'var(--m3e-on-surface)',
+                                } as CSSProperties}
+                            >
                                 View challenges
                             </M3eButton>
                         </div>
