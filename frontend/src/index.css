@@ -547,3 +547,11 @@ m3e-dialog {
     --m3e-outlined-card-outline-color: transparent;
     --m3e-filled-card-container-color: var(--app-surface-1);
 }
+
+/* Landing page: keep the entry-point buttons visually still on hover. */
+.landing-flat-buttons m3e-button {
+    --m3e-button-hover-state-layer-opacity: 0;
+    --m3e-button-focus-state-layer-opacity: 0;
+    --m3e-button-pressed-state-layer-opacity: 0;
+    --m3e-button-hover-outline-color: var(--m3e-outline);
+}

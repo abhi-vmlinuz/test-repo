@@ -30,7 +30,7 @@ export const CtaBanner = () => {
             <div className="relative mx-auto max-w-[88rem] px-6 sm:px-10 md:px-16">
                 <motion.p
                     style={{ opacity }}
-                    className="max-w-[20ch] text-[clamp(2.5rem,6.5vw,6rem)] font-semibold leading-[0.98] tracking-[-0.035em]"
+                    className="max-w-[20ch] text-[clamp(2.5rem,6.5vw,6rem)] font-semibold leading-[0.98] tracking-[-0.035em] text-[var(--m3e-on-surface)]"
                 >
                     See you in the arena.
                 </motion.p>
