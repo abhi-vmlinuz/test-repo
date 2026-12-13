@@ -41,22 +41,32 @@ const CumulativeScoresChart = ({ isAdmin = false, className = '', linesHidden = 
                     .then(res => {
                         if (!alive) return;
                         const board = res.data;
-                        const now = new Date().toISOString();
                         const solves = (board.teams ?? []).map((t: any) => t.last_solve).filter(Boolean).sort();
-                        const earliest = solves[0] ?? new Date(Date.now() - 60 * 60 * 1000).toISOString();
+                        const startMs = solves.length
+                            ? new Date(solves[0]).getTime()
+                            : Date.now() - 60 * 60 * 1000;
+                        const start = new Date(startMs).toISOString();
                         setData({
                             frozen: board.frozen,
                             frozen_at: board.frozen_at,
-                            teams: (board.teams ?? []).map((t: any) => ({
-                                id: t.id,
-                                name: t.name,
-                                rank: t.rank,
-                                score: t.score,
-                                points: [
-                                    { t: earliest, score: 0 },
-                                    { t: t.last_solve ?? now, score: t.score },
-                                ].sort((a, b) => a.t.localeCompare(b.t)),
-                            })),
+                            teams: (board.teams ?? []).map((t: any) => {
+                                const endMs = t.last_solve ? new Date(t.last_solve).getTime() : startMs;
+                                const stepMs = Math.max(startMs, endMs - 1000);
+                                return {
+                                    id: t.id,
+                                    name: t.name,
+                                    rank: t.rank,
+                                    score: t.score,
+                                    // real data only knows each team's final score and
+                                    // its last solve, so draw a step (flat, then up)
+                                    // instead of a misleading straight ramp.
+                                    points: [
+                                        { t: start, score: 0 },
+                                        { t: new Date(stepMs).toISOString(), score: 0 },
+                                        { t: new Date(endMs).toISOString(), score: t.score },
+                                    ],
+                                };
+                            }).sort((a: any, b: any) => b.score - a.score),
                         });
                     })
                     .catch(() => { if (alive) setData(null); });
@@ -66,6 +76,7 @@ const CumulativeScoresChart = ({ isAdmin = false, className = '', linesHidden = 
     }, []);
 
     const teams = data?.teams ?? [];
+    const hiddenNow = linesHidden || Boolean(data?.frozen);
 
     const { rows, startTime } = useMemo(() => {
         if (!teams.length) return { rows: [], startTime: 0 };
@@ -169,7 +180,7 @@ const CumulativeScoresChart = ({ isAdmin = false, className = '', linesHidden = 
                     </div>
                 )}
 
-                {teams.length > 0 && !linesHidden && (
+                {teams.length > 0 && !hiddenNow && (
                     <div className="mb-3 flex flex-wrap gap-1.5">
                         {teams.map((t, i) => {
                             const off = hidden.has(t.id);
@@ -207,8 +218,8 @@ const CumulativeScoresChart = ({ isAdmin = false, className = '', linesHidden = 
                                     contentStyle={{ background: 'var(--m3e-surface)', border: '1px solid var(--m3e-outline-variant)', borderRadius: 12, fontSize: 12 }}
                                     labelFormatter={(v) => new Date(v as string).toLocaleString()}
                                 />
-                                {!linesHidden && <Legend wrapperStyle={{ fontSize: 11 }} />}
-                                {!linesHidden && visibleTeams.map((t) => (
+                                {!hiddenNow && <Legend wrapperStyle={{ fontSize: 11 }} />}
+                                {!hiddenNow && visibleTeams.map((t) => (
                                     <Line
                                         key={t.id}
                                         type="monotone"
@@ -223,7 +234,7 @@ const CumulativeScoresChart = ({ isAdmin = false, className = '', linesHidden = 
                                 ))}
                             </LineChart>
                         </ResponsiveContainer>
-                        {linesHidden && (
+                        {hiddenNow && (
                             <div className="mt-2 flex flex-wrap justify-center gap-x-4 gap-y-1">
                                 {teams.map((t, i) => (
                                     <span key={t.id} className="flex items-center gap-1.5 text-[11px] text-[var(--m3e-on-surface-variant)]">

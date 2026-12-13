@@ -240,7 +240,7 @@ const Dashboard = ({ user, logout }) => {
             {/* Performance & Challenges Grid */}
             <div className="grid grid-cols-1 gap-6 lg:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]">
               {/* Cumulative team scores */}
-              <CumulativeScoresChart isAdmin={isAdmin} className="h-full" linesHidden />
+              <CumulativeScoresChart isAdmin={isAdmin} className="h-full" />
 
               {/* Available Deployments */}
               <M3eCard variant="outlined" className="m3e-card-tonal h-full">
