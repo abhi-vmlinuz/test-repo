@@ -1126,7 +1126,7 @@ const ChallengeDetail = ({ user, logout }) => {
                 <M3eLinearProgressIndicator
                   value={attackboxElapsedPct}
                   max={100}
-                  variant={attackboxElapsedPct >= 15 ? 'wavy' : 'flat'}
+                  variant={attackboxElapsedPct >= 10 ? 'wavy' : 'flat'}
                   style={{ '--m3e-linear-progress-indicator-thickness': '4px', marginTop: '6px' } as React.CSSProperties}
                 />
               </div>
