@@ -9,7 +9,6 @@ import { M3eCard } from '@m3e/react/card';
 import { M3eButton } from '@m3e/react/button';
 import { M3eBadge } from '@m3e/react/badge';
 import { M3eIconButton } from '@m3e/react/icon-button';
-import { M3eCallout } from '@m3e/react/callout';
 import { M3eLinearProgressIndicator } from '@m3e/react/progress-indicator';
 import type { CSSProperties } from 'react';
 import SymbolIcon from '@/components/Icon';
@@ -172,7 +171,11 @@ const TeamGate = ({ user, setUser, logout }) => {
               </div>
             </M3eCard>
           ) : (
-            <M3eCard variant="filled" className="m3e-card-tonal backdrop-blur-xl">
+            <M3eCard
+              variant="filled"
+              className="backdrop-blur-xl shadow-2xl ring-1 ring-[var(--m3e-outline-variant)]"
+              style={{ '--m3e-filled-card-container-color': 'color-mix(in srgb, var(--m3e-surface) 90%, transparent)' } as CSSProperties}
+            >
               <div className="p-6 sm:p-8">
                 <label htmlFor="team-code" className="text-xs font-bold uppercase tracking-wider text-[var(--m3e-on-surface-variant)]">
                   Team code
@@ -228,11 +231,6 @@ const TeamGate = ({ user, setUser, logout }) => {
                     {joining ? 'Joining...' : 'Join team'}
                   </M3eButton>
                 </div>
-
-                <M3eCallout variant="secondary" className="mt-4">
-                  <SymbolIcon slot="icon" name="info" />
-                  No team yet? Ask an organizer to assign you to one.
-                </M3eCallout>
               </div>
             </M3eCard>
           )}
