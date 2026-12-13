@@ -24,7 +24,7 @@ export const Hero = () => {
     const navigate = useNavigate();
     const ref = useRef<HTMLElement>(null);
     const { scrollYProgress } = useScroll({ target: ref, offset: ['start start', 'end start'] });
-    const supportOpacity = useTransform(scrollYProgress, [0, 0.35], [0.4, 1]);
+    const supportOpacity = useTransform(scrollYProgress, [0, 0.1], [0.45, 1]);
 
     return (
         <section ref={ref} className="relative overflow-hidden bg-[var(--m3e-primary-container)] pb-16 pt-24 text-[var(--m3e-on-primary-container)] sm:pb-24 sm:pt-28">
@@ -41,15 +41,12 @@ export const Hero = () => {
             </div>
 
             <div className="relative mx-auto max-w-[88rem] px-6 sm:px-10 md:px-16">
-                {/* meta strip - dimmed on load, brightens with scroll */}
-                <motion.div
-                    style={{ opacity: supportOpacity }}
-                    className="hidden items-center justify-between gap-6 font-mono text-[11px] font-medium uppercase tracking-[0.18em] text-[var(--m3e-surface)] sm:flex"
-                >
+                {/* meta strip - always at full strength */}
+                <div className="hidden items-center justify-between gap-6 font-mono text-[11px] font-medium uppercase tracking-[0.18em] text-[var(--m3e-surface)] sm:flex">
                     {meta.map((item) => (
                         <span key={item}>{item}</span>
                     ))}
-                </motion.div>
+                </div>
 
                 <span className="mt-10 inline-flex items-center gap-2 rounded-full border border-[var(--m3e-on-primary-container)]/25 px-4 py-1.5 text-[11px] font-bold uppercase tracking-[0.18em] text-[var(--m3e-on-primary-container)] sm:mt-14">
                     <span className="relative flex h-2 w-2">

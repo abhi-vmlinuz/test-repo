@@ -1,5 +1,6 @@
 import { Link } from 'react-router-dom';
 import SymbolIcon from '@/components/Icon';
+import { FloatingShape } from '@/components/ShapeBackdrop';
 
 const linkGroups = [
     {
@@ -39,7 +40,13 @@ const socials = [
  * with the green reserved for the CTA above it.
  */
 const Footer = () => (
-    <footer className="bg-[var(--m3e-primary-container)] text-[var(--m3e-on-primary-container)]">
+    <footer className="relative overflow-hidden bg-[var(--m3e-primary-container)] text-[var(--m3e-on-primary-container)]">
+        <div aria-hidden className="pointer-events-none absolute inset-0" data-scroll data-scroll-speed="0.04">
+            <FloatingShape name="flower" color="var(--m3e-surface)" size={170} className="-right-10 -top-10 opacity-30" spin={14} duration={15} />
+            <FloatingShape name="diamond" color="var(--m3e-tertiary-container)" size={80} className="left-[8%] top-10 opacity-60" delay={0.9} duration={12} />
+            <FloatingShape name="pill" color="var(--m3e-on-primary-container)" size={100} className="left-[46%] -bottom-8 opacity-10" spin={-12} duration={17} />
+        </div>
+
         <div className="mx-auto max-w-[80rem] px-6 py-14 sm:px-10 md:px-16">
             <div className="flex flex-col gap-12 lg:flex-row lg:justify-between">
                 <div className="max-w-sm">

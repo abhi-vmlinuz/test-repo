@@ -1,10 +1,8 @@
 import { SmoothScroll } from '@/components/landing/SmoothScroll';
 import { Hero } from '@/components/landing/Hero';
 import { Features } from '@/components/landing/Features';
-import { HowItWorks } from '@/components/landing/HowItWorks';
 import { TaglineReveal } from '@/components/landing/TaglineReveal';
 import { ScrollProgress } from '@/components/landing/ScrollProgress';
-import { Faq } from '@/components/landing/Faq';
 import { CtaBanner } from '@/components/landing/CtaBanner';
 import Footer from '@/components/Footer';
 
@@ -16,9 +14,7 @@ const LandingPage = () => {
         <main>
           <Hero />
           <Features />
-          <HowItWorks />
           <TaglineReveal />
-          <Faq />
           <CtaBanner />
         </main>
         <Footer />

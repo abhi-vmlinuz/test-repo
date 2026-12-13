@@ -1,4 +1,6 @@
-import { M3eCard } from '@m3e/react/card';
+import { useEffect, useRef } from 'react';
+import { M3eCarousel, M3eCarouselItem } from '@m3e/react/carousel';
+import type { M3eCarouselElement } from '@m3e/react/carousel';
 import SymbolIcon from '@/components/Icon';
 import { SectionHeader } from './SectionHeader';
 import { ShapeAccent } from './ShapeAccent';
@@ -46,6 +48,16 @@ const tracks = [
 ];
 
 export const Features = () => {
+    const carouselRef = useRef<M3eCarouselElement | null>(null);
+
+    useEffect(() => {
+        if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+        const id = window.setInterval(() => {
+            if (!document.hidden) (carouselRef.current as (M3eCarouselElement & { next?: () => void }) | null)?.next?.();
+        }, 4200);
+        return () => window.clearInterval(id);
+    }, []);
+
     return (
         <section id="features" className="relative overflow-hidden py-24 sm:py-28">
             <ShapeAccent name="flower" size={170} color="var(--m3e-primary-container)" className="-right-10 top-20 opacity-40" speed={0.18} spin={20} />
@@ -59,19 +71,31 @@ export const Features = () => {
                     />
                 </div>
 
-                <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3">
-                    {features.map((feature) => (
-                        <M3eCard key={feature.title} variant="outlined" className="m3e-card-tonal h-full">
-                            <div className="flex h-full flex-col p-7">
-                                <span className="mb-5 flex h-12 w-12 items-center justify-center rounded-2xl bg-[var(--app-surface-2)] text-[var(--m3e-primary)]">
-                                    <SymbolIcon name={feature.icon} className="text-[24px]" />
-                                </span>
-                                <h3 className="text-lg font-bold tracking-tight text-[var(--m3e-on-surface)]">{feature.title}</h3>
-                                <p className="mt-2 text-sm leading-relaxed text-[var(--m3e-on-surface-variant)]">{feature.desc}</p>
+                <M3eCarousel
+                    ref={carouselRef}
+                    variant="hero"
+                    aria-label="Platform features"
+                    className="mt-14 w-full"
+                >
+                    {features.map((feature, index) => (
+                        <M3eCarouselItem key={feature.title} className="h-[22rem]">
+                            <div className="flex h-full flex-col justify-between rounded-[1.75rem] bg-[var(--m3e-primary-container)] p-8 text-[var(--m3e-on-primary-container)] sm:p-10">
+                                <div className="flex items-start justify-between">
+                                    <span className="grid h-14 w-14 place-items-center rounded-2xl bg-[var(--m3e-surface)]/85">
+                                        <SymbolIcon name={feature.icon} className="text-[26px]" />
+                                    </span>
+                                    <span className="font-mono text-sm font-bold opacity-60">
+                                        {String(index + 1).padStart(2, '0')} / {String(features.length).padStart(2, '0')}
+                                    </span>
+                                </div>
+                                <div>
+                                    <h3 className="text-2xl font-bold tracking-tight sm:text-3xl">{feature.title}</h3>
+                                    <p className="mt-2 max-w-md text-sm leading-relaxed opacity-80 sm:text-base">{feature.desc}</p>
+                                </div>
                             </div>
-                        </M3eCard>
+                        </M3eCarouselItem>
                     ))}
-                </div>
+                </M3eCarousel>
 
                 {/* tracks */}
                 <div className="mt-16 rounded-[2rem] border border-[var(--m3e-outline-variant)] bg-[var(--app-surface-1)] p-8 sm:p-10">
