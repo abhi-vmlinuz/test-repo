@@ -654,7 +654,7 @@ const ChallengeDetail = ({ user, logout }) => {
       case 'easy': return 'bg-emerald-100 text-emerald-800 border-emerald-200';
       case 'medium': return 'bg-amber-100 text-amber-800 border-amber-200';
       case 'hard': return 'bg-red-100 text-red-800 border-red-200';
-      default: return 'bg-gray-100 text-gray-800 border-gray-200';
+      default: return 'bg-[var(--app-surface-2)] text-[var(--m3e-on-surface)] border-[var(--m3e-outline-variant)]/40';
     }
   };
 
@@ -721,7 +721,7 @@ const ChallengeDetail = ({ user, logout }) => {
         <div className={`${terminalVmId ? 'h-[calc(100vh-6rem)] overflow-y-auto pr-2 scrollbar-thin' : 'lg:col-span-8'} space-y-8 transition-all duration-300`}>
 
           {/* Header Card */}
-          <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} className={`bg-white rounded-2xl border ${isSolved ? 'border-emerald-200 shadow-emerald-50' : 'border-gray-200'} shadow-sm overflow-hidden relative`}>
+          <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} className={`bg-[var(--m3e-surface)] rounded-2xl border ${isSolved ? 'border-emerald-200 shadow-emerald-50' : 'border-[var(--m3e-outline-variant)]/40'} shadow-sm overflow-hidden relative`}>
 
 
             {isSolved && (
@@ -736,7 +736,7 @@ const ChallengeDetail = ({ user, logout }) => {
 
             <div className="p-8">
               <div className="flex justify-between items-start mb-4">
-                <h1 className="text-3xl font-extrabold text-zinc-900 tracking-tight leading-tight">{challenge.title}</h1>
+                <h1 className="text-3xl font-extrabold text-[var(--m3e-on-surface)] tracking-tight leading-tight">{challenge.title}</h1>
                 <div className="flex items-center gap-2">
                   <M3eButton variant="text" onClick={handleShare}>
                     Share
@@ -758,31 +758,31 @@ const ChallengeDetail = ({ user, logout }) => {
                 </div>
               </div>
 
-              <div className="flex items-center gap-6 text-sm text-gray-500 mb-6">
+              <div className="flex items-center gap-6 text-sm text-[var(--m3e-on-surface-variant)] mb-6">
                 <div className="flex items-center gap-2">
                   <Trophy className="w-4 h-4 text-amber-500" />
-                  <span className="font-semibold text-gray-900">{getTotalPoints()} Points</span>
+                  <span className="font-semibold text-[var(--m3e-on-surface)]">{getTotalPoints()} Points</span>
                 </div>
-                <div className="w-1 h-1 bg-gray-300 rounded-full"></div>
+                <div className="w-1 h-1 bg-[var(--app-surface-3)] rounded-full"></div>
                 <div className="flex items-center gap-2">
                   <CheckCircle2 className="w-4 h-4" />
                   <span>{challenge.solves} Solves</span>
                 </div>
                 {challenge.author && (
                   <>
-                    <div className="w-1 h-1 bg-gray-300 rounded-full"></div>
+                    <div className="w-1 h-1 bg-[var(--app-surface-3)] rounded-full"></div>
                     <div className="flex items-center gap-2">
-                      <span className="text-gray-400">by</span>
-                      <span className="font-medium text-gray-700">{challenge.author}</span>
+                      <span className="text-[var(--m3e-on-surface-variant)]">by</span>
+                      <span className="font-medium text-[var(--m3e-on-surface)]">{challenge.author}</span>
                     </div>
                   </>
                 )}
               </div>
 
               <div className="prose prose-sm max-w-none">
-                <div className="bg-gray-50 rounded-xl p-6 border border-gray-100">
+                <div className="bg-[var(--app-surface-1)] rounded-xl p-6 border border-[var(--m3e-outline-variant)]/30">
                   <div
-                    className="markdown-body font-sans text-base leading-relaxed text-gray-600"
+                    className="markdown-body font-sans text-base leading-relaxed text-[var(--m3e-on-surface-variant)]"
                     dangerouslySetInnerHTML={renderMarkdown(challenge.description || '')}
                   />
                 </div>
@@ -792,20 +792,20 @@ const ChallengeDetail = ({ user, logout }) => {
 
           {/* Lab Environment - Gray/Black Theme */}
           {(challenge.docker_image || challenge.has_docker || challenge.is_multi_container) && (
-            <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.1 }} className="bg-white rounded-2xl shadow-lg overflow-hidden border border-gray-200">
-              <div className="bg-gradient-to-r from-gray-100 to-gray-50 border-b border-gray-200 px-6 py-4 flex items-center justify-between">
+            <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.1 }} className="bg-[var(--m3e-surface)] rounded-2xl shadow-lg overflow-hidden border border-[var(--m3e-outline-variant)]/40">
+              <div className="bg-gradient-to-r from-[var(--app-surface-2)] to-[var(--app-surface-1)] border-b border-[var(--m3e-outline-variant)]/40 px-6 py-4 flex items-center justify-between">
                 <div className="flex items-center gap-3">
                   <div className="w-10 h-10 bg-gradient-to-br from-gray-700 to-gray-900 rounded-xl flex items-center justify-center shadow-md">
                     <Terminal className="w-5 h-5 text-white" />
                   </div>
                   <div>
-                    <h3 className="font-bold text-gray-900">Challenge Lab</h3>
-                    <p className="text-xs text-gray-500">Interactive environment</p>
+                    <h3 className="font-bold text-[var(--m3e-on-surface)]">Challenge Lab</h3>
+                    <p className="text-xs text-[var(--m3e-on-surface-variant)]">Interactive environment</p>
                   </div>
                 </div>
                 {dockerInstance && (
                   <div className="flex items-center gap-2">
-                    <span className="text-xs text-gray-500">{getDockerStatusLabel()}</span>
+                    <span className="text-xs text-[var(--m3e-on-surface-variant)]">{getDockerStatusLabel()}</span>
                     <div className="w-2 h-2 rounded-full bg-gray-600 animate-pulse"></div>
                   </div>
                 )}
@@ -826,14 +826,14 @@ const ChallengeDetail = ({ user, logout }) => {
                 )}
                 {!dockerInstance ? (
                   <div className="space-y-4">
-                    <p className="text-gray-600 text-sm">
+                    <p className="text-[var(--m3e-on-surface-variant)] text-sm">
                       {startingDocker
                         ? "Preparing your lab environment. It'd take a minute for the machine IP..."
                         : 'Start a private lab instance to access the challenge environment.'}
                     </p>
-                    <p className="text-gray-500 text-[11px] leading-relaxed italic mt-1">
+                    <p className="text-[var(--m3e-on-surface-variant)] text-[11px] leading-relaxed italic mt-1">
                       Note: This instance can only be accessed through our VPN. 
-                      Download configuration <a href="/access" className="underline font-bold hover:text-gray-900 transition-colors">here</a>.
+                      Download configuration <a href="/access" className="underline font-bold hover:text-[var(--m3e-on-surface)] transition-colors">here</a>.
                     </p>
                     <Button
                       onClick={handleStartDocker}
@@ -845,16 +845,16 @@ const ChallengeDetail = ({ user, logout }) => {
                   </div>
                 ) : (
                   <div className="space-y-4">
-                    <div className="bg-gray-50 rounded-lg border border-gray-200 p-4">
+                    <div className="bg-[var(--app-surface-1)] rounded-lg border border-[var(--m3e-outline-variant)]/40 p-4">
                       <div className="flex items-center justify-between gap-4">
                         <div className="grid grid-cols-2 gap-4 flex-1 min-w-0">
                         <div>
-                          <p className="text-gray-500 text-xs uppercase mb-1">Target IP</p>
+                          <p className="text-[var(--m3e-on-surface-variant)] text-xs uppercase mb-1">Target IP</p>
                           <div className="flex items-center gap-2">
                             {dockerInstance.target_ip ? (
                               <>
                                 <p
-                                  className="text-gray-900 select-all cursor-pointer hover:text-gray-600 transition-colors text-lg font-bold font-mono"
+                                  className="text-[var(--m3e-on-surface)] select-all cursor-pointer hover:text-[var(--m3e-on-surface-variant)] transition-colors text-lg font-bold font-mono"
                                   onClick={() => {
                                     navigator.clipboard.writeText(dockerInstance.target_ip);
                                     toast.success('IP copied!');
@@ -881,12 +881,12 @@ const ChallengeDetail = ({ user, logout }) => {
                           </div>
                         </div>
                         <div>
-                          <p className="text-gray-500 text-xs uppercase mb-1">Expires At</p>
+                          <p className="text-[var(--m3e-on-surface-variant)] text-xs uppercase mb-1">Expires At</p>
                           <div className="flex items-baseline gap-2">
-                            <p className={`text-lg font-bold font-mono ${remainingTime.mins < 20 ? 'text-amber-600' : 'text-gray-700'}`}>
+                            <p className={`text-lg font-bold font-mono ${remainingTime.mins < 20 ? 'text-amber-600' : 'text-[var(--m3e-on-surface)]'}`}>
                               {dockerInstance.expires_at ? new Date(dockerInstance.expires_at).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' }) : 'N/A'}
                             </p>
-                            <span className="text-xs text-gray-400">
+                            <span className="text-xs text-[var(--m3e-on-surface-variant)]">
                               ({remainingTime.mins}m {remainingTime.secs}s)
                             </span>
                           </div>
@@ -945,7 +945,7 @@ const ChallengeDetail = ({ user, logout }) => {
             <motion.div
               initial={{ opacity: 0, y: 20 }}
               animate={{ opacity: 1, y: 0 }}
-              className="mt-8 bg-white rounded-2xl border border-gray-200 shadow-lg overflow-hidden"
+              className="mt-8 bg-[var(--m3e-surface)] rounded-2xl border border-[var(--m3e-outline-variant)]/40 shadow-lg overflow-hidden"
             >
               <div className="flex items-center justify-between border-b border-[var(--m3e-outline-variant)] bg-[var(--m3e-surface)] px-8 py-5">
                 <div className="flex items-center gap-2">
@@ -966,19 +966,19 @@ const ChallengeDetail = ({ user, logout }) => {
                   {artifacts.map((art) => (
                     <div
                       key={art.id}
-                      className="group flex items-center justify-between p-4 bg-gray-50 hover:bg-white hover:shadow-md hover:border-indigo-200 border border-gray-100 rounded-xl transition-all duration-200 cursor-default"
+                      className="group flex items-center justify-between p-4 bg-[var(--app-surface-1)] hover:bg-[var(--m3e-surface)] hover:shadow-md hover:border-indigo-200 border border-[var(--m3e-outline-variant)]/30 rounded-xl transition-all duration-200 cursor-default"
                     >
                       <div className="flex items-center gap-4">
-                        <div className="w-12 h-12 bg-white rounded-lg flex items-center justify-center border border-gray-200 group-hover:bg-indigo-50 group-hover:border-indigo-100 transition-colors">
-                          <FileText className="w-6 h-6 text-gray-400 group-hover:text-indigo-600" />
+                        <div className="w-12 h-12 bg-[var(--m3e-surface)] rounded-lg flex items-center justify-center border border-[var(--m3e-outline-variant)]/40 group-hover:bg-indigo-50 group-hover:border-indigo-100 transition-colors">
+                          <FileText className="w-6 h-6 text-[var(--m3e-on-surface-variant)] group-hover:text-indigo-600" />
                         </div>
                         <div>
-                          <p className="font-bold text-gray-900 group-hover:text-indigo-700 transition-colors">{art.filename}</p>
+                          <p className="font-bold text-[var(--m3e-on-surface)] group-hover:text-indigo-700 transition-colors">{art.filename}</p>
                           <div className="flex items-center gap-2 mt-1">
-                            <span className="text-[10px] bg-gray-200 text-gray-600 px-1.5 py-0.5 rounded font-mono uppercase">
+                            <span className="text-[10px] bg-[var(--app-surface-3)] text-[var(--m3e-on-surface-variant)] px-1.5 py-0.5 rounded font-mono uppercase">
                               {(art.file_size / 1024).toFixed(1)} KB
                             </span>
-                            <span className="text-[11px] text-gray-400 font-medium">
+                            <span className="text-[11px] text-[var(--m3e-on-surface-variant)] font-medium">
                               {art.mime_type?.split('/')[1]?.toUpperCase() || 'DATA'}
                             </span>
                           </div>
@@ -988,7 +988,7 @@ const ChallengeDetail = ({ user, logout }) => {
                         href={`${API}/artifacts/download/${art.id}`}
                         target="_blank"
                         rel="noreferrer"
-                        className="p-3 text-gray-400 hover:text-indigo-600 hover:bg-white rounded-full transition-all flex items-center justify-center border border-transparent hover:border-indigo-100 hover:shadow-sm"
+                        className="p-3 text-[var(--m3e-on-surface-variant)] hover:text-indigo-600 hover:bg-[var(--m3e-surface)] rounded-full transition-all flex items-center justify-center border border-transparent hover:border-indigo-100 hover:shadow-sm"
                         title="Download Artifact"
                       >
                         <Download className="w-5 h-5" />
@@ -1004,23 +1004,23 @@ const ChallengeDetail = ({ user, logout }) => {
           {challenge.questions && challenge.questions.length > 0 && (
             <div className="space-y-6">
               <div className="flex items-center gap-2 px-2">
-                <HelpCircle className="w-5 h-5 text-zinc-900" />
-                <h2 className="text-lg font-bold text-zinc-900 uppercase tracking-wide">Tasks</h2>
+                <HelpCircle className="w-5 h-5 text-[var(--m3e-on-surface)]" />
+                <h2 className="text-lg font-bold text-[var(--m3e-on-surface)] uppercase tracking-wide">Tasks</h2>
               </div>
 
               <div className="space-y-4">
                 {challenge.questions.map((question, idx) => {
                   const isQuestionSolved = solvedQuestions.includes(idx);
                   return (
-                    <Card key={idx} className={`border transition-all ${isQuestionSolved ? 'border-emerald-200 bg-emerald-50/20' : 'border-gray-200'}`}>
+                    <Card key={idx} className={`border transition-all ${isQuestionSolved ? 'border-emerald-200 bg-emerald-50/20' : 'border-[var(--m3e-outline-variant)]/40'}`}>
                       <CardContent className="p-6">
                         <div className="flex items-start gap-4 mb-4">
-                          <div className={`w-8 h-8 rounded-lg flex-shrink-0 flex items-center justify-center font-bold text-sm ${isQuestionSolved ? 'bg-emerald-100 text-emerald-700' : 'bg-gray-100 text-gray-500'}`}>
+                          <div className={`w-8 h-8 rounded-lg flex-shrink-0 flex items-center justify-center font-bold text-sm ${isQuestionSolved ? 'bg-emerald-100 text-emerald-700' : 'bg-[var(--app-surface-2)] text-[var(--m3e-on-surface-variant)]'}`}>
                             {isQuestionSolved ? <CheckCircle2 className="w-5 h-5" /> : idx + 1}
                           </div>
                           <div className="flex-1 pt-1">
-                            <p className={`font-semibold ${isQuestionSolved ? 'text-emerald-800' : 'text-zinc-900'}`}>{question.question}</p>
-                            <p className="text-xs font-mono text-gray-500 mt-1">{question.points} PTS</p>
+                            <p className={`font-semibold ${isQuestionSolved ? 'text-emerald-800' : 'text-[var(--m3e-on-surface)]'}`}>{question.question}</p>
+                            <p className="text-xs font-mono text-[var(--m3e-on-surface-variant)] mt-1">{question.points} PTS</p>
                           </div>
                         </div>
 
@@ -1053,11 +1053,11 @@ const ChallengeDetail = ({ user, logout }) => {
           {/* Main Flag Submission */}
           {(challenge.has_main_flag !== false) && (
             <div className="mt-8">
-              <div className="bg-white rounded-2xl border border-gray-200 shadow-lg overflow-hidden">
-                <div className="bg-gray-50/50 px-8 py-4 border-b border-gray-100 flex items-center justify-between">
+              <div className="bg-[var(--m3e-surface)] rounded-2xl border border-[var(--m3e-outline-variant)]/40 shadow-lg overflow-hidden">
+                <div className="bg-[var(--app-surface-1)]/50 px-8 py-4 border-b border-[var(--m3e-outline-variant)]/30 flex items-center justify-between">
                   <div className="flex items-center gap-2">
-                    <Flag className="w-5 h-5 text-zinc-900" />
-                    <h2 className="text-lg font-bold text-zinc-900 uppercase tracking-wide">Final Flag</h2>
+                    <Flag className="w-5 h-5 text-[var(--m3e-on-surface)]" />
+                    <h2 className="text-lg font-bold text-[var(--m3e-on-surface)] uppercase tracking-wide">Final Flag</h2>
                   </div>
                 </div>
                 <div className="p-8">
@@ -1107,7 +1107,7 @@ const ChallengeDetail = ({ user, logout }) => {
               <div className={`rounded-lg border px-3 py-1.5 text-xs ${
                 attackboxRemaining.mins < 5
                   ? 'border-red-300 bg-red-50 text-red-700'
-                  : 'border-zinc-200 bg-white text-zinc-600'
+                  : 'border-zinc-200 bg-[var(--m3e-surface)] text-[var(--m3e-on-surface-variant)]'
               }`}>
                 <div className="flex items-center justify-between">
                 <span className="font-medium">
@@ -1118,7 +1118,7 @@ const ChallengeDetail = ({ user, logout }) => {
                     Extend +30m
                   </M3eButton>
                 ) : (
-                  <span className="text-zinc-400" title={`Extend opens in the last ${EXTEND_WINDOW_MINUTES} minutes`}>
+                  <span className="text-[var(--m3e-on-surface-variant)]" title={`Extend opens in the last ${EXTEND_WINDOW_MINUTES} minutes`}>
                     Extend opens in {attackboxRemaining.mins - EXTEND_WINDOW_MINUTES}m
                   </span>
                 )}
@@ -1160,7 +1160,7 @@ const ChallengeDetail = ({ user, logout }) => {
                 </div>
 
                 <h3 className="text-white font-bold text-lg mb-2">Internal Terminal</h3>
-                <p className="text-zinc-400 text-sm mb-6 leading-relaxed">
+                <p className="text-[var(--m3e-on-surface-variant)] text-sm mb-6 leading-relaxed">
                   Launch a pro-grade Kali Linux environment directly in your browser. No VPN required.
                 </p>
 
@@ -1176,7 +1176,7 @@ const ChallengeDetail = ({ user, logout }) => {
                           {attackboxRemaining.mins}m {String(attackboxRemaining.secs).padStart(2, '0')}s left
                         </span>
                       ) : (
-                        <span className="font-mono text-zinc-500">TTL from the engine</span>
+                        <span className="font-mono text-[var(--m3e-on-surface-variant)]">TTL from the engine</span>
                       )}
                     </div>
                     <div className="flex gap-2">
@@ -1218,11 +1218,11 @@ const ChallengeDetail = ({ user, logout }) => {
             )}
 
             {/* Intel / Hints Card */}
-            <div className="bg-white rounded-2xl border border-gray-200 shadow-sm overflow-hidden sticky top-24">
-              <div className="bg-gray-50/50 px-6 py-4 border-b border-gray-100">
+            <div className="bg-[var(--m3e-surface)] rounded-2xl border border-[var(--m3e-outline-variant)]/40 shadow-sm overflow-hidden sticky top-24">
+              <div className="bg-[var(--app-surface-1)]/50 px-6 py-4 border-b border-[var(--m3e-outline-variant)]/30">
                 <div className="flex items-center gap-2">
                   <Lightbulb className="w-5 h-5 text-amber-500" />
-                  <h2 className="text-sm font-bold text-zinc-900 uppercase tracking-wide">Hints</h2>
+                  <h2 className="text-sm font-bold text-[var(--m3e-on-surface)] uppercase tracking-wide">Hints</h2>
                 </div>
               </div>
 
@@ -1243,7 +1243,7 @@ const ChallengeDetail = ({ user, logout }) => {
                               }
                             }}
                           >
-                            <span className="font-bold text-sm text-gray-700">Hint #{index + 1}</span>
+                            <span className="font-bold text-sm text-[var(--m3e-on-surface)]">Hint #{index + 1}</span>
                             <M3eIconButton
                               variant="standard"
                               aria-label={isVisible ? 'Hide hint' : 'Show hint'}
@@ -1257,7 +1257,7 @@ const ChallengeDetail = ({ user, logout }) => {
                           </div>
 
                           {isVisible && (
-                            <div className="mt-3 bg-amber-50/50 p-3 rounded-lg border border-amber-100 text-sm text-gray-700 animate-in fade-in slide-in-from-top-1 duration-200">
+                            <div className="mt-3 bg-amber-50/50 p-3 rounded-lg border border-amber-100 text-sm text-[var(--m3e-on-surface)] animate-in fade-in slide-in-from-top-1 duration-200">
                               {hint.text}
                             </div>
                           )}
@@ -1267,7 +1267,7 @@ const ChallengeDetail = ({ user, logout }) => {
                   </div>
                 ) : (
                   <div className="p-8 text-center">
-                    <p className="text-gray-400 text-sm italic">No hints available for this challenge.</p>
+                    <p className="text-[var(--m3e-on-surface-variant)] text-sm italic">No hints available for this challenge.</p>
                   </div>
                 )}
               </div>
@@ -1275,21 +1275,21 @@ const ChallengeDetail = ({ user, logout }) => {
 
             {/* Challenge IP for Docker challenges */}
             {(challenge.docker_image || challenge.has_docker || challenge.is_multi_container) && dockerInstance && (
-              <div className="bg-white rounded-2xl border border-gray-200 shadow-sm p-6">
-                <h3 className="text-xs font-bold text-gray-500 uppercase tracking-widest mb-4">Challenge IP</h3>
+              <div className="bg-[var(--m3e-surface)] rounded-2xl border border-[var(--m3e-outline-variant)]/40 shadow-sm p-6">
+                <h3 className="text-xs font-bold text-[var(--m3e-on-surface-variant)] uppercase tracking-widest mb-4">Challenge IP</h3>
                 <div
-                  className="bg-gray-50 rounded-lg p-4 cursor-pointer hover:bg-gray-100 transition-colors border border-gray-200"
+                  className="bg-[var(--app-surface-1)] rounded-lg p-4 cursor-pointer hover:bg-[var(--app-surface-2)] transition-colors border border-[var(--m3e-outline-variant)]/40"
                   onClick={() => {
                     navigator.clipboard.writeText(dockerInstance.target_ip);
                     toast.success('IP copied!');
                   }}
                 >
-                  <p className="text-gray-900 font-mono text-xl font-bold text-center">{dockerInstance.target_ip}</p>
-                  <p className="text-gray-400 text-xs text-center mt-2">Click to copy</p>
+                  <p className="text-[var(--m3e-on-surface)] font-mono text-xl font-bold text-center">{dockerInstance.target_ip}</p>
+                  <p className="text-[var(--m3e-on-surface-variant)] text-xs text-center mt-2">Click to copy</p>
                 </div>
                 <div className="mt-4 flex items-center justify-between text-sm">
-                  <span className="text-gray-500">Time left:</span>
-                  <span className={`font-mono font-medium ${remainingTime.mins < 20 ? 'text-amber-600' : 'text-gray-700'}`}>
+                  <span className="text-[var(--m3e-on-surface-variant)]">Time left:</span>
+                  <span className={`font-mono font-medium ${remainingTime.mins < 20 ? 'text-amber-600' : 'text-[var(--m3e-on-surface)]'}`}>
                     {remainingTime.mins}m {remainingTime.secs}s
                   </span>
                 </div>
