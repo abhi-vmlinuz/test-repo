@@ -41,9 +41,9 @@ const socials = [
  * opens and closes with one visual language.
  */
 const Footer = () => (
-    <footer className="relative z-10 px-4 pb-6 pt-10 md:px-8">
-        <div className="mx-auto max-w-[88rem]">
-            <div className="relative overflow-hidden rounded-[2.5rem] bg-[var(--m3e-primary-container)] px-6 py-12 text-[var(--m3e-on-primary-container)] sm:px-10 md:px-16">
+    <footer className="relative z-0 -mt-12">
+        <div className="relative overflow-hidden rounded-t-[2.5rem] bg-[var(--m3e-primary-container)] px-6 pb-10 pt-24 text-[var(--m3e-on-primary-container)] sm:px-10 md:px-16">
+            <div className="mx-auto max-w-[88rem]">
                 <div className="relative z-10 flex flex-col gap-12 lg:flex-row lg:justify-between">
                     <div className="max-w-sm">
                         <div className="text-3xl font-black tracking-tight">Euphoria</div>
