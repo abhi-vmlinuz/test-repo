@@ -19,7 +19,7 @@ const Line = ({
     const start = index * 0.16;
     const end = Math.min(1, start + 0.3);
     const opacity = useTransform(progress, [start, end], [0.12, 1]);
-    const x = useTransform(progress, [0, 1], [`${index * 17}%`, `${index * 17 - 8}%`]);
+    const x = useTransform(progress, [0, 1], [`${index * 15}%`, `${index * 15 - 2}%`]);
 
     return (
         <motion.p
@@ -44,7 +44,7 @@ export const TaglineReveal = () => {
 
     return (
         <section ref={ref} className="relative h-[230vh] bg-[var(--m3e-surface)]">
-            <div className="sticky top-0 flex h-screen items-center overflow-hidden px-6">
+            <div className="sticky top-0 flex h-screen items-center overflow-hidden pl-[3vw] pr-6">
                 <div className="w-full">
                     <p className="mb-10 font-mono text-[11px] font-bold uppercase tracking-[0.22em] text-[var(--m3e-on-surface-variant)]">
                         Euphoria / 29-30 January 2027
@@ -55,7 +55,7 @@ export const TaglineReveal = () => {
                             reduceMotion ? (
                                 <p
                                     key={phrase}
-                                    style={{ marginLeft: `${i * 17}%` }}
+                                    style={{ marginLeft: `${i * 15}%` }}
                                     className={`whitespace-nowrap text-[clamp(2.2rem,6vw,5.2rem)] font-semibold leading-[1.08] tracking-[-0.03em] ${
                                         ACCENT.has(i) ? 'text-[var(--m3e-primary)]' : 'text-[var(--m3e-on-surface)]'
                                     }`}
