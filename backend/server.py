@@ -9468,6 +9468,40 @@ _USER_SELECT = """
 """
 
 
+@api_router.get("/admin/submissions")
+async def admin_list_submissions(
+    limit: int = 200, solved_only: bool = False, admin: dict = Depends(require_admin)
+):
+    """Every challenge submission for the admin submissions page.
+
+    The admin UI expects a flat array of snake_case records: the participant
+    name, the challenge title, solved/score/hints and the timestamp.
+    """
+    pool = await Database.get_pool()
+    async with pool.acquire() as conn:
+        rows = await conn.fetch(
+            """
+            SELECT p.id,
+                   COALESCE(u.name, u.email, 'unknown') AS username,
+                   COALESCE(c.title, 'Deleted challenge') AS challenge_title,
+                   p.solved,
+                   COALESCE(p."scoreEarned", 0) AS score_earned,
+                   COALESCE(p."hintsUsed", '{}') AS hints_used,
+                   p."solvedAt" AS solved_at,
+                   p."updatedAt" AS updated_at
+            FROM ctf_public_progress p
+            LEFT JOIN users u ON u.id::text = p."userId"::text
+            LEFT JOIN ctf_public_challenges c ON c.id::text = p."challengeId"::text
+            WHERE (NOT $1 OR p.solved = true)
+            ORDER BY COALESCE(p."solvedAt", p."updatedAt") DESC NULLS LAST
+            LIMIT $2
+            """,
+            solved_only,
+            min(max(limit, 1), 1000),
+        )
+    return [dict(r) for r in rows]
+
+
 @api_router.get("/admin/users")
 async def admin_list_users(
     q: str = "", role: str = "", status: str = "", limit: int = 100, admin: dict = Depends(require_admin)
