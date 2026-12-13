@@ -11,6 +11,7 @@ import {
     ArrowLeft, Eye, EyeOff, Mail, Lock, User,
     ArrowRight, Globe, Github, AlertTriangle, Shield, X, Loader2
 } from '@/components/MaterialIcons';
+import ShapeBackdrop from '@/components/ShapeBackdrop';
 import { FloatingElement } from '@/components/landing/FloatingElement';
 
 const getErrorMessage = (error: any, defaultMsg: string): string => {
@@ -264,6 +265,7 @@ const LoginPage = ({ setUser }) => {
 
     return (
         <div className="min-h-screen bg-[var(--m3e-surface)] flex overflow-hidden relative selection:bg-[var(--m3e-inverse-surface)] selection:text-[var(--m3e-inverse-on-surface)]">
+            <ShapeBackdrop />
 
             {/* === SESSION CONFLICT MODAL === */}
             <AnimatePresence>

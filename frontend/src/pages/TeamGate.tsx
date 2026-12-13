@@ -172,7 +172,7 @@ const TeamGate = ({ user, setUser, logout }) => {
           ) : (
             <M3eCard
               variant="filled"
-              className="backdrop-blur-xl shadow-2xl ring-1 ring-[var(--m3e-outline-variant)]"
+              className="backdrop-blur-xl shadow-2xl"
               style={{ '--m3e-card-shape': '28px', '--m3e-filled-card-container-color': 'color-mix(in srgb, var(--m3e-surface) 90%, transparent)' } as CSSProperties}
             >
               <div className="p-6 sm:p-8">
