@@ -1,7 +1,8 @@
 /* Self-hosted brand fonts (no CDN). */
 @font-face {
   font-family: 'Google Sans';
-  src: url('/fonts/GoogleSans-Variable.ttf') format('truetype');
+  src: url('/fonts/GoogleSans-Variable.woff2') format('woff2'),
+       url('/fonts/GoogleSans-Variable.ttf') format('truetype');
   font-weight: 100 900;
   font-style: normal;
   font-display: swap;
@@ -11,7 +12,8 @@
    Restore the SourceCodePro-Variable.ttf src (and drop the rule below) to revert. */
 @font-face {
   font-family: 'Source Code Pro';
-  src: url('/fonts/GoogleSans-Variable.ttf') format('truetype');
+  src: url('/fonts/GoogleSans-Variable.woff2') format('woff2'),
+       url('/fonts/GoogleSans-Variable.ttf') format('truetype');
   font-weight: 100 900;
   font-style: normal;
   font-display: swap;

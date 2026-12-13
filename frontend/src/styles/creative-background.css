@@ -1,0 +1,48 @@
+/*
+ * Euphoria background motion.
+ *
+ * These used to be framer-motion animations, which tick on the main thread
+ * every frame for as long as the page is open - a steady source of jank on
+ * phones. Plain CSS animations run on the compositor instead, so the page stays
+ * idle while the blobs drift. Per-element speed, delay, offset and rotation are
+ * passed in as custom properties from CreativeBackground.tsx.
+ */
+
+@keyframes euphoria-drift {
+  0%,
+  100% {
+    transform: translate(0, 0) rotate(var(--rot, 0deg));
+  }
+  50% {
+    transform: translate(var(--dx, 12px), var(--dy, -24px)) rotate(var(--rot, 0deg));
+  }
+}
+
+@keyframes euphoria-breathe {
+  0%,
+  100% {
+    transform: translate(0, 0) scale(1);
+  }
+  50% {
+    transform: translate(var(--dx, 13px), var(--dy, -40px)) scale(1.08);
+  }
+}
+
+.euphoria-field {
+  animation: euphoria-breathe var(--dur, 36s) ease-in-out infinite;
+  animation-delay: var(--delay, 0s);
+  will-change: transform;
+}
+
+.euphoria-accent {
+  animation: euphoria-drift var(--dur, 20s) ease-in-out infinite;
+  animation-delay: var(--delay, 0s);
+  will-change: transform;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .euphoria-field,
+  .euphoria-accent {
+    animation: none;
+  }
+}
