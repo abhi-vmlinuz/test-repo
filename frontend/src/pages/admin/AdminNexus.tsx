@@ -217,49 +217,10 @@ const AdminNexus = () => {
     const orphanCount = sessions.filter((s: any) => s.is_orphaned).length;
     const totalBillingCost = history.summary?.total_cost || 0;
     const totalSessions = history.summary?.total_sessions || 0;
-    const maxCost = Math.max(...(history.daily_breakdown || []).map(d => d.cost), 0.01);
-
-
-    const exportToCSV = () => {
-        if (!history.sessions || history.sessions.length === 0) {
-            toast.error('No history data to export');
-            return;
-        }
-
-        const headers = ['User', 'Email', 'Session ID', 'Challenge ID', 'Started At', 'Ended At', 'Duration (mins)', 'Status', 'Cost (USD)'];
-        const csvRows = [
-            headers.join(','),
-            ...history.sessions.map(session => [
-                `"${session.username || 'Unknown'}"`,
-                `"${session.email || 'N/A'}"`,
-                `"${session.session_id}"`,
-                `"${session.challenge_id}"`,
-                `"${session.started_at ? new Date(session.started_at).toLocaleString() : 'N/A'}"`,
-                `"${session.ended_at ? new Date(session.ended_at).toLocaleString() : 'N/A'}"`,
-                session.duration_mins || 0,
-                `"${session.status}"`,
-                session.cost || 0
-            ].join(','))
-        ];
-
-        const csvString = csvRows.join('\n');
-        const blob = new Blob([csvString], { type: 'text/csv;charset=utf-8;' });
-        const url = URL.createObjectURL(blob);
-        const link = document.createElement('a');
-        link.setAttribute('href', url);
-        link.setAttribute('download', `nexus_history_${new Date().toISOString().split('T')[0]}.csv`);
-        link.style.visibility = 'hidden';
-        document.body.appendChild(link);
-        link.click();
-        document.body.removeChild(link);
-        toast.success('Data exported to CSV');
-    };
-
     const tabs = [
         { id: 'overview', label: 'Overview', icon: BarChart3 },
         { id: 'sessions', label: 'Sessions', icon: Server },
         { id: 'vpn', label: 'VPN & Network', icon: Shield },
-        { id: 'history', label: 'History', icon: Clock },
         { id: 'billing', label: 'Billing', icon: DollarSign },
         { id: 'settings', label: 'Settings', icon: Settings },
     ];
@@ -279,10 +240,6 @@ const AdminNexus = () => {
                     <Button onClick={fetchData} disabled={loading} variant="outline" size="sm">
                         {loading ? <InlineLoading className="mr-2" /> : <RefreshCw className="w-4 h-4 mr-2" />}
                         Refresh
-                    </Button>
-                    <Button variant="outline" size="sm" onClick={exportToCSV}>
-                        <Download className="w-4 h-4 mr-2" />
-                        Export Data
                     </Button>
                 </div>
             </div>
@@ -1116,155 +1073,6 @@ const AdminNexus = () => {
             )}
 
             {/* History Tab - Session Logs */}
-            {activeTab === 'history' && (
-                <div className="space-y-6">
-                    {/* Summary Cards */}
-                    <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
-                        <Card className="border border-[var(--m3e-outline-variant)]/40 bg-[var(--m3e-surface)]">
-                            <CardContent className="pt-6">
-                                <div className="text-center">
-                                    <p className="text-sm font-medium text-[var(--m3e-on-surface-variant)]">Total Sessions</p>
-                                    <p className="text-2xl font-bold text-[var(--m3e-on-surface)] mt-1">{history.summary?.total_sessions || 0}</p>
-                                </div>
-                            </CardContent>
-                        </Card>
-                        <Card className="border border-[var(--m3e-outline-variant)]/40 bg-[var(--m3e-surface)]">
-                            <CardContent className="pt-6">
-                                <div className="text-center">
-                                    <p className="text-sm font-medium text-[var(--m3e-on-surface-variant)]">Total Cost</p>
-                                    <p className="text-2xl font-bold text-emerald-600 mt-1">${(history.summary?.total_cost || 0).toFixed(4)}</p>
-                                </div>
-                            </CardContent>
-                        </Card>
-                        <Card className="border border-[var(--m3e-outline-variant)]/40 bg-[var(--m3e-surface)]">
-                            <CardContent className="pt-6">
-                                <div className="text-center">
-                                    <p className="text-sm font-medium text-[var(--m3e-on-surface-variant)]">Total Hours</p>
-                                    <p className="text-2xl font-bold text-blue-600 mt-1">{(history.summary?.total_hours || 0).toFixed(1)}h</p>
-                                </div>
-                            </CardContent>
-                        </Card>
-                        <Card className="border border-[var(--m3e-outline-variant)]/40 bg-[var(--m3e-surface)]">
-                            <CardContent className="pt-6">
-                                <div className="text-center">
-                                    <p className="text-sm font-medium text-[var(--m3e-on-surface-variant)]">Unique Users</p>
-                                    <p className="text-2xl font-bold text-purple-600 mt-1">{history.summary?.unique_users || 0}</p>
-                                </div>
-                            </CardContent>
-                        </Card>
-                    </div>
-
-                    {/* Session Logs Table */}
-                    <Card className="border border-[var(--m3e-outline-variant)]/40 bg-[var(--m3e-surface)]">
-                        <CardHeader>
-                            <CardTitle className="flex items-center gap-2 text-lg">
-                                <Clock className="w-5 h-5 text-[var(--m3e-on-surface-variant)]" />
-                                Session Logs
-                            </CardTitle>
-                        </CardHeader>
-                        <CardContent>
-                            <div className="overflow-x-auto">
-                                <table className="w-full text-sm">
-                                    <thead>
-                                        <tr className="border-b border-[var(--m3e-outline-variant)]/40">
-                                            <th className="text-left py-3 px-4 font-medium text-[var(--m3e-on-surface-variant)]">User</th>
-                                            <th className="text-left py-3 px-4 font-medium text-[var(--m3e-on-surface-variant)]">Session ID</th>
-                                            <th className="text-left py-3 px-4 font-medium text-[var(--m3e-on-surface-variant)]">Started</th>
-                                            <th className="text-left py-3 px-4 font-medium text-[var(--m3e-on-surface-variant)]">Duration</th>
-                                            <th className="text-left py-3 px-4 font-medium text-[var(--m3e-on-surface-variant)]">Status</th>
-                                            <th className="text-right py-3 px-4 font-medium text-[var(--m3e-on-surface-variant)]">Cost</th>
-                                        </tr>
-                                    </thead>
-                                    <tbody>
-                                        {(history.sessions || []).map((session: any, idx: number) => (
-                                            <tr key={idx} className="border-b border-[var(--m3e-outline-variant)]/30 hover:bg-[var(--app-surface-1)]">
-                                                <td className="py-3 px-4">
-                                                    <div>
-                                                        <p className="font-medium text-[var(--m3e-on-surface)]">{session.username}</p>
-                                                        <p className="text-xs text-[var(--m3e-on-surface-variant)]">{session.email}</p>
-                                                    </div>
-                                                </td>
-                                                <td className="py-3 px-4">
-                                                    <code className="text-xs bg-[var(--app-surface-2)] px-2 py-1 rounded">{session.session_id?.substring(0, 12)}...</code>
-                                                </td>
-                                                <td className="py-3 px-4 text-[var(--m3e-on-surface-variant)]">
-                                                    {session.started_at ? new Date(session.started_at).toLocaleString() : 'N/A'}
-                                                </td>
-                                                <td className="py-3 px-4 text-[var(--m3e-on-surface-variant)]">
-                                                    {session.duration_mins ? `${session.duration_mins} min` : 'N/A'}
-                                                </td>
-                                                <td className="py-3 px-4">
-                                                    <Badge
-                                                        variant="outline"
-                                                        className={
-                                                            session.status === 'running' ? 'border-green-200 text-green-700 bg-green-50' :
-                                                                session.status === 'stopped' ? 'border-blue-200 text-blue-700 bg-blue-50' :
-                                                                    session.status === 'expired' ? 'border-amber-200 text-amber-700 bg-amber-50' :
-                                                                        session.status === 'terminated' ? 'border-red-200 text-red-700 bg-red-50' :
-                                                                            session.status === 'completed' ? 'border-purple-200 text-purple-700 bg-purple-50' :
-                                                                                'border-[var(--m3e-outline-variant)]/40 text-[var(--m3e-on-surface)] bg-[var(--app-surface-1)]'
-                                                        }
-                                                    >
-                                                        {session.status}
-                                                    </Badge>
-                                                </td>
-                                                <td className="py-3 px-4 text-right font-medium text-[var(--m3e-on-surface)]">
-                                                    ${session.cost?.toFixed(4) || '0.0000'}
-                                                </td>
-                                            </tr>
-                                        ))}
-                                    </tbody>
-                                </table>
-                                {(!history.sessions || history.sessions.length === 0) && (
-                                    <div className="text-center py-8 text-[var(--m3e-on-surface-variant)]">
-                                        No session history yet
-                                    </div>
-                                )}
-                            </div>
-                        </CardContent>
-                    </Card>
-
-                    {/* Daily Breakdown Table */}
-                    <Card className="border border-[var(--m3e-outline-variant)]/40 bg-[var(--m3e-surface)]">
-                        <CardHeader>
-                            <CardTitle className="flex items-center gap-2 text-lg">
-                                <Calendar className="w-5 h-5 text-[var(--m3e-on-surface-variant)]" />
-                                Daily Breakdown (Last 7 Days)
-                            </CardTitle>
-                        </CardHeader>
-                        <CardContent>
-                            <div className="overflow-x-auto">
-                                <table className="w-full text-sm">
-                                    <thead>
-                                        <tr className="border-b border-[var(--m3e-outline-variant)]/40">
-                                            <th className="text-left py-3 px-4 font-medium text-[var(--m3e-on-surface-variant)]">Date</th>
-                                            <th className="text-center py-3 px-4 font-medium text-[var(--m3e-on-surface-variant)]">Sessions</th>
-                                            <th className="text-center py-3 px-4 font-medium text-[var(--m3e-on-surface-variant)]">Hours</th>
-                                            <th className="text-right py-3 px-4 font-medium text-[var(--m3e-on-surface-variant)]">Cost</th>
-                                        </tr>
-                                    </thead>
-                                    <tbody>
-                                        {(history.daily_breakdown || []).map((day: any, idx: number) => (
-                                            <tr key={idx} className="border-b border-[var(--m3e-outline-variant)]/30 hover:bg-[var(--app-surface-1)]">
-                                                <td className="py-3 px-4 font-medium text-[var(--m3e-on-surface)]">{day.date}</td>
-                                                <td className="py-3 px-4 text-center text-[var(--m3e-on-surface-variant)]">{day.sessions}</td>
-                                                <td className="py-3 px-4 text-center text-[var(--m3e-on-surface-variant)]">{day.hours?.toFixed(1)}h</td>
-                                                <td className="py-3 px-4 text-right font-medium text-emerald-600">${day.cost?.toFixed(4)}</td>
-                                            </tr>
-                                        ))}
-                                    </tbody>
-                                </table>
-                                {(!history.daily_breakdown || history.daily_breakdown.length === 0) && (
-                                    <div className="text-center py-8 text-[var(--m3e-on-surface-variant)]">
-                                        No data for the last 7 days
-                                    </div>
-                                )}
-                            </div>
-                        </CardContent>
-                    </Card>
-                </div>
-            )}
-
             {/* Billing Tab - BigQuery GCP Cost Tracking */}
             {activeTab === 'billing' && (
                 <BillingTab API={API} />

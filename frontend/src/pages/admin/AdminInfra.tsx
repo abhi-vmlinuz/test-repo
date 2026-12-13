@@ -8,7 +8,7 @@ import Icon from '@/components/Icon';
 import { M3eSwitch } from '@m3e/react/switch';
 import {
     ServerCog, Gauge, Boxes, Network, HardDrive, ShieldCheck,
-    RefreshCw, Save, Play, AlertTriangle, Pause,
+    RefreshCw, Save, Play, AlertTriangle, Pause, Clock, Download, Users,
 } from '@/components/MaterialIcons';
 
 // Local M3E-styled primitives: this page's layout uses cards everywhere and
@@ -104,6 +104,43 @@ type ClusterNode = {
 };
 type NetworkPolicy = { name: string; namespace: string; status: string };
 
+type SessionHistoryRow = {
+    session_id: string;
+    username: string;
+    email: string | null;
+    challenge_id: string | null;
+    session_type: string | null;
+    started_at: string | null;
+    ended_at: string | null;
+    status: string;
+    duration_mins: number;
+    cost: number;
+    incomplete: boolean;
+};
+
+type SessionHistory = {
+    sessions: SessionHistoryRow[];
+    pagination: { page: number; limit: number; total: number; pages: number };
+    summary: {
+        total_sessions: number;
+        total_hours: number;
+        total_cost: number;
+        unique_users: number;
+        running: number;
+        failed: number;
+        incomplete: number;
+        cost_per_hour: number;
+    };
+    daily_breakdown: { date: string; sessions: number; hours: number; cost: number }[];
+};
+
+const STATUS_TONES: Record<string, string> = {
+    running: 'border-green-200 text-green-700 bg-green-50',
+    ended: 'border-blue-200 text-blue-700 bg-blue-50',
+    failed: 'border-red-200 text-red-700 bg-red-50',
+    unknown: 'border-amber-200 text-amber-700 bg-amber-50',
+};
+
 const formatAge = (seconds: number) => {
     if (seconds < 60) return `${seconds}s`;
     const minutes = Math.floor(seconds / 60);
@@ -171,6 +208,11 @@ const AdminInfra = () => {
     const [refreshing, setRefreshing] = useState(false);
 
     const [reconcileResult, setReconcileResult] = useState<string | null>(null);
+
+    const [history, setHistory] = useState<SessionHistory | null>(null);
+    const [historyLoading, setHistoryLoading] = useState(false);
+    const [historyPage, setHistoryPage] = useState(1);
+    const [historyStatus, setHistoryStatus] = useState('');
 
     const applyConfig = (data: EngineConfig) => {
         setConfig(data);
@@ -360,6 +402,44 @@ const AdminInfra = () => {
             setSaving(null);
         }
     };
+
+    const fetchHistory = useCallback(async (page = historyPage, status = historyStatus) => {
+        setHistoryLoading(true);
+        try {
+            const res = await axios.get(`${API}/admin/nexus/session-history`, {
+                params: { page, limit: 10, status: status || undefined },
+            });
+            setHistory(res.data);
+        } catch (error) {
+            toast.error(`History: ${errorText(error)}`);
+        } finally {
+            setHistoryLoading(false);
+        }
+    }, [historyPage, historyStatus]);
+
+    const exportHistory = async () => {
+        try {
+            const res = await axios.get(`${API}/admin/nexus/session-history/export`, {
+                params: { status: historyStatus || undefined },
+                responseType: 'blob',
+            });
+            const url = URL.createObjectURL(new Blob([res.data], { type: 'text/csv;charset=utf-8;' }));
+            const link = document.createElement('a');
+            link.href = url;
+            link.download = `nexus_session_history_${new Date().toISOString().split('T')[0]}.csv`;
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+            URL.revokeObjectURL(url);
+            toast.success('Session history exported');
+        } catch (error) {
+            toast.error(`Export: ${errorText(error)}`);
+        }
+    };
+
+    useEffect(() => {
+        fetchHistory();
+    }, [fetchHistory]);
 
     const spawnsPaused = Boolean(configDraft?.spawns_paused);
     const activePods = pods.filter((pod) => !isCompletedPod(pod));
@@ -776,6 +856,136 @@ const AdminInfra = () => {
                                             <Badge variant="outline" className="border-emerald-200 text-emerald-700 bg-emerald-50">{policy.status}</Badge>
                                         </div>
                                     ))}
+                                </div>
+                            )}
+                        </CardContent>
+                    </Card>
+
+                    <Card className="bg-[var(--app-surface-1)]">
+                        <SectionHeader
+                            icon={Clock}
+                            title={`Session History (${history?.pagination.total ?? 0})`}
+                            description={
+                                history
+                                    ? `Measured from engine telemetry · $${history.summary.cost_per_hour}/h per session · ended sessions keep their final duration`
+                                    : 'Measured from engine telemetry'
+                            }
+                            actions={
+                                <div className="flex flex-wrap items-center justify-end gap-2">
+                                    <select
+                                        value={historyStatus}
+                                        onChange={(e) => {
+                                            setHistoryStatus(e.target.value);
+                                            setHistoryPage(1);
+                                        }}
+                                        className="h-9 rounded-lg border border-[var(--m3e-outline-variant)] bg-transparent px-2 text-sm text-[var(--m3e-on-surface)]"
+                                    >
+                                        <option value="">All statuses</option>
+                                        {['running', 'ended', 'failed', 'unknown'].map((s) => (
+                                            <option key={s} value={s}>{s}</option>
+                                        ))}
+                                    </select>
+                                    <Button variant="outline" size="sm" onClick={exportHistory} disabled={!history?.pagination.total}>
+                                        <Download className="w-4 h-4 mr-2" />
+                                        Export CSV
+                                    </Button>
+                                    <Button
+                                        variant="ghost"
+                                        size="icon"
+                                        className="h-7 w-7"
+                                        onClick={() => fetchHistory()}
+                                        disabled={historyLoading}
+                                        title="Refresh history"
+                                    >
+                                        {historyLoading ? <InlineLoading size={14} /> : <RefreshCw className="w-3.5 h-3.5" />}
+                                    </Button>
+                                </div>
+                            }
+                        />
+                        <CardContent className="space-y-4">
+                            <div className="grid grid-cols-2 gap-3 md:grid-cols-4">
+                                {[
+                                    { label: 'Sessions', value: history?.summary.total_sessions ?? 0, icon: Boxes },
+                                    { label: 'Hours', value: `${(history?.summary.total_hours ?? 0).toFixed(1)}h`, icon: Clock },
+                                    { label: 'Users', value: history?.summary.unique_users ?? 0, icon: Users },
+                                    { label: 'Cost', value: `$${(history?.summary.total_cost ?? 0).toFixed(2)}`, icon: HardDrive },
+                                ].map((stat) => (
+                                    <div key={stat.label} className="rounded-xl border border-[var(--m3e-outline-variant)]/30 px-3 py-2">
+                                        <p className="flex items-center gap-1.5 text-[11px] font-medium uppercase tracking-wide text-[var(--m3e-on-surface-variant)]">
+                                            <stat.icon className="w-3.5 h-3.5" />
+                                            {stat.label}
+                                        </p>
+                                        <p className="mt-0.5 text-lg font-semibold text-[var(--m3e-on-surface)]">{stat.value}</p>
+                                    </div>
+                                ))}
+                            </div>
+                            {history && (history.summary.running > 0 || history.summary.failed > 0 || history.summary.incomplete > 0) && (
+                                <p className="text-xs text-[var(--m3e-on-surface-variant)]">
+                                    {history.summary.running} running · {history.summary.failed} failed · {history.summary.incomplete} incomplete (ended without an end event)
+                                </p>
+                            )}
+                            <div className="overflow-x-auto">
+                                <table className="w-full text-xs">
+                                    <thead>
+                                        <tr className="border-b border-[var(--m3e-outline-variant)]/40 text-left text-[var(--m3e-on-surface-variant)]">
+                                            <th className="py-2 px-1.5 font-medium">User / Session</th>
+                                            <th className="py-2 px-1.5 font-medium">Started</th>
+                                            <th className="py-2 px-1.5 font-medium">Duration</th>
+                                            <th className="py-2 px-1.5 font-medium">Status</th>
+                                            <th className="py-2 px-1.5 text-right font-medium">Cost</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        {(!history || history.sessions.length === 0) && (
+                                            <EmptyRow colSpan={5} message={historyLoading ? 'Loading session history…' : 'No session history yet'} />
+                                        )}
+                                        {(history?.sessions || []).map((session) => (
+                                            <tr key={session.session_id} className="border-b border-[var(--m3e-outline-variant)]/30 last:border-0">
+                                                <td className="py-2 px-1.5 align-top">
+                                                    <p className="font-medium text-[var(--m3e-on-surface)]">{session.username}</p>
+                                                    <p className="text-[11px] text-[var(--m3e-on-surface-variant)]">{session.email || session.session_type || '—'}</p>
+                                                    <code className="mt-0.5 inline-block max-w-[120px] truncate rounded bg-[var(--app-surface-2)] px-1 py-0.5 font-mono text-[10px] text-[var(--m3e-on-surface-variant)]" title={session.session_id}>
+                                                        {session.session_id}
+                                                    </code>
+                                                </td>
+                                                <td className="py-2 px-1.5 align-top whitespace-nowrap text-[11px] text-[var(--m3e-on-surface-variant)]">
+                                                    {session.started_at
+                                                        ? new Date(session.started_at).toLocaleString(undefined, { month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' })
+                                                        : 'N/A'}
+                                                </td>
+                                                <td className="py-2 px-1.5 align-top whitespace-nowrap text-[11px] text-[var(--m3e-on-surface-variant)]">
+                                                    {session.duration_mins} min
+                                                </td>
+                                                <td className="py-2 px-1.5 align-top">
+                                                    <Badge
+                                                        variant="outline"
+                                                        title={session.incomplete ? 'Ended without an end event: duration is a lower bound' : session.status}
+                                                        className={`whitespace-nowrap ${STATUS_TONES[session.status] || 'border-[var(--m3e-outline-variant)]/40 text-[var(--m3e-on-surface)] bg-[var(--app-surface-1)]'}`}
+                                                    >
+                                                        {session.status}{session.incomplete ? '*' : ''}
+                                                    </Badge>
+                                                </td>
+                                                <td className="py-2 px-1.5 align-top whitespace-nowrap text-right font-mono text-[11px] text-[var(--m3e-on-surface)]">
+                                                    ${session.cost.toFixed(4)}
+                                                </td>
+                                            </tr>
+                                        ))}
+                                    </tbody>
+                                </table>
+                            </div>
+                            {history && history.pagination.pages > 1 && (
+                                <div className="flex items-center justify-between text-xs text-[var(--m3e-on-surface-variant)]">
+                                    <span>
+                                        Page {history.pagination.page} of {history.pagination.pages} · {history.pagination.total} sessions
+                                    </span>
+                                    <div className="flex items-center gap-2">
+                                        <Button variant="outline" size="sm" disabled={historyPage <= 1 || historyLoading} onClick={() => setHistoryPage((p) => Math.max(1, p - 1))}>
+                                            Previous
+                                        </Button>
+                                        <Button variant="outline" size="sm" disabled={historyPage >= history.pagination.pages || historyLoading} onClick={() => setHistoryPage((p) => p + 1)}>
+                                            Next
+                                        </Button>
+                                    </div>
                                 </div>
                             )}
                         </CardContent>
