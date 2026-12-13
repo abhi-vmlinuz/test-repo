@@ -236,11 +236,14 @@ const AdminCategories = () => {
                             {/* Color */}
                             <div>
                                 <label className="block text-sm font-medium text-[var(--m3e-on-surface)] mb-2">Color</label>
-                                <div className="grid grid-cols-5 gap-3">
+                                <div className="grid grid-cols-5 gap-3" role="radiogroup" aria-label="Category colour">
                                     {AVAILABLE_COLORS.map(colorOption => (
                                         <button
                                             key={colorOption.value}
                                             type="button"
+                                            role="radio"
+                                            aria-checked={formData.color === colorOption.value}
+                                            aria-label={colorOption.name}
                                             onClick={() => setFormData(prev => ({ ...prev, color: colorOption.value }))}
                                             className={`w-10 h-10 rounded-xl border-2 transition-all ${formData.color === colorOption.value ? 'border-[var(--m3e-primary)] scale-110' : 'border-transparent hover:scale-105'}`}
                                             style={{ backgroundColor: colorOption.value }}

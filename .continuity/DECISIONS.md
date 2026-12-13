@@ -154,3 +154,11 @@ Append-only. Newest at the bottom. Don't edit old entries; supersede them with a
 - Because: sonner was the last shadcn primitive the app rendered; M3E's snackbar is the design-system equivalent and the call sites needed no changes.
 - Trade-off: M3E snackbar has no tone/variant, so success and error look the same, and `M3eSnackbar.open` creates one element per call, so the module serializes messages through its own queue.
 - Revisit if: M3E adds snackbar variants or a queueing service.
+
+## D-019: The category colour picker stays a native swatch grid
+- Date: 2026-12-13
+- Chose: keep the 5x2 colour swatch grid in `AdminCategories` as native `<button>`s with `role="radiogroup"`/`role="radio"`, `aria-checked` and `aria-label`, styled with the M3E primary ring for the selected swatch.
+- Over: converting it to `M3eSelectionList` + `M3eListOption` with colour leading icons.
+- Because: M3E has no colour-picker or colour-input element, and the selection list would turn a compact 5x2 swatch grid into a 10-row vertical list inside a form for no visual gain. D-013 already establishes that missing primitives keep their existing JSX API on M3E tokens.
+- Trade-off: these 10 buttons are the last raw `<button>`s in the app (the header account pill aside). Browser re-audit of `/admin/categories`: 10 swatch radios, radiogroup labelled, one checked, 0 legacy classes, 0 lucide SVGs.
+- Revisit if: M3E ships a colour picker, or the categories form is redesigned.
