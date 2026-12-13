@@ -201,14 +201,14 @@ const VPNAccess = ({ user, logout }) => {
       <div className="max-w-6xl mx-auto space-y-12 pb-20">
 
         {/* Page Header */}
-        <div className="flex flex-col md:flex-row md:items-end justify-between gap-6 border-b border-zinc-100 dark:border-zinc-800 pb-8">
+        <div className="flex flex-col md:flex-row md:items-end justify-between gap-6 border-b border-[var(--m3e-outline-variant)]/30 dark:border-zinc-800 pb-8">
           <div>
-            <div className="flex items-center gap-2 text-zinc-400 dark:text-zinc-500 mb-2">
+            <div className="flex items-center gap-2 text-[var(--m3e-on-surface-variant)] dark:text-[var(--m3e-on-surface-variant)] mb-2">
               <SymbolIcon name="verified_user" className="text-[16px]" />
               <span className="text-xs font-bold uppercase tracking-widest leading-none">Security & Access</span>
             </div>
-            <h1 className="text-4xl font-black text-zinc-900 dark:text-white tracking-tight leading-none">Network Access</h1>
-            <p className="text-zinc-500 dark:text-zinc-400 text-sm mt-4 max-w-xl leading-relaxed font-medium">
+            <h1 className="text-4xl font-black text-[var(--m3e-on-surface)] dark:text-white tracking-tight leading-none">Network Access</h1>
+            <p className="text-[var(--m3e-on-surface-variant)] dark:text-[var(--m3e-on-surface-variant)] text-sm mt-4 max-w-xl leading-relaxed font-medium">
               Connect to our encrypted lab network using WireGuard. All challenge instances are isolated and require an active tunnel for direct interaction.
             </p>
           </div>
@@ -216,10 +216,10 @@ const VPNAccess = ({ user, logout }) => {
           <div className="flex items-center gap-2 bg-zinc-50 dark:bg-zinc-900 p-1.5 rounded-xl border border-zinc-100 dark:border-zinc-800">
             <div className="flex items-center gap-2 px-3 py-1.5 bg-white dark:bg-zinc-800 rounded-lg shadow-sm border border-zinc-100 dark:border-zinc-700">
               <div className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse" />
-              <span className="text-xs font-bold text-zinc-700 dark:text-zinc-200 uppercase tracking-tighter">GATEWAY ONLINE</span>
+              <span className="text-xs font-bold text-[var(--m3e-on-surface)] dark:text-zinc-200 uppercase tracking-tighter">GATEWAY ONLINE</span>
             </div>
             <div className="px-3 py-1.5">
-              <span className="text-[10px] text-zinc-400 dark:text-zinc-500 font-mono font-bold">ZX-K8s-v2</span>
+              <span className="text-[10px] text-[var(--m3e-on-surface-variant)] dark:text-[var(--m3e-on-surface-variant)] font-mono font-bold">ZX-K8s-v2</span>
             </div>
           </div>
         </div>
@@ -233,7 +233,7 @@ const VPNAccess = ({ user, logout }) => {
             <motion.div
               initial={{ opacity: 0, y: 20 }}
               animate={{ opacity: 1, y: 0 }}
-              className="bg-white rounded-[2rem] border border-zinc-200 shadow-xl shadow-zinc-200/50 overflow-hidden"
+              className="bg-[var(--m3e-surface)] rounded-[2rem] border border-[var(--m3e-outline-variant)]/40 shadow-xl shadow-zinc-200/50 overflow-hidden"
             >
               <div className="bg-zinc-900 p-8 text-white">
                 <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-6">
@@ -244,7 +244,7 @@ const VPNAccess = ({ user, logout }) => {
                     <div>
                       <h2 className="text-2xl font-black tracking-tight text-white leading-none">WireGuard Client</h2>
                       <div className="flex items-center gap-2 mt-2">
-                        <span className="text-zinc-400 font-mono text-xs">{user?.id?.substring(0, 13)}...</span>
+                        <span className="text-[var(--m3e-on-surface-variant)] font-mono text-xs">{user?.id?.substring(0, 13)}...</span>
                         <Badge variant="outline" className="bg-emerald-500/10 text-emerald-400 border-emerald-500/20 text-[10px] font-bold">READY</Badge>
                       </div>
                     </div>
@@ -253,7 +253,7 @@ const VPNAccess = ({ user, logout }) => {
                   <div className="flex flex-col items-end">
                     <button
                       onClick={handleRegenerateConfig}
-                      className="text-zinc-500 hover:text-white transition-colors text-xs font-bold flex items-center gap-1.5 mb-2"
+                      className="text-[var(--m3e-on-surface-variant)] hover:text-white transition-colors text-xs font-bold flex items-center gap-1.5 mb-2"
                     >
                       {regenerating ? <InlineLoading size={12} /> : <SymbolIcon name="refresh" className="text-[12px]" />}
                       REGENERATE KEYS
@@ -271,7 +271,7 @@ const VPNAccess = ({ user, logout }) => {
                       <Button
                         onClick={handleDownloadConfig}
                         disabled={downloading}
-                        className="bg-white hover:bg-zinc-100 text-zinc-900 font-black px-8 py-6 rounded-2xl shadow-lg border-b-4 border-zinc-200 active:transform active:translate-y-1 active:border-b-0 transition-all flex items-center gap-3"
+                        className="bg-[var(--m3e-surface)] hover:bg-zinc-100 text-[var(--m3e-on-surface)] font-black px-8 py-6 rounded-2xl shadow-lg border-b-4 border-[var(--m3e-outline-variant)]/40 active:transform active:translate-y-1 active:border-b-0 transition-all flex items-center gap-3"
                       >
                         {downloading ? (
                           <InlineLoading size={20} />
@@ -287,12 +287,12 @@ const VPNAccess = ({ user, logout }) => {
 
               {showQR && qrDataUrl && (
                 <div className="bg-zinc-950 px-8 py-6 border-t border-zinc-800 flex flex-col sm:flex-row items-center gap-6">
-                  <div className="bg-white p-3 rounded-2xl">
+                  <div className="bg-[var(--m3e-surface)] p-3 rounded-2xl">
                     <img src={qrDataUrl} alt="WireGuard QR Code" className="w-44 h-44" />
                   </div>
                   <div className="text-zinc-300 text-sm space-y-2">
                     <p className="font-bold text-white uppercase tracking-wider text-xs">Scan with WireGuard Mobile App</p>
-                    <p className="text-zinc-400 max-w-md">
+                    <p className="text-[var(--m3e-on-surface-variant)] max-w-md">
                       Open the WireGuard app on iOS or Android, tap <span className="text-zinc-200 font-semibold">+</span> &rarr; <span className="text-zinc-200 font-semibold">Create from QR code</span>, and scan this code to import your tunnel config.
                     </p>
                   </div>
@@ -303,31 +303,31 @@ const VPNAccess = ({ user, logout }) => {
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
                   {/* Left Column: Connection Details */}
                   <div className="space-y-6">
-                    <h3 className="text-xs font-black text-zinc-400 dark:text-zinc-500 uppercase tracking-widest flex items-center gap-2">
+                    <h3 className="text-xs font-black text-[var(--m3e-on-surface-variant)] dark:text-[var(--m3e-on-surface-variant)] uppercase tracking-widest flex items-center gap-2">
                       <SymbolIcon name="dns" className="text-[12px]" /> Endpoint Metadata
                     </h3>
 
                     <div className="space-y-4">
                       <div className="group bg-zinc-50 dark:bg-zinc-900/50 p-4 rounded-2xl border border-zinc-100 dark:border-zinc-800 hover:bg-white dark:hover:bg-zinc-900 hover:border-zinc-200 dark:hover:border-zinc-700 transition-all">
                         <div className="flex justify-between items-center mb-1">
-                          <label className="text-[10px] font-bold text-zinc-400 dark:text-zinc-500 uppercase tracking-wider">Internal Virtual IP</label>
+                          <label className="text-[10px] font-bold text-[var(--m3e-on-surface-variant)] dark:text-[var(--m3e-on-surface-variant)] uppercase tracking-wider">Internal Virtual IP</label>
                           <button onClick={() => copyToClipboard(vpnStatus?.vpn_ip || '0.0.0.0', 'IP')} className="opacity-0 group-hover:opacity-100 transition-opacity">
-                            <SymbolIcon name="content_copy" className="text-[12px] text-zinc-400 hover:text-zinc-900 dark:hover:text-zinc-100" />
+                            <SymbolIcon name="content_copy" className="text-[12px] text-[var(--m3e-on-surface-variant)] hover:text-[var(--m3e-on-surface)] dark:hover:text-zinc-100" />
                           </button>
                         </div>
-                        <p className="text-xl font-mono font-bold text-zinc-900 dark:text-white tracking-tight">{vpnStatus?.vpn_ip || '0.0.0.0'}</p>
+                        <p className="text-xl font-mono font-bold text-[var(--m3e-on-surface)] dark:text-white tracking-tight">{vpnStatus?.vpn_ip || '0.0.0.0'}</p>
                       </div>
 
                       <div className="bg-zinc-50 dark:bg-zinc-900/50 p-4 rounded-2xl border border-zinc-100 dark:border-zinc-800 transition-all">
-                        <label className="text-[10px] font-bold text-zinc-400 dark:text-zinc-500 uppercase tracking-wider">Active Resource Routes</label>
-                        <p className="text-xl font-mono font-bold text-zinc-900 dark:text-white tracking-tight">{vpnStatus?.allowed_pod_ips?.length || 0}</p>
+                        <label className="text-[10px] font-bold text-[var(--m3e-on-surface-variant)] dark:text-[var(--m3e-on-surface-variant)] uppercase tracking-wider">Active Resource Routes</label>
+                        <p className="text-xl font-mono font-bold text-[var(--m3e-on-surface)] dark:text-white tracking-tight">{vpnStatus?.allowed_pod_ips?.length || 0}</p>
                       </div>
                     </div>
                   </div>
 
                   {/* Right Column: Connection Test (User Requested) */}
                   <div className="space-y-6">
-                    <h3 className="text-xs font-black text-zinc-400 dark:text-zinc-500 uppercase tracking-widest flex items-center gap-2">
+                    <h3 className="text-xs font-black text-[var(--m3e-on-surface-variant)] dark:text-[var(--m3e-on-surface-variant)] uppercase tracking-widest flex items-center gap-2">
                       <SymbolIcon name="monitoring" className="text-[12px]" /> Connection Status
                     </h3>
 
@@ -381,9 +381,9 @@ const VPNAccess = ({ user, logout }) => {
                             className="flex flex-col items-center"
                           >
                             <div className="w-12 h-12 bg-zinc-200 dark:bg-zinc-800 rounded-full flex items-center justify-center mb-3">
-                              <SymbolIcon name="monitoring" className="text-[24px] text-zinc-400 dark:text-zinc-600" />
+                              <SymbolIcon name="monitoring" className="text-[24px] text-[var(--m3e-on-surface-variant)] dark:text-[var(--m3e-on-surface-variant)]" />
                             </div>
-                            <p className="text-xs text-zinc-400 dark:text-zinc-500 font-medium max-w-[140px] mb-4">Click below to verify your tunnel status</p>
+                            <p className="text-xs text-[var(--m3e-on-surface-variant)] dark:text-[var(--m3e-on-surface-variant)] font-medium max-w-[140px] mb-4">Click below to verify your tunnel status</p>
                           </motion.div>
                         )}
                       </AnimatePresence>
@@ -407,22 +407,22 @@ const VPNAccess = ({ user, logout }) => {
               initial={{ opacity: 0, scale: 0.98 }}
               animate={{ opacity: 1, scale: 1 }}
               transition={{ delay: 0.2 }}
-              className="bg-zinc-50 border border-zinc-200 rounded-[2rem] p-8 flex flex-col md:flex-row items-center gap-8 relative overflow-hidden group"
+              className="bg-[var(--app-surface-1)] border border-[var(--m3e-outline-variant)]/40 rounded-[2rem] p-8 flex flex-col md:flex-row items-center gap-8 relative overflow-hidden group"
             >
               <div className="absolute top-0 right-0 p-8 opacity-5 group-hover:opacity-10 transition-opacity">
-                <SymbolIcon name="terminal" className="text-[128px] text-zinc-900" />
+                <SymbolIcon name="terminal" className="text-[128px] text-[var(--m3e-on-surface)]" />
               </div>
 
               <div className="w-20 h-20 bg-white dark:bg-zinc-900 rounded-3xl flex items-center justify-center border border-zinc-200 dark:border-zinc-800 shadow-sm flex-shrink-0">
-                <SymbolIcon name="monitor" className="text-[40px] text-zinc-900 dark:text-white" />
+                <SymbolIcon name="monitor" className="text-[40px] text-[var(--m3e-on-surface)] dark:text-white" />
               </div>
 
               <div className="flex-1 text-center md:text-left">
                 <div className="flex items-center justify-center md:justify-start gap-2 mb-2">
-                  <h3 className="text-xl font-black text-zinc-900 dark:text-white leading-none">Virtual Attack Box</h3>
-                  <Badge variant="outline" className="text-[10px] border-zinc-300 dark:border-zinc-700 text-zinc-400 dark:text-zinc-500 font-black uppercase tracking-widest">COMING SOON</Badge>
+                  <h3 className="text-xl font-black text-[var(--m3e-on-surface)] dark:text-white leading-none">Virtual Attack Box</h3>
+                  <Badge variant="outline" className="text-[10px] border-zinc-300 dark:border-zinc-700 text-[var(--m3e-on-surface-variant)] dark:text-[var(--m3e-on-surface-variant)] font-black uppercase tracking-widest">COMING SOON</Badge>
                 </div>
-                <p className="text-sm text-zinc-500 dark:text-zinc-400 max-w-md leading-relaxed font-medium">
+                <p className="text-sm text-[var(--m3e-on-surface-variant)] dark:text-[var(--m3e-on-surface-variant)] max-w-md leading-relaxed font-medium">
                   Need an isolated environment? Launch a persistent Kali Linux instance directly in your browser. Fully networked and pre-configured with industry tools.
                 </p>
               </div>
@@ -435,11 +435,11 @@ const VPNAccess = ({ user, logout }) => {
             {/* CLI Connection Guide */}
             <div className="bg-white dark:bg-zinc-900 rounded-[2.5rem] p-8 border-2 border-zinc-200 dark:border-zinc-800 relative overflow-hidden">
               <div className="absolute top-0 right-0 p-4 opacity-5">
-                <SymbolIcon name="terminal" className="text-[48px] text-zinc-900 dark:text-white" />
+                <SymbolIcon name="terminal" className="text-[48px] text-[var(--m3e-on-surface)] dark:text-white" />
               </div>
 
-              <h3 className="text-lg font-black text-zinc-900 dark:text-white mb-6 flex items-center gap-2">
-                <SymbolIcon name="terminal" className="text-[16px] text-zinc-500 dark:text-zinc-400" /> CLI Connection
+              <h3 className="text-lg font-black text-[var(--m3e-on-surface)] dark:text-white mb-6 flex items-center gap-2">
+                <SymbolIcon name="terminal" className="text-[16px] text-[var(--m3e-on-surface-variant)] dark:text-[var(--m3e-on-surface-variant)]" /> CLI Connection
               </h3>
 
               <div className="space-y-6">
@@ -449,7 +449,7 @@ const VPNAccess = ({ user, logout }) => {
                     <Badge variant="secondary" className="bg-zinc-100 dark:bg-zinc-800 text-zinc-900 dark:text-zinc-100 font-bold text-[10px]">LINUX</Badge>
                   </div>
                   <div className="bg-zinc-50 dark:bg-zinc-800/50 rounded-xl p-4 space-y-2">
-                    <pre className="text-[10px] font-mono text-zinc-600 dark:text-zinc-400 leading-relaxed overflow-x-auto">
+                    <pre className="text-[10px] font-mono text-[var(--m3e-on-surface-variant)] dark:text-[var(--m3e-on-surface-variant)] leading-relaxed overflow-x-auto">
 {`# Install WireGuard
 sudo apt install wireguard  # Ubuntu/Debian
 sudo dnf install wireguard-tools  # Fedora
@@ -462,7 +462,7 @@ sudo wg-quick up <username>`}
                     </pre>
                     <button
                       onClick={() => copyToClipboard(`sudo cp ~/Downloads/${user?.username || 'your_username'}.conf /etc/wireguard/${user?.username || 'your_username'}.conf\nsudo wg-quick up ${user?.username || 'your_username'}`, 'Linux commands')}
-                      className="flex items-center gap-1.5 text-[10px] text-zinc-400 dark:text-zinc-500 hover:text-zinc-900 dark:hover:text-zinc-100 transition-colors font-bold uppercase tracking-wider"
+                      className="flex items-center gap-1.5 text-[10px] text-[var(--m3e-on-surface-variant)] dark:text-[var(--m3e-on-surface-variant)] hover:text-[var(--m3e-on-surface)] dark:hover:text-zinc-100 transition-colors font-bold uppercase tracking-wider"
                     >
                       <SymbolIcon name="content_copy" className="text-[12px]" /> COPY
                     </button>
@@ -475,7 +475,7 @@ sudo wg-quick up <username>`}
                     <Badge variant="secondary" className="bg-zinc-100 dark:bg-zinc-800 text-zinc-900 dark:text-zinc-100 font-bold text-[10px]">macOS</Badge>
                   </div>
                   <div className="bg-zinc-50 dark:bg-zinc-800/50 rounded-xl p-4 space-y-2">
-                    <pre className="text-[10px] font-mono text-zinc-600 dark:text-zinc-400 leading-relaxed overflow-x-auto">
+                    <pre className="text-[10px] font-mono text-[var(--m3e-on-surface-variant)] dark:text-[var(--m3e-on-surface-variant)] leading-relaxed overflow-x-auto">
 {`# Install WireGuard via Homebrew
 brew install wireguard-tools
 
@@ -488,7 +488,7 @@ sudo wg-quick up <username>`}
                     </pre>
                     <button
                       onClick={() => copyToClipboard(`brew install wireguard-tools\nsudo mkdir -p /usr/local/etc/wireguard\nsudo cp ~/Downloads/${user?.username || 'your_username'}.conf /usr/local/etc/wireguard/${user?.username || 'your_username'}.conf\nsudo wg-quick up ${user?.username || 'your_username'}`, 'macOS commands')}
-                      className="flex items-center gap-1.5 text-[10px] text-zinc-400 dark:text-zinc-500 hover:text-zinc-900 dark:hover:text-zinc-100 transition-colors font-bold uppercase tracking-wider"
+                      className="flex items-center gap-1.5 text-[10px] text-[var(--m3e-on-surface-variant)] dark:text-[var(--m3e-on-surface-variant)] hover:text-[var(--m3e-on-surface)] dark:hover:text-zinc-100 transition-colors font-bold uppercase tracking-wider"
                     >
                       <SymbolIcon name="content_copy" className="text-[12px]" /> COPY
                     </button>
@@ -501,7 +501,7 @@ sudo wg-quick up <username>`}
                     <Badge variant="secondary" className="bg-zinc-100 dark:bg-zinc-800 text-zinc-900 dark:text-zinc-100 font-bold text-[10px]">WINDOWS</Badge>
                   </div>
                   <div className="bg-zinc-50 dark:bg-zinc-800/50 rounded-xl p-4 space-y-2">
-                    <pre className="text-[10px] font-mono text-zinc-600 dark:text-zinc-400 leading-relaxed overflow-x-auto">
+                    <pre className="text-[10px] font-mono text-[var(--m3e-on-surface-variant)] dark:text-[var(--m3e-on-surface-variant)] leading-relaxed overflow-x-auto">
 {`# Download WireGuard installer from wireguard.com
 
 # Move config to WireGuard config folder
@@ -515,7 +515,7 @@ Move-Item -Path "$env:USERPROFILE\\Downloads\\<username>.conf" \\
                     </pre>
                     <button
                       onClick={() => copyToClipboard(`Move-Item -Path "$env:USERPROFILE\\\\Downloads\\\\${user?.username || 'your_username'}.conf" -Destination "$env:APPDATA\\\\WireGuard\\\\Configs\\\\${user?.username || 'your_username'}.conf"`, 'Windows commands')}
-                      className="flex items-center gap-1.5 text-[10px] text-zinc-400 dark:text-zinc-500 hover:text-zinc-900 dark:hover:text-zinc-100 transition-colors font-bold uppercase tracking-wider"
+                      className="flex items-center gap-1.5 text-[10px] text-[var(--m3e-on-surface-variant)] dark:text-[var(--m3e-on-surface-variant)] hover:text-[var(--m3e-on-surface)] dark:hover:text-zinc-100 transition-colors font-bold uppercase tracking-wider"
                     >
                       <SymbolIcon name="content_copy" className="text-[12px]" /> COPY
                     </button>
@@ -523,7 +523,7 @@ Move-Item -Path "$env:USERPROFILE\\Downloads\\<username>.conf" \\
                 </div>
 
                 {/* Alternative: Absolute Path */}
-                <div className="pt-4 border-t border-zinc-200 dark:border-zinc-800">
+                <div className="pt-4 border-t border-[var(--m3e-outline-variant)]/40 dark:border-zinc-800">
                   <div className="flex items-center gap-2 mb-3">
                     <Badge variant="outline" className="border-amber-300 dark:border-amber-700 text-amber-700 dark:text-amber-400 font-bold text-[10px]">ALTERNATIVE</Badge>
                   </div>
@@ -538,8 +538,8 @@ Move-Item -Path "$env:USERPROFILE\\Downloads\\<username>.conf" \\
                 </div>
 
                 {/* Disconnect */}
-                <div className="pt-4 border-t border-zinc-200 dark:border-zinc-800">
-                  <p className="text-[10px] font-bold text-zinc-400 dark:text-zinc-500 uppercase tracking-wider mb-2">DISCONNECT</p>
+                <div className="pt-4 border-t border-[var(--m3e-outline-variant)]/40 dark:border-zinc-800">
+                  <p className="text-[10px] font-bold text-[var(--m3e-on-surface-variant)] dark:text-[var(--m3e-on-surface-variant)] uppercase tracking-wider mb-2">DISCONNECT</p>
                   <div className="bg-red-50 dark:bg-red-950/20 rounded-xl p-4 border border-red-200 dark:border-red-900">
                     <code className="block text-[10px] font-mono text-red-900 dark:text-red-200">
                       sudo wg-quick down {user?.username || 'rlabz'}
@@ -557,32 +557,32 @@ Move-Item -Path "$env:USERPROFILE\\Downloads\\<username>.conf" \\
             {/* Detailed Stats */}
             <M3eCard variant="outlined" className="overflow-hidden">
               <div className="bg-zinc-50 dark:bg-zinc-800/50 px-6 py-4 border-b border-zinc-100 dark:border-zinc-800">
-                <h3 className="text-xs font-black text-zinc-900 dark:text-zinc-100 uppercase tracking-widest flex items-center gap-2 leading-none">
-                  <SymbolIcon name="public" className="text-[12px] text-zinc-500 dark:text-zinc-400" /> Network Topology
+                <h3 className="text-xs font-black text-[var(--m3e-on-surface)] dark:text-zinc-100 uppercase tracking-widest flex items-center gap-2 leading-none">
+                  <SymbolIcon name="public" className="text-[12px] text-[var(--m3e-on-surface-variant)] dark:text-[var(--m3e-on-surface-variant)]" /> Network Topology
                 </h3>
               </div>
               <div className="p-6">
                 <div className="space-y-5">
                   <div className="flex justify-between items-center text-sm">
-                    <span className="text-zinc-500 dark:text-zinc-400 font-medium tracking-tight">VPN Range</span>
-                    <span className="font-mono font-bold text-zinc-900 dark:text-zinc-100 tabular-nums">10.8.0.0/24</span>
+                    <span className="text-[var(--m3e-on-surface-variant)] dark:text-[var(--m3e-on-surface-variant)] font-medium tracking-tight">VPN Range</span>
+                    <span className="font-mono font-bold text-[var(--m3e-on-surface)] dark:text-zinc-100 tabular-nums">10.8.0.0/24</span>
                   </div>
                   <div className="flex justify-between items-center text-sm">
-                    <span className="text-zinc-500 dark:text-zinc-400 font-medium tracking-tight">Lab Network</span>
-                    <span className="font-mono font-bold text-zinc-900 dark:text-zinc-100 tabular-nums">10.42.0.0/16</span>
+                    <span className="text-[var(--m3e-on-surface-variant)] dark:text-[var(--m3e-on-surface-variant)] font-medium tracking-tight">Lab Network</span>
+                    <span className="font-mono font-bold text-[var(--m3e-on-surface)] dark:text-zinc-100 tabular-nums">10.42.0.0/16</span>
                   </div>
                   <div className="flex justify-between items-center text-sm">
-                    <span className="text-zinc-500 dark:text-zinc-400 font-medium tracking-tight">Protocol</span>
+                    <span className="text-[var(--m3e-on-surface-variant)] dark:text-[var(--m3e-on-surface-variant)] font-medium tracking-tight">Protocol</span>
                     <Badge variant="secondary" className="bg-zinc-100 dark:bg-zinc-800 text-zinc-900 dark:text-zinc-100 font-mono text-[10px] font-bold border-zinc-200 dark:border-zinc-700">WireGuard</Badge>
                   </div>
                   <div className="flex justify-between items-center text-sm">
-                    <span className="text-zinc-500 dark:text-zinc-400 font-medium tracking-tight">Standard Port</span>
-                    <span className="font-mono font-bold text-zinc-900 dark:text-zinc-100 tabular-nums">51820 / UDP</span>
+                    <span className="text-[var(--m3e-on-surface-variant)] dark:text-[var(--m3e-on-surface-variant)] font-medium tracking-tight">Standard Port</span>
+                    <span className="font-mono font-bold text-[var(--m3e-on-surface)] dark:text-zinc-100 tabular-nums">51820 / UDP</span>
                   </div>
-                  <div className="pt-4 mt-4 border-t border-zinc-100 dark:border-zinc-800">
-                    <div className="flex items-start gap-3 text-[10px] text-zinc-400 dark:text-zinc-500 leading-relaxed font-medium">
+                  <div className="pt-4 mt-4 border-t border-[var(--m3e-outline-variant)]/30 dark:border-zinc-800">
+                    <div className="flex items-start gap-3 text-[10px] text-[var(--m3e-on-surface-variant)] dark:text-[var(--m3e-on-surface-variant)] leading-relaxed font-medium">
                       <SymbolIcon name="lock" className="text-[16px] mt-0.5 flex-shrink-0" />
-                      <span>End-to-end encryption enforced via <span className="font-bold text-zinc-500 dark:text-zinc-400">ChaCha20/Poly1305</span>.</span>
+                      <span>End-to-end encryption enforced via <span className="font-bold text-[var(--m3e-on-surface-variant)] dark:text-[var(--m3e-on-surface-variant)]">ChaCha20/Poly1305</span>.</span>
                     </div>
                   </div>
                 </div>
@@ -596,7 +596,7 @@ Move-Item -Path "$env:USERPROFILE\\Downloads\\<username>.conf" \\
               </div>
 
               <h3 className="text-lg font-black text-white mb-6 flex items-center gap-2">
-                <SymbolIcon name="monitor" className="text-[16px] text-zinc-500" /> GUI Setup
+                <SymbolIcon name="monitor" className="text-[16px] text-[var(--m3e-on-surface-variant)]" /> GUI Setup
               </h3>
 
               <div className="space-y-8 relative">
@@ -619,9 +619,9 @@ Move-Item -Path "$env:USERPROFILE\\Downloads\\<username>.conf" \\
         </div>
 
         {/* FAQ Section */}
-        <div className="max-w-4xl pt-10 border-t border-zinc-100 dark:border-zinc-800">
-          <h3 className="text-2xl font-black text-zinc-900 dark:text-white mb-8 flex items-center gap-3">
-            <SymbolIcon name="help" className="text-[24px] text-zinc-300 dark:text-zinc-700" /> Infrastructure Q&A
+        <div className="max-w-4xl pt-10 border-t border-[var(--m3e-outline-variant)]/30 dark:border-zinc-800">
+          <h3 className="text-2xl font-black text-[var(--m3e-on-surface)] dark:text-white mb-8 flex items-center gap-3">
+            <SymbolIcon name="help" className="text-[24px] text-zinc-300 dark:text-[var(--m3e-on-surface)]" /> Infrastructure Q&A
           </h3>
 
           <div className="space-y-4">
@@ -635,7 +635,7 @@ Move-Item -Path "$env:USERPROFILE\\Downloads\\<username>.conf" \\
                   onClick={() => setShowFAQ(showFAQ === index ? null : index)}
                   className="w-full flex items-center justify-between p-6 text-left"
                 >
-                  <span className="font-bold text-zinc-800 dark:text-zinc-100 underline decoration-zinc-100 dark:decoration-zinc-800 underline-offset-8 decoration-2">{faq.question}</span>
+                  <span className="font-bold text-[var(--m3e-on-surface)] dark:text-zinc-100 underline decoration-zinc-100 dark:decoration-zinc-800 underline-offset-8 decoration-2">{faq.question}</span>
                   <div className={`p-2 rounded-xl transition-all ${showFAQ === index ? 'bg-zinc-900 dark:bg-white text-white dark:text-zinc-900 rotate-180' : 'bg-zinc-50 dark:bg-zinc-800 text-zinc-400 dark:text-zinc-600 group-hover:bg-zinc-100 dark:group-hover:bg-zinc-700'}`}>
                     <SymbolIcon name="expand_more" className="text-[16px]" />
                   </div>
@@ -648,7 +648,7 @@ Move-Item -Path "$env:USERPROFILE\\Downloads\\<username>.conf" \\
                       exit={{ opacity: 0, height: 0 }}
                       className="overflow-hidden"
                     >
-                      <div className="px-6 pb-6 text-sm text-zinc-500 dark:text-zinc-400 leading-relaxed max-w-3xl font-medium">
+                      <div className="px-6 pb-6 text-sm text-[var(--m3e-on-surface-variant)] dark:text-[var(--m3e-on-surface-variant)] leading-relaxed max-w-3xl font-medium">
                         {faq.answer}
                       </div>
                     </motion.div>

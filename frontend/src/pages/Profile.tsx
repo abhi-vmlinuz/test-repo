@@ -233,16 +233,16 @@ const Profile = ({ user, logout, setUser }) => {
   return (
     <Layout user={user} logout={logout}>
       <div className="mb-8 px-4 sm:px-0">
-        <h1 className="text-2xl sm:text-4xl font-extrabold text-zinc-900 mb-2 tracking-tight">User Profile</h1>
-        <p className="text-base sm:text-lg text-gray-500">Manage your identity and track your progress.</p>
+        <h1 className="text-2xl sm:text-4xl font-extrabold text-[var(--m3e-on-surface)] mb-2 tracking-tight">User Profile</h1>
+        <p className="text-base sm:text-lg text-[var(--m3e-on-surface-variant)]">Manage your identity and track your progress.</p>
       </div>
 
       <div className="flex flex-col lg:grid lg:grid-cols-12 gap-6 sm:gap-8 px-4 sm:px-0 pb-8 w-full max-w-full overflow-x-hidden">
         {/* Left Column: Identity Card */}
         <div className="w-full lg:col-span-4">
-          <div className="bg-zinc-900 rounded-2xl p-4 sm:p-6 lg:p-8 text-white shadow-xl relative overflow-hidden lg:sticky lg:top-24 w-full max-w-full">
+          <div className="bg-[var(--m3e-inverse-surface)] rounded-2xl p-4 sm:p-6 lg:p-8 text-[var(--m3e-inverse-on-surface)] shadow-xl relative overflow-hidden lg:sticky lg:top-24 w-full max-w-full">
             {/* Background Effects */}
-            <div className="absolute top-0 right-0 w-32 sm:w-64 h-32 sm:h-64 bg-white/5 rounded-full blur-3xl -translate-y-1/2 translate-x-1/2 pointer-events-none"></div>
+            <div className="absolute top-0 right-0 w-32 sm:w-64 h-32 sm:h-64 bg-[var(--m3e-surface)]/5 rounded-full blur-3xl -translate-y-1/2 translate-x-1/2 pointer-events-none"></div>
 
             <div className="flex flex-col items-center text-center relative z-10 w-full">
               {user.avatar_url ? (
@@ -252,18 +252,18 @@ const Profile = ({ user, logout, setUser }) => {
                   className="w-20 h-20 sm:w-24 sm:h-24 rounded-2xl object-cover border-2 border-white/20 shadow-2xl mb-4 sm:mb-6"
                 />
               ) : (
-                <div className="w-20 h-20 sm:w-24 sm:h-24 bg-gradient-to-br from-gray-800 to-black rounded-2xl flex items-center justify-center text-white text-2xl sm:text-3xl font-bold mb-4 sm:mb-6 border border-white/10 shadow-2xl">
+                <div className="w-20 h-20 sm:w-24 sm:h-24 bg-gradient-to-br from-[var(--m3e-inverse-surface)] to-black rounded-2xl flex items-center justify-center text-[var(--m3e-inverse-on-surface)] text-2xl sm:text-3xl font-bold mb-4 sm:mb-6 border border-[var(--m3e-inverse-on-surface)]/10 shadow-2xl">
                   {(user.username || user.name)?.substring(0, 2).toUpperCase()}
                 </div>
               )}
 
-              <h2 className="text-xl sm:text-2xl font-bold text-white mb-1 tracking-tight truncate w-full px-2" data-testid="profile-username">
+              <h2 className="text-xl sm:text-2xl font-bold text-[var(--m3e-inverse-on-surface)] mb-1 tracking-tight truncate w-full px-2" data-testid="profile-username">
                 {user.username || user.name}
               </h2>
 
               {/* Bio */}
               {user.bio && (
-                <p className="text-gray-400 text-sm text-center mt-2 mb-4 max-w-xs leading-relaxed">
+                <p className="text-[var(--m3e-on-surface-variant)] text-sm text-center mt-2 mb-4 max-w-xs leading-relaxed">
                   {user.bio}
                 </p>
               )}
@@ -273,62 +273,62 @@ const Profile = ({ user, logout, setUser }) => {
                 <div className="flex items-center justify-center gap-3 mb-4">
                   {user.social_links.github && (
                     <a href={user.social_links.github} target="_blank" rel="noopener noreferrer"
-                      className="p-2 bg-white/10 rounded-lg hover:bg-white/20 transition-colors">
+                      className="p-2 bg-[var(--m3e-surface)]/10 rounded-lg hover:bg-[var(--m3e-surface)]/20 transition-colors">
                       <img src="/github-mark.svg" className="w-4 h-4 invert opacity-70" alt="GitHub" />
                     </a>
                   )}
                   {user.social_links.linkedin && (
                     <a href={user.social_links.linkedin} target="_blank" rel="noopener noreferrer"
-                      className="p-2 bg-white/10 rounded-lg hover:bg-white/20 transition-colors">
+                      className="p-2 bg-[var(--m3e-surface)]/10 rounded-lg hover:bg-[var(--m3e-surface)]/20 transition-colors">
                       <img src="/linkedin-mono.svg" className="w-4 h-4" style={{ filter: 'invert(0.7)' }} alt="LinkedIn" />
                     </a>
                   )}
                   {user.social_links.twitter && (
                     <a href={user.social_links.twitter} target="_blank" rel="noopener noreferrer"
-                      className="p-2 bg-white/10 rounded-lg hover:bg-white/20 transition-colors">
+                      className="p-2 bg-[var(--m3e-surface)]/10 rounded-lg hover:bg-[var(--m3e-surface)]/20 transition-colors">
                       <img src="/x.svg" className="w-4 h-4 invert opacity-70" alt="X" />
                     </a>
                   )}
                   {user.social_links.website && (
                     <a href={user.social_links.website} target="_blank" rel="noopener noreferrer"
-                      className="p-2 bg-white/10 rounded-lg hover:bg-white/20 transition-colors">
-                      <SymbolIcon name="public" className="text-[16px] text-gray-400" />
+                      className="p-2 bg-[var(--m3e-surface)]/10 rounded-lg hover:bg-[var(--m3e-surface)]/20 transition-colors">
+                      <SymbolIcon name="public" className="text-[16px] text-[var(--m3e-on-surface-variant)]" />
                     </a>
                   )}
                   {user.social_links.instagram && (
                     <a href={user.social_links.instagram} target="_blank" rel="noopener noreferrer"
-                      className="p-2 bg-white/10 rounded-lg hover:bg-white/20 transition-colors">
-                      <img src="/instagram-mono.svg" className="w-4 h-4 text-gray-400" style={{ filter: 'invert(0.7)' }} alt="Instagram" />
+                      className="p-2 bg-[var(--m3e-surface)]/10 rounded-lg hover:bg-[var(--m3e-surface)]/20 transition-colors">
+                      <img src="/instagram-mono.svg" className="w-4 h-4 text-[var(--m3e-on-surface-variant)]" style={{ filter: 'invert(0.7)' }} alt="Instagram" />
                     </a>
                   )}
                 </div>
               )}
 
-              <div className="w-full pt-4 sm:pt-8 border-t border-white/10">
+              <div className="w-full pt-4 sm:pt-8 border-t border-[var(--m3e-inverse-on-surface)]/10">
                 <div className="flex items-center justify-center gap-2 sm:gap-3 mb-1 sm:mb-2">
                   <SymbolIcon name="emoji_events" className="text-[24px] text-yellow-400" />
                   <span className="text-3xl sm:text-5xl font-black font-mono tracking-tighter" data-testid="profile-score">
                     {user.score}
                   </span>
                 </div>
-                <p className="text-[10px] sm:text-xs text-gray-400 uppercase tracking-widest font-semibold">Total Reputation Points</p>
+                <p className="text-[10px] sm:text-xs text-[var(--m3e-on-surface-variant)] uppercase tracking-widest font-semibold">Total Reputation Points</p>
               </div>
 
-              <div className="w-full pt-4 sm:pt-6 mt-4 sm:mt-6 border-t border-white/10 grid grid-cols-2 gap-4">
+              <div className="w-full pt-4 sm:pt-6 mt-4 sm:mt-6 border-t border-[var(--m3e-inverse-on-surface)]/10 grid grid-cols-2 gap-4">
                 <div className="text-center">
-                  <p className="text-lg sm:text-2xl font-bold text-white">{stats?.challenges_solved || 0}</p>
-                  <p className="text-[10px] text-gray-400 uppercase tracking-wide">Solved</p>
+                  <p className="text-lg sm:text-2xl font-bold text-[var(--m3e-inverse-on-surface)]">{stats?.challenges_solved || 0}</p>
+                  <p className="text-[10px] text-[var(--m3e-on-surface-variant)] uppercase tracking-wide">Solved</p>
                 </div>
-                <div className="text-center border-l border-white/10">
-                  <p className="text-lg sm:text-2xl font-bold text-white">{completionPercentage}%</p>
-                  <p className="text-[10px] text-gray-400 uppercase tracking-wide">Complete</p>
+                <div className="text-center border-l border-[var(--m3e-inverse-on-surface)]/10">
+                  <p className="text-lg sm:text-2xl font-bold text-[var(--m3e-inverse-on-surface)]">{completionPercentage}%</p>
+                  <p className="text-[10px] text-[var(--m3e-on-surface-variant)] uppercase tracking-wide">Complete</p>
                 </div>
               </div>
 
               <div className="w-full mt-8 space-y-3">
                 <button
                   onClick={() => setShowEditModal(true)}
-                  className="flex items-center justify-center gap-2 w-full py-3 px-4 bg-white text-black hover:bg-gray-100 rounded-xl transition-all font-bold text-sm"
+                  className="flex items-center justify-center gap-2 w-full py-3 px-4 bg-[var(--m3e-surface)] text-black hover:bg-[var(--app-surface-2)] rounded-xl transition-all font-bold text-sm"
                 >
                   <SymbolIcon name="edit" className="text-[16px]" />
                   Edit Profile
@@ -349,9 +349,9 @@ const Profile = ({ user, logout, setUser }) => {
         <div className="lg:col-span-8 space-y-8">
 
           {/* Category Progress */}
-          <div className="bg-white rounded-2xl border border-gray-200 shadow-sm p-4 sm:p-8">
-            <h3 className="text-lg font-bold text-zinc-900 mb-6 uppercase tracking-wide flex items-center gap-2">
-              <SymbolIcon name="target" className="text-[20px] text-zinc-900" />
+          <div className="bg-[var(--m3e-surface)] rounded-2xl border border-[var(--m3e-outline-variant)]/40 shadow-sm p-4 sm:p-8">
+            <h3 className="text-lg font-bold text-[var(--m3e-on-surface)] mb-6 uppercase tracking-wide flex items-center gap-2">
+              <SymbolIcon name="target" className="text-[20px] text-[var(--m3e-on-surface)]" />
               Skill Proficiency
             </h3>
             <div className="space-y-6">
@@ -360,8 +360,8 @@ const Profile = ({ user, logout, setUser }) => {
                 return (
                   <div key={idx} className="group">
                     <div className="flex justify-between items-center mb-2">
-                      <span className="text-sm font-bold text-gray-700">{cat.category}</span>
-                      <span className="text-xs font-mono text-gray-400">{cat.solved} / {cat.total}</span>
+                      <span className="text-sm font-bold text-[var(--m3e-on-surface)]">{cat.category}</span>
+                      <span className="text-xs font-mono text-[var(--m3e-on-surface-variant)]">{cat.solved} / {cat.total}</span>
                     </div>
                     <M3eLinearProgressIndicator
                       value={percentage}
@@ -376,12 +376,12 @@ const Profile = ({ user, logout, setUser }) => {
 
           {/* Activity Calendar */}
           {stats?.activity && (
-            <div className="bg-white rounded-2xl border border-gray-200 shadow-sm p-4 sm:p-8 w-full max-w-full overflow-hidden">
-              <h3 className="text-lg font-bold text-zinc-900 mb-6 uppercase tracking-wide flex items-center gap-2">
-                <SymbolIcon name="calendar_month" className="text-[20px] text-zinc-900" />
+            <div className="bg-[var(--m3e-surface)] rounded-2xl border border-[var(--m3e-outline-variant)]/40 shadow-sm p-4 sm:p-8 w-full max-w-full overflow-hidden">
+              <h3 className="text-lg font-bold text-[var(--m3e-on-surface)] mb-6 uppercase tracking-wide flex items-center gap-2">
+                <SymbolIcon name="calendar_month" className="text-[20px] text-[var(--m3e-on-surface)]" />
                 Activity Log
               </h3>
-              <div className="w-full overflow-x-auto pb-2 border-t border-gray-50 pt-6 scrollbar-hide touch-pan-x">
+              <div className="w-full overflow-x-auto pb-2 border-t border-[var(--m3e-outline-variant)]/30 pt-6 scrollbar-hide touch-pan-x">
                   <div className="flex gap-1 min-w-max pb-4 px-1">
                     {Array.from({ length: 53 }).map((_, weekIndex) => {
                       const today = new Date();
@@ -393,7 +393,7 @@ const Profile = ({ user, logout, setUser }) => {
                       }
 
                       const getColor = (count) => {
-                        if (!count) return 'bg-gray-100';
+                        if (!count) return 'bg-[var(--app-surface-2)]';
                         if (count === 1) return 'bg-emerald-200';
                         if (count <= 3) return 'bg-emerald-300';
                         if (count <= 6) return 'bg-emerald-400';
@@ -426,9 +426,9 @@ const Profile = ({ user, logout, setUser }) => {
                       );
                     })}
                   </div>
-                  <div className="flex items-center gap-2 mt-4 text-[10px] text-gray-400 justify-end uppercase tracking-widest font-bold">
+                  <div className="flex items-center gap-2 mt-4 text-[10px] text-[var(--m3e-on-surface-variant)] justify-end uppercase tracking-widest font-bold">
                     <span>Less</span>
-                    <div className="w-3 h-3 bg-gray-100 rounded-[2px]" />
+                    <div className="w-3 h-3 bg-[var(--app-surface-2)] rounded-[2px]" />
                     <div className="w-3 h-3 bg-emerald-200 rounded-[2px]" />
                     <div className="w-3 h-3 bg-emerald-300 rounded-[2px]" />
                     <div className="w-3 h-3 bg-emerald-400 rounded-[2px]" />
@@ -440,9 +440,9 @@ const Profile = ({ user, logout, setUser }) => {
           )}
 
           {/* Achievements */}
-          <div className="bg-white rounded-2xl border border-gray-200 shadow-sm p-4 sm:p-8 w-full max-w-full overflow-hidden">
-            <h3 className="text-lg font-bold text-zinc-900 mb-6 uppercase tracking-wide flex items-center gap-2">
-              <SymbolIcon name="military_tech" className="text-[20px] text-zinc-900" />
+          <div className="bg-[var(--m3e-surface)] rounded-2xl border border-[var(--m3e-outline-variant)]/40 shadow-sm p-4 sm:p-8 w-full max-w-full overflow-hidden">
+            <h3 className="text-lg font-bold text-[var(--m3e-on-surface)] mb-6 uppercase tracking-wide flex items-center gap-2">
+              <SymbolIcon name="military_tech" className="text-[20px] text-[var(--m3e-on-surface)]" />
               Achievements
             </h3>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 sm:gap-4">
@@ -450,15 +450,15 @@ const Profile = ({ user, logout, setUser }) => {
                 <div
                   key={idx}
                   className={`flex items-start gap-3 sm:gap-4 p-3 sm:p-4 rounded-xl border transition-all ${achievement.earned
-                    ? 'bg-zinc-900 border-zinc-900 text-white'
-                    : 'bg-gray-50 border-gray-100 text-gray-400 grayscale'
+                    ? 'bg-[var(--m3e-inverse-surface)] border-[var(--m3e-inverse-surface)] text-[var(--m3e-inverse-on-surface)]'
+                    : 'bg-[var(--app-surface-1)] border-[var(--m3e-outline-variant)]/30 text-[var(--m3e-on-surface-variant)] grayscale'
                     }`}
                 >
-                  <div className={`p-1.5 sm:p-2 rounded-lg ${achievement.earned ? 'bg-white/10' : 'bg-gray-200'}`}>
+                  <div className={`p-1.5 sm:p-2 rounded-lg ${achievement.earned ? 'bg-[var(--m3e-surface)]/10' : 'bg-[var(--app-surface-3)]'}`}>
                     <SymbolIcon name={achievement.icon} className="text-[20px] sm:text-[24px]" />
                   </div>
                   <div className="min-w-0">
-                    <p className={`font-bold text-xs sm:text-sm ${achievement.earned ? 'text-white' : 'text-gray-500'} truncate`}>{achievement.name}</p>
+                    <p className={`font-bold text-xs sm:text-sm ${achievement.earned ? 'text-[var(--m3e-inverse-on-surface)]' : 'text-[var(--m3e-on-surface-variant)]'} truncate`}>{achievement.name}</p>
                     <p className="text-[10px] sm:text-xs mt-0.5 sm:mt-1 opacity-80 line-clamp-2">{achievement.description}</p>
                   </div>
                 </div>
@@ -467,25 +467,25 @@ const Profile = ({ user, logout, setUser }) => {
           </div>
 
           {/* Account Details */}
-          <div className="bg-white rounded-2xl border border-gray-200 shadow-sm p-4 sm:p-8">
-            <h3 className="text-lg font-bold text-zinc-900 mb-6 uppercase tracking-wide flex items-center gap-2">
-              <SymbolIcon name="person" className="text-[20px] text-zinc-900" />
+          <div className="bg-[var(--m3e-surface)] rounded-2xl border border-[var(--m3e-outline-variant)]/40 shadow-sm p-4 sm:p-8">
+            <h3 className="text-lg font-bold text-[var(--m3e-on-surface)] mb-6 uppercase tracking-wide flex items-center gap-2">
+              <SymbolIcon name="person" className="text-[20px] text-[var(--m3e-on-surface)]" />
               Account Data
             </h3>
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4 sm:gap-6">
-              <div className="p-4 bg-gray-50 rounded-xl border border-gray-100">
+              <div className="p-4 bg-[var(--app-surface-1)] rounded-xl border border-[var(--m3e-outline-variant)]/30">
                 <div className="flex items-center gap-3 mb-2">
-                  <SymbolIcon name="mail" className="text-[16px] text-gray-400" />
-                  <p className="text-xs font-bold text-gray-500 uppercase">Email Address</p>
+                  <SymbolIcon name="mail" className="text-[16px] text-[var(--m3e-on-surface-variant)]" />
+                  <p className="text-xs font-bold text-[var(--m3e-on-surface-variant)] uppercase">Email Address</p>
                 </div>
-                <p className="text-gray-900 font-medium pl-7">{user.email}</p>
+                <p className="text-[var(--m3e-on-surface)] font-medium pl-7">{user.email}</p>
               </div>
-              <div className="p-4 bg-gray-50 rounded-xl border border-gray-100">
+              <div className="p-4 bg-[var(--app-surface-1)] rounded-xl border border-[var(--m3e-outline-variant)]/30">
                 <div className="flex items-center gap-3 mb-2">
-                  <SymbolIcon name="calendar_month" className="text-[16px] text-gray-400" />
-                  <p className="text-xs font-bold text-gray-500 uppercase">Member Since</p>
+                  <SymbolIcon name="calendar_month" className="text-[16px] text-[var(--m3e-on-surface-variant)]" />
+                  <p className="text-xs font-bold text-[var(--m3e-on-surface-variant)] uppercase">Member Since</p>
                 </div>
-                <p className="text-gray-900 font-medium pl-7">
+                <p className="text-[var(--m3e-on-surface)] font-medium pl-7">
                   {user.created_at
                     ? new Date(user.created_at).toLocaleDateString('en-US', {
                       month: 'long',
@@ -500,21 +500,21 @@ const Profile = ({ user, logout, setUser }) => {
           </div>
 
           {/* Connected Accounts */}
-          <div className="bg-white rounded-2xl border border-gray-200 shadow-sm p-4 sm:p-8">
-            <h3 className="text-lg font-bold text-zinc-900 mb-6 uppercase tracking-wide flex items-center gap-2">
-              <SymbolIcon name="shield" className="text-[20px] text-zinc-900" />
+          <div className="bg-[var(--m3e-surface)] rounded-2xl border border-[var(--m3e-outline-variant)]/40 shadow-sm p-4 sm:p-8">
+            <h3 className="text-lg font-bold text-[var(--m3e-on-surface)] mb-6 uppercase tracking-wide flex items-center gap-2">
+              <SymbolIcon name="shield" className="text-[20px] text-[var(--m3e-on-surface)]" />
               Connected Accounts
             </h3>
             <div className="space-y-4">
               {/* Google */}
-              <div className="flex items-center justify-between p-4 bg-gray-50 rounded-xl border border-gray-100">
+              <div className="flex items-center justify-between p-4 bg-[var(--app-surface-1)] rounded-xl border border-[var(--m3e-outline-variant)]/30">
                 <div className="flex items-center gap-3">
-                  <div className="w-10 h-10 rounded-lg bg-white border border-gray-200 flex items-center justify-center">
+                  <div className="w-10 h-10 rounded-lg bg-[var(--m3e-surface)] border border-[var(--m3e-outline-variant)]/40 flex items-center justify-center">
                     <img src="/google-logo.svg" className="w-5 h-5" alt="Google" />
                   </div>
                   <div>
-                    <p className="font-semibold text-gray-900">Google</p>
-                    <p className="text-xs text-gray-500">
+                    <p className="font-semibold text-[var(--m3e-on-surface)]">Google</p>
+                    <p className="text-xs text-[var(--m3e-on-surface-variant)]">
                       {user.google_id ? 'Connected' : 'Not connected'}
                     </p>
                   </div>
@@ -526,7 +526,7 @@ const Profile = ({ user, logout, setUser }) => {
                 ) : (
                   <button
                     onClick={() => window.location.href = `${API}/auth/google/login`}
-                    className="px-4 py-2 bg-zinc-900 text-white text-xs font-bold rounded-lg hover:bg-black transition-colors"
+                    className="px-4 py-2 bg-[var(--m3e-inverse-surface)] text-[var(--m3e-inverse-on-surface)] text-xs font-bold rounded-lg hover:bg-[var(--m3e-inverse-surface)]/90 transition-colors"
                   >
                     Connect
                   </button>
@@ -534,14 +534,14 @@ const Profile = ({ user, logout, setUser }) => {
               </div>
 
               {/* GitHub */}
-              <div className="flex items-center justify-between p-4 bg-gray-50 rounded-xl border border-gray-100">
+              <div className="flex items-center justify-between p-4 bg-[var(--app-surface-1)] rounded-xl border border-[var(--m3e-outline-variant)]/30">
                 <div className="flex items-center gap-3">
-                  <div className="w-10 h-10 rounded-lg bg-white border border-gray-200 flex items-center justify-center">
+                  <div className="w-10 h-10 rounded-lg bg-[var(--m3e-surface)] border border-[var(--m3e-outline-variant)]/40 flex items-center justify-center">
                     <img src="/github-mark.svg" className="w-5 h-5" alt="GitHub" />
                   </div>
                   <div>
-                    <p className="font-semibold text-gray-900">GitHub</p>
-                    <p className="text-xs text-gray-500">
+                    <p className="font-semibold text-[var(--m3e-on-surface)]">GitHub</p>
+                    <p className="text-xs text-[var(--m3e-on-surface-variant)]">
                       {user.github_id ? 'Connected' : 'Not connected'}
                     </p>
                   </div>
@@ -553,7 +553,7 @@ const Profile = ({ user, logout, setUser }) => {
                 ) : (
                   <button
                     onClick={() => window.location.href = `${API}/auth/github/login`}
-                    className="px-4 py-2 bg-zinc-900 text-white text-xs font-bold rounded-lg hover:bg-black transition-colors"
+                    className="px-4 py-2 bg-[var(--m3e-inverse-surface)] text-[var(--m3e-inverse-on-surface)] text-xs font-bold rounded-lg hover:bg-[var(--m3e-inverse-surface)]/90 transition-colors"
                   >
                     Connect
                   </button>
@@ -571,15 +571,15 @@ const Profile = ({ user, logout, setUser }) => {
           <motion.div
             initial={{ opacity: 0, scale: 0.9 }}
             animate={{ opacity: 1, scale: 1 }}
-            className="bg-white rounded-2xl w-full max-w-md shadow-2xl overflow-hidden"
+            className="bg-[var(--m3e-surface)] rounded-2xl w-full max-w-md shadow-2xl overflow-hidden"
           >
-            <div className="border-b border-gray-100 p-6 flex items-center justify-between bg-gray-50/50">
-              <h2 className="text-xl font-bold text-zinc-900">Edit Profile</h2>
+            <div className="border-b border-[var(--m3e-outline-variant)]/30 p-6 flex items-center justify-between bg-[var(--app-surface-1)]/50">
+              <h2 className="text-xl font-bold text-[var(--m3e-on-surface)]">Edit Profile</h2>
               <button
                 onClick={() => setShowEditModal(false)}
-                className="p-2 hover:bg-gray-200 rounded-full transition-colors"
+                className="p-2 hover:bg-[var(--app-surface-3)] rounded-full transition-colors"
               >
-                <SymbolIcon name="close" className="text-[20px] text-gray-500" />
+                <SymbolIcon name="close" className="text-[20px] text-[var(--m3e-on-surface-variant)]" />
               </button>
             </div>
 
@@ -587,23 +587,23 @@ const Profile = ({ user, logout, setUser }) => {
               {/* Identity Section */}
               <div className="flex flex-col items-center mb-6">
                 <div className="relative group cursor-pointer mb-3">
-                  <div className="w-24 h-24 rounded-full overflow-hidden border-4 border-gray-100 group-hover:border-zinc-200 transition-colors bg-gray-50">
+                  <div className="w-24 h-24 rounded-full overflow-hidden border-4 border-[var(--m3e-outline-variant)]/30 group-hover:border-[var(--m3e-outline-variant)] transition-colors bg-[var(--app-surface-1)]">
                     {(user.avatar_url || uploadingAvatar) ? (
                       <img src={user.avatar_url} className={`w-full h-full object-cover ${uploadingAvatar ? 'opacity-50' : ''}`} />
                     ) : (
-                      <div className="w-full h-full bg-zinc-900 flex items-center justify-center text-white text-2xl font-bold">
+                      <div className="w-full h-full bg-[var(--m3e-inverse-surface)] flex items-center justify-center text-[var(--m3e-inverse-on-surface)] text-2xl font-bold">
                         {(user.username || user.name)?.substring(0, 2).toUpperCase()}
                       </div>
                     )}
                   </div>
                   <label className="absolute inset-0 flex items-center justify-center bg-black/40 opacity-0 group-hover:opacity-100 transition-opacity rounded-full cursor-pointer">
-                    <SymbolIcon name="photo_camera" className="text-[32px] text-white" />
+                    <SymbolIcon name="photo_camera" className="text-[32px] text-[var(--m3e-inverse-on-surface)]" />
                     <input type="file" className="hidden" accept="image/*" onChange={handleFileSelect} disabled={uploadingAvatar} />
                   </label>
                   {uploadingAvatar && <div className="absolute inset-0 flex items-center justify-center"><InlineLoading size={24} /></div>}
                 </div>
                 <div className="text-center">
-                  <p className="text-xs font-bold text-gray-400 uppercase tracking-widest mb-2">Profile Picture</p>
+                  <p className="text-xs font-bold text-[var(--m3e-on-surface-variant)] uppercase tracking-widest mb-2">Profile Picture</p>
                   {user.avatar_url && (
                     <button
                       type="button"
@@ -619,39 +619,39 @@ const Profile = ({ user, logout, setUser }) => {
               <div className="space-y-4">
                 <div className="grid grid-cols-2 gap-4">
                   <div>
-                    <label className="block text-xs font-bold text-gray-500 uppercase mb-1.5">Username</label>
+                    <label className="block text-xs font-bold text-[var(--m3e-on-surface-variant)] uppercase mb-1.5">Username</label>
                     <Input
                       value={editForm.username}
                       onChange={(e) => setEditForm({ ...editForm, username: e.target.value })}
-                      className="bg-gray-50 border-gray-200"
+                      className="bg-[var(--app-surface-1)] border-[var(--m3e-outline-variant)]/40"
                       placeholder="Username"
                     />
                   </div>
                   <div>
-                    <label className="block text-xs font-bold text-gray-500 uppercase mb-1.5">Email</label>
+                    <label className="block text-xs font-bold text-[var(--m3e-on-surface-variant)] uppercase mb-1.5">Email</label>
                     <Input
                       value={editForm.email}
                       onChange={(e) => setEditForm({ ...editForm, email: e.target.value })}
-                      className="bg-gray-50 border-gray-200"
+                      className="bg-[var(--app-surface-1)] border-[var(--m3e-outline-variant)]/40"
                       placeholder="Email"
                     />
                   </div>
                 </div>
 
                 <div>
-                  <label className="block text-xs font-bold text-gray-500 uppercase mb-1.5">Bio</label>
+                  <label className="block text-xs font-bold text-[var(--m3e-on-surface-variant)] uppercase mb-1.5">Bio</label>
                   <Textarea
                     value={editForm.bio}
                     onChange={(e) => setEditForm({ ...editForm, bio: e.target.value })}
-                    className="bg-gray-50 border-gray-200 min-h-[100px] resize-none"
+                    className="bg-[var(--app-surface-1)] border-[var(--m3e-outline-variant)]/40 min-h-[100px] resize-none"
                     placeholder="Tell the world about yourself..."
                     maxLength={500}
                   />
-                  <p className="text-right text-[10px] text-gray-400 mt-1">{editForm.bio?.length || 0}/500</p>
+                  <p className="text-right text-[10px] text-[var(--m3e-on-surface-variant)] mt-1">{editForm.bio?.length || 0}/500</p>
                 </div>
 
                 <div>
-                  <label className="block text-xs font-bold text-gray-500 uppercase mb-3">Social Connections</label>
+                  <label className="block text-xs font-bold text-[var(--m3e-on-surface-variant)] uppercase mb-3">Social Connections</label>
                   <div className="grid grid-cols-1 gap-3">
                     <div className="relative">
                       <div className="absolute left-3 top-1/2 -translate-y-1/2 w-5 h-5 flex items-center justify-center">
@@ -660,7 +660,7 @@ const Profile = ({ user, logout, setUser }) => {
                       <Input
                         value={editForm.social_links?.github || ''}
                         onChange={(e) => setEditForm({ ...editForm, social_links: { ...editForm.social_links, github: e.target.value } })}
-                        className="pl-10 bg-gray-50 border-gray-200"
+                        className="pl-10 bg-[var(--app-surface-1)] border-[var(--m3e-outline-variant)]/40"
                         placeholder="GitHub URL"
                       />
                     </div>
@@ -671,7 +671,7 @@ const Profile = ({ user, logout, setUser }) => {
                       <Input
                         value={editForm.social_links?.linkedin || ''}
                         onChange={(e) => setEditForm({ ...editForm, social_links: { ...editForm.social_links, linkedin: e.target.value } })}
-                        className="pl-10 bg-gray-50 border-gray-200"
+                        className="pl-10 bg-[var(--app-surface-1)] border-[var(--m3e-outline-variant)]/40"
                         placeholder="LinkedIn URL"
                       />
                     </div>
@@ -682,18 +682,18 @@ const Profile = ({ user, logout, setUser }) => {
                       <Input
                         value={editForm.social_links?.twitter || ''}
                         onChange={(e) => setEditForm({ ...editForm, social_links: { ...editForm.social_links, twitter: e.target.value } })}
-                        className="pl-10 bg-gray-50 border-gray-200"
+                        className="pl-10 bg-[var(--app-surface-1)] border-[var(--m3e-outline-variant)]/40"
                         placeholder="X (Twitter) URL"
                       />
                     </div>
                     <div className="relative">
                       <div className="absolute left-3 top-1/2 -translate-y-1/2 w-5 h-5 flex items-center justify-center">
-                        <SymbolIcon name="public" className="text-[16px] text-gray-400" />
+                        <SymbolIcon name="public" className="text-[16px] text-[var(--m3e-on-surface-variant)]" />
                       </div>
                       <Input
                         value={editForm.social_links?.website || ''}
                         onChange={(e) => setEditForm({ ...editForm, social_links: { ...editForm.social_links, website: e.target.value } })}
-                        className="pl-10 bg-gray-50 border-gray-200"
+                        className="pl-10 bg-[var(--app-surface-1)] border-[var(--m3e-outline-variant)]/40"
                         placeholder="Personal Website URL"
                       />
                     </div>
@@ -704,7 +704,7 @@ const Profile = ({ user, logout, setUser }) => {
                       <Input
                         value={editForm.social_links?.instagram || ''}
                         onChange={(e) => setEditForm({ ...editForm, social_links: { ...editForm.social_links, instagram: e.target.value } })}
-                        className="pl-10 bg-gray-50 border-gray-200"
+                        className="pl-10 bg-[var(--app-surface-1)] border-[var(--m3e-outline-variant)]/40"
                         placeholder="Instagram URL"
                       />
                     </div>
@@ -713,18 +713,18 @@ const Profile = ({ user, logout, setUser }) => {
               </div>
             </div>
 
-            <div className="border-t border-gray-100 p-6 flex justify-end gap-3 bg-gray-50/50">
+            <div className="border-t border-[var(--m3e-outline-variant)]/30 p-6 flex justify-end gap-3 bg-[var(--app-surface-1)]/50">
               <Button
                 variant="ghost"
                 onClick={() => setShowEditModal(false)}
-                className="text-gray-500 hover:text-gray-900"
+                className="text-[var(--m3e-on-surface-variant)] hover:text-[var(--m3e-on-surface)]"
               >
                 Cancel
               </Button>
               <Button
                 onClick={handleUpdateProfile}
                 disabled={saving}
-                className="bg-zinc-900 hover:bg-black text-white px-6 font-bold"
+                className="bg-[var(--m3e-inverse-surface)] hover:bg-[var(--m3e-inverse-surface)]/90 text-[var(--m3e-inverse-on-surface)] px-6 font-bold"
               >
                 {saving ? 'Saving...' : 'Save Changes'}
               </Button>
@@ -740,16 +740,16 @@ const Profile = ({ user, logout, setUser }) => {
               initial={{ opacity: 0, scale: 0.9, y: 20 }}
               animate={{ opacity: 1, scale: 1, y: 0 }}
               exit={{ opacity: 0, scale: 0.9, y: 20 }}
-              className="bg-zinc-900 rounded-3xl w-full max-w-2xl shadow-2xl overflow-hidden border border-white/10"
+              className="bg-[var(--m3e-inverse-surface)] rounded-3xl w-full max-w-2xl shadow-2xl overflow-hidden border border-[var(--m3e-inverse-on-surface)]/10"
             >
-              <div className="p-6 border-b border-white/10 flex items-center justify-between bg-zinc-800/50">
+              <div className="p-6 border-b border-[var(--m3e-inverse-on-surface)]/10 flex items-center justify-between bg-[var(--m3e-inverse-surface)]/50">
                 <div>
-                  <h2 className="text-xl font-bold text-white tracking-tight">Crop Profile Image</h2>
-                  <p className="text-xs text-gray-400 mt-1 uppercase tracking-widest font-semibold text-center">Drag to reposition, use slider to zoom</p>
+                  <h2 className="text-xl font-bold text-[var(--m3e-inverse-on-surface)] tracking-tight">Crop Profile Image</h2>
+                  <p className="text-xs text-[var(--m3e-on-surface-variant)] mt-1 uppercase tracking-widest font-semibold text-center">Drag to reposition, use slider to zoom</p>
                 </div>
                 <button
                   onClick={() => setCropImage(null)}
-                  className="p-2 hover:bg-white/10 rounded-full transition-colors text-white"
+                  className="p-2 hover:bg-[var(--m3e-surface)]/10 rounded-full transition-colors text-[var(--m3e-inverse-on-surface)]"
                 >
                   <SymbolIcon name="close" className="text-[20px]" />
                 </button>
@@ -769,9 +769,9 @@ const Profile = ({ user, logout, setUser }) => {
                 />
               </div>
 
-              <div className="p-8 space-y-8 bg-zinc-900">
+              <div className="p-8 space-y-8 bg-[var(--m3e-inverse-surface)]">
                 <div className="space-y-4">
-                  <div className="flex justify-between text-xs font-bold text-gray-400 uppercase tracking-widest">
+                  <div className="flex justify-between text-xs font-bold text-[var(--m3e-on-surface-variant)] uppercase tracking-widest">
                     <span>Zoom Level</span>
                     <span>{Math.round(zoom * 100)}%</span>
                   </div>
@@ -783,7 +783,7 @@ const Profile = ({ user, logout, setUser }) => {
                     step={0.1}
                     aria-labelledby="Zoom"
                     onChange={(e) => setZoom(parseFloat(e.target.value))}
-                    className="w-full h-1.5 bg-white/10 rounded-lg appearance-none cursor-pointer accent-white"
+                    className="w-full h-1.5 bg-[var(--m3e-surface)]/10 rounded-lg appearance-none cursor-pointer accent-white"
                   />
                 </div>
 
@@ -791,14 +791,14 @@ const Profile = ({ user, logout, setUser }) => {
                   <Button
                     variant="ghost"
                     onClick={() => setCropImage(null)}
-                    className="text-white hover:bg-white/10 px-6"
+                    className="text-[var(--m3e-inverse-on-surface)] hover:bg-[var(--m3e-surface)]/10 px-6"
                   >
                     Cancel
                   </Button>
                   <Button
                     onClick={handleAvatarUpload}
                     disabled={uploadingAvatar}
-                    className="bg-white text-black hover:bg-gray-200 px-8 font-black uppercase tracking-widest text-xs h-12 shadow-xl"
+                    className="bg-[var(--m3e-surface)] text-black hover:bg-[var(--app-surface-3)] px-8 font-black uppercase tracking-widest text-xs h-12 shadow-xl"
                   >
                     {uploadingAvatar ? (
                       <div className="flex items-center gap-2">

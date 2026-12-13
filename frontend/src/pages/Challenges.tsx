@@ -211,8 +211,8 @@ const Challenges = ({ user, logout }) => {
       >
         {/* Header */}
         <div>
-          <h1 className="text-4xl font-extrabold text-zinc-900 mb-2 tracking-tight">Challenge Library</h1>
-          <p className="text-lg text-gray-500">Master cybersecurity through hands-on labs and simulations.</p>
+          <h1 className="text-4xl font-extrabold text-[var(--m3e-on-surface)] mb-2 tracking-tight">Challenge Library</h1>
+          <p className="text-lg text-[var(--m3e-on-surface-variant)]">Master cybersecurity through hands-on labs and simulations.</p>
         </div>
 
         {/* Search Bar - Full Width */}
@@ -221,10 +221,10 @@ const Challenges = ({ user, logout }) => {
           <button
             type="button"
             onClick={() => searchInputRef.current?.focus()}
-            className="absolute left-5 top-1/2 -translate-y-1/2 p-1 rounded-lg hover:bg-gray-100 transition-colors z-10"
+            className="absolute left-5 top-1/2 -translate-y-1/2 p-1 rounded-lg hover:bg-[var(--app-surface-2)] transition-colors z-10"
             tabIndex={-1}
           >
-            <SymbolIcon name="search" className="text-[20px] text-gray-400 group-focus-within:text-zinc-900 transition-colors" />
+            <SymbolIcon name="search" className="text-[20px] text-[var(--m3e-on-surface-variant)] group-focus-within:text-[var(--m3e-on-surface)] transition-colors" />
           </button>
 
           <input
@@ -234,7 +234,7 @@ const Challenges = ({ user, logout }) => {
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
             style={{ color: '#18181b' }}
-            className="w-full pl-14 pr-24 h-14 bg-white border border-gray-200 rounded-2xl text-lg focus:ring-2 focus:ring-zinc-900 focus:border-transparent shadow-sm focus:outline-none placeholder:text-gray-400"
+            className="w-full pl-14 pr-24 h-14 bg-[var(--m3e-surface)] border border-[var(--m3e-outline-variant)]/40 rounded-2xl text-lg focus:ring-2 focus:ring-[var(--m3e-primary)] focus:border-transparent shadow-sm focus:outline-none placeholder:text-[var(--m3e-on-surface-variant)]"
           />
 
           {/* Clear Button & Keyboard Hint */}
@@ -246,14 +246,14 @@ const Challenges = ({ user, logout }) => {
                   setSearchQuery('');
                   searchInputRef.current?.focus();
                 }}
-                className="p-1.5 rounded-lg hover:bg-gray-100 text-gray-400 hover:text-gray-600 transition-colors"
+                className="p-1.5 rounded-lg hover:bg-[var(--app-surface-2)] text-[var(--m3e-on-surface-variant)] hover:text-[var(--m3e-on-surface-variant)] transition-colors"
                 title="Clear search (Esc)"
               >
                 <SymbolIcon name="close" className="text-[20px]" />
               </button>
             )}
             {!searchQuery && (
-              <kbd className="hidden sm:inline-flex items-center px-2.5 py-1 text-xs font-mono text-gray-400 bg-gray-100 border border-gray-200 rounded-lg">
+              <kbd className="hidden sm:inline-flex items-center px-2.5 py-1 text-xs font-mono text-[var(--m3e-on-surface-variant)] bg-[var(--app-surface-2)] border border-[var(--m3e-outline-variant)]/40 rounded-lg">
                 /
               </kbd>
             )}
@@ -291,7 +291,7 @@ const Challenges = ({ user, logout }) => {
         {/* Status, Difficulty & Type Filters */}
         <div className="flex flex-wrap items-center gap-4 sm:gap-6">
           <div className="flex items-center gap-3 flex-wrap">
-            <span className="text-xs font-bold text-gray-400 uppercase tracking-wider">Status:</span>
+            <span className="text-xs font-bold text-[var(--m3e-on-surface-variant)] uppercase tracking-wider">Status:</span>
             <M3eFilterChipSet>
               <M3eFilterChip selected={statusFilter === 'all'} onClick={() => setStatusFilter('all')}>All</M3eFilterChip>
               <M3eFilterChip selected={statusFilter === 'unsolved'} onClick={() => setStatusFilter('unsolved')}>
@@ -304,7 +304,7 @@ const Challenges = ({ user, logout }) => {
           </div>
 
           <div className="flex items-center gap-3 flex-wrap">
-            <span className="text-xs font-bold text-gray-400 uppercase tracking-wider">Difficulty:</span>
+            <span className="text-xs font-bold text-[var(--m3e-on-surface-variant)] uppercase tracking-wider">Difficulty:</span>
             <M3eFilterChipSet>
               <M3eFilterChip selected={difficultyFilter === 'all'} onClick={() => setDifficultyFilter('all')}>All</M3eFilterChip>
               {([
@@ -321,7 +321,7 @@ const Challenges = ({ user, logout }) => {
           </div>
 
           <div className="flex items-center gap-3 flex-wrap">
-            <span className="text-xs font-bold text-gray-400 uppercase tracking-wider">Type:</span>
+            <span className="text-xs font-bold text-[var(--m3e-on-surface-variant)] uppercase tracking-wider">Type:</span>
             <M3eFilterChipSet>
               <M3eFilterChip selected={typeFilter === 'all'} onClick={() => setTypeFilter('all')}>All</M3eFilterChip>
               <M3eFilterChip selected={typeFilter === 'docker'} onClick={() => setTypeFilter('docker')}>
@@ -332,15 +332,15 @@ const Challenges = ({ user, logout }) => {
 
           {/* Results count */}
           {(statusFilter !== 'all' || difficultyFilter !== 'all' || typeFilter !== 'all') && (
-            <span className="text-xs text-gray-400">
+            <span className="text-xs text-[var(--m3e-on-surface-variant)]">
               {filteredChallenges.length} result{filteredChallenges.length !== 1 ? 's' : ''}
             </span>
           )}
         </div>
 
         {/* Categories Header / Count */}
-        <div className="flex items-center justify-between border-b border-gray-100 pb-4">
-          <h2 className="text-sm font-bold text-gray-400 uppercase tracking-wider">
+        <div className="flex items-center justify-between border-b border-[var(--m3e-outline-variant)]/30 pb-4">
+          <h2 className="text-sm font-bold text-[var(--m3e-on-surface-variant)] uppercase tracking-wider">
             {selectedCategory === 'all' ? 'All Challenges' : categories.find(c => c.id === selectedCategory)?.name}
           </h2>
           <M3eBadge>
@@ -370,7 +370,7 @@ const Challenges = ({ user, logout }) => {
                   <div className="p-6 flex flex-col h-full">
                     {/* Card Header */}
                     <div className="flex items-start justify-between mb-5 relative group/header">
-                      <div className={`w-12 h-12 rounded-xl flex items-center justify-center transition-colors ${isSolved ? 'bg-emerald-100 text-emerald-600' : 'bg-gray-100 text-zinc-600 group-hover:bg-zinc-900 group-hover:text-white'}`}>
+                      <div className={`w-12 h-12 rounded-xl flex items-center justify-center transition-colors ${isSolved ? 'bg-emerald-100 text-emerald-600' : 'bg-[var(--app-surface-2)] text-[var(--m3e-on-surface-variant)] group-hover:bg-[var(--m3e-inverse-surface)] group-hover:text-[var(--m3e-inverse-on-surface)]'}`}>
                         {isSolved ? <SymbolIcon name="check_circle" className="text-[24px]" /> : <SymbolIcon name={iconName} className="text-[24px]" />}
                       </div>
 
@@ -378,13 +378,13 @@ const Challenges = ({ user, logout }) => {
                         {/* Hover Share Button */}
                         <button
                           onClick={(e) => handleShare(e, challenge.id, challenge.title)}
-                          className="opacity-0 group-hover/header:opacity-100 transition-opacity p-1.5 rounded-full hover:bg-gray-100 text-gray-400 hover:text-zinc-900 z-10"
+                          className="opacity-0 group-hover/header:opacity-100 transition-opacity p-1.5 rounded-full hover:bg-[var(--app-surface-2)] text-[var(--m3e-on-surface-variant)] hover:text-[var(--m3e-on-surface)] z-10"
                           title="Share Challenge"
                         >
                           <SymbolIcon name="share" className="text-[16px]" />
                         </button>
 
-                        <span className="inline-flex items-center gap-1.5 text-xs font-medium text-zinc-600">
+                        <span className="inline-flex items-center gap-1.5 text-xs font-medium text-[var(--m3e-on-surface-variant)]">
                           <span
                             className="h-2 w-2 rounded-full"
                             style={{ backgroundColor: difficultyColor(challenge.difficulty) }}
@@ -398,35 +398,35 @@ const Challenges = ({ user, logout }) => {
 
                     {/* Content */}
                     <div className="flex-1">
-                      <h3 className="text-lg font-bold text-zinc-900 mb-2 group-hover:text-blue-600 transition-colors line-clamp-1">
+                      <h3 className="text-lg font-bold text-[var(--m3e-on-surface)] mb-2 group-hover:text-blue-600 transition-colors line-clamp-1">
                         {challenge.title}
                       </h3>
-                      <p className="text-gray-500 text-sm line-clamp-2 leading-relaxed mb-4">
+                      <p className="text-[var(--m3e-on-surface-variant)] text-sm line-clamp-2 leading-relaxed mb-4">
                         {plainPreview(challenge.description)}
                       </p>
                     </div>
 
                     {/* Footer Info */}
-                    <div className="flex items-center justify-between pt-4 border-t border-gray-50 mt-2">
+                    <div className="flex items-center justify-between pt-4 border-t border-[var(--m3e-outline-variant)]/30 mt-2">
                       <div className="flex items-center gap-1.5 flex-wrap">
                         {cardTags(challenge, category).slice(0, 3).map((tag: string, i: number) => (
                           <span
                             key={i}
-                            className="px-2 py-0.5 rounded-md border border-zinc-200 bg-white text-[11px] font-mono text-zinc-500"
+                            className="px-2 py-0.5 rounded-md border border-[var(--m3e-outline-variant)]/40 bg-[var(--m3e-surface)] text-[11px] font-mono text-[var(--m3e-on-surface-variant)]"
                           >
                             #{tag}
                           </span>
                         ))}
                         {cardTags(challenge, category).length > 3 && (
-                          <span className="text-[11px] text-zinc-400 font-medium">
+                          <span className="text-[11px] text-[var(--m3e-on-surface-variant)] font-medium">
                             +{cardTags(challenge, category).length - 3}
                           </span>
                         )}
                       </div>
 
                       <div className="text-right">
-                        <span className="block text-lg font-mono font-bold text-zinc-900">{challenge.total_points || challenge.points}</span>
-                        <span className="text-[10px] text-gray-400 uppercase tracking-wider font-semibold">Points</span>
+                        <span className="block text-lg font-mono font-bold text-[var(--m3e-on-surface)]">{challenge.total_points || challenge.points}</span>
+                        <span className="text-[10px] text-[var(--m3e-on-surface-variant)] uppercase tracking-wider font-semibold">Points</span>
                       </div>
                     </div>
 
@@ -448,12 +448,12 @@ const Challenges = ({ user, logout }) => {
         </div>
 
         {filteredChallenges.length === 0 && (
-          <div className="text-center py-20 border-2 border-dashed border-gray-100 rounded-2xl bg-gray-50/50">
-            <div className="w-16 h-16 bg-white rounded-full flex items-center justify-center mx-auto mb-4 shadow-sm border border-gray-100">
-              <SymbolIcon name="search" className="text-[32px] text-gray-300" />
+          <div className="text-center py-20 border-2 border-dashed border-[var(--m3e-outline-variant)]/30 rounded-2xl bg-[var(--app-surface-1)]/50">
+            <div className="w-16 h-16 bg-[var(--m3e-surface)] rounded-full flex items-center justify-center mx-auto mb-4 shadow-sm border border-[var(--m3e-outline-variant)]/30">
+              <SymbolIcon name="search" className="text-[32px] text-[var(--m3e-on-surface-variant)]" />
             </div>
-            <h3 className="text-lg font-semibold text-gray-900">No challenges found</h3>
-            <p className="text-gray-500">Try adjusting your filters or search query.</p>
+            <h3 className="text-lg font-semibold text-[var(--m3e-on-surface)]">No challenges found</h3>
+            <p className="text-[var(--m3e-on-surface-variant)]">Try adjusting your filters or search query.</p>
             <button onClick={() => { setSearchQuery(''); setSelectedCategory('all'); }} className="mt-4 text-blue-600 font-medium hover:underline text-sm">Clear Filters</button>
           </div>
         )}

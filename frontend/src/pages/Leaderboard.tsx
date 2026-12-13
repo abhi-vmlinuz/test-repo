@@ -65,8 +65,8 @@ const RANK_STYLE = [
 
 const StatTile = ({ label, value }: { label: string; value: string | number }) => (
   <M3eCard variant="outlined" className="m3e-card-tonal px-5 py-4">
-    <div className="text-xs font-medium text-zinc-500">{label}</div>
-    <div className="mt-1 text-3xl font-semibold tracking-tight text-zinc-900">
+    <div className="text-xs font-medium text-[var(--m3e-on-surface-variant)]">{label}</div>
+    <div className="mt-1 text-3xl font-semibold tracking-tight text-[var(--m3e-on-surface)]">
       {typeof value === 'number' ? value.toLocaleString() : value}
     </div>
   </M3eCard>
@@ -125,11 +125,11 @@ const Leaderboard = ({ user, logout }) => {
       <div className="space-y-6 pb-10">
         {/* Header */}
         <div>
-          <h1 className="text-3xl font-bold tracking-tight text-zinc-900">Live Scoreboard</h1>
-          <p className="mt-1 text-sm text-zinc-500">
+          <h1 className="text-3xl font-bold tracking-tight text-[var(--m3e-on-surface)]">Live Scoreboard</h1>
+          <p className="mt-1 text-sm text-[var(--m3e-on-surface-variant)]">
             Ranked team standings, live solves and event metrics.
             {lastUpdated && (
-              <span className="ml-2 text-zinc-400">
+              <span className="ml-2 text-[var(--m3e-on-surface-variant)]">
                 Updated {lastUpdated.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' })} · refreshes every {POLL_MS / 1000}s
               </span>
             )}
@@ -161,10 +161,10 @@ const Leaderboard = ({ user, logout }) => {
                 {stats.category_solves.map((cat) => (
                   <span
                     key={cat.category}
-                    className="inline-flex items-center gap-2 rounded-full border border-zinc-200 bg-white px-3 py-1 text-xs text-zinc-600"
+                    className="inline-flex items-center gap-2 rounded-full border border-[var(--m3e-outline-variant)]/40 bg-[var(--m3e-surface)] px-3 py-1 text-xs text-[var(--m3e-on-surface-variant)]"
                   >
                     {cat.category}
-                    <span className="font-mono font-semibold text-zinc-900">{cat.solves}</span>
+                    <span className="font-mono font-semibold text-[var(--m3e-on-surface)]">{cat.solves}</span>
                   </span>
                 ))}
               </div>
@@ -176,21 +176,21 @@ const Leaderboard = ({ user, logout }) => {
         <div className="relative">
           <SymbolIcon
             name="search"
-            className="pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 text-[20px] text-zinc-400"
+            className="pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 text-[20px] text-[var(--m3e-on-surface-variant)]"
           />
           <input
             value={search}
             onChange={(e) => setSearch(e.target.value)}
             placeholder="Search teams or members"
-            className="h-12 w-full rounded-full border border-zinc-200 bg-white pl-12 pr-4 text-sm text-zinc-800 shadow-sm placeholder:text-zinc-400 focus:border-zinc-400 focus:outline-none"
+            className="h-12 w-full rounded-full border border-[var(--m3e-outline-variant)]/40 bg-[var(--m3e-surface)] pl-12 pr-4 text-sm text-[var(--m3e-on-surface)] shadow-sm placeholder:text-[var(--m3e-on-surface-variant)] focus:border-[var(--m3e-outline-variant)] focus:outline-none"
           />
         </div>
 
         {/* Standings */}
-        <div className="overflow-hidden rounded-2xl border border-zinc-200 bg-white">
+        <div className="overflow-hidden rounded-2xl border border-[var(--m3e-outline-variant)]/40 bg-[var(--m3e-surface)]">
           <table className="w-full text-sm">
             <thead>
-              <tr className="border-b border-zinc-100 text-left text-[11px] font-semibold uppercase tracking-wider text-zinc-400">
+              <tr className="border-b border-[var(--m3e-outline-variant)]/30 text-left text-[11px] font-semibold uppercase tracking-wider text-[var(--m3e-on-surface-variant)]">
                 <th className="w-16 px-4 py-3">Rank</th>
                 <th className="px-4 py-3">Team</th>
                 <th className="hidden px-4 py-3 text-center sm:table-cell">Members</th>
@@ -202,7 +202,7 @@ const Leaderboard = ({ user, logout }) => {
             <tbody>
               {filteredTeams.length === 0 && (
                 <tr>
-                  <td colSpan={6} className="px-4 py-16 text-center text-zinc-400">
+                  <td colSpan={6} className="px-4 py-16 text-center text-[var(--m3e-on-surface-variant)]">
                     {search ? 'No team matches your search' : 'No teams yet'}
                   </td>
                 </tr>
@@ -217,7 +217,7 @@ const Leaderboard = ({ user, logout }) => {
                     <tr
                       key={team.id}
                       onClick={() => toggleExpanded(team.id)}
-                      className={`cursor-pointer border-b border-zinc-50 transition-colors hover:bg-zinc-50 ${isMine ? 'bg-blue-50/40' : ''}`}
+                      className={`cursor-pointer border-b border-[var(--m3e-outline-variant)]/30 transition-colors hover:bg-[var(--app-surface-1)] ${isMine ? 'bg-blue-50/40' : ''}`}
                       style={style ? { backgroundColor: style.bg } : undefined}
                     >
                       <td className="px-4 py-3">
@@ -225,7 +225,7 @@ const Leaderboard = ({ user, logout }) => {
                           {style && (
                             <span className="inline-block h-6 w-1 rounded-full" style={{ backgroundColor: style.border }} />
                           )}
-                          <span className="font-mono font-semibold text-zinc-500">{team.rank}</span>
+                          <span className="font-mono font-semibold text-[var(--m3e-on-surface-variant)]">{team.rank}</span>
                         </span>
                       </td>
                       <td className="px-4 py-3">
@@ -248,28 +248,28 @@ const Leaderboard = ({ user, logout }) => {
                           )}
                         </span>
                       </td>
-                      <td className="hidden px-4 py-3 text-center text-zinc-500 sm:table-cell">{team.members.length}</td>
-                      <td className="hidden px-4 py-3 text-center text-zinc-500 md:table-cell">{team.solved}</td>
-                      <td className="hidden px-4 py-3 text-right font-mono text-xs text-zinc-400 md:table-cell">
+                      <td className="hidden px-4 py-3 text-center text-[var(--m3e-on-surface-variant)] sm:table-cell">{team.members.length}</td>
+                      <td className="hidden px-4 py-3 text-center text-[var(--m3e-on-surface-variant)] md:table-cell">{team.solved}</td>
+                      <td className="hidden px-4 py-3 text-right font-mono text-xs text-[var(--m3e-on-surface-variant)] md:table-cell">
                         {formatTime(team.last_solve)}
                       </td>
-                      <td className="px-4 py-3 text-right font-mono font-semibold text-zinc-900">{formatScore(team.score)}</td>
+                      <td className="px-4 py-3 text-right font-mono font-semibold text-[var(--m3e-on-surface)]">{formatScore(team.score)}</td>
                     </tr>
                     {isOpen && (
-                      <tr key={`${team.id}-members`} className="border-b border-zinc-100 bg-zinc-50/50">
+                      <tr key={`${team.id}-members`} className="border-b border-[var(--m3e-outline-variant)]/30 bg-[var(--app-surface-1)]/50">
                         <td />
                         <td colSpan={5} className="px-4 py-3">
-                          <div className="text-[11px] font-semibold uppercase tracking-wider text-zinc-400 mb-2">
+                          <div className="text-[11px] font-semibold uppercase tracking-wider text-[var(--m3e-on-surface-variant)] mb-2">
                             Members
                           </div>
                           <div className="grid gap-1.5 sm:grid-cols-2 lg:grid-cols-3">
                             {team.members.map((member) => (
                               <div
                                 key={member.id}
-                                className="flex items-center justify-between rounded-lg border border-zinc-100 bg-white px-3 py-1.5"
+                                className="flex items-center justify-between rounded-lg border border-[var(--m3e-outline-variant)]/30 bg-[var(--m3e-surface)] px-3 py-1.5"
                               >
-                                <span className="truncate text-zinc-700">{member.name}</span>
-                                <span className="ml-2 shrink-0 font-mono text-xs text-zinc-500">
+                                <span className="truncate text-[var(--m3e-on-surface)]">{member.name}</span>
+                                <span className="ml-2 shrink-0 font-mono text-xs text-[var(--m3e-on-surface-variant)]">
                                   {formatScore(member.score)} · {member.solved}✓
                                 </span>
                               </div>
@@ -285,7 +285,7 @@ const Leaderboard = ({ user, logout }) => {
           </table>
         </div>
 
-        <p className="text-center text-xs text-zinc-400">
+        <p className="text-center text-xs text-[var(--m3e-on-surface-variant)]">
           Click a team to see each member's score. Ties are broken by who reached the score first.
         </p>
       </div>
