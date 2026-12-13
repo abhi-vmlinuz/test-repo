@@ -82,3 +82,11 @@ Append-only. Newest at the bottom. Don't edit old entries; supersede them with a
 - Because: the JVM needs ~512 MB of address space to initialize even with the D-010 caps (measured: fails at 256 MB, works at 512 MB). A 128 MB limit would make every Java submission a fake compile error. Judge0's MAX_MEMORY_LIMIT is 512 MB, so this is also its ceiling.
 - Trade-off: Java submissions occupy more of the sandbox's memory budget than other languages.
 - Revisit if: the judge moves to a JDK with a smaller footprint, or isolate switches to RSS accounting instead of address space.
+
+## D-012: One team per user, joined by code, enforced server-side
+- Date: 2026-12-12
+- Chose: a `ctf_teams` table (name, unique 6-char code, maxMembers default 4) plus `users."teamId"`; participants join with the code at check-in and cannot leave; admins can create/rename/delete teams, regenerate codes, and move or remove members (audited). The team gate lives in `get_current_user`, not only in the UI.
+- Over: one shared account per team (no per-user progress), or a client-side route guard only.
+- Because: the event needs per-participant progress/attendance while the leaderboard is per team, and a UI-only gate can be bypassed with curl. Codes exclude 0/O/1/I because they are read aloud and typed by hand.
+- Trade-off: every participant must have an account and join before playing; existing team-less accounts are gated until an admin assigns them.
+- Revisit if: teams need to merge/split during the event, or participants must self-create teams.
