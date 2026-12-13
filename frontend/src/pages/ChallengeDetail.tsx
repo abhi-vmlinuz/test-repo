@@ -870,17 +870,20 @@ const ChallengeDetail = ({ user, logout }) => {
                   </M3eCallout>
                 )}
                 {!dockerInstance ? (
-                  <div className="space-y-4">
-                    <p className="text-sm text-[var(--m3e-on-surface-variant)]">
+                  <div className="space-y-5">
+                    <p className="text-sm leading-relaxed text-[var(--m3e-on-surface-variant)]">
                       {startingDocker
-                        ? "Preparing your lab environment. It'd take a minute for the machine IP..."
+                        ? "Preparing your lab environment - the machine IP will appear in a minute."
                         : 'Start a private lab instance to access the challenge environment.'}
                     </p>
-                    <p className="text-[11px] italic leading-relaxed text-[var(--m3e-on-surface-variant)]">
-                      Note: This instance can only be accessed through our VPN.
-                      Download configuration <a href="/access" className="font-bold underline transition-colors hover:text-[var(--m3e-on-surface)]">here</a>.
-                    </p>
-                    <M3eButton onClick={handleStartDocker} disabled={startingDocker}>
+                    <div className="flex items-start gap-3 rounded-2xl bg-[var(--m3e-secondary-container)]/60 p-4 text-xs leading-relaxed text-[var(--m3e-on-secondary-container)]">
+                      <SymbolIcon name="vpn_lock" className="mt-0.5 shrink-0 text-[16px]" />
+                      <span>
+                        This instance can only be accessed through our VPN. Download your configuration{' '}
+                        <a href="/access" className="font-bold underline">here</a>.
+                      </span>
+                    </div>
+                    <M3eButton variant="filled" onClick={handleStartDocker} disabled={startingDocker} className="w-full sm:w-auto">
                       <SymbolIcon slot="icon" name={startingDocker ? 'progress_activity' : 'play_arrow'} className="text-[16px]" />
                       {startingDocker ? 'Initializing...' : 'Start Instance'}
                     </M3eButton>
@@ -1134,13 +1137,15 @@ const ChallengeDetail = ({ user, logout }) => {
                         value={flagInput}
                         onChange={(e) => setFlagInput(e.target.value)}
                         disabled={isSolved || submitting}
-                        className="w-full bg-transparent px-4 py-4 font-mono text-lg text-[var(--m3e-on-surface)] outline-none placeholder:text-[var(--m3e-on-surface-variant)] disabled:opacity-60"
+                        className="w-full bg-transparent px-5 py-3.5 font-mono text-base tracking-wide text-[var(--m3e-on-surface)] outline-none placeholder:text-[var(--m3e-on-surface-variant)] disabled:opacity-60"
                         data-testid="flag-input"
                       />
                     </M3eFormField>
                     <M3eButton
+                      variant="filled"
                       onClick={(e) => { e.preventDefault(); handleSubmitFlag(e); }}
                       disabled={isSolved || submitting || !flagInput.trim()}
+                      className="sm:min-w-[170px]"
                       data-testid="submit-flag-button"
                     >
                       {submitting ? (
@@ -1389,7 +1394,13 @@ const ChallengeDetail = ({ user, logout }) => {
       <M3eDialog
         open={showOsModal}
         onClosed={() => setShowOsModal(false)}
-        style={{ '--m3e-dialog-min-width': 'min(480px, 92vw)', '--m3e-dialog-max-width': 'min(480px, 92vw)' } as CSSProperties}
+        style={{
+          '--m3e-dialog-min-width': 'min(480px, 92vw)',
+          '--m3e-dialog-max-width': 'min(480px, 92vw)',
+          '--m3e-dialog-container-color': '#FDF8FD',
+          '--m3e-dialog-header-container-color': '#FDF8FD',
+          '--m3e-dialog-shape': '28px',
+        } as CSSProperties}
       >
         <span slot="header" className="text-xl font-bold text-[var(--m3e-on-surface)]">Start Terminal Environment</span>
         <p className="-mt-2 mb-5 text-sm text-[var(--m3e-on-surface-variant)]">Select an operating system to launch.</p>
