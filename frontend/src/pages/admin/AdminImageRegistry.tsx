@@ -9,6 +9,7 @@ import { M3eButton } from '@m3e/react/button';
 import { M3eCard } from '@m3e/react/card';
 import { M3eIconButton } from '@m3e/react/icon-button';
 import { M3eSegmentedButton, M3eButtonSegment } from '@m3e/react/segmented-button';
+import { M3eSelectionList, M3eListOption } from '@m3e/react/list';
 
 interface DockerImage {
     image: string;
@@ -884,18 +885,19 @@ const AdminImageRegistry = () => {
                                             <div className="text-center py-4 text-[var(--m3e-on-surface-variant)]">Loading folders...</div>
                                         ) : (
                                             <div className="max-h-48 overflow-y-auto rounded-xl bg-[var(--app-surface-2)]">
-                                                {repoFolders.filter(f => f.type === 'dir').map(folder => (
-                                                    <button
-                                                        key={folder.path}
-                                                        type="button"
-                                                        onClick={() => previewGithubFolder(selectedRepo, folder.path)}
-                                                        className={`flex w-full items-center gap-2 rounded-lg px-3 py-2 text-left transition-colors hover:bg-[var(--app-surface-1)] ${selectedFolder === folder.path ? 'bg-[var(--m3e-secondary-container)] text-[var(--m3e-on-secondary-container)]' : 'text-[var(--m3e-on-surface)]'
-                                                            }`}
-                                                    >
-                                                        <Icon name="folder_open" className="text-[16px] text-amber-500" />
-                                                        <span className="font-mono text-sm">{folder.name}</span>
-                                                    </button>
-                                                ))}
+                                                <M3eSelectionList>
+                                                    {repoFolders.filter(f => f.type === 'dir').map(folder => (
+                                                        <M3eListOption
+                                                            key={folder.path}
+                                                            value={folder.path}
+                                                            selected={selectedFolder === folder.path}
+                                                            onClick={() => previewGithubFolder(selectedRepo, folder.path)}
+                                                        >
+                                                            <Icon slot="leading" name="folder_open" />
+                                                            <span className="font-mono text-sm">{folder.name}</span>
+                                                        </M3eListOption>
+                                                    ))}
+                                                </M3eSelectionList>
                                                 {repoFolders.filter(f => f.type === 'dir').length === 0 && (
                                                     <p className="p-3 text-sm text-[var(--m3e-on-surface-variant)] text-center">No folders found in root</p>
                                                 )}

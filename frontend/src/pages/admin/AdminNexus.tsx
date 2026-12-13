@@ -530,7 +530,7 @@ const AdminNexus = () => {
 
                     {/* Session Activity Chart */}
                     <Card className="border border-[var(--m3e-outline-variant)]/40 bg-[var(--m3e-surface)] shadow-sm overflow-hidden">
-                        <CardHeader className="border-b border-gray-50 bg-[var(--app-surface-1)]">
+                        <CardHeader className="border-b border-[var(--m3e-outline-variant)]/30 bg-[var(--app-surface-1)]">
                             <CardTitle className="flex items-center gap-2 text-sm font-bold text-[var(--m3e-on-surface-variant)] uppercase tracking-wider">
                                 <Activity className="w-4 h-4 text-purple-500" />
                                 Session Activity (Last 7 Days)
@@ -580,7 +580,7 @@ const AdminNexus = () => {
                             ) : (
                                 <div className="h-48 flex items-center justify-center">
                                     <div className="text-center">
-                                        <BarChart3 className="w-12 h-12 mx-auto mb-3 text-gray-200" />
+                                        <BarChart3 className="w-12 h-12 mx-auto mb-3 text-[var(--m3e-outline)]" />
                                         <p className="text-[var(--m3e-on-surface-variant)] font-medium">No usage data found</p>
                                         <p className="text-sm text-[var(--m3e-on-surface-variant)]">Start some challenge containers to see live analytics</p>
                                     </div>
@@ -706,7 +706,7 @@ const AdminNexus = () => {
                                 </div>
                             ) : (
                                 <div className="text-center py-8">
-                                    <Server className="w-10 h-10 mx-auto mb-3 text-gray-200" />
+                                    <Server className="w-10 h-10 mx-auto mb-3 text-[var(--m3e-outline)]" />
                                     <p className="text-[var(--m3e-on-surface-variant)]">No active sessions</p>
                                     <p className="text-sm text-[var(--m3e-on-surface-variant)]">Sessions will appear when users start labs</p>
                                 </div>
@@ -753,7 +753,7 @@ const AdminNexus = () => {
                     {sessions.length === 0 ? (
                         <Card className="border border-[var(--m3e-outline-variant)]/40 bg-[var(--m3e-surface)]">
                             <CardContent className="py-16 text-center">
-                                <Server className="w-16 h-16 mx-auto mb-4 text-gray-200" />
+                                <Server className="w-16 h-16 mx-auto mb-4 text-[var(--m3e-outline)]" />
                                 <p className="text-[var(--m3e-on-surface-variant)] text-lg">No active sessions</p>
                                 <p className="text-[var(--m3e-on-surface-variant)] text-sm mt-1">Sessions will appear here when users start challenge containers</p>
                             </CardContent>
@@ -770,7 +770,7 @@ const AdminNexus = () => {
                                             <div className="flex items-center gap-4">
                                                 <div className={`w-3 h-3 rounded-full ${session.is_orphaned ? 'bg-amber-500' :
                                                     session.status === 'running' ? 'bg-green-500 animate-pulse' :
-                                                        'bg-gray-400'
+                                                        'bg-[var(--m3e-outline)]'
                                                     }`} />
                                                 <div>
                                                     <div className="flex items-center gap-2">
@@ -1329,7 +1329,7 @@ const AdminNexus = () => {
                             <Button
                                 onClick={handleSaveConfig}
                                 disabled={savingConfig}
-                                className="w-full bg-zinc-900 hover:bg-black text-white"
+                                className="w-full"
                             >
                                 {savingConfig ? 'Saving...' : 'Save Settings'}
                             </Button>

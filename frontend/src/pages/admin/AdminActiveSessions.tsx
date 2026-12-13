@@ -161,7 +161,7 @@ const AdminActiveSessions = () => {
                                                 <div className="space-y-1.5">
                                                     <div className="flex items-center gap-2 text-sm text-[var(--m3e-on-surface)]">
                                                         <SymbolIcon name="public" className="text-[14px] text-[var(--m3e-on-surface-variant)]" />
-                                                        <span className="font-mono bg-zinc-100 border border-zinc-200 px-1.5 py-0.5 rounded text-xs text-[var(--m3e-on-surface-variant)]">
+                                                        <span className="font-mono bg-[var(--app-surface-2)] border border-[var(--m3e-outline-variant)]/40 px-1.5 py-0.5 rounded text-xs text-[var(--m3e-on-surface-variant)]">
                                                             {session.ip_address}
                                                         </span>
                                                     </div>

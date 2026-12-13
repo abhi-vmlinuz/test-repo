@@ -556,7 +556,7 @@ const AdminInfra = () => {
                                             </thead>
                                             <tbody>
                                                 {Object.keys({ ...quota.hard, ...quota.used }).sort().map((key) => (
-                                                    <tr key={key} className="border-b border-gray-50 last:border-0">
+                                                    <tr key={key} className="border-b border-[var(--m3e-outline-variant)]/30 last:border-0">
                                                         <td className="py-2 px-4 font-mono text-xs text-[var(--m3e-on-surface-variant)]">{key}</td>
                                                         <td className="py-2 px-4">
                                                             <Input
@@ -668,7 +668,7 @@ const AdminInfra = () => {
                                 <tbody>
                                     {visiblePods.length === 0 && <EmptyRow colSpan={5} message="No pods" />}
                                     {visiblePods.map((pod) => (
-                                        <tr key={pod.name} className="border-b border-gray-50 last:border-0">
+                                        <tr key={pod.name} className="border-b border-[var(--m3e-outline-variant)]/30 last:border-0">
                                             <td className="py-2 px-3">
                                                 <p className="font-mono text-xs text-[var(--m3e-on-surface)] truncate max-w-[220px]" title={pod.name}>{pod.name}</p>
                                                 {pod.error && <p className="text-[11px] text-red-500">{pod.error}</p>}
@@ -725,7 +725,7 @@ const AdminInfra = () => {
                                 <tbody>
                                     {nodes.length === 0 && <EmptyRow colSpan={5} message="No nodes" />}
                                     {nodes.map((node) => (
-                                        <tr key={node.name} className="border-b border-gray-50 last:border-0">
+                                        <tr key={node.name} className="border-b border-[var(--m3e-outline-variant)]/30 last:border-0">
                                             <td className="py-2 px-3 font-mono text-xs text-[var(--m3e-on-surface)]">{node.name}</td>
                                             <td className="py-2 px-3">
                                                 <Badge

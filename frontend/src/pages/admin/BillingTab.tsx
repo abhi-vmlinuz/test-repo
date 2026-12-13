@@ -136,7 +136,7 @@ const BillingTab = ({ API }: BillingTabProps) => {
             {/* Session Usage Chart */}
             {dailyData.length > 0 && (
                 <Card className="border border-[var(--m3e-outline-variant)]/40 bg-[var(--m3e-surface)] shadow-sm overflow-hidden">
-                    <CardHeader className="border-b border-gray-50 bg-[var(--app-surface-1)]">
+                    <CardHeader className="border-b border-[var(--m3e-outline-variant)]/30 bg-[var(--app-surface-1)]">
                         <CardTitle className="flex items-center gap-2 text-sm font-bold text-[var(--m3e-on-surface-variant)] uppercase tracking-wider">
                             <BarChart3 className="w-4 h-4 text-blue-500" />
                             Session Usage (Last 7 Days)

@@ -17,7 +17,7 @@ const STATUS_CONFIG = {
         label: 'Disabled',
         color: 'bg-[var(--app-surface-2)] text-[var(--m3e-on-surface-variant)] border-[var(--m3e-outline-variant)]/40',
         bg: '#ECEEEC', fg: '#444C44', icon: 'visibility_off',
-        dot: 'bg-gray-400',
+        dot: 'bg-[var(--m3e-outline)]',
         description: 'Hidden from everyone',
     },
     beta: {

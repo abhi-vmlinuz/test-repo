@@ -12,6 +12,7 @@ import { M3eButton } from '@m3e/react/button';
 import { M3eIconButton } from '@m3e/react/icon-button';
 import { M3eSwitch } from '@m3e/react/switch';
 import { M3eSegmentedButton, M3eButtonSegment } from '@m3e/react/segmented-button';
+import { M3eSelectionList, M3eListOption } from '@m3e/react/list';
 import { M3eLinearProgressIndicator } from '@m3e/react/progress-indicator';
 
 interface DockerImage {
@@ -1079,7 +1080,7 @@ const AdminChallenges = () => {
                                                             }));
                                                         }}
                                                         placeholder="e.g. localhost:5000/my-custom-image:v1"
-                                                        className="w-full px-3 py-2 text-xs font-mono border border-[var(--m3e-outline-variant)]/40 rounded-lg focus:ring-2 focus:ring-emerald-500 bg-[var(--m3e-surface)]"
+                                                        className="w-full px-3 py-2 text-xs font-mono border border-[var(--m3e-outline-variant)]/40 rounded-lg focus:ring-2 focus:ring-[var(--m3e-primary)] bg-[var(--m3e-surface)]"
                                                         autoFocus
                                                     />
                                                 </div>
@@ -1108,7 +1109,7 @@ const AdminChallenges = () => {
                                                             toast.info(`Auto-detected ${preset?.name || detected} from image`);
                                                         }
                                                     }}
-                                                    className="w-full px-3 py-2 text-xs font-mono border border-[var(--m3e-outline-variant)]/40 rounded-lg focus:ring-2 focus:ring-emerald-500 bg-[var(--m3e-surface)]"
+                                                    className="w-full px-3 py-2 text-xs font-mono border border-[var(--m3e-outline-variant)]/40 rounded-lg focus:ring-2 focus:ring-[var(--m3e-primary)] bg-[var(--m3e-surface)]"
                                                 >
                                                     <option value="">Select an image...</option>
                                                     {dockerImages.length > 0 && (
@@ -1163,7 +1164,7 @@ const AdminChallenges = () => {
                                                     }));
                                                     toast.info(`Switched runtime to ${preset?.name || newLang}`);
                                                 }}
-                                                className="w-full px-3 py-2 text-sm border border-[var(--m3e-outline-variant)]/40 rounded-lg focus:ring-2 focus:ring-emerald-500 bg-[var(--m3e-surface)]"
+                                                className="w-full px-3 py-2 text-sm border border-[var(--m3e-outline-variant)]/40 rounded-lg focus:ring-2 focus:ring-[var(--m3e-primary)] bg-[var(--m3e-surface)]"
                                             >
                                                 {Object.entries(CODING_LANGUAGE_PRESETS).map(([key, p]) => (
                                                     <option key={key} value={key}>{p.name}</option>
@@ -1183,7 +1184,7 @@ const AdminChallenges = () => {
                                                 type="number"
                                                 value={formData.time_limit_ms}
                                                 onChange={(e) => setFormData(prev => ({ ...prev, time_limit_ms: parseInt(e.target.value) || 2000 }))}
-                                                className="w-full px-3 py-2 text-sm border border-[var(--m3e-outline-variant)]/40 rounded-lg focus:ring-2 focus:ring-emerald-500 bg-[var(--m3e-surface)]"
+                                                className="w-full px-3 py-2 text-sm border border-[var(--m3e-outline-variant)]/40 rounded-lg focus:ring-2 focus:ring-[var(--m3e-primary)] bg-[var(--m3e-surface)]"
                                                 placeholder="2000"
                                             />
                                         </div>
@@ -1193,7 +1194,7 @@ const AdminChallenges = () => {
                                                 type="number"
                                                 value={formData.memory_limit_mb}
                                                 onChange={(e) => setFormData(prev => ({ ...prev, memory_limit_mb: parseInt(e.target.value) || 128 }))}
-                                                className="w-full px-3 py-2 text-sm border border-[var(--m3e-outline-variant)]/40 rounded-lg focus:ring-2 focus:ring-emerald-500 bg-[var(--m3e-surface)]"
+                                                className="w-full px-3 py-2 text-sm border border-[var(--m3e-outline-variant)]/40 rounded-lg focus:ring-2 focus:ring-[var(--m3e-primary)] bg-[var(--m3e-surface)]"
                                                 placeholder="128"
                                             />
                                         </div>
@@ -1220,7 +1221,7 @@ const AdminChallenges = () => {
                                             rows={6}
                                             value={formData.starter_code}
                                             onChange={(e) => setFormData(prev => ({ ...prev, starter_code: e.target.value }))}
-                                            className="w-full px-3 py-2 text-xs font-mono border border-gray-200 rounded-lg bg-gray-900 text-gray-100 focus:ring-2 focus:ring-emerald-500"
+                                            className="w-full px-3 py-2 text-xs font-mono border border-[var(--m3e-outline-variant)]/40 rounded-lg bg-gray-900 text-gray-100 focus:ring-2 focus:ring-[var(--m3e-primary)]"
                                             placeholder="// Enter default starter template for the student..."
                                         />
                                         <p className="text-[11px] text-[var(--m3e-on-surface-variant)] mt-1">
@@ -1260,7 +1261,7 @@ const AdminChallenges = () => {
                                                                         type="checkbox"
                                                                         checked={tc.is_hidden}
                                                                         onChange={(e) => updateTestCase(idx, 'is_hidden', e.target.checked)}
-                                                                        className="rounded border-[var(--m3e-outline-variant)]/60 text-emerald-600 focus:ring-emerald-500"
+                                                                        className="rounded border-[var(--m3e-outline-variant)]/60 text-emerald-600 focus:ring-[var(--m3e-primary)]"
                                                                     />
                                                                     <span className={tc.is_hidden ? "font-semibold text-amber-600" : "text-[var(--m3e-on-surface-variant)]"}>
                                                                         {tc.is_hidden ? "🔒 Hidden from Student" : "👁 Visible Sample"}
@@ -1274,7 +1275,7 @@ const AdminChallenges = () => {
                                                                         type="number"
                                                                         value={tc.points}
                                                                         onChange={(e) => updateTestCase(idx, 'points', parseInt(e.target.value) || 0)}
-                                                                        className="w-16 px-2 py-1 text-xs border border-[var(--m3e-outline-variant)]/40 rounded focus:ring-1 focus:ring-emerald-500"
+                                                                        className="w-16 px-2 py-1 text-xs border border-[var(--m3e-outline-variant)]/40 rounded focus:ring-1 focus:ring-[var(--m3e-primary)]"
                                                                     />
                                                                 </div>
                                                                 <M3eIconButton
@@ -1295,7 +1296,7 @@ const AdminChallenges = () => {
                                                                     rows={3}
                                                                     value={tc.input}
                                                                     onChange={(e) => updateTestCase(idx, 'input', e.target.value)}
-                                                                    className="w-full px-2.5 py-1.5 text-xs font-mono border border-[var(--m3e-outline-variant)]/40 rounded-lg focus:ring-2 focus:ring-emerald-500 bg-[var(--app-surface-1)]"
+                                                                    className="w-full px-2.5 py-1.5 text-xs font-mono border border-[var(--m3e-outline-variant)]/40 rounded-lg focus:ring-2 focus:ring-[var(--m3e-primary)] bg-[var(--app-surface-1)]"
                                                                     placeholder="Input passed to program..."
                                                                 />
                                                             </div>
@@ -1305,7 +1306,7 @@ const AdminChallenges = () => {
                                                                     rows={3}
                                                                     value={tc.expected}
                                                                     onChange={(e) => updateTestCase(idx, 'expected', e.target.value)}
-                                                                    className="w-full px-2.5 py-1.5 text-xs font-mono border border-[var(--m3e-outline-variant)]/40 rounded-lg focus:ring-2 focus:ring-emerald-500 bg-[var(--app-surface-1)]"
+                                                                    className="w-full px-2.5 py-1.5 text-xs font-mono border border-[var(--m3e-outline-variant)]/40 rounded-lg focus:ring-2 focus:ring-[var(--m3e-primary)] bg-[var(--app-surface-1)]"
                                                                     placeholder="Exact expected standard output..."
                                                                 />
                                                             </div>
@@ -1495,7 +1496,8 @@ const AdminChallenges = () => {
                                                     {loadingImages ? (
                                                         <div className="text-center py-4 text-[var(--m3e-on-surface-variant)]">Loading images...</div>
                                                     ) : dockerImages.length > 0 ? (
-                                                        <div className="grid grid-cols-1 gap-2 max-h-40 overflow-y-auto mb-3">
+                                                        <div className="max-h-40 overflow-y-auto mb-3">
+                                                            <M3eSelectionList>
                                                             {/* Filter out duplicates by image URL, prioritizing database (In Use) entries */}
                                                             {(() => {
                                                                 const seen = new Set();
@@ -1505,9 +1507,10 @@ const AdminChallenges = () => {
                                                                     seen.add(key);
                                                                     return true;
                                                                 }).map((img, idx) => (
-                                                                    <button
+                                                                    <M3eListOption
                                                                         key={idx}
-                                                                        type="button"
+                                                                        value={img.image}
+                                                                        selected={formData.docker_image === img.image}
                                                                         onClick={async () => {
                                                                             setFormData(prev => ({ ...prev, docker_image: img.image }));
                                                                             setImageNotFoundWarning(false); // Clear warning when selecting valid image
@@ -1525,10 +1528,6 @@ const AdminChallenges = () => {
                                                                                 // Silent fail - ports can be set manually
                                                                             }
                                                                         }}
-                                                                        className={`rounded-xl border p-3 text-left text-sm transition-all ${formData.docker_image === img.image
-                                                                            ? 'border-transparent bg-[var(--m3e-primary-container)] text-[var(--m3e-on-primary-container)]'
-                                                                            : 'border-[var(--m3e-outline-variant)] bg-[var(--m3e-surface-container)] hover:bg-[var(--m3e-surface-container-high)]'
-                                                                            }`}
                                                                     >
                                                                         <div className="flex items-center justify-between gap-2">
                                                                             <span className="flex min-w-0 items-center gap-2 font-medium">
@@ -1553,9 +1552,10 @@ const AdminChallenges = () => {
                                                                                 {img.warning}
                                                                             </p>
                                                                         )}
-                                                                    </button>
+                                                                    </M3eListOption>
                                                                 ));
                                                             })()}
+                                                            </M3eSelectionList>
                                                         </div>
                                                     ) : (
                                                         <div className="text-center py-6 rounded-xl bg-[var(--m3e-surface-container-low)] mb-3">
@@ -1596,11 +1596,13 @@ const AdminChallenges = () => {
                                                 {loadingImages ? (
                                                     <div className="text-center py-8 text-[var(--m3e-on-surface-variant)]">Loading packs...</div>
                                                 ) : challengePacks.length > 0 ? (
-                                                    <div className="grid grid-cols-1 gap-3 max-h-64 overflow-y-auto">
+                                                    <div className="max-h-64 overflow-y-auto">
+                                                        <M3eSelectionList>
                                                         {challengePacks.map((pack) => (
-                                                            <button
+                                                            <M3eListOption
                                                                 key={pack.id}
-                                                                type="button"
+                                                                value={pack.id}
+                                                                selected={formData.challenge_pack_id === pack.id}
                                                                 onClick={() => {
                                                                     setFormData(prev => ({
                                                                         ...prev,
@@ -1611,10 +1613,6 @@ const AdminChallenges = () => {
                                                                     }));
                                                                     toast.info(`Selected pack with ${pack.images.length} containers, ${pack.combined_ports.length} ports auto-filled`);
                                                                 }}
-                                                                className={`p-4 text-left rounded-xl border-2 transition-all ${formData.challenge_pack_id === pack.id
-                                                                    ? 'border-indigo-500 bg-indigo-50'
-                                                                    : 'border-[var(--m3e-outline-variant)]/40 hover:border-gray-400 bg-[var(--m3e-surface)]'
-                                                                    }`}
                                                             >
                                                                 <div className="flex items-start justify-between mb-2">
                                                                     <div className="flex items-center gap-2">
@@ -1650,8 +1648,9 @@ const AdminChallenges = () => {
                                                                         </div>
                                                                     ))}
                                                                 </div>
-                                                            </button>
+                                                            </M3eListOption>
                                                         ))}
+                                                        </M3eSelectionList>
                                                     </div>
                                                 ) : (
                                                     <div className="text-center py-8 bg-[var(--app-surface-1)] rounded-xl border border-[var(--m3e-outline-variant)]/40">
@@ -1662,24 +1661,21 @@ const AdminChallenges = () => {
                                                         <p className="text-sm text-[var(--m3e-on-surface-variant)] max-w-sm mx-auto mb-4">
                                                             Upload a ZIP containing <code className="bg-[var(--app-surface-2)] px-1 rounded text-xs">docker-compose.yml</code> in the Image Registry to create a multi-container pack.
                                                         </p>
-                                                        <a
-                                                            href="/admin/registry"
-                                                            className="inline-flex items-center gap-2 px-4 py-2 bg-indigo-600 text-white rounded-lg hover:bg-indigo-700 transition-colors text-sm font-medium"
-                                                        >
-                                                            <Upload className="w-4 h-4" />
+                                                        <M3eButton variant="filled" href="/admin/registry">
+                                                            <Upload slot="icon" />
                                                             Open Image Registry
-                                                        </a>
+                                                        </M3eButton>
                                                     </div>
                                                 )}
 
                                                 {/* Selected pack info */}
                                                 {formData.challenge_pack_id && (
-                                                    <div className="bg-indigo-50 border border-indigo-200 rounded-xl p-4">
-                                                        <div className="flex items-center gap-2 text-indigo-700 mb-2">
-                                                            <span className="text-lg">✅</span>
+                                                    <div className="bg-[var(--m3e-tertiary-container)] rounded-2xl p-4">
+                                                        <div className="flex items-center gap-2 text-[var(--m3e-on-tertiary-container)] mb-2">
+                                                            <Icon name="check_circle" />
                                                             <span className="font-medium">Pack Selected</span>
                                                         </div>
-                                                        <p className="text-sm text-indigo-600">
+                                                        <p className="text-sm text-[var(--m3e-on-tertiary-container)]">
                                                             When a player starts this challenge, all containers will run together in a single pod with a shared IP address.
                                                             Ports have been auto-filled from the pack configuration.
                                                         </p>
@@ -1699,15 +1695,10 @@ const AdminChallenges = () => {
                                                     To build images from GitHub repositories, use the Image Registry.
                                                     Once built, your images will appear in the "Single Container" tab above.
                                                 </p>
-                                                <a
-                                                    href="/admin/image-registry"
-                                                    target="_blank"
-                                                    rel="noopener noreferrer"
-                                                    className="inline-flex items-center gap-2 px-4 py-2 bg-gray-900 text-white text-sm font-medium rounded-lg hover:bg-black transition-colors"
-                                                >
-                                                    <img src="/github-mark.svg" alt="" className="w-4 h-4 invert" />
+                                                <M3eButton variant="filled" href="/admin/image-registry" target="_blank" rel="noopener noreferrer">
+                                                    <img slot="icon" src="/github-mark.svg" alt="" className="w-4 h-4" />
                                                     Open Image Registry
-                                                </a>
+                                                </M3eButton>
                                                 <p className="text-xs text-[var(--m3e-on-surface-variant)] mt-3">
                                                     Switch to the "From GitHub" tab to browse repositories
                                                 </p>
@@ -2040,7 +2031,7 @@ const AdminChallenges = () => {
                                             />
                                             <label
                                                 htmlFor="artifact-upload"
-                                                className="flex items-center gap-2 px-3 py-1.5 bg-gray-900 text-white text-xs font-medium rounded-lg hover:bg-gray-800 cursor-pointer transition-colors"
+                                                className="flex cursor-pointer items-center gap-2 rounded-full bg-[var(--m3e-primary)] px-3 py-1.5 text-xs font-medium text-[var(--m3e-on-primary)] transition-colors hover:opacity-90"
                                             >
                                                 {uploadingArtifact ? (
                                                     <InlineLoading size={12} />
