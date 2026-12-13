@@ -1221,7 +1221,7 @@ const AdminChallenges = () => {
                                             rows={6}
                                             value={formData.starter_code}
                                             onChange={(e) => setFormData(prev => ({ ...prev, starter_code: e.target.value }))}
-                                            className="w-full px-3 py-2 text-xs font-mono border border-[var(--m3e-outline-variant)]/40 rounded-lg bg-gray-900 text-gray-100 focus:ring-2 focus:ring-[var(--m3e-primary)]"
+                                            className="w-full px-3 py-2 text-xs font-mono border border-[var(--m3e-outline-variant)]/40 rounded-lg bg-[var(--m3e-inverse-surface)] text-[var(--m3e-inverse-on-surface)] focus:ring-2 focus:ring-[var(--m3e-primary)]"
                                             placeholder="// Enter default starter template for the student..."
                                         />
                                         <p className="text-[11px] text-[var(--m3e-on-surface-variant)] mt-1">
@@ -2158,10 +2158,10 @@ const AdminChallenges = () => {
                         </div>
 
                         {/* Content */}
-                        <div className="flex-1 overflow-auto bg-gray-900 p-4">
+                        <div className="flex-1 overflow-auto bg-[var(--m3e-inverse-surface)] p-4">
                             <div className="font-mono text-sm">
                                 {zipPreview.dockerfile_content.split('\n').map((line, i) => (
-                                    <div key={i} className="flex hover:bg-gray-800/50 rounded px-2 -mx-2">
+                                    <div key={i} className="flex hover:bg-[var(--m3e-inverse-on-surface)]/10 rounded px-2 -mx-2">
                                         <span className="w-10 text-[var(--m3e-on-surface-variant)] text-right mr-4 select-none flex-shrink-0">
                                             {i + 1}
                                         </span>
@@ -2177,7 +2177,7 @@ const AdminChallenges = () => {
                                                                             line.startsWith('ARG') ? 'text-indigo-400' :
                                                                                 line.startsWith('LABEL') ? 'text-teal-400' :
                                                                                     line.startsWith('USER') ? 'text-rose-400' :
-                                                                                        'text-gray-100'
+                                                                                        'text-[var(--m3e-inverse-on-surface)]'
                                         }>
                                             {line || '\u00A0'}
                                         </span>

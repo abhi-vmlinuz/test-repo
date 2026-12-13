@@ -162,6 +162,8 @@ m3e-theme {
   --m3e-surface-container: var(--md-sys-color-surface-container);
   --m3e-surface-container-high: var(--md-sys-color-surface-container-high);
   --m3e-surface-container-highest: var(--md-sys-color-surface-container-highest);
+  --m3e-inverse-surface: var(--md-sys-color-inverse-surface);
+  --m3e-inverse-on-surface: var(--md-sys-color-inverse-on-surface);
 }
 
 /* ============================================
