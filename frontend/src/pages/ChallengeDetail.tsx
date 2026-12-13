@@ -1,9 +1,9 @@
-import { useState, useEffect, useRef } from 'react';
+import { useState, useEffect, useRef, type CSSProperties } from 'react';
 import axios from 'axios';
 import { API, toast } from '../App';
 import { useParams, useNavigate } from 'react-router-dom';
 import Layout from '@/components/Layout';
-import Icon from '@/components/Icon';
+import SymbolIcon from '@/components/Icon';
 import { LoadingScreen, InlineLoading } from '@/components/Loading';
 import { M3eCircularProgressIndicator, M3eLinearProgressIndicator } from '@m3e/react/progress-indicator';
 import { M3eLoadingIndicator } from '@m3e/react/loading-indicator';
@@ -11,12 +11,9 @@ import { M3eFormField } from '@m3e/react/form-field';
 import { M3eButton } from '@m3e/react/button';
 import { M3eIconButton } from '@m3e/react/icon-button';
 import { M3eDialog } from '@m3e/react/dialog';
-import { Card, CardContent } from '@/components/M3eCompat';
-import { Button } from '@/components/M3eCompat';
-import { Input } from '@/components/M3eCompat';
-import { Badge } from '@/components/M3eCompat';
+import { M3eBadge } from '@m3e/react/badge';
+import { M3eCard } from '@m3e/react/card';
 import { M3eCallout } from '@m3e/react/callout';
-import { ArrowLeft, Flag, Lightbulb, Play, CheckCircle2, Container, Sparkles, HelpCircle, Send, Terminal, Hash, ChevronRight, Trophy, X, RefreshCw, Square, Clock, FileText, Download, Paperclip, Eye, EyeOff, Share2 } from '@/components/MaterialIcons';
 import { motion } from 'framer-motion';
 import TerminalComponent from '@/components/TerminalComponent';
 import BetaFeature from '@/components/BetaFeature';
@@ -26,6 +23,26 @@ import { renderMarkdown } from '@/lib/markdown';
 const TERMINAL_SESSION_STATUSES = new Set(['none', 'expired', 'stopped', 'terminated']);
 // Extension only opens near the end of a session; mirrors the backend rule.
 const EXTEND_WINDOW_MINUTES = 20;
+
+/** M3E badges take their colours from custom properties, not Tailwind classes. */
+const badgeTone = (container: string, color: string) => ({
+  '--m3e-badge-container-color': container,
+  '--m3e-badge-color': color,
+} as CSSProperties);
+
+const DIFFICULTY_META: Record<string, { label: string; dot: string; container: string; color: string }> = {
+  easy: { label: 'Easy', dot: '#10b981', container: '#E8F5E9', color: '#1B5E20' },
+  medium: { label: 'Medium', dot: '#f59e0b', container: '#FFF4E0', color: '#7A4D00' },
+  hard: { label: 'Hard', dot: '#ef4444', container: '#FDECEA', color: '#8E1B1B' },
+};
+
+const difficultyMeta = (difficulty?: string) =>
+  DIFFICULTY_META[(difficulty || '').toLowerCase()] ?? {
+    label: difficulty ? difficulty[0].toUpperCase() + difficulty.slice(1) : 'Unknown',
+    dot: 'var(--m3e-outline)',
+    container: 'var(--app-surface-2)',
+    color: 'var(--m3e-on-surface-variant)',
+  };
 
 const ChallengeDetail = ({ user, logout }) => {
   const { id } = useParams();
@@ -691,6 +708,7 @@ const ChallengeDetail = ({ user, logout }) => {
 
   const isSolved = challenge.user_progress?.solved;
   const pointsEarned = challenge.user_progress?.score_earned || 0;
+  const difficulty = difficultyMeta(challenge.difficulty);
 
   // Render dedicated 3-pane Coding Arena for coding challenges
   if (challenge.is_coding_challenge || challenge.isCodingChallenge) {
@@ -709,214 +727,239 @@ const ChallengeDetail = ({ user, logout }) => {
   return (
     <Layout user={user} logout={logout}>
       {/* Breadcrumbs / Back */}
-      <div className="mb-6">
+      <div className="mb-5 flex items-center justify-between gap-3">
         <M3eButton variant="text" onClick={() => navigate('/challenges')}>
+          <SymbolIcon slot="icon" name="arrow_back" className="text-[18px]" />
           Back to Challenges
         </M3eButton>
       </div>
 
-      <div className={`${terminalVmId ? '-mx-6 lg:-mx-10 px-6 lg:px-6 grid grid-cols-1 lg:grid-cols-2 gap-4' : 'grid lg:grid-cols-12 gap-8'} relative`}>
+      <div className={`relative grid gap-4 lg:gap-6 ${terminalVmId ? 'grid-cols-1 lg:grid-cols-2' : 'lg:grid-cols-12 lg:gap-8'}`}>
 
         {/* Main Content Column */}
-        <div className={`${terminalVmId ? 'h-[calc(100vh-6rem)] overflow-y-auto pr-2 scrollbar-thin' : 'lg:col-span-8'} space-y-8 transition-all duration-300`}>
+        <div className={`min-w-0 space-y-6 transition-all duration-300 ${terminalVmId ? 'lg:h-[calc(100vh-6rem)] lg:overflow-y-auto lg:pr-2 scrollbar-thin' : 'lg:col-span-8'}`}>
 
-          {/* Header Card */}
-          <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} className={`bg-[var(--m3e-surface)] rounded-2xl border ${isSolved ? 'border-emerald-200 shadow-emerald-50' : 'border-[var(--m3e-outline-variant)]/40'} shadow-sm overflow-hidden relative`}>
-
-
+          {/* Hero header */}
+          <motion.div
+            initial={{ opacity: 0, y: 20 }}
+            animate={{ opacity: 1, y: 0 }}
+            className="overflow-hidden rounded-3xl border border-[var(--m3e-outline-variant)]/40 bg-[var(--m3e-surface)] shadow-sm"
+          >
             {isSolved && (
-              <div className="bg-emerald-50 border-b border-emerald-100 px-6 py-3 flex items-center gap-2">
-                <div className="w-5 h-5 bg-emerald-500 rounded-full flex items-center justify-center">
-                  <CheckCircle2 className="w-3 h-3 text-white" />
-                </div>
-                <span className="text-emerald-800 font-bold text-sm tracking-wide uppercase">Challenge Complete</span>
-                <span className="text-emerald-600 font-mono font-bold ml-auto">+{pointsEarned} PTS</span>
+              <div
+                className="flex flex-wrap items-center gap-2 border-b border-[var(--m3e-outline-variant)]/30 px-6 py-3 sm:px-8"
+                style={{ backgroundColor: 'var(--m3e-tertiary-container)', color: 'var(--m3e-on-tertiary-container)' }}
+              >
+                <SymbolIcon name="verified" className="text-[20px]" />
+                <span className="text-sm font-semibold uppercase tracking-wide">Challenge complete</span>
+                <span className="ml-auto font-mono text-sm font-bold">+{pointsEarned} PTS</span>
               </div>
             )}
 
-            <div className="p-8">
-              <div className="flex justify-between items-start mb-4">
-                <h1 className="text-3xl font-extrabold text-[var(--m3e-on-surface)] tracking-tight leading-tight">{challenge.title}</h1>
-                <div className="flex items-center gap-2">
-                  <M3eButton variant="text" onClick={handleShare}>
-                    Share
-                  </M3eButton>
-                  <span className="inline-flex items-center gap-1.5 text-xs font-medium text-[var(--m3e-on-surface-variant)]">
-                    <span
-                      className="h-2 w-2 rounded-full"
-                      style={{
-                        backgroundColor:
-                          challenge.difficulty === 'easy' ? '#10b981' :
-                          challenge.difficulty === 'medium' ? '#f59e0b' :
-                          challenge.difficulty === 'hard' ? '#ef4444' : '#a1a1aa',
-                      }}
-                    />
-                    {challenge.difficulty
-                      ? challenge.difficulty[0].toUpperCase() + challenge.difficulty.slice(1)
-                      : 'Unknown'}
-                  </span>
+            <div className="p-6 sm:p-8">
+              <div className="flex items-start justify-between gap-4">
+                <div className="min-w-0">
+                  <div className="mb-4 flex flex-wrap items-center gap-2">
+                    {challenge.category_name && (
+                      <M3eBadge style={badgeTone('var(--app-surface-2)', 'var(--m3e-on-surface-variant)')}>
+                        <span className="inline-flex items-center gap-1.5">
+                          <SymbolIcon name="category" className="text-[14px]" />
+                          {challenge.category_name}
+                        </span>
+                      </M3eBadge>
+                    )}
+                    <M3eBadge style={badgeTone(difficulty.container, difficulty.color)}>
+                      <span className="inline-flex items-center gap-1.5">
+                        <span className="h-1.5 w-1.5 rounded-full" style={{ backgroundColor: difficulty.dot }} />
+                        {difficulty.label}
+                      </span>
+                    </M3eBadge>
+                    {isSolved && (
+                      <M3eBadge style={badgeTone('var(--m3e-primary-container)', 'var(--m3e-on-primary-container)')}>
+                        <span className="inline-flex items-center gap-1.5">
+                          <SymbolIcon name="check_circle" className="text-[14px]" />
+                          Solved
+                        </span>
+                      </M3eBadge>
+                    )}
+                  </div>
+
+                  <h1 className="text-2xl font-extrabold leading-tight tracking-tight text-[var(--m3e-on-surface)] sm:text-3xl lg:text-4xl">
+                    {challenge.title}
+                  </h1>
                 </div>
+
+                <M3eButton variant="text" onClick={handleShare} className="shrink-0">
+                  <SymbolIcon slot="icon" name="share" className="text-[18px]" />
+                  Share
+                </M3eButton>
               </div>
 
-              <div className="flex items-center gap-6 text-sm text-[var(--m3e-on-surface-variant)] mb-6">
-                <div className="flex items-center gap-2">
-                  <Trophy className="w-4 h-4 text-amber-500" />
-                  <span className="font-semibold text-[var(--m3e-on-surface)]">{getTotalPoints()} Points</span>
-                </div>
-                <div className="w-1 h-1 bg-[var(--app-surface-3)] rounded-full"></div>
-                <div className="flex items-center gap-2">
-                  <CheckCircle2 className="w-4 h-4" />
-                  <span>{challenge.solves} Solves</span>
-                </div>
+              <div className="mt-5 flex flex-wrap items-center gap-x-5 gap-y-2 text-sm text-[var(--m3e-on-surface-variant)]">
+                <span className="inline-flex items-center gap-1.5">
+                  <SymbolIcon name="emoji_events" className="text-[18px] text-[var(--m3e-primary)]" />
+                  <span className="font-semibold text-[var(--m3e-on-surface)]">{getTotalPoints()} points</span>
+                </span>
+                <span className="hidden h-1 w-1 rounded-full bg-[var(--m3e-outline-variant)] sm:block" />
+                <span className="inline-flex items-center gap-1.5">
+                  <SymbolIcon name="group" className="text-[18px]" />
+                  {challenge.solves} solves
+                </span>
                 {challenge.author && (
                   <>
-                    <div className="w-1 h-1 bg-[var(--app-surface-3)] rounded-full"></div>
-                    <div className="flex items-center gap-2">
-                      <span className="text-[var(--m3e-on-surface-variant)]">by</span>
-                      <span className="font-medium text-[var(--m3e-on-surface)]">{challenge.author}</span>
-                    </div>
+                    <span className="hidden h-1 w-1 rounded-full bg-[var(--m3e-outline-variant)] sm:block" />
+                    <span className="inline-flex items-center gap-1.5">
+                      <SymbolIcon name="person" className="text-[18px]" />
+                      by <span className="font-medium text-[var(--m3e-on-surface)]">{challenge.author}</span>
+                    </span>
                   </>
                 )}
               </div>
+            </div>
 
-              <div className="prose prose-sm max-w-none">
-                <div className="bg-[var(--app-surface-1)] rounded-xl p-6 border border-[var(--m3e-outline-variant)]/30">
-                  <div
-                    className="markdown-body font-sans text-base leading-relaxed text-[var(--m3e-on-surface-variant)]"
-                    dangerouslySetInnerHTML={renderMarkdown(challenge.description || '')}
-                  />
-                </div>
-              </div>
+            <div className="border-t border-[var(--m3e-outline-variant)]/30 bg-[var(--app-surface-1)]/50 px-6 py-6 sm:px-8">
+              <p className="mb-3 text-xs font-semibold uppercase tracking-wide text-[var(--m3e-on-surface-variant)]">
+                Challenge brief
+              </p>
+              <div
+                className="markdown-body font-sans text-base leading-relaxed text-[var(--m3e-on-surface-variant)]"
+                dangerouslySetInnerHTML={renderMarkdown(challenge.description || '')}
+              />
             </div>
           </motion.div>
 
-          {/* Lab Environment - Gray/Black Theme */}
+          {/* Lab Environment */}
           {(challenge.docker_image || challenge.has_docker || challenge.is_multi_container) && (
-            <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.1 }} className="bg-[var(--m3e-surface)] rounded-2xl shadow-lg overflow-hidden border border-[var(--m3e-outline-variant)]/40">
-              <div className="bg-gradient-to-r from-[var(--app-surface-2)] to-[var(--app-surface-1)] border-b border-[var(--m3e-outline-variant)]/40 px-6 py-4 flex items-center justify-between">
-                <div className="flex items-center gap-3">
-                  <div className="w-10 h-10 bg-gradient-to-br from-gray-700 to-gray-900 rounded-xl flex items-center justify-center shadow-md">
-                    <Terminal className="w-5 h-5 text-white" />
+            <motion.div
+              initial={{ opacity: 0, y: 20 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ delay: 0.1 }}
+              className="overflow-hidden rounded-3xl border border-[var(--m3e-outline-variant)]/40 bg-[var(--m3e-surface)] shadow-sm"
+            >
+              <div className="flex items-center justify-between gap-3 border-b border-[var(--m3e-outline-variant)]/30 bg-[var(--app-surface-1)]/50 px-6 py-4">
+                <div className="flex min-w-0 items-center gap-3">
+                  <div className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-[var(--m3e-primary-container)] text-[var(--m3e-on-primary-container)]">
+                    <SymbolIcon name="deployed_code" className="text-[20px]" />
                   </div>
-                  <div>
-                    <h3 className="font-bold text-[var(--m3e-on-surface)]">Challenge Lab</h3>
-                    <p className="text-xs text-[var(--m3e-on-surface-variant)]">Interactive environment</p>
+                  <div className="min-w-0">
+                    <h2 className="truncate font-semibold text-[var(--m3e-on-surface)]">Lab Environment</h2>
+                    <p className="text-xs text-[var(--m3e-on-surface-variant)]">Private instance for this challenge</p>
                   </div>
                 </div>
                 {dockerInstance && (
-                  <div className="flex items-center gap-2">
-                    <span className="text-xs text-[var(--m3e-on-surface-variant)]">{getDockerStatusLabel()}</span>
-                    <div className="w-2 h-2 rounded-full bg-gray-600 animate-pulse"></div>
-                  </div>
+                  <M3eBadge style={badgeTone('var(--m3e-secondary-container)', 'var(--m3e-on-secondary-container)')}>
+                    <span className="inline-flex items-center gap-1.5">
+                      <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-[var(--m3e-primary)]" />
+                      {getDockerStatusLabel()}
+                    </span>
+                  </M3eBadge>
                 )}
               </div>
 
-              <div className="p-6">
+              <div className="space-y-4 p-6">
                 {!dockerInstance && dockerStatus !== 'none' && (
-                  <M3eCallout variant="secondary" className="mb-4">
-                    <Icon slot="icon" name="info" />
+                  <M3eCallout variant="secondary">
+                    <SymbolIcon slot="icon" name="info" />
                     Lab status: <span className="font-semibold">{getDockerStatusLabel()}</span>
                   </M3eCallout>
                 )}
                 {startingDocker && (
-                  <M3eCallout variant="secondary" className="mb-4">
-                    <Icon slot="icon" name="hourglass_top" />
+                  <M3eCallout variant="secondary">
+                    <SymbolIcon slot="icon" name="hourglass_top" />
                     Lab status: <span className="font-semibold">Pending</span>
                   </M3eCallout>
                 )}
                 {!dockerInstance ? (
                   <div className="space-y-4">
-                    <p className="text-[var(--m3e-on-surface-variant)] text-sm">
+                    <p className="text-sm text-[var(--m3e-on-surface-variant)]">
                       {startingDocker
                         ? "Preparing your lab environment. It'd take a minute for the machine IP..."
                         : 'Start a private lab instance to access the challenge environment.'}
                     </p>
-                    <p className="text-[var(--m3e-on-surface-variant)] text-[11px] leading-relaxed italic mt-1">
-                      Note: This instance can only be accessed through our VPN. 
-                      Download configuration <a href="/access" className="underline font-bold hover:text-[var(--m3e-on-surface)] transition-colors">here</a>.
+                    <p className="text-[11px] italic leading-relaxed text-[var(--m3e-on-surface-variant)]">
+                      Note: This instance can only be accessed through our VPN.
+                      Download configuration <a href="/access" className="font-bold underline transition-colors hover:text-[var(--m3e-on-surface)]">here</a>.
                     </p>
-                    <Button
-                      onClick={handleStartDocker}
-                      disabled={startingDocker}
-                      className="w-full sm:w-auto"
-                    >
+                    <M3eButton onClick={handleStartDocker} disabled={startingDocker}>
+                      <SymbolIcon slot="icon" name={startingDocker ? 'progress_activity' : 'play_arrow'} className="text-[16px]" />
                       {startingDocker ? 'Initializing...' : 'Start Instance'}
-                    </Button>
+                    </M3eButton>
                   </div>
                 ) : (
                   <div className="space-y-4">
-                    <div className="bg-[var(--app-surface-1)] rounded-lg border border-[var(--m3e-outline-variant)]/40 p-4">
+                    <div className="rounded-2xl border border-[var(--m3e-outline-variant)]/40 bg-[var(--app-surface-1)] p-4">
                       <div className="flex items-center justify-between gap-4">
-                        <div className="grid grid-cols-2 gap-4 flex-1 min-w-0">
-                        <div>
-                          <p className="text-[var(--m3e-on-surface-variant)] text-xs uppercase mb-1">Target IP</p>
-                          <div className="flex items-center gap-2">
-                            {dockerInstance.target_ip ? (
-                              <>
-                                <p
-                                  className="text-[var(--m3e-on-surface)] select-all cursor-pointer hover:text-[var(--m3e-on-surface-variant)] transition-colors text-lg font-bold font-mono"
-                                  onClick={() => {
-                                    navigator.clipboard.writeText(dockerInstance.target_ip);
-                                    toast.success('IP copied!');
-                                  }}
-                                >
-                                  {dockerInstance.target_ip}
-                                </p>
-                                <M3eButton
-                                  variant="text"
-                                  onClick={() => {
-                                    navigator.clipboard.writeText(dockerInstance.target_ip);
-                                    toast.success('IP copied!');
-                                  }}
-                                >
-                                  Copy
-                                </M3eButton>
-                              </>
-                            ) : (
-                              <div className="flex items-center gap-2" style={{ color: 'var(--warning)' }}>
-                                <M3eLoadingIndicator style={{ '--m3e-loading-indicator-active-indicator-size': '16px' } as React.CSSProperties} />
-                                <span className="text-sm font-medium">Pending...</span>
-                              </div>
-                            )}
+                        <div className="grid min-w-0 flex-1 gap-4 sm:grid-cols-2">
+                          <div className="min-w-0">
+                            <p className="mb-1 text-xs uppercase text-[var(--m3e-on-surface-variant)]">Target IP</p>
+                            <div className="flex flex-wrap items-center gap-1">
+                              {dockerInstance.target_ip ? (
+                                <>
+                                  <p
+                                    className="cursor-pointer break-all font-mono text-lg font-bold text-[var(--m3e-on-surface)] transition-colors hover:text-[var(--m3e-on-surface-variant)]"
+                                    onClick={() => {
+                                      navigator.clipboard.writeText(dockerInstance.target_ip);
+                                      toast.success('IP copied!');
+                                    }}
+                                  >
+                                    {dockerInstance.target_ip}
+                                  </p>
+                                  <M3eButton
+                                    variant="text"
+                                    onClick={() => {
+                                      navigator.clipboard.writeText(dockerInstance.target_ip);
+                                      toast.success('IP copied!');
+                                    }}
+                                  >
+                                    <SymbolIcon slot="icon" name="content_copy" className="text-[16px]" />
+                                    Copy
+                                  </M3eButton>
+                                </>
+                              ) : (
+                                <div className="flex items-center gap-2 text-[var(--m3e-on-surface-variant)]">
+                                  <span slot="icon" className="inline-flex"><M3eLoadingIndicator style={{ '--m3e-loading-indicator-active-indicator-size': '16px' } as CSSProperties} /></span>
+                                  <span className="text-sm font-medium">Pending...</span>
+                                </div>
+                              )}
+                            </div>
+                          </div>
+                          <div>
+                            <p className="mb-1 text-xs uppercase text-[var(--m3e-on-surface-variant)]">Expires At</p>
+                            <div className="flex flex-wrap items-baseline gap-2">
+                              <p className={`font-mono text-lg font-bold ${remainingTime.mins < 20 ? 'text-[var(--m3e-error)]' : 'text-[var(--m3e-on-surface)]'}`}>
+                                {dockerInstance.expires_at ? new Date(dockerInstance.expires_at).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' }) : 'N/A'}
+                              </p>
+                              <span className="text-xs text-[var(--m3e-on-surface-variant)]">
+                                ({remainingTime.mins}m {remainingTime.secs}s)
+                              </span>
+                            </div>
                           </div>
                         </div>
-                        <div>
-                          <p className="text-[var(--m3e-on-surface-variant)] text-xs uppercase mb-1">Expires At</p>
-                          <div className="flex items-baseline gap-2">
-                            <p className={`text-lg font-bold font-mono ${remainingTime.mins < 20 ? 'text-amber-600' : 'text-[var(--m3e-on-surface)]'}`}>
-                              {dockerInstance.expires_at ? new Date(dockerInstance.expires_at).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' }) : 'N/A'}
-                            </p>
-                            <span className="text-xs text-[var(--m3e-on-surface-variant)]">
-                              ({remainingTime.mins}m {remainingTime.secs}s)
-                            </span>
-                          </div>
+                        <div className="relative h-16 w-16 shrink-0">
+                          <M3eCircularProgressIndicator
+                            value={ttlElapsedPct}
+                            max={100}
+                            variant={ttlElapsedPct >= 15 ? 'wavy' : 'flat'}
+                            style={{ width: '64px', height: '64px' } as CSSProperties}
+                          />
+                          <span className="pointer-events-none absolute inset-0 grid place-items-center font-mono text-[10px] font-bold text-[var(--m3e-on-surface)]">
+                            {Math.round(ttlElapsedPct)}%
+                          </span>
                         </div>
-                      </div>
-                      <div className="relative w-16 h-16 shrink-0">
-                        <M3eCircularProgressIndicator
-                          value={ttlElapsedPct}
-                          max={100}
-                          variant={ttlElapsedPct >= 15 ? 'wavy' : 'flat'}
-                          style={{ width: '64px', height: '64px' } as React.CSSProperties}
-                        />
-                        <span className="absolute inset-0 grid place-items-center text-[10px] font-bold font-mono" style={{ color: 'var(--text-primary)' }}>
-                          {Math.round(ttlElapsedPct)}%
-                        </span>
                       </div>
                     </div>
-                  </div>
 
                     {/* Action Buttons */}
-                    <div className="flex flex-wrap items-center justify-end gap-2">
+                    <div className="flex flex-wrap items-center gap-2 sm:justify-end">
                       <M3eButton
                         variant="outlined"
                         onClick={handleStopDocker}
                         disabled={stoppingDocker}
                       >
                         {stoppingDocker ? (
-                          <M3eLoadingIndicator style={{ '--m3e-loading-indicator-active-indicator-size': '16px' } as React.CSSProperties} />
+                          <span slot="icon" className="inline-flex"><M3eLoadingIndicator style={{ '--m3e-loading-indicator-active-indicator-size': '16px' } as CSSProperties} /></span>
                         ) : (
-                          <Icon name="stop_circle" slot="icon" className="text-[16px]" />
+                          <SymbolIcon slot="icon" name="stop_circle" className="text-[16px]" />
                         )}
                         Stop Instance
                       </M3eButton>
@@ -927,9 +970,9 @@ const ChallengeDetail = ({ user, logout }) => {
                         disabled={extendingDocker}
                       >
                         {extendingDocker ? (
-                          <M3eLoadingIndicator style={{ '--m3e-loading-indicator-active-indicator-size': '16px' } as React.CSSProperties} />
+                          <span slot="icon" className="inline-flex"><M3eLoadingIndicator style={{ '--m3e-loading-indicator-active-indicator-size': '16px' } as CSSProperties} /></span>
                         ) : (
-                          <Icon name="schedule" slot="icon" className="text-[16px]" />
+                          <SymbolIcon slot="icon" name="schedule" className="text-[16px]" />
                         )}
                         Extend +30m
                       </M3eButton>
@@ -940,58 +983,56 @@ const ChallengeDetail = ({ user, logout }) => {
             </motion.div>
           )}
 
-          {/* Challenge Artifacts Section */}
+          {/* Challenge Artifacts */}
           {artifacts && artifacts.length > 0 && (
             <motion.div
               initial={{ opacity: 0, y: 20 }}
               animate={{ opacity: 1, y: 0 }}
-              className="mt-8 bg-[var(--m3e-surface)] rounded-2xl border border-[var(--m3e-outline-variant)]/40 shadow-lg overflow-hidden"
+              className="overflow-hidden rounded-3xl border border-[var(--m3e-outline-variant)]/40 bg-[var(--m3e-surface)] shadow-sm"
             >
-              <div className="flex items-center justify-between border-b border-[var(--m3e-outline-variant)] bg-[var(--m3e-surface)] px-8 py-5">
-                <div className="flex items-center gap-2">
-                  <div className="rounded-lg bg-[var(--m3e-secondary-container)] p-2">
-                    <Paperclip className="w-5 h-5 text-[var(--m3e-on-secondary-container)]" />
+              <div className="flex items-center justify-between gap-3 border-b border-[var(--m3e-outline-variant)]/30 bg-[var(--app-surface-1)]/50 px-6 py-4">
+                <div className="flex items-center gap-3">
+                  <div className="grid h-10 w-10 place-items-center rounded-xl bg-[var(--m3e-secondary-container)] text-[var(--m3e-on-secondary-container)]">
+                    <SymbolIcon name="attach_file" className="text-[20px]" />
                   </div>
-                  <h2 className="text-lg font-semibold text-[var(--m3e-on-surface)]">Challenge artifacts</h2>
+                  <h2 className="font-semibold text-[var(--m3e-on-surface)]">Challenge artifacts</h2>
                 </div>
-                <span className="rounded-md border border-[var(--m3e-outline-variant)] px-2 py-0.5 font-mono text-[11px] text-[var(--m3e-on-surface-variant)]">
-                  {artifacts.length} {artifacts.length === 1 ? 'file' : 'files'}
-                </span>
+                <M3eBadge>{artifacts.length} {artifacts.length === 1 ? 'file' : 'files'}</M3eBadge>
               </div>
-              <div className="bg-[var(--m3e-surface)] p-8">
-                <p className="mb-6 text-sm font-medium text-[var(--m3e-on-surface-variant)]">
+
+              <div className="p-6">
+                <p className="mb-5 text-sm text-[var(--m3e-on-surface-variant)]">
                   The following files are provided for this challenge. Download them to analyze and find the flag.
                 </p>
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
                   {artifacts.map((art) => (
                     <div
                       key={art.id}
-                      className="group flex items-center justify-between p-4 bg-[var(--app-surface-1)] hover:bg-[var(--m3e-surface)] hover:shadow-md hover:border-indigo-200 border border-[var(--m3e-outline-variant)]/30 rounded-xl transition-all duration-200 cursor-default"
+                      className="group flex items-center gap-3 rounded-2xl border border-[var(--m3e-outline-variant)]/30 bg-[var(--app-surface-1)] p-4 transition-colors hover:border-[var(--m3e-primary)]/30 hover:bg-[var(--m3e-surface)]"
                     >
-                      <div className="flex items-center gap-4">
-                        <div className="w-12 h-12 bg-[var(--m3e-surface)] rounded-lg flex items-center justify-center border border-[var(--m3e-outline-variant)]/40 group-hover:bg-indigo-50 group-hover:border-indigo-100 transition-colors">
-                          <FileText className="w-6 h-6 text-[var(--m3e-on-surface-variant)] group-hover:text-indigo-600" />
-                        </div>
-                        <div>
-                          <p className="font-bold text-[var(--m3e-on-surface)] group-hover:text-indigo-700 transition-colors">{art.filename}</p>
-                          <div className="flex items-center gap-2 mt-1">
-                            <span className="text-[10px] bg-[var(--app-surface-3)] text-[var(--m3e-on-surface-variant)] px-1.5 py-0.5 rounded font-mono uppercase">
-                              {(art.file_size / 1024).toFixed(1)} KB
-                            </span>
-                            <span className="text-[11px] text-[var(--m3e-on-surface-variant)] font-medium">
-                              {art.mime_type?.split('/')[1]?.toUpperCase() || 'DATA'}
-                            </span>
-                          </div>
+                      <div className="grid h-11 w-11 shrink-0 place-items-center rounded-xl border border-[var(--m3e-outline-variant)]/40 bg-[var(--m3e-surface)] text-[var(--m3e-on-surface-variant)] transition-colors group-hover:text-[var(--m3e-primary)]">
+                        <SymbolIcon name="description" className="text-[22px]" />
+                      </div>
+                      <div className="min-w-0 flex-1">
+                        <p className="truncate font-semibold text-[var(--m3e-on-surface)]">{art.filename}</p>
+                        <div className="mt-1 flex items-center gap-2">
+                          <span className="rounded bg-[var(--app-surface-2)] px-1.5 py-0.5 font-mono text-[10px] uppercase text-[var(--m3e-on-surface-variant)]">
+                            {(art.file_size / 1024).toFixed(1)} KB
+                          </span>
+                          <span className="text-[11px] font-medium text-[var(--m3e-on-surface-variant)]">
+                            {art.mime_type?.split('/')[1]?.toUpperCase() || 'DATA'}
+                          </span>
                         </div>
                       </div>
                       <a
                         href={`${API}/artifacts/download/${art.id}`}
                         target="_blank"
                         rel="noreferrer"
-                        className="p-3 text-[var(--m3e-on-surface-variant)] hover:text-indigo-600 hover:bg-[var(--m3e-surface)] rounded-full transition-all flex items-center justify-center border border-transparent hover:border-indigo-100 hover:shadow-sm"
-                        title="Download Artifact"
+                        aria-label={`Download ${art.filename}`}
+                        title="Download artifact"
+                        className="grid h-10 w-10 shrink-0 place-items-center rounded-full text-[var(--m3e-on-surface-variant)] transition-colors hover:bg-[var(--app-surface-2)] hover:text-[var(--m3e-primary)]"
                       >
-                        <Download className="w-5 h-5" />
+                        <SymbolIcon name="download" className="text-[20px]" />
                       </a>
                     </div>
                   ))}
@@ -1000,50 +1041,71 @@ const ChallengeDetail = ({ user, logout }) => {
             </motion.div>
           )}
 
-          {/* Questions Section */}
+          {/* Questions */}
           {challenge.questions && challenge.questions.length > 0 && (
-            <div className="space-y-6">
-              <div className="flex items-center gap-2 px-2">
-                <HelpCircle className="w-5 h-5 text-[var(--m3e-on-surface)]" />
-                <h2 className="text-lg font-bold text-[var(--m3e-on-surface)] uppercase tracking-wide">Tasks</h2>
+            <div className="space-y-4">
+              <div className="flex items-center gap-2 px-1">
+                <SymbolIcon name="checklist" className="text-[20px] text-[var(--m3e-on-surface)]" />
+                <h2 className="text-sm font-bold uppercase tracking-wide text-[var(--m3e-on-surface)]">Tasks</h2>
+                <M3eBadge className="ml-auto">{challenge.questions.length}</M3eBadge>
               </div>
 
-              <div className="space-y-4">
+              <div className="space-y-3">
                 {challenge.questions.map((question, idx) => {
                   const isQuestionSolved = solvedQuestions.includes(idx);
                   return (
-                    <Card key={idx} className={`border transition-all ${isQuestionSolved ? 'border-emerald-200 bg-emerald-50/20' : 'border-[var(--m3e-outline-variant)]/40'}`}>
-                      <CardContent className="p-6">
-                        <div className="flex items-start gap-4 mb-4">
-                          <div className={`w-8 h-8 rounded-lg flex-shrink-0 flex items-center justify-center font-bold text-sm ${isQuestionSolved ? 'bg-emerald-100 text-emerald-700' : 'bg-[var(--app-surface-2)] text-[var(--m3e-on-surface-variant)]'}`}>
-                            {isQuestionSolved ? <CheckCircle2 className="w-5 h-5" /> : idx + 1}
+                    <M3eCard key={idx} variant="outlined" className={isQuestionSolved ? 'm3e-card-tonal' : ''}>
+                      <div className="p-5 sm:p-6">
+                        <div className="mb-4 flex items-start gap-3">
+                          <div
+                            className={`grid h-9 w-9 shrink-0 place-items-center rounded-xl text-sm font-bold ${
+                              isQuestionSolved
+                                ? 'bg-[var(--m3e-tertiary-container)] text-[var(--m3e-on-tertiary-container)]'
+                                : 'bg-[var(--app-surface-2)] text-[var(--m3e-on-surface-variant)]'
+                            }`}
+                          >
+                            {isQuestionSolved ? <SymbolIcon name="check" className="text-[20px]" /> : idx + 1}
                           </div>
-                          <div className="flex-1 pt-1">
-                            <p className={`font-semibold ${isQuestionSolved ? 'text-emerald-800' : 'text-[var(--m3e-on-surface)]'}`}>{question.question}</p>
-                            <p className="text-xs font-mono text-[var(--m3e-on-surface-variant)] mt-1">{question.points} PTS</p>
+                          <div className="min-w-0 flex-1 pt-0.5">
+                            <p className="font-semibold text-[var(--m3e-on-surface)]">{question.question}</p>
+                            <div className="mt-1.5 flex flex-wrap items-center gap-2">
+                              <span className="font-mono text-xs text-[var(--m3e-on-surface-variant)]">{question.points} PTS</span>
+                              {isQuestionSolved && (
+                                <M3eBadge style={badgeTone('var(--m3e-tertiary-container)', 'var(--m3e-on-tertiary-container)')}>
+                                  Solved
+                                </M3eBadge>
+                              )}
+                            </div>
                           </div>
                         </div>
 
                         {!isQuestionSolved && (
-                          <div className="flex gap-3 pl-12">
+                          <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:pl-12">
                             <M3eFormField variant="outlined" className="flex-1">
                               <input
                                 placeholder="Answer..."
                                 value={questionInputs[idx] || ''}
                                 onChange={(e) => setQuestionInputs(prev => ({ ...prev, [idx]: e.target.value }))}
-                                className="w-full bg-transparent px-3 py-3 text-sm outline-none"
+                                className="w-full bg-transparent px-3 py-3 text-sm text-[var(--m3e-on-surface)] outline-none placeholder:text-[var(--m3e-on-surface-variant)]"
                               />
                             </M3eFormField>
                             <M3eButton
                               onClick={() => handleSubmitQuestion(idx)}
                               disabled={submittingQuestion === idx || !questionInputs[idx]?.trim()}
                             >
-                              {submittingQuestion === idx ? <InlineLoading /> : 'Submit'}
+                              {submittingQuestion === idx ? (
+                                <InlineLoading />
+                              ) : (
+                                <>
+                                  <SymbolIcon slot="icon" name="send" className="text-[16px]" />
+                                  Submit
+                                </>
+                              )}
                             </M3eButton>
                           </div>
                         )}
-                      </CardContent>
-                    </Card>
+                      </div>
+                    </M3eCard>
                   );
                 })}
               </div>
@@ -1052,23 +1114,27 @@ const ChallengeDetail = ({ user, logout }) => {
 
           {/* Main Flag Submission */}
           {(challenge.has_main_flag !== false) && (
-            <div className="mt-8">
-              <div className="bg-[var(--m3e-surface)] rounded-2xl border border-[var(--m3e-outline-variant)]/40 shadow-lg overflow-hidden">
-                <div className="bg-[var(--app-surface-1)]/50 px-8 py-4 border-b border-[var(--m3e-outline-variant)]/30 flex items-center justify-between">
-                  <div className="flex items-center gap-2">
-                    <Flag className="w-5 h-5 text-[var(--m3e-on-surface)]" />
-                    <h2 className="text-lg font-bold text-[var(--m3e-on-surface)] uppercase tracking-wide">Final Flag</h2>
-                  </div>
+            <div className="overflow-hidden rounded-3xl border border-[var(--m3e-outline-variant)]/40 bg-[var(--m3e-surface)] shadow-sm">
+              <div className="flex items-center gap-3 border-b border-[var(--m3e-outline-variant)]/30 bg-[var(--app-surface-1)]/50 px-6 py-4">
+                <div className="grid h-10 w-10 place-items-center rounded-xl bg-[var(--m3e-primary-container)] text-[var(--m3e-on-primary-container)]">
+                  <SymbolIcon name="flag" className="text-[20px]" />
                 </div>
-                <div className="p-8">
-                  <form onSubmit={handleSubmitFlag} className="flex flex-col sm:flex-row gap-3 items-stretch">
+                <div>
+                  <h2 className="font-semibold text-[var(--m3e-on-surface)]">Submit Flag</h2>
+                  <p className="text-xs text-[var(--m3e-on-surface-variant)]">Found it? Drop the final flag here.</p>
+                </div>
+              </div>
+
+              <div className="p-6">
+                <form onSubmit={handleSubmitFlag} className="space-y-3">
+                  <div className="flex flex-col gap-3 sm:flex-row sm:items-stretch">
                     <M3eFormField variant="outlined" className="flex-1">
                       <input
                         placeholder="CTF{...}"
                         value={flagInput}
                         onChange={(e) => setFlagInput(e.target.value)}
                         disabled={isSolved || submitting}
-                        className="w-full bg-transparent px-4 py-4 font-mono text-lg outline-none disabled:opacity-60"
+                        className="w-full bg-transparent px-4 py-4 font-mono text-lg text-[var(--m3e-on-surface)] outline-none placeholder:text-[var(--m3e-on-surface-variant)] disabled:opacity-60"
                         data-testid="flag-input"
                       />
                     </M3eFormField>
@@ -1079,20 +1145,25 @@ const ChallengeDetail = ({ user, logout }) => {
                     >
                       {submitting ? (
                         <InlineLoading />
-                      ) : 'Submit Flag'}
+                      ) : (
+                        <>
+                          <SymbolIcon slot="icon" name="send" className="text-[16px]" />
+                          Submit Flag
+                        </>
+                      )}
                     </M3eButton>
-                    {submitResult === 'correct' && (
-                      <motion.p initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} className="text-emerald-600 font-bold mt-3 pl-4 flex items-center gap-2">
-                        <CheckCircle2 className="w-4 h-4" /> Flag Accepted! Well done.
-                      </motion.p>
-                    )}
-                    {submitResult === 'incorrect' && (
-                      <motion.p initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} className="text-red-500 font-bold mt-3 pl-4 flex items-center gap-2">
-                        <X className="w-4 h-4" /> Incorrect Flag. Try again.
-                      </motion.p>
-                    )}
-                  </form>
-                </div>
+                  </div>
+                  {submitResult === 'correct' && (
+                    <motion.p initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} className="flex items-center gap-2 pl-1 font-semibold text-[var(--m3e-primary)]">
+                      <SymbolIcon name="check_circle" className="text-[18px]" /> Flag accepted! Well done.
+                    </motion.p>
+                  )}
+                  {submitResult === 'incorrect' && (
+                    <motion.p initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} className="flex items-center gap-2 pl-1 font-semibold text-[var(--m3e-error)]">
+                      <SymbolIcon name="cancel" className="text-[18px]" /> Incorrect flag. Try again.
+                    </motion.p>
+                  )}
+                </form>
               </div>
             </div>
           )}
@@ -1102,36 +1173,40 @@ const ChallengeDetail = ({ user, logout }) => {
 
         {/* Terminal Column */}
         {terminalVmId && (
-          <div className="h-[calc(100vh-6rem)] sticky top-20 flex flex-col gap-2">
+          <div className="flex min-h-0 flex-col gap-3 lg:sticky lg:top-20 lg:h-[calc(100vh-6rem)]">
             {attackboxSession?.expires_at && (
-              <div className={`rounded-lg border px-3 py-1.5 text-xs ${
-                attackboxRemaining.mins < 5
-                  ? 'border-red-300 bg-red-50 text-red-700'
-                  : 'border-zinc-200 bg-[var(--m3e-surface)] text-[var(--m3e-on-surface-variant)]'
-              }`}>
-                <div className="flex items-center justify-between">
-                <span className="font-medium">
-                  AttackBox · {attackboxRemaining.mins}m {String(attackboxRemaining.secs).padStart(2, '0')}s left
-                </span>
-                {attackboxRemaining.mins < EXTEND_WINDOW_MINUTES ? (
-                  <M3eButton variant="text" onClick={handleExtendAttackbox}>
-                    Extend +30m
-                  </M3eButton>
-                ) : (
-                  <span className="text-[var(--m3e-on-surface-variant)]" title={`Extend opens in the last ${EXTEND_WINDOW_MINUTES} minutes`}>
-                    Extend opens in {attackboxRemaining.mins - EXTEND_WINDOW_MINUTES}m
+              <div className="rounded-2xl border border-[var(--m3e-outline-variant)]/40 bg-[var(--m3e-surface)] px-4 py-3 text-xs shadow-sm">
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <span className="inline-flex items-center gap-1.5 font-medium text-[var(--m3e-on-surface)]">
+                    <SymbolIcon name="timer" className="text-[16px] text-[var(--m3e-primary)]" />
+                    AttackBox · {attackboxRemaining.mins}m {String(attackboxRemaining.secs).padStart(2, '0')}s left
                   </span>
-                )}
+                  {attackboxRemaining.mins < 5 && (
+                    <M3eBadge style={badgeTone('var(--m3e-error-container)', 'var(--m3e-on-error-container)')}>
+                      Expiring soon
+                    </M3eBadge>
+                  )}
+                  {attackboxRemaining.mins < EXTEND_WINDOW_MINUTES ? (
+                    <M3eButton variant="text" onClick={handleExtendAttackbox}>
+                      <SymbolIcon slot="icon" name="schedule" className="text-[16px]" />
+                      Extend +30m
+                    </M3eButton>
+                  ) : (
+                    <span className="text-[var(--m3e-on-surface-variant)]" title={`Extend opens in the last ${EXTEND_WINDOW_MINUTES} minutes`}>
+                      Extend opens in {attackboxRemaining.mins - EXTEND_WINDOW_MINUTES}m
+                    </span>
+                  )}
                 </div>
                 <M3eLinearProgressIndicator
                   value={attackboxElapsedPct}
                   max={100}
                   variant={attackboxElapsedPct >= 10 ? 'wavy' : 'flat'}
-                  style={{ '--m3e-linear-progress-indicator-thickness': '4px', marginTop: '6px' } as React.CSSProperties}
+                  style={{ '--m3e-linear-progress-indicator-thickness': '4px', marginTop: '8px' } as CSSProperties}
                 />
               </div>
             )}
-            <div className="flex-1 min-h-0">
+            {/* The terminal keeps its own dark surface; only the chrome around it is M3E. */}
+            <div className="min-h-[420px] flex-1 overflow-hidden rounded-2xl bg-[#0b0b0b] lg:min-h-0">
               <TerminalComponent
                 vmId={terminalVmId}
                 onClose={handleDetachTerminal}
@@ -1140,156 +1215,146 @@ const ChallengeDetail = ({ user, logout }) => {
           </div>
         )}
 
-        {/* Sidebar Column - Hide when terminal is open to make space */}
+        {/* Sidebar Column - hidden while the terminal is open to give it the space */}
         {!terminalVmId && (
-          <div className="lg:col-span-4 space-y-8">
+          <div className="space-y-6 lg:col-span-4">
 
             {/* Browser AttackBox Launch Card - hidden when the challenge opts out */}
             {challenge.allow_attackbox !== false && (
-            <div className="bg-zinc-900 rounded-2xl border border-zinc-800 shadow-xl overflow-hidden relative group">
-              <div className="absolute inset-0 bg-gradient-to-br from-indigo-500/10 to-purple-500/10 opacity-0 group-hover:opacity-100 transition-opacity duration-500" />
-
-              <div className="p-6 relative">
-                <div className="flex items-center justify-between mb-4">
-                  <div className="w-10 h-10 bg-zinc-800 rounded-lg flex items-center justify-center border border-zinc-700 shadow-inner">
-                    <Terminal className="w-5 h-5 text-emerald-400" />
+              <M3eCard variant="outlined" className="m3e-card-tonal overflow-hidden">
+                <div className="p-6">
+                  <div className="mb-4 flex items-center justify-between gap-3">
+                    <div className="grid h-11 w-11 place-items-center rounded-2xl bg-[var(--m3e-primary-container)] text-[var(--m3e-on-primary-container)]">
+                      <SymbolIcon name="terminal" className="text-[22px]" />
+                    </div>
+                    <M3eBadge style={badgeTone('var(--m3e-tertiary-container)', 'var(--m3e-on-tertiary-container)')}>
+                      AttackBox
+                    </M3eBadge>
                   </div>
-                  <Badge variant="outline" className="bg-emerald-500/10 text-emerald-400 border-emerald-500/20 uppercase text-[10px] tracking-wider font-bold">
-                    AttackBox
-                  </Badge>
-                </div>
 
-                <h3 className="text-white font-bold text-lg mb-2">Internal Terminal</h3>
-                <p className="text-[var(--m3e-on-surface-variant)] text-sm mb-6 leading-relaxed">
-                  Launch a pro-grade Kali Linux environment directly in your browser. No VPN required.
-                </p>
+                  <h3 className="text-lg font-bold text-[var(--m3e-on-surface)]">Internal Terminal</h3>
+                  <p className="mb-5 mt-1 text-sm leading-relaxed text-[var(--m3e-on-surface-variant)]">
+                    Launch a pro-grade Kali Linux environment directly in your browser. No VPN required.
+                  </p>
 
-                {attackboxSession?.session_id ? (
-                  <div className="space-y-3">
-                    <div className="flex items-center justify-between text-xs">
-                      <span className="flex items-center gap-1.5 text-emerald-400 font-semibold">
-                        <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse" />
-                        Running
-                      </span>
-                      {attackboxSession.expires_at ? (
-                        <span className="font-mono text-zinc-300">
-                          {attackboxRemaining.mins}m {String(attackboxRemaining.secs).padStart(2, '0')}s left
+                  {attackboxSession?.session_id ? (
+                    <div className="space-y-4">
+                      <div className="flex items-center justify-between gap-2 text-xs">
+                        <span className="inline-flex items-center gap-1.5 font-semibold text-[var(--m3e-primary)]">
+                          <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-[var(--m3e-primary)]" />
+                          Running
                         </span>
-                      ) : (
-                        <span className="font-mono text-[var(--m3e-on-surface-variant)]">TTL from the engine</span>
-                      )}
+                        {attackboxSession.expires_at ? (
+                          <span className="font-mono text-[var(--m3e-on-surface-variant)]">
+                            {attackboxRemaining.mins}m {String(attackboxRemaining.secs).padStart(2, '0')}s left
+                          </span>
+                        ) : (
+                          <span className="font-mono text-[var(--m3e-on-surface-variant)]">TTL from the engine</span>
+                        )}
+                      </div>
+                      <div className="flex flex-wrap gap-2">
+                        <M3eButton variant="filled" onClick={handleOpenTerminalModal}>
+                          <SymbolIcon slot="icon" name="terminal" className="text-[16px]" />
+                          {terminalVmId ? 'Terminal Open' : 'Reconnect'}
+                        </M3eButton>
+                        {attackboxRemaining.mins < EXTEND_WINDOW_MINUTES && (
+                          <M3eButton variant="tonal" onClick={handleExtendAttackbox}>
+                            <SymbolIcon slot="icon" name="schedule" className="text-[16px]" />
+                            +30m
+                          </M3eButton>
+                        )}
+                        <M3eButton variant="outlined" onClick={handleStopAttackbox}>
+                          <SymbolIcon slot="icon" name="stop_circle" className="text-[16px]" />
+                          Stop
+                        </M3eButton>
+                      </div>
                     </div>
-                    <div className="flex gap-2">
-                      <Button
-                        onClick={handleOpenTerminalModal}
-                        className="flex-1 bg-emerald-600 hover:bg-emerald-500 text-white font-bold border-0"
-                      >
-                        <Terminal className="w-4 h-4 mr-2" />
-                        {terminalVmId ? 'Terminal Open' : 'Reconnect'}
-                      </Button>
-                      {attackboxRemaining.mins < EXTEND_WINDOW_MINUTES && (
-                        <Button
-                          onClick={handleExtendAttackbox}
-                          variant="outline"
-                          className="bg-transparent border-emerald-500/40 text-emerald-400 hover:bg-emerald-500/10 hover:text-emerald-300"
-                        >
-                          +30m
-                        </Button>
-                      )}
-                      <Button
-                        onClick={handleStopAttackbox}
-                        variant="outline"
-                        className="bg-transparent border-red-500/40 text-red-400 hover:bg-red-500/10 hover:text-red-300"
-                      >
-                        Stop
-                      </Button>
-                    </div>
-                  </div>
-                ) : (
-                  <Button
-                    onClick={handleOpenTerminalModal}
-                    className="w-full"
-                  >
-                    Launch Terminal
-                  </Button>
-                )}
-              </div>
-            </div>
+                  ) : (
+                    <M3eButton variant="filled" onClick={handleOpenTerminalModal}>
+                      <SymbolIcon slot="icon" name="play_arrow" className="text-[16px]" />
+                      Launch Terminal
+                    </M3eButton>
+                  )}
+                </div>
+              </M3eCard>
             )}
 
             {/* Intel / Hints Card */}
-            <div className="bg-[var(--m3e-surface)] rounded-2xl border border-[var(--m3e-outline-variant)]/40 shadow-sm overflow-hidden sticky top-24">
-              <div className="bg-[var(--app-surface-1)]/50 px-6 py-4 border-b border-[var(--m3e-outline-variant)]/30">
-                <div className="flex items-center gap-2">
-                  <Lightbulb className="w-5 h-5 text-amber-500" />
-                  <h2 className="text-sm font-bold text-[var(--m3e-on-surface)] uppercase tracking-wide">Hints</h2>
+            <div className="overflow-hidden rounded-3xl border border-[var(--m3e-outline-variant)]/40 bg-[var(--m3e-surface)] shadow-sm lg:sticky lg:top-24">
+              <div className="flex items-center gap-3 border-b border-[var(--m3e-outline-variant)]/30 bg-[var(--app-surface-1)]/50 px-5 py-4">
+                <div className="grid h-9 w-9 place-items-center rounded-xl bg-[var(--m3e-secondary-container)] text-[var(--m3e-on-secondary-container)]">
+                  <SymbolIcon name="lightbulb" className="text-[20px]" />
                 </div>
-              </div>
-
-              <div className="p-0">
-                {challenge.hints && challenge.hints.length > 0 ? (
-                  <div className="divide-y divide-gray-100">
-                    {challenge.hints.map((hint, index) => {
-                      const isVisible = visibleHints.includes(index);
-                      return (
-                        <div key={index} className="p-4">
-                          <div
-                            className="flex items-center justify-between cursor-pointer group"
-                            onClick={() => {
-                              if (isVisible) {
-                                setVisibleHints(prev => prev.filter(i => i !== index));
-                              } else {
-                                setVisibleHints(prev => [...prev, index]);
-                              }
-                            }}
-                          >
-                            <span className="font-bold text-sm text-[var(--m3e-on-surface)]">Hint #{index + 1}</span>
-                            <M3eIconButton
-                              variant="standard"
-                              aria-label={isVisible ? 'Hide hint' : 'Show hint'}
-                            >
-                              {isVisible ? (
-                                <EyeOff className="w-4 h-4" />
-                              ) : (
-                                <Eye className="w-4 h-4" />
-                              )}
-                            </M3eIconButton>
-                          </div>
-
-                          {isVisible && (
-                            <div className="mt-3 bg-amber-50/50 p-3 rounded-lg border border-amber-100 text-sm text-[var(--m3e-on-surface)] animate-in fade-in slide-in-from-top-1 duration-200">
-                              {hint.text}
-                            </div>
-                          )}
-                        </div>
-                      );
-                    })}
-                  </div>
-                ) : (
-                  <div className="p-8 text-center">
-                    <p className="text-[var(--m3e-on-surface-variant)] text-sm italic">No hints available for this challenge.</p>
-                  </div>
+                <h2 className="text-sm font-bold uppercase tracking-wide text-[var(--m3e-on-surface)]">Hints</h2>
+                {challenge.hints?.length > 0 && (
+                  <M3eBadge className="ml-auto">{challenge.hints.length}</M3eBadge>
                 )}
               </div>
+
+              {challenge.hints && challenge.hints.length > 0 ? (
+                <div className="divide-y divide-[var(--m3e-outline-variant)]/30">
+                  {challenge.hints.map((hint, index) => {
+                    const isVisible = visibleHints.includes(index);
+                    return (
+                      <div key={index} className="p-5">
+                        <div
+                          className="group flex cursor-pointer items-center justify-between gap-2"
+                          onClick={() => {
+                            if (isVisible) {
+                              setVisibleHints(prev => prev.filter(i => i !== index));
+                            } else {
+                              setVisibleHints(prev => [...prev, index]);
+                            }
+                          }}
+                        >
+                          <span className="text-sm font-semibold text-[var(--m3e-on-surface)]">Hint #{index + 1}</span>
+                          <M3eIconButton
+                            variant="standard"
+                            aria-label={isVisible ? 'Hide hint' : 'Show hint'}
+                          >
+                            <SymbolIcon name={isVisible ? 'visibility_off' : 'visibility'} className="text-[18px]" />
+                          </M3eIconButton>
+                        </div>
+
+                        {isVisible && (
+                          <div className="mt-3 rounded-xl border border-[var(--m3e-outline-variant)]/30 bg-[var(--app-surface-1)] p-3 text-sm leading-relaxed text-[var(--m3e-on-surface)]">
+                            {hint.text}
+                          </div>
+                        )}
+                      </div>
+                    );
+                  })}
+                </div>
+              ) : (
+                <div className="p-8 text-center">
+                  <p className="text-sm italic text-[var(--m3e-on-surface-variant)]">No hints available for this challenge.</p>
+                </div>
+              )}
             </div>
 
             {/* Challenge IP for Docker challenges */}
             {(challenge.docker_image || challenge.has_docker || challenge.is_multi_container) && dockerInstance && (
-              <div className="bg-[var(--m3e-surface)] rounded-2xl border border-[var(--m3e-outline-variant)]/40 shadow-sm p-6">
-                <h3 className="text-xs font-bold text-[var(--m3e-on-surface-variant)] uppercase tracking-widest mb-4">Challenge IP</h3>
-                <div
-                  className="bg-[var(--app-surface-1)] rounded-lg p-4 cursor-pointer hover:bg-[var(--app-surface-2)] transition-colors border border-[var(--m3e-outline-variant)]/40"
+              <div className="rounded-3xl border border-[var(--m3e-outline-variant)]/40 bg-[var(--m3e-surface)] p-6 shadow-sm">
+                <div className="mb-4 flex items-center gap-3">
+                  <div className="grid h-9 w-9 place-items-center rounded-xl bg-[var(--m3e-secondary-container)] text-[var(--m3e-on-secondary-container)]">
+                    <SymbolIcon name="lan" className="text-[20px]" />
+                  </div>
+                  <h3 className="text-xs font-bold uppercase tracking-widest text-[var(--m3e-on-surface-variant)]">Challenge IP</h3>
+                </div>
+                <button
+                  type="button"
                   onClick={() => {
                     navigator.clipboard.writeText(dockerInstance.target_ip);
                     toast.success('IP copied!');
                   }}
+                  className="w-full rounded-2xl border border-[var(--m3e-outline-variant)]/40 bg-[var(--app-surface-1)] p-4 transition-colors hover:bg-[var(--app-surface-2)]"
                 >
-                  <p className="text-[var(--m3e-on-surface)] font-mono text-xl font-bold text-center">{dockerInstance.target_ip}</p>
-                  <p className="text-[var(--m3e-on-surface-variant)] text-xs text-center mt-2">Click to copy</p>
-                </div>
+                  <p className="break-all text-center font-mono text-xl font-bold text-[var(--m3e-on-surface)]">{dockerInstance.target_ip}</p>
+                  <p className="mt-1 text-center text-xs text-[var(--m3e-on-surface-variant)]">Tap to copy</p>
+                </button>
                 <div className="mt-4 flex items-center justify-between text-sm">
                   <span className="text-[var(--m3e-on-surface-variant)]">Time left:</span>
-                  <span className={`font-mono font-medium ${remainingTime.mins < 20 ? 'text-amber-600' : 'text-[var(--m3e-on-surface)]'}`}>
+                  <span className={`font-mono font-medium ${remainingTime.mins < 20 ? 'text-[var(--m3e-error)]' : 'text-[var(--m3e-on-surface)]'}`}>
                     {remainingTime.mins}m {remainingTime.secs}s
                   </span>
                 </div>
@@ -1297,7 +1362,7 @@ const ChallengeDetail = ({ user, logout }) => {
             )}
 
             {/* Tags Card */}
-            <div className="rounded-2xl border border-[var(--m3e-outline-variant)] bg-[var(--m3e-surface)] p-6">
+            <div className="rounded-3xl border border-[var(--m3e-outline-variant)]/40 bg-[var(--m3e-surface)] p-6 shadow-sm">
               <h3 className="mb-4 text-xs font-semibold uppercase tracking-wider text-[var(--m3e-on-surface-variant)]">Challenge tags</h3>
               <div className="flex flex-wrap gap-1.5">
                 {challenge.category_name && (
@@ -1324,23 +1389,23 @@ const ChallengeDetail = ({ user, logout }) => {
       <M3eDialog
         open={showOsModal}
         onClosed={() => setShowOsModal(false)}
-        style={{ '--m3e-dialog-min-width': 'min(480px, 92vw)', '--m3e-dialog-max-width': 'min(480px, 92vw)' } as React.CSSProperties}
+        style={{ '--m3e-dialog-min-width': 'min(480px, 92vw)', '--m3e-dialog-max-width': 'min(480px, 92vw)' } as CSSProperties}
       >
-        <span slot="header" className="text-xl font-bold">Start Terminal Environment</span>
-        <p className="text-sm -mt-2 mb-4" style={{ color: 'var(--text-muted)' }}>Select an operating system to launch.</p>
+        <span slot="header" className="text-xl font-bold text-[var(--m3e-on-surface)]">Start Terminal Environment</span>
+        <p className="-mt-2 mb-5 text-sm text-[var(--m3e-on-surface-variant)]">Select an operating system to launch.</p>
 
-        <div className="flex items-center gap-3 p-4 rounded-xl" style={{ backgroundColor: 'var(--bg-tertiary)', border: '1px solid var(--border-light)' }}>
-          <div className="w-10 h-10 rounded-full flex items-center justify-center shrink-0" style={{ backgroundColor: 'var(--accent-subtle)', color: 'var(--accent)' }}>
-            <Icon name="terminal" className="text-[20px]" />
+        <div className="flex items-center gap-3 rounded-2xl border border-[var(--m3e-outline-variant)]/40 bg-[var(--app-surface-1)] p-4">
+          <div className="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-[var(--m3e-primary-container)] text-[var(--m3e-on-primary-container)]">
+            <SymbolIcon name="terminal" className="text-[20px]" />
           </div>
           <div>
-            <p className="font-bold" style={{ color: 'var(--text-primary)' }}>Browser Attackbox</p>
-            <p className="text-xs" style={{ color: 'var(--text-muted)' }}>The platform spins up a Linux environment you reach through a browser terminal.</p>
+            <p className="font-bold text-[var(--m3e-on-surface)]">Browser Attackbox</p>
+            <p className="text-xs text-[var(--m3e-on-surface-variant)]">The platform spins up a Linux environment you reach through a browser terminal.</p>
           </div>
         </div>
 
-        <div className="mt-4 rounded-xl p-3 flex gap-3 text-sm" style={{ backgroundColor: 'var(--warning-light)', color: 'var(--warning)' }}>
-          <Icon name="lightbulb" className="text-[20px] shrink-0" />
+        <div className="mt-4 flex gap-3 rounded-2xl bg-[var(--m3e-secondary-container)] p-4 text-sm text-[var(--m3e-on-secondary-container)]">
+          <SymbolIcon name="lightbulb" className="shrink-0 text-[20px]" />
           <p>Challenge files are mounted at <code className="font-mono">/artifacts</code> when the environment starts.</p>
         </div>
 
@@ -1350,7 +1415,7 @@ const ChallengeDetail = ({ user, logout }) => {
             {startingTerminal ? (
               <InlineLoading />
             ) : (
-              <Icon name="play_arrow" slot="icon" className="text-[16px]" />
+              <SymbolIcon slot="icon" name="play_arrow" className="text-[16px]" />
             )}
             Launch Environment
           </M3eButton>

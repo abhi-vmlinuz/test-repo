@@ -312,7 +312,7 @@ const TerminalComponent = ({
                             aria-label="Reload connection"
                             style={terminalControlStyle}
                         >
-                            <RefreshCw className="w-3.5 h-3.5" />
+                            <RefreshCw className="text-[16px] leading-none" />
                         </M3eIconButton>
 
                         {vmId && (
@@ -322,7 +322,7 @@ const TerminalComponent = ({
                                 aria-label="Open in new tab"
                                 style={terminalControlStyle}
                             >
-                                <ExternalLink className="w-3.5 h-3.5" />
+                                <ExternalLink className="text-[16px] leading-none" />
                             </M3eIconButton>
                         )}
 
@@ -333,7 +333,7 @@ const TerminalComponent = ({
                                 aria-label={isFullscreen ? "Exit fullscreen" : "Fullscreen"}
                                 style={terminalControlStyle}
                             >
-                                {isFullscreen ? <Minimize2 className="w-3.5 h-3.5" /> : <Maximize2 className="w-3.5 h-3.5" />}
+                                {isFullscreen ? <Minimize2 className="text-[16px] leading-none" /> : <Maximize2 className="text-[16px] leading-none" />}
                             </M3eIconButton>
                         )}
 
@@ -344,7 +344,7 @@ const TerminalComponent = ({
                                 aria-label="Destroy pod and close terminal"
                                 style={terminalDestroyStyle}
                             >
-                                <X className="w-3.5 h-3.5" />
+                                <X className="text-[16px] leading-none" />
                             </M3eIconButton>
                         )}
                     </div>
