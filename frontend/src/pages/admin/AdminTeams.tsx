@@ -9,6 +9,7 @@ import { M3eBadge } from '@m3e/react/badge';
 import { M3eDialog } from '@m3e/react/dialog';
 import { M3eIconButton } from '@m3e/react/icon-button';
 import SymbolIcon from '@/components/Icon';
+import TeamCsvImport from '@/components/TeamCsvImport';
 
 const inputClass =
   'w-full rounded-xl border border-[var(--m3e-outline)] bg-[var(--m3e-surface-container-low)] px-3 py-2 text-sm text-[var(--m3e-on-surface)] focus:outline-none focus:ring-2 focus:ring-[var(--m3e-primary)]';
@@ -161,6 +162,7 @@ const AdminTeams = () => {
               </button>
             )}
           </div>
+          <TeamCsvImport teams={data.teams} onImported={load} />
           <M3eButton variant="outlined" onClick={() => setAssignOpen(true)}>
             <SymbolIcon name="person_add" slot="icon" className="text-[16px]" />
             Assign user
