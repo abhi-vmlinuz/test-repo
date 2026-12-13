@@ -4,6 +4,7 @@ import { useNavigate, Link, Outlet, useLocation } from 'react-router-dom';
 import { toast } from '../../App';
 import CreativeBackground from '../../components/CreativeBackground';
 import Icon from '../../components/Icon';
+import UserMenu from '../../components/UserMenu';
 import { M3eNavRail } from '@m3e/react/nav-rail';
 import { M3eNavItem } from '@m3e/react/nav-bar';
 import { M3eIconButton } from '@m3e/react/icon-button';
@@ -74,29 +75,6 @@ const AdminLayout = ({ user, logout }) => {
         </M3eNavRail>
     );
 
-    const initials = (user?.username || user?.name || 'AD').substring(0, 2).toUpperCase();
-    const roleLabel = user?.role === 'superadmin' ? 'ROOT' : (user?.role || 'admin').toUpperCase();
-
-    const profileSnippet = (
-        <div className="flex items-center gap-1 rounded-full bg-[var(--m3e-surface)] backdrop-blur-md border border-[var(--m3e-outline-variant)]/40 shadow-sm pl-1.5 pr-1 py-1">
-            <Link to="/profile" className="flex items-center gap-2.5 min-w-0 rounded-full hover:bg-[var(--app-surface-2)] transition-colors p-0.5">
-                <span className="w-8 h-8 rounded-full bg-[var(--m3e-primary-container)] text-[var(--m3e-on-primary-container)] flex items-center justify-center text-[10px] font-bold">
-                    {initials}
-                </span>
-                <span className="hidden sm:block min-w-0 pr-1 text-left">
-                    <span className="block text-xs font-semibold truncate max-w-[130px] text-[var(--m3e-on-surface)]">{user?.username}</span>
-                    <span className="flex items-center gap-1 text-[10px] text-[var(--m3e-on-surface-variant)]">
-                        <span className="w-1.5 h-1.5 rounded-full bg-[var(--m3e-error)]" />
-                        {roleLabel}
-                    </span>
-                </span>
-            </Link>
-            <M3eIconButton size="small" variant="standard" onClick={logout} aria-label="Sign out">
-                <Icon name="logout" />
-            </M3eIconButton>
-        </div>
-    );
-
     if (!user || !['admin', 'superadmin'].includes(user.role)) {
         return null;
     }
@@ -138,7 +116,7 @@ const AdminLayout = ({ user, logout }) => {
 
             {/* Profile - top right */}
             <header className="fixed top-0 right-0 z-50 p-4 flex justify-end pointer-events-none">
-                <div className="pointer-events-auto">{profileSnippet}</div>
+                <div className="pointer-events-auto"><UserMenu user={user} logout={logout} /></div>
             </header>
 
             {/* Mobile header */}

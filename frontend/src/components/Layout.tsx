@@ -5,6 +5,7 @@ import { M3eNavRail } from '@m3e/react/nav-rail';
 import { M3eNavItem } from '@m3e/react/nav-bar';
 import CreativeBackground from './CreativeBackground';
 import Icon from './Icon';
+import UserMenu from './UserMenu';
 
 interface LayoutProps {
     user?: any;
@@ -67,44 +68,6 @@ const Layout = ({ user, children, logout, fullWidth = false }: LayoutProps) => {
         </M3eNavRail>
     );
 
-    const initials = (user?.username || user?.name || '?').substring(0, 2).toUpperCase();
-    const roleLabel = user?.role === 'superadmin' ? 'ROOT' : (user?.role || 'user').toUpperCase();
-
-    const profileSnippet = (
-        <div className="flex items-center gap-1 rounded-full bg-white/80 backdrop-blur-md border border-black/5 shadow-sm pl-1.5 pr-1 py-1">
-            <Link to="/profile" className="flex items-center gap-2.5 min-w-0 rounded-full hover:bg-black/5 transition-colors p-0.5">
-                {user?.avatar_url ? (
-                    <img
-                        src={user.avatar_url}
-                        alt={user?.username || user?.name}
-                        className="w-8 h-8 rounded-full object-cover border border-black/5"
-                    />
-                ) : (
-                    <span className="w-8 h-8 rounded-full bg-[#C9F27A] text-[#3A4D00] flex items-center justify-center text-[10px] font-bold">
-                        {initials}
-                    </span>
-                )}
-                <span className="hidden sm:block min-w-0 pr-1 text-left">
-                    <span className="block text-xs font-semibold truncate max-w-[130px]" style={{ color: 'var(--text-primary)' }}>
-                        {user?.username || user?.name}
-                    </span>
-                    <span className="flex items-center gap-1 text-[10px]" style={{ color: 'var(--text-muted)' }}>
-                        <span className="w-1.5 h-1.5 rounded-full" style={{ backgroundColor: 'var(--accent)' }} />
-                        {roleLabel}
-                    </span>
-                </span>
-            </Link>
-            <button
-                onClick={logout}
-                className="p-2 rounded-full hover:bg-black/5 transition-colors"
-                title="Sign out"
-                aria-label="Sign out"
-            >
-                <Icon name="logout" className="text-[18px]" />
-            </button>
-        </div>
-    );
-
     return (
         <div
             className="min-h-screen relative overflow-x-hidden"
@@ -139,7 +102,7 @@ const Layout = ({ user, children, logout, fullWidth = false }: LayoutProps) => {
 
             {/* Profile - top right */}
             <header className="fixed top-0 right-0 z-50 p-4 flex justify-end pointer-events-none">
-                <div className="pointer-events-auto">{profileSnippet}</div>
+                <div className="pointer-events-auto"><UserMenu user={user} logout={logout} /></div>
             </header>
 
             {/* Mobile header */}
