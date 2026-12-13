@@ -180,26 +180,6 @@ const CumulativeScoresChart = ({ isAdmin = false, className = '', linesHidden = 
                     </div>
                 )}
 
-                {teams.length > 0 && !hiddenNow && (
-                    <div className="mb-3 flex flex-wrap gap-1.5">
-                        {teams.map((t, i) => {
-                            const off = hidden.has(t.id);
-                            return (
-                                <button
-                                    key={t.id}
-                                    onClick={() => toggleTeam(t.id)}
-                                    className={`flex items-center gap-1.5 rounded-full px-2.5 py-1 text-xs font-medium transition-colors ${off
-                                        ? 'bg-[var(--app-surface-2)] text-[var(--m3e-on-surface-variant)]'
-                                        : 'bg-[var(--app-surface-1)] text-[var(--m3e-on-surface)]'}`}
-                                >
-                                    <span className="h-2 w-2 rounded-full" style={{ backgroundColor: off ? 'var(--m3e-outline)' : SERIES_COLORS[i % SERIES_COLORS.length] }} />
-                                    {t.name}
-                                </button>
-                            );
-                        })}
-                    </div>
-                )}
-
                 {loading ? (
                     <div className="h-[280px] animate-pulse rounded-xl bg-[var(--app-surface-2)]" />
                 ) : rows.length === 0 ? (
