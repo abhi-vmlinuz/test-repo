@@ -84,6 +84,7 @@ const Dashboard = ({ user, logout }) => {
   const animatedScore = useAnimatedNumber(stats?.total_score ?? 0);
   const animatedSolved = useAnimatedNumber(stats?.challenges_solved ?? 0);
   const [recentChallenges, setRecentChallenges] = useState([]);
+  const [categories, setCategories] = useState([]);
   const [loading, setLoading] = useState(true);
   const navigate = useNavigate();
 
@@ -99,6 +100,7 @@ const Dashboard = ({ user, logout }) => {
         axios.get(`${API}/challenges`)
       ]);
       setStats(statsRes.data);
+      setCategories(categoriesRes.data);
       setRecentChallenges(challengesRes.data.slice(0, 4));
     } catch (error) {
       toast.error('Failed to load dashboard data');
@@ -257,7 +259,15 @@ const Dashboard = ({ user, logout }) => {
                     <div key={challenge.id} onClick={() => navigate(`/challenges/${challenge.id}`)} className="group flex cursor-pointer items-start justify-between gap-3 rounded-xl px-3 py-3 transition-colors hover:bg-[var(--app-surface-1)]">
                       <div className="flex min-w-0 gap-3">
                         <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-[var(--app-surface-2)]">
-                          <Icon name="shield" className="text-[16px] text-[var(--m3e-on-surface-variant)] transition-colors group-hover:text-[var(--m3e-primary)]" />
+                          {(() => {
+                            const category = categories.find((c) => c.id === challenge.category_id);
+                            const icon = category?.icon ?? 'shield';
+                            return /^[a-z0-9_]+$/.test(icon) ? (
+                              <Icon name={icon} className="text-[16px] text-[var(--m3e-on-surface-variant)] transition-colors group-hover:text-[var(--m3e-primary)]" />
+                            ) : (
+                              <span className="text-[15px] leading-none">{icon}</span>
+                            );
+                          })()}
                         </div>
                         <div className="min-w-0">
                           <h4 className="truncate text-sm font-semibold text-[var(--m3e-on-surface)] transition-colors group-hover:text-[var(--m3e-primary)]">{challenge.title}</h4>

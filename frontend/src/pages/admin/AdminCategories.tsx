@@ -8,24 +8,16 @@ import { M3eButton } from '@m3e/react/button';
 import { M3eDialog } from '@m3e/react/dialog';
 import { M3eIconButton } from '@m3e/react/icon-button';
 
+// Material Symbols (the M3E icon set) ligature names.
 const AVAILABLE_ICONS = [
-    'Globe', 'Key', 'Search', 'Binary', 'Lightbulb', 'Shield', 'Lock',
-    'Code', 'Database', 'Server', 'Terminal', 'Wifi', 'Bug', 'Fingerprint'
+    'key', 'search', 'data_object', 'lightbulb', 'shield', 'lock',
+    'code', 'database', 'dns', 'terminal', 'wifi', 'bug_report',
+    'fingerprint', 'image', 'language', 'memory', 'bolt', 'category',
+    'security', 'vpn_key', 'password', 'visibility', 'translate', 'hub',
 ];
 
-// Available colors for categories
-const AVAILABLE_COLORS = [
-    { name: 'Indigo', value: '#6366f1' },
-    { name: 'Green', value: '#21f505' },
-    { name: 'Cyan', value: '#06b6d4' },
-    { name: 'Orange', value: '#f19d00' },
-    { name: 'Pink', value: '#ec4899' },
-    { name: 'Purple', value: '#8b5cf6' },
-    { name: 'Red', value: '#ef4444' },
-    { name: 'Yellow', value: '#eab308' },
-    { name: 'Teal', value: '#14b8a6' },
-    { name: 'Gray', value: '#64748b' },
-];
+/** True when the stored icon is a Material Symbols name, not a legacy emoji. */
+const isSymbolName = (icon: string) => /^[a-z0-9_]+$/.test(icon ?? '');
 
 const AdminCategories = () => {
     const [categories, setCategories] = useState([]);
@@ -35,7 +27,7 @@ const AdminCategories = () => {
     const [formData, setFormData] = useState({
         name: '',
         description: '',
-        icon: 'Globe',
+        icon: 'category',
         color: '#6366f1'
     });
 
@@ -56,7 +48,7 @@ const AdminCategories = () => {
 
     const openCreateModal = () => {
         setEditingCategory(null);
-        setFormData({ name: '', description: '', icon: 'Globe', color: '#6366f1' });
+        setFormData({ name: '', description: '', icon: 'category', color: '#6366f1' });
         setShowModal(true);
     };
 
@@ -135,9 +127,13 @@ const AdminCategories = () => {
                     >
                         <div className="flex items-start justify-between mb-4">
                             <div className="flex h-12 w-12 items-center justify-center rounded-xl bg-[var(--m3e-secondary-container)]">
-                                <span className="text-lg font-bold text-[var(--m3e-on-secondary-container)]">
-                                    {category.icon.substring(0, 2)}
-                                </span>
+                                {isSymbolName(category.icon) ? (
+                                    <SymbolIcon name={category.icon} className="text-[22px] text-[var(--m3e-on-secondary-container)]" />
+                                ) : (
+                                    <span className="text-lg font-bold text-[var(--m3e-on-secondary-container)]">
+                                        {category.icon.substring(0, 2)}
+                                    </span>
+                                )}
                             </div>
                             <div className="flex items-center gap-1">
                                 <M3eIconButton
@@ -219,40 +215,29 @@ const AdminCategories = () => {
                             {/* Icon */}
                             <div>
                                 <label className="block text-sm font-medium text-[var(--m3e-on-surface)] mb-2">Icon</label>
-                                <select
-                                    value={formData.icon}
-                                    onChange={(e) => setFormData(prev => ({ ...prev, icon: e.target.value }))}
-                                    className="w-full px-4 py-3 border border-[var(--m3e-outline-variant)]/40 rounded-xl focus:ring-2 focus:ring-indigo-500"
-                                >
-                                    {AVAILABLE_ICONS.map(icon => (
-                                        <option key={icon} value={icon}>{icon}</option>
-                                    ))}
-                                </select>
-                                <p className="text-xs text-[var(--m3e-on-surface-variant)] mt-1">
-                                    Icons from Lucide React
-                                </p>
-                            </div>
-
-                            {/* Color */}
-                            <div>
-                                <label className="block text-sm font-medium text-[var(--m3e-on-surface)] mb-2">Color</label>
-                                <div className="grid grid-cols-5 gap-3" role="radiogroup" aria-label="Category colour">
-                                    {AVAILABLE_COLORS.map(colorOption => (
-                                        <button
-                                            key={colorOption.value}
-                                            type="button"
-                                            role="radio"
-                                            aria-checked={formData.color === colorOption.value}
-                                            aria-label={colorOption.name}
-                                            onClick={() => setFormData(prev => ({ ...prev, color: colorOption.value }))}
-                                            className={`w-10 h-10 rounded-xl border-2 transition-all ${formData.color === colorOption.value ? 'border-[var(--m3e-primary)] scale-110' : 'border-transparent hover:scale-105'}`}
-                                            style={{ backgroundColor: colorOption.value }}
-                                            title={colorOption.name}
-                                        />
-                                    ))}
+                                <div className="flex items-center gap-3">
+                                    <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-[var(--m3e-secondary-container)] text-[var(--m3e-on-secondary-container)]">
+                                        {isSymbolName(formData.icon) ? (
+                                            <SymbolIcon name={formData.icon} className="text-[22px]" />
+                                        ) : (
+                                            <span className="text-lg">{formData.icon}</span>
+                                        )}
+                                    </span>
+                                    <select
+                                        value={formData.icon}
+                                        onChange={(e) => setFormData(prev => ({ ...prev, icon: e.target.value }))}
+                                        className="w-full px-4 py-3 border border-[var(--m3e-outline-variant)]/40 rounded-xl focus:ring-2 focus:ring-indigo-500"
+                                    >
+                                        {!AVAILABLE_ICONS.includes(formData.icon) && (
+                                            <option value={formData.icon}>{formData.icon} (current)</option>
+                                        )}
+                                        {AVAILABLE_ICONS.map(icon => (
+                                            <option key={icon} value={icon}>{icon}</option>
+                                        ))}
+                                    </select>
                                 </div>
-                                <p className="text-xs text-[var(--m3e-on-surface-variant)] mt-2">
-                                    Selected: <span className="font-mono">{formData.color}</span>
+                                <p className="text-xs text-[var(--m3e-on-surface-variant)] mt-1">
+                                    Icons from the M3E Material Symbols set
                                 </p>
                             </div>
 
