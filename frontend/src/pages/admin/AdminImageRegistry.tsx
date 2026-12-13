@@ -7,6 +7,8 @@ import Icon from '@/components/Icon';
 import { M3eBadge } from '@m3e/react/badge';
 import { M3eButton } from '@m3e/react/button';
 import { M3eCard } from '@m3e/react/card';
+import { M3eIconButton } from '@m3e/react/icon-button';
+import { M3eSegmentedButton, M3eButtonSegment } from '@m3e/react/segmented-button';
 
 interface DockerImage {
     image: string;
@@ -543,13 +545,15 @@ const AdminImageRegistry = () => {
                                         onChange={(e) => setGhcrConfig(prev => ({ ...prev, token: e.target.value }))}
                                         placeholder={isLocalRegistry ? "Not required for local registry" : "••••••••"}
                                     />
-                                    <button
-                                        type="button"
+                                    <M3eIconButton
+                                        size="small"
+                                        variant="standard"
                                         onClick={() => setShowToken(!showToken)}
-                                        className="absolute right-3 top-1/2 -translate-y-1/2 text-[var(--m3e-on-surface-variant)] hover:text-[var(--m3e-on-surface)]"
+                                        aria-label={showToken ? 'Hide token' : 'Show token'}
+                                        className="absolute right-3 top-1/2 -translate-y-1/2"
                                     >
-                                        {showToken ? <Icon name="visibility_off" className="text-[16px]" /> : <Icon name="visibility" className="text-[16px]" />}
-                                    </button>
+                                        <Icon name={showToken ? 'visibility_off' : 'visibility'} />
+                                    </M3eIconButton>
                                 </div>
                             </div>
                         </div>
@@ -610,22 +614,22 @@ const AdminImageRegistry = () => {
 
                 {/* Source Tabs */}
                 <div className="mb-4 flex w-fit gap-1 rounded-full bg-[var(--app-surface-2)] p-1">
-                    <button
-                        onClick={() => { setBuildSource('zip'); setSelectedRepo(null); setSelectedFolder(''); setFolderPreview(null); }}
-                        className={`flex items-center gap-2 rounded-full px-4 py-2 text-sm transition-colors ${buildSource === 'zip' ? 'bg-[var(--m3e-surface)] font-semibold text-[var(--m3e-on-surface)]' : 'text-[var(--m3e-on-surface-variant)] hover:text-[var(--m3e-on-surface)]'
-                            }`}
-                    >
-                        <Icon name="upload" className="text-[16px]" />
-                        Upload ZIP
-                    </button>
-                    <button
-                        onClick={() => { setBuildSource('github'); if (githubConnected) fetchGithubRepos(); }}
-                        className={`flex items-center gap-2 rounded-full px-4 py-2 text-sm transition-colors ${buildSource === 'github' ? 'bg-[var(--m3e-surface)] font-semibold text-[var(--m3e-on-surface)]' : 'text-[var(--m3e-on-surface-variant)] hover:text-[var(--m3e-on-surface)]'
-                            }`}
-                    >
-                        <Icon name="account_tree" className="text-[16px]" />
-                        From GitHub
-                    </button>
+                    <M3eSegmentedButton>
+                        <M3eButtonSegment
+                            checked={buildSource === 'zip'}
+                            onClick={() => { setBuildSource('zip'); setSelectedRepo(null); setSelectedFolder(''); setFolderPreview(null); }}
+                        >
+                            <Icon slot="icon" name="upload" />
+                            Upload ZIP
+                        </M3eButtonSegment>
+                        <M3eButtonSegment
+                            checked={buildSource === 'github'}
+                            onClick={() => { setBuildSource('github'); if (githubConnected) fetchGithubRepos(); }}
+                        >
+                            <Icon slot="icon" name="account_tree" />
+                            From GitHub
+                        </M3eButtonSegment>
+                    </M3eSegmentedButton>
                 </div>
 
                 {/* ZIP Upload Section */}
@@ -724,21 +728,13 @@ const AdminImageRegistry = () => {
                                         <div key={i} className="flex items-center gap-2 text-[var(--m3e-on-surface-variant)] hover:bg-[var(--app-surface-1)] rounded px-1 transition-colors">
                                             <span className="text-[var(--m3e-on-surface-variant)] w-4">{i + 1}.</span>
                                             {file.name.toLowerCase().includes('dockerfile') ? (
-                                                <button
-                                                    type="button"
-                                                    onClick={() => setShowFileModal('dockerfile')}
-                                                    className="text-blue-600 font-medium hover:underline cursor-pointer"
-                                                >
+                                                <M3eButton variant="text" onClick={() => setShowFileModal('dockerfile')}>
                                                     {file.name} 📄
-                                                </button>
+                                                </M3eButton>
                                             ) : file.name.toLowerCase().includes('docker-compose') ? (
-                                                <button
-                                                    type="button"
-                                                    onClick={() => setShowFileModal('compose')}
-                                                    className="text-purple-600 font-medium hover:underline cursor-pointer"
-                                                >
+                                                <M3eButton variant="text" onClick={() => setShowFileModal('compose')}>
                                                     {file.name} 📦
-                                                </button>
+                                                </M3eButton>
                                             ) : (
                                                 <span className={file.is_dir ? 'text-[var(--m3e-on-surface-variant)] italic' : ''}>
                                                     {file.name}{file.is_dir && ' /'}
@@ -1006,22 +1002,16 @@ const AdminImageRegistry = () => {
                     <div className="flex gap-2 items-center">
                         {/* Tab Switcher */}
                         <div className="mr-2 flex gap-1 rounded-full bg-[var(--app-surface-2)] p-1">
-                            <button
-                                onClick={() => setImagesTab('images')}
-                                className={`flex items-center gap-1.5 rounded-full px-3 py-1.5 text-sm transition-colors ${imagesTab === 'images' ? 'bg-[var(--m3e-surface)] font-semibold text-[var(--m3e-on-surface)]' : 'text-[var(--m3e-on-surface-variant)] hover:text-[var(--m3e-on-surface)]'
-                                    }`}
-                            >
-                                <Icon name="inventory_2" className="text-[14px]" />
-                                Images
-                            </button>
-                            <button
-                                onClick={() => setImagesTab('packs')}
-                                className={`flex items-center gap-1.5 rounded-full px-3 py-1.5 text-sm transition-colors ${imagesTab === 'packs' ? 'bg-[var(--m3e-surface)] font-semibold text-[var(--m3e-on-surface)]' : 'text-[var(--m3e-on-surface-variant)] hover:text-[var(--m3e-on-surface)]'
-                                    }`}
-                            >
-                                <Icon name="layers" className="text-[14px]" />
-                                Packs ({challengePacks.length})
-                            </button>
+                            <M3eSegmentedButton>
+                                <M3eButtonSegment checked={imagesTab === 'images'} onClick={() => setImagesTab('images')}>
+                                    <Icon slot="icon" name="inventory_2" />
+                                    Images
+                                </M3eButtonSegment>
+                                <M3eButtonSegment checked={imagesTab === 'packs'} onClick={() => setImagesTab('packs')}>
+                                    <Icon slot="icon" name="layers" />
+                                    Packs ({challengePacks.length})
+                                </M3eButtonSegment>
+                            </M3eSegmentedButton>
                         </div>
                         {imagesTab === 'images' && orphanCount > 0 && (
                             <M3eButton variant="outlined" onClick={cleanupOrphans} disabled={loading}>
@@ -1164,13 +1154,14 @@ const AdminImageRegistry = () => {
                                                         {new Date(pack.created_at).toLocaleDateString()}
                                                     </span>
                                                 )}
-                                                <button
+                                                <M3eIconButton
+                                                    size="small"
+                                                    variant="standard"
                                                     onClick={() => deletePack(pack.id, pack.display_name)}
-                                                    className="mt-1 p-1.5 text-red-400 hover:text-red-600 hover:bg-red-50 rounded-lg transition-colors"
-                                                    title="Delete pack"
+                                                    aria-label={`Delete pack ${pack.display_name}`}
                                                 >
-                                                    <Icon name="delete" className="text-[16px]" />
-                                                </button>
+                                                    <Icon name="delete" />
+                                                </M3eIconButton>
                                             </div>
                                         </div>
                                     </div>
@@ -1200,12 +1191,14 @@ const AdminImageRegistry = () => {
                                         <p className="text-xs text-[var(--m3e-on-surface-variant)]">View contents for verification</p>
                                     </div>
                                 </div>
-                                <button
+                                <M3eIconButton
+                                    size="small"
+                                    variant="standard"
                                     onClick={() => setShowFileModal(null)}
-                                    className="p-2 hover:bg-[var(--app-surface-3)] rounded-lg text-[var(--m3e-on-surface-variant)] hover:text-[var(--m3e-on-surface)] transition-colors"
+                                    aria-label="Close"
                                 >
-                                    <Icon name="close" className="text-[20px]" />
-                                </button>
+                                    <Icon name="close" />
+                                </M3eIconButton>
                             </div>
 
                             {/* Content */}

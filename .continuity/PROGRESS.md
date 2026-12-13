@@ -4,7 +4,7 @@ _Rewrite this file each session. Don't let it grow forever._
 
 ## Last known state
 
-- 2026-12-13 (later): found the root cause of the "glassy / invisible menu" look: the app referenced `--m3e-*` role tokens that were never defined. Added a bridge in `App.css` on the `<m3e-theme>` host mapping them to `--md-sys-color-*` (D-016), and restored the solid admin content panel. Raw `<button>`s are down to 2 selection cards in AdminChallenges plus 10 in AdminImageRegistry (tabs/toggles/links).
+- 2026-12-13 (later): found the root cause of the "glassy / invisible menu" look: the app referenced `--m3e-*` role tokens that were never defined. Added a bridge in `App.css` on the `<m3e-theme>` host mapping them to `--md-sys-color-*` (D-016), and restored the solid admin content panel. Raw `<button>`s are down to 2 selection cards in AdminChallenges and 1 folder-selection row in AdminImageRegistry.
 - 2026-12-13: M3E cleanup pass (this session): lucide icons replaced app-wide by the Material Symbols shim `frontend/src/components/MaterialIcons.tsx` (101 ligatures verified against the bundled font), admin shadcn Input/Badge/Button imports moved to `M3eCompat`, `AdminLayout`/`AdminTeams`/`AdminSubmissions` reworked to M3E tokens, and ~536 lines of gray/zinc/white classes normalized to M3E tokens across 11 admin pages. `AdminImageRegistry.tsx` was mid-edit by the other frontend agent - left untouched. Remaining: raw `<button>`s and legacy colored buttons on AdminChallenges/AdminImageRegistry/AdminNotifications.
 - `rlabz-ctf` is on branch `feat/teams-ui` (shared with another frontend
   agent), clean tree. `feat/teams` (teams backend) is PR #25, still a draft.
