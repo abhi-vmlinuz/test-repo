@@ -107,10 +107,18 @@ Append-only. Newest at the bottom. Don't edit old entries; supersede them with a
 - Trade-off: every participant must have an account and join before playing; existing team-less accounts are gated until an admin assigns them.
 - Revisit if: teams need to merge/split during the event, or participants must self-create teams.
 
-## D-013: M3E is the UI system; compatibility shims for missing primitives
+## D-015: M3E is the UI system; compatibility shims for missing primitives
 - Date: 2026-12-12
 - Chose: interactive controls use M3E elements (`M3eButton`, `M3eIconButton`, `M3eSwitch`, `M3eDialog`, chips, badges, cards). Where M3E has no equivalent (plain text input, card-with-header, tone-aware badge), `frontend/src/components/M3eCompat.tsx` keeps the existing JSX API on M3E surface tokens.
 - Over: rewriting every page's JSX to the M3E element APIs, or leaving the old shadcn stack in place.
 - Because: it migrates the visual language without churn in ~45 files, and the shims are one file to replace later. Selected states use the primary container (secondary-container is nearly invisible in this theme), and M3E buttons get no Tailwind color/padding classes (they style the host, not the shadow container).
 - Trade-off: some pages still hold custom markup (tables, terminal chrome) that M3E does not model.
 - Revisit if: M3E ships an input, table or card-header element, or the compatibility file grows beyond a handful of primitives.
+
+## D-016: Fonts and icons are self-hosted, not loaded from Google's CDN
+- Date: 2026-12-12
+- Chose: bundle Google Sans, Source Code Pro and Material Symbols Outlined as local fonts in `frontend/public/fonts/` with `@font-face` rules (`src/styles/fonts.css`, `src/styles/material-symbols.css`), and remove the Google Fonts `@import` from `index.css`.
+- Over: keeping the Google Fonts CDN import and the fragment-based icon set.
+- Because: the event runs on a venue network that may have no internet access, a CDN font would silently fall back and change every page's layout; local files also avoid sending participant traffic to a third party. The user supplied the Google Sans / Source Code Pro archives and asked to drop Inter.
+- Trade-off: the Material Symbols variable TTF is ~10.8 MB and the two text fonts ~5.2 MB in the repo - the symbol font should be subset to the glyphs actually used before the event; `font-display: swap` avoids blocking first paint.
+- Revisit if: the bundle size becomes a loading problem on participant phones over WiFi, or the licence terms require attribution somewhere visible.
