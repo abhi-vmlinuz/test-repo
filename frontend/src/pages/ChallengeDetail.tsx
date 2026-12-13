@@ -77,6 +77,15 @@ const ChallengeDetail = ({ user, logout }) => {
   // Set when the user closes the terminal on purpose, so the 30s session poll
   // doesn't silently reopen it. Cleared when they ask for it again.
   const terminalDismissed = useRef(false);
+  // Tonal panels, the same layering the teams page uses: the panel itself is
+  // one step off white and anything nested inside gets a little darker. The
+  // panel colour is literal because overriding --app-surface-1 for children
+  // would also change how the panel's own background resolves.
+  const tonalPanelStyle = {
+    backgroundColor: 'rgba(28, 27, 31, 0.035)', // :root --app-surface-1
+    '--app-surface-1': 'var(--app-surface-2)',
+    '--app-surface-2': 'rgba(28, 27, 31, 0.09)',
+  } as CSSProperties;
   const [startingTerminal, setStartingTerminal] = useState(false);
   const [showOsModal, setShowOsModal] = useState(false);
   // The AttackBox session as the engine sees it. Kept separate from the
@@ -844,6 +853,7 @@ const ChallengeDetail = ({ user, logout }) => {
               animate={{ opacity: 1, y: 0 }}
               transition={{ delay: 0.1 }}
               className="overflow-hidden rounded-3xl border border-[var(--m3e-outline-variant)]/40 bg-[var(--m3e-surface)] shadow-sm"
+              style={tonalPanelStyle}
             >
               <div className="flex items-center justify-between gap-3 border-b border-[var(--m3e-outline-variant)]/30 bg-[var(--app-surface-1)]/50 px-6 py-4">
                 <div className="flex min-w-0 items-center gap-3">
@@ -1001,6 +1011,7 @@ const ChallengeDetail = ({ user, logout }) => {
               initial={{ opacity: 0, y: 20 }}
               animate={{ opacity: 1, y: 0 }}
               className="overflow-hidden rounded-3xl border border-[var(--m3e-outline-variant)]/40 bg-[var(--m3e-surface)] shadow-sm"
+              style={tonalPanelStyle}
             >
               <div className="flex items-center justify-between gap-3 border-b border-[var(--m3e-outline-variant)]/30 bg-[var(--app-surface-1)]/50 px-6 py-4">
                 <div className="flex items-center gap-3">
@@ -1126,7 +1137,7 @@ const ChallengeDetail = ({ user, logout }) => {
 
           {/* Main Flag Submission */}
           {(challenge.has_main_flag !== false) && (
-            <div className="overflow-hidden rounded-3xl border border-[var(--m3e-outline-variant)]/40 bg-[var(--m3e-surface)] shadow-sm">
+            <div className="overflow-hidden rounded-3xl border border-[var(--m3e-outline-variant)]/40 bg-[var(--m3e-surface)] shadow-sm" style={tonalPanelStyle}>
               <div className="flex items-center gap-3 border-b border-[var(--m3e-outline-variant)]/30 bg-[var(--app-surface-1)]/50 px-6 py-4">
                 <div className="grid h-10 w-10 place-items-center rounded-xl bg-[var(--m3e-primary-container)] text-[var(--m3e-on-primary-container)]">
                   <SymbolIcon name="flag" className="text-[20px]" />
@@ -1411,8 +1422,8 @@ const ChallengeDetail = ({ user, logout }) => {
         style={{
           '--m3e-dialog-min-width': 'min(480px, 92vw)',
           '--m3e-dialog-max-width': 'min(480px, 92vw)',
-          '--m3e-dialog-container-color': '#FDF8FD',
-          '--m3e-dialog-header-container-color': '#FDF8FD',
+          '--m3e-dialog-container-color': '#F4F2F5',
+          '--m3e-dialog-header-container-color': '#F4F2F5',
           '--m3e-dialog-shape': '28px',
         } as CSSProperties}
       >
