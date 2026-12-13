@@ -52,7 +52,7 @@ const DashboardSkeleton = () => (
     </div>
     <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
       {[0, 1, 2].map((i) => (
-        <div key={i} className="rounded-2xl border border-gray-100 p-5 space-y-4">
+        <div key={i} className="rounded-2xl border border-[var(--m3e-outline-variant)]/30 p-5 space-y-4">
           <div className="flex items-center justify-between">
             <Skeleton width={36} height={36} />
             <Skeleton width={84} height={20} />
@@ -64,7 +64,7 @@ const DashboardSkeleton = () => (
     </div>
     <div className="grid gap-4 lg:grid-cols-2">
       {[0, 1].map((i) => (
-        <div key={i} className="rounded-2xl border border-gray-100 p-5 space-y-3">
+        <div key={i} className="rounded-2xl border border-[var(--m3e-outline-variant)]/30 p-5 space-y-3">
           <Skeleton width="40%" height={16} />
           {[0, 1, 2, 3].map((j) => (
             <Skeleton key={j} height={12} />
@@ -85,25 +85,10 @@ const Dashboard = ({ user, logout }) => {
   const animatedSolved = useAnimatedNumber(stats?.challenges_solved ?? 0);
   const [recentChallenges, setRecentChallenges] = useState([]);
   const [loading, setLoading] = useState(true);
-  const [notifications, setNotifications] = useState([]);
-  const [showNotifications, setShowNotifications] = useState(false);
-  const [unreadCount, setUnreadCount] = useState(0);
   const navigate = useNavigate();
-  const notificationRef = useRef(null);
-
-  useEffect(() => {
-    const handleClickOutside = (event) => {
-      if (notificationRef.current && !notificationRef.current.contains(event.target)) {
-        setShowNotifications(false);
-      }
-    };
-    if (showNotifications) document.addEventListener('mousedown', handleClickOutside);
-    return () => document.removeEventListener('mousedown', handleClickOutside);
-  }, [showNotifications]);
 
   useEffect(() => {
     fetchDashboardData();
-    fetchNotifications();
   }, []);
 
   const fetchDashboardData = async () => {
@@ -122,36 +107,14 @@ const Dashboard = ({ user, logout }) => {
     }
   };
 
-  const fetchNotifications = async () => {
-    try {
-      const response = await axios.get(`${API}/notifications`);
-      setNotifications(response.data.notifications || []);
-      setUnreadCount(response.data.unread_count || 0);
-    } catch (error) {
-      console.log('Notifications error');
-    }
-  };
 
-  const markAsRead = async (notificationId) => {
-    try {
-      await axios.post(`${API}/notifications/${notificationId}/read`);
-      fetchNotifications();
-    } catch (error) { }
-  };
-
-  const markAllAsRead = async () => {
-    try {
-      await axios.post(`${API}/notifications/read-all`);
-      await fetchNotifications();
-    } catch (error) { }
-  };
 
   const getDifficultyStyle = (difficulty) => {
     switch (difficulty) {
       case 'easy': return 'bg-emerald-100 text-emerald-800 border-emerald-200';
       case 'medium': return 'bg-amber-100 text-amber-800 border-amber-200';
       case 'hard': return 'bg-red-100 text-red-800 border-red-200';
-      default: return 'bg-gray-100 text-gray-800 border-gray-200';
+      default: return 'bg-[var(--app-surface-2)] text-[var(--m3e-on-surface)] border-[var(--m3e-outline-variant)]/40';
     }
   };
 
@@ -187,49 +150,14 @@ const Dashboard = ({ user, logout }) => {
       <div className="space-y-6 animate-in fade-in slide-in-from-bottom-4 duration-700">
 
         {/* Header Section */}
-        <div className="flex flex-col md:flex-row justify-between items-end gap-4 border-b border-gray-100 pb-6">
+        <div className="flex flex-col md:flex-row justify-between items-end gap-4 border-b border-[var(--m3e-outline-variant)]/30 pb-6">
           <div>
-            <h1 className="text-2xl font-semibold text-zinc-900 tracking-tight">
+            <h1 className="text-2xl font-semibold text-[var(--m3e-on-surface)] tracking-tight">
               Welcome back, {user?.username}
             </h1>
-            <p className="text-sm text-gray-500 mt-1">Overview of your security clearance and performance.</p>
+            <p className="text-sm text-[var(--m3e-on-surface-variant)] mt-1">Overview of your security clearance and performance.</p>
           </div>
 
-          {/* Notification Center */}
-          <div className="relative" ref={notificationRef}>
-            <button
-              onClick={() => setShowNotifications(!showNotifications)}
-              className="w-9 h-9 bg-white border border-gray-200 text-gray-500 rounded-lg flex items-center justify-center hover:bg-gray-50 hover:text-zinc-900 transition-all active:scale-95"
-            >
-              <Icon name="notifications" className="text-[16px]" />
-              {unreadCount > 0 && <span className="absolute top-2 right-2.5 w-1.5 h-1.5 bg-red-500 rounded-full border border-white" />}
-            </button>
-            {showNotifications && (
-              <div className="absolute right-0 top-12 w-80 bg-white rounded-xl border border-gray-200 shadow-xl z-50 overflow-hidden ring-1 ring-black/5">
-                <div className="p-3 border-b border-gray-100 flex justify-between items-center bg-gray-50/50">
-                  <h3 className="text-xs font-bold uppercase tracking-wider text-gray-500">Notifications</h3>
-                  {unreadCount > 0 && <button onClick={markAllAsRead} className="text-xs text-zinc-900 font-medium hover:underline">Mark read</button>}
-                </div>
-                <div className="max-h-64 overflow-y-auto">
-                  {notifications.length === 0 ? (
-                    <div className="p-8 text-center">
-                      <Icon name="notifications" className="text-[32px] text-gray-200 mx-auto mb-2 block" />
-                      <p className="text-sm text-gray-400">All caught up</p>
-                    </div>
-                  ) : notifications.map(n => (
-                    <div key={n.id} onClick={() => markAsRead(n.id)} className={`p-3 border-b border-gray-50 hover:bg-gray-50 cursor-pointer flex gap-3 ${!n.read ? 'bg-blue-50/30' : ''}`}>
-                      <div className={`mt-1.5 w-1.5 h-1.5 rounded-full flex-shrink-0 ${n.read ? 'bg-gray-300' : 'bg-blue-500'}`} />
-                      <div>
-                        <p className="text-sm font-medium text-zinc-900">{n.title}</p>
-                        <p className="text-xs text-gray-500 line-clamp-2 mt-0.5">{n.message}</p>
-                        <p className="text-[10px] text-gray-400 mt-1.5 font-mono">{n.time_ago}</p>
-                      </div>
-                    </div>
-                  ))}
-                </div>
-              </div>
-            )}
-          </div>
         </div>
 
         {/* content grid */}
