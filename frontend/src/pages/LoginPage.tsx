@@ -265,6 +265,16 @@ const LoginPage = ({ setUser }) => {
     };
 
     const fieldInputClass = "w-full bg-transparent px-3 py-3.5 text-sm text-[var(--m3e-on-surface)] outline-none placeholder:text-[var(--m3e-on-surface-variant)]";
+    // m3e-form-field does not stretch by default; match the width of the
+    // segmented control and buttons above and below it.
+    const fieldProps = {
+        variant: 'outlined' as const,
+        className: 'w-full',
+        style: {
+            '--m3e-form-field-width': '100%',
+            '--m3e-outlined-form-field-container-shape': '16px',
+        } as React.CSSProperties,
+    };
 
     return (
         <div className="min-h-screen bg-[var(--m3e-surface)] selection:bg-[var(--m3e-primary)] selection:text-[var(--m3e-on-primary)]">
@@ -408,7 +418,7 @@ const LoginPage = ({ setUser }) => {
 
             <div className="mx-auto flex min-h-screen w-full max-w-[1440px]">
                 {/* === FORM COLUMN === */}
-                <div className="flex w-full items-center justify-center px-6 py-10 sm:px-10 lg:w-[46%]">
+                <div className="flex w-full items-center justify-center px-6 py-10 sm:px-10 lg:order-2 lg:w-[46%]">
                     <div className="w-full max-w-[400px]">
                         {/* Mobile header */}
                         <div className="mb-10 flex items-center justify-between lg:hidden">
@@ -469,7 +479,7 @@ const LoginPage = ({ setUser }) => {
                             >
                                 {showForgotPassword ? (
                                     <>
-                                        <M3eFormField variant="outlined">
+                                        <M3eFormField {...fieldProps}>
                                             <label slot="label" htmlFor="reset-email">Email</label>
                                             <SymbolIcon slot="prefix" name="mail" className="text-[18px] text-[var(--m3e-on-surface-variant)]" />
                                             <input
@@ -498,7 +508,7 @@ const LoginPage = ({ setUser }) => {
                                 ) : (
                                     <>
                                         {!isLogin && (
-                                            <M3eFormField variant="outlined">
+                                            <M3eFormField {...fieldProps}>
                                                 <label slot="label" htmlFor="username">Username</label>
                                                 <SymbolIcon slot="prefix" name="person" className="text-[18px] text-[var(--m3e-on-surface-variant)]" />
                                                 <input
@@ -512,7 +522,7 @@ const LoginPage = ({ setUser }) => {
                                             </M3eFormField>
                                         )}
 
-                                        <M3eFormField variant="outlined">
+                                        <M3eFormField {...fieldProps}>
                                             <label slot="label" htmlFor="email">Email</label>
                                             <SymbolIcon slot="prefix" name="mail" className="text-[18px] text-[var(--m3e-on-surface-variant)]" />
                                             <input
@@ -527,7 +537,7 @@ const LoginPage = ({ setUser }) => {
                                         </M3eFormField>
 
                                         <div>
-                                            <M3eFormField variant="outlined">
+                                            <M3eFormField {...fieldProps}>
                                                 <label slot="label" htmlFor="password">Password</label>
                                                 <SymbolIcon slot="prefix" name="lock" className="text-[18px] text-[var(--m3e-on-surface-variant)]" />
                                                 <input
@@ -548,7 +558,7 @@ const LoginPage = ({ setUser }) => {
                                                 </M3eIconButton>
                                             </M3eFormField>
                                             {isLogin && (
-                                                <div className="mt-1 flex justify-end">
+                                                <div className="mt-0.5 flex justify-end">
                                                     <button
                                                         type="button"
                                                         onClick={() => setShowForgotPassword(true)}
@@ -606,7 +616,7 @@ const LoginPage = ({ setUser }) => {
                 </div>
 
                 {/* === BRAND COLUMN === */}
-                <div className="hidden flex-1 p-4 pl-0 lg:flex">
+                <div className="hidden flex-1 p-4 pr-0 lg:order-1 lg:flex">
                     <div className="relative flex w-full flex-col justify-between overflow-hidden rounded-[2rem] bg-[#F4F7EA] p-12">
                         {/* soft colour fields */}
                         <div className="pointer-events-none absolute -right-24 -top-28 h-[420px] w-[420px] rounded-full bg-[#C9F27A] opacity-60 blur-2xl" />
