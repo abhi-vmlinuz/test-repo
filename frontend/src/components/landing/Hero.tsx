@@ -22,8 +22,8 @@ export const Hero = () => {
         };
 
     return (
-        <section className="relative w-full pt-24">
-            <div className="relative overflow-hidden rounded-b-[2.5rem] bg-[var(--m3e-primary-container)] px-6 pb-16 pt-10 sm:px-10 md:px-16 md:pb-24 md:pt-14">
+        <section className="relative w-full">
+            <div className="relative overflow-hidden rounded-b-[2.5rem] bg-[var(--m3e-primary-container)] px-6 pb-16 pt-28 sm:px-10 md:px-16 md:pb-24 md:pt-32">
                 <ShapeBackdrop />
 
                 <div className="mx-auto max-w-[88rem]">

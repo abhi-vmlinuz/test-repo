@@ -15,9 +15,9 @@ export const Navbar = () => {
     // Dynamic styles based on scroll
     const isLandingPage = location.pathname === '/';
 
-    const width = useTransform(scrollY, [0, 100], ['100%', '90%']);
-    const top = useTransform(scrollY, [0, 100], ['0px', '24px']);
-    const borderRadius = useTransform(scrollY, [0, 100], ['0px', '9999px']);
+    const width = useTransform(scrollY, [0, 100], ['94%', '90%']);
+    const top = useTransform(scrollY, [0, 100], ['12px', '24px']);
+    const borderRadius = useTransform(scrollY, [0, 100], ['24px', '9999px']);
     const backgroundOpacity = useTransform(scrollY, [0, 100], [1, 0.92]);
     const backdropBlur = useTransform(scrollY, [0, 100], ['12px', '12px']);
 
@@ -76,7 +76,7 @@ export const Navbar = () => {
                         y: isHidden ? -100 : 0,
                     }}
                     transition={{ duration: 0.3, ease: 'easeInOut' }}
-                    className={`relative px-6 py-4 flex items-center justify-between pointer-events-auto border border-transparent ${isLandingPage ? 'data-[scrolled=true]:border-[var(--m3e-outline-variant)]/40' : 'data-[scrolled=true]:border-[var(--m3e-inverse-on-surface)]/15'} shadow-sm transition-all min-h-[80px]`}
+                    className={`relative px-6 py-2.5 flex items-center justify-between pointer-events-auto border border-transparent ${isLandingPage ? 'data-[scrolled=true]:border-[var(--m3e-outline-variant)]/40' : 'data-[scrolled=true]:border-[var(--m3e-inverse-on-surface)]/15'} shadow-sm transition-all min-h-[64px]`}
                 >
                     {/* Logo */}
                     <Link to="/" className="flex items-center gap-2 group z-50" onClick={() => window.scrollTo(0, 0)}>
