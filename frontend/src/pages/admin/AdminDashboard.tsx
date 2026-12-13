@@ -58,7 +58,8 @@ const AdminDashboard = () => {
                 {statCards.map((stat, idx) => {
                     const iconName = stat.icon;
                     return (
-                        <M3eCard key={idx} variant="filled" className="m3e-card-tonal p-6">
+                        <M3eCard key={idx} variant="outlined" className="m3e-card-tonal">
+                            <div className="p-6">
                             <div className="mb-4 flex items-center justify-between">
                                 <span className="text-sm text-[var(--m3e-on-surface-variant)]">{stat.label}</span>
                                 <div className={`flex h-10 w-10 items-center justify-center rounded-xl ${stat.color}`}>
@@ -66,6 +67,7 @@ const AdminDashboard = () => {
                                 </div>
                             </div>
                             <div className="text-3xl font-bold text-[var(--m3e-on-surface)]">{stat.value}</div>
+                            </div>
                         </M3eCard>
                     );
                 })}
@@ -74,7 +76,8 @@ const AdminDashboard = () => {
             {/* Two Column Layout */}
             <div className="grid grid-cols-1 gap-8 lg:grid-cols-2">
                 {/* Top Users */}
-                <M3eCard variant="filled" className="m3e-card-tonal p-6">
+                <M3eCard variant="outlined" className="m3e-card-tonal">
+                    <div className="p-6">
                     <div className="mb-4 flex items-center justify-between">
                         <h2 className="text-lg font-semibold text-[var(--m3e-on-surface)]">Top Users</h2>
                         <SymbolIcon name="military_tech" className="text-[20px] text-amber-500" />
@@ -103,10 +106,12 @@ const AdminDashboard = () => {
                             <p className="py-8 text-center text-[var(--m3e-on-surface-variant)]">No users yet</p>
                         )}
                     </div>
+                    </div>
                 </M3eCard>
 
                 {/* Recent Activity */}
-                <M3eCard variant="filled" className="m3e-card-tonal p-6">
+                <M3eCard variant="outlined" className="m3e-card-tonal">
+                    <div className="p-6">
                     <div className="mb-4 flex items-center justify-between">
                         <h2 className="text-lg font-semibold text-[var(--m3e-on-surface)]">Recent Solves</h2>
                         <SymbolIcon name="monitoring" className="text-[20px] text-emerald-500" />
@@ -131,11 +136,13 @@ const AdminDashboard = () => {
                             <p className="py-8 text-center text-[var(--m3e-on-surface-variant)]">No recent activity</p>
                         )}
                     </div>
+                    </div>
                 </M3eCard>
             </div>
 
             {/* Platform health */}
-            <M3eCard variant="filled" className="m3e-card-tonal mt-8 p-6">
+            <M3eCard variant="outlined" className="m3e-card-tonal mt-8">
+                <div className="p-6">
                 <div className="flex flex-wrap items-center justify-between gap-6">
                     <div className="flex items-center gap-3">
                         <span className="flex h-10 w-10 items-center justify-center rounded-full bg-[var(--m3e-primary-container)] text-[var(--m3e-on-primary-container)]">
@@ -149,18 +156,19 @@ const AdminDashboard = () => {
                             </p>
                         </div>
                     </div>
-                    <div className="flex items-center divide-x divide-[var(--m3e-outline-variant)]/60">
+                    <div className="flex items-center gap-8">
                         {[
                             { label: 'Active Labs', value: stats?.active_containers || 0 },
                             { label: 'Total Attempts', value: stats?.total_submissions || 0 },
                             { label: 'Success Rate', value: `${stats?.total_submissions > 0 ? Math.round((stats.correct_submissions / stats.total_submissions) * 100) : 0}%` },
                         ].map((m) => (
-                            <div key={m.label} className="px-6 text-center first:pl-0 last:pr-0">
+                            <div key={m.label} className="text-center">
                                 <p className="text-2xl font-bold text-[var(--m3e-on-surface)]">{m.value}</p>
                                 <p className="text-xs text-[var(--m3e-on-surface-variant)]">{m.label}</p>
                             </div>
                         ))}
                     </div>
+                </div>
                 </div>
             </M3eCard>
         </div>
