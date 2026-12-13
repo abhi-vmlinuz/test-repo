@@ -3,6 +3,7 @@ import axios from 'axios';
 import { API, toast } from '../../App';
 import { InlineLoading } from '@/components/Loading';
 import { Card, CardContent, CardHeader, CardTitle, Button, Input, Badge } from '@/components/M3eCompat';
+import { M3eSegmentedButton, M3eButtonSegment } from '@m3e/react/segmented-button';
 import {
     Server, DollarSign, Activity, Calculator, Trash2, RefreshCw,
     Cloud, Cpu, HardDrive, Network, Clock, TrendingUp,
@@ -288,19 +289,18 @@ const AdminNexus = () => {
 
             {/* Custom Tabs */}
             <div className="flex gap-2 p-1 bg-[var(--app-surface-2)] rounded-lg w-fit">
-                {tabs.map((tab) => (
-                    <button
-                        key={tab.id}
-                        onClick={() => setActiveTab(tab.id)}
-                        className={`flex items-center gap-2 px-4 py-2 text-sm font-medium rounded-full transition-colors ${activeTab === tab.id
-                            ? 'bg-[var(--m3e-primary-container)] text-[var(--m3e-on-primary-container)] ring-1 ring-[var(--m3e-primary)]'
-                            : 'text-[var(--m3e-on-surface-variant)] hover:text-[var(--m3e-on-surface)]'
-                            }`}
-                    >
-                        <tab.icon className="w-4 h-4" />
-                        {tab.label}
-                    </button>
-                ))}
+                <M3eSegmentedButton>
+                    {tabs.map((tab) => (
+                        <M3eButtonSegment
+                            key={tab.id}
+                            checked={activeTab === tab.id}
+                            onClick={() => setActiveTab(tab.id)}
+                        >
+                            <tab.icon slot="icon" />
+                            {tab.label}
+                        </M3eButtonSegment>
+                    ))}
+                </M3eSegmentedButton>
             </div>
 
             {/* Overview Tab */}

@@ -242,7 +242,7 @@ const AdminCategories = () => {
                                             key={colorOption.value}
                                             type="button"
                                             onClick={() => setFormData(prev => ({ ...prev, color: colorOption.value }))}
-                                            className={`w-10 h-10 rounded-xl border-2 transition-all ${formData.color === colorOption.value ? 'border-gray-900 scale-110' : 'border-transparent hover:scale-105'}`}
+                                            className={`w-10 h-10 rounded-xl border-2 transition-all ${formData.color === colorOption.value ? 'border-[var(--m3e-primary)] scale-110' : 'border-transparent hover:scale-105'}`}
                                             style={{ backgroundColor: colorOption.value }}
                                             title={colorOption.name}
                                         />

@@ -6,6 +6,7 @@ import { InlineLoading } from '@/components/Loading';
 import Icon from '@/components/Icon';
 import { M3eBadge } from '@m3e/react/badge';
 import { M3eIconButton } from '@m3e/react/icon-button';
+import { M3eButton } from '@m3e/react/button';
 import {
     ToggleLeft, ToggleRight, Plus, Trash2, Shield, Pencil,
     FlaskConical, Eye, EyeOff, X, Check, AlertTriangle
@@ -127,8 +128,8 @@ const AdminFeatureFlags = ({ user }) => {
             <div className="flex items-center justify-between mb-8">
                 <div>
                     <div className="flex items-center gap-3">
-                        <div className="w-10 h-10 rounded-xl bg-zinc-900 flex items-center justify-center">
-                            <FlaskConical className="w-5 h-5 text-white" />
+                        <div className="w-10 h-10 rounded-xl bg-[var(--m3e-primary-container)] flex items-center justify-center">
+                            <FlaskConical className="w-5 h-5 text-[var(--m3e-on-primary-container)]" />
                         </div>
                         <div>
                             <h1 className="text-2xl font-bold text-[var(--m3e-on-surface)] tracking-tight">Feature Flags</h1>
@@ -136,13 +137,12 @@ const AdminFeatureFlags = ({ user }) => {
                         </div>
                     </div>
                 </div>
-                <button
-                    onClick={() => setShowCreate(!showCreate)}
-                    className="flex items-center gap-2 px-4 py-2.5 bg-zinc-900 text-white rounded-lg text-sm font-medium hover:bg-zinc-800 transition-colors"
-                >
-                    {showCreate ? <X className="w-4 h-4" /> : <Plus className="w-4 h-4" />}
-                    {showCreate ? 'Cancel' : 'New Flag'}
-                </button>
+                <M3eButton variant="filled" onClick={() => setShowCreate(!showCreate)}>
+                    <span className="inline-flex items-center gap-2 leading-none">
+                        {showCreate ? <X /> : <Plus />}
+                        {showCreate ? 'Cancel' : 'New Flag'}
+                    </span>
+                </M3eButton>
             </div>
 
             {/* Create Form */}
@@ -193,13 +193,11 @@ const AdminFeatureFlags = ({ user }) => {
                             </select>
                         </div>
                         <div className="flex items-end">
-                            <button
-                                onClick={createFlag}
-                                className="flex items-center gap-2 px-5 py-2 bg-zinc-900 text-white rounded-lg text-sm font-medium hover:bg-zinc-800 transition-colors"
-                            >
-                                <Check className="w-4 h-4" />
-                                Create Flag
-                            </button>
+                            <M3eButton variant="filled" onClick={createFlag}>
+                                <span className="inline-flex items-center gap-2 leading-none">
+                                    <Check /> Create Flag
+                                </span>
+                            </M3eButton>
                         </div>
                     </div>
                 </div>
@@ -284,29 +282,32 @@ const AdminFeatureFlags = ({ user }) => {
                                         {/* Delete */}
                                         {deleteConfirm === flag.key ? (
                                             <div className="flex items-center gap-1">
-                                                <button
+                                                <M3eIconButton
+                                                    size="small"
+                                                    variant="filled"
                                                     onClick={() => deleteFlag(flag.key)}
-                                                    className="p-2 rounded-lg bg-red-50 text-red-600 hover:bg-red-100 transition-colors"
-                                                    title="Confirm delete"
+                                                    aria-label="Confirm delete"
                                                 >
-                                                    <Check className="w-4 h-4" />
-                                                </button>
-                                                <button
+                                                    <Check />
+                                                </M3eIconButton>
+                                                <M3eIconButton
+                                                    size="small"
+                                                    variant="standard"
                                                     onClick={() => setDeleteConfirm(null)}
-                                                    className="p-2 rounded-lg text-[var(--m3e-on-surface-variant)] hover:text-[var(--m3e-on-surface-variant)] hover:bg-[var(--app-surface-1)] transition-colors"
-                                                    title="Cancel"
+                                                    aria-label="Cancel delete"
                                                 >
-                                                    <X className="w-4 h-4" />
-                                                </button>
+                                                    <X />
+                                                </M3eIconButton>
                                             </div>
                                         ) : (
-                                            <button
+                                            <M3eIconButton
+                                                size="small"
+                                                variant="standard"
                                                 onClick={() => setDeleteConfirm(flag.key)}
-                                                className="p-2 rounded-lg text-[var(--m3e-on-surface-variant)] hover:text-red-500 hover:bg-red-50 transition-colors opacity-0 group-hover:opacity-100"
-                                                title="Delete flag"
+                                                aria-label="Delete flag"
                                             >
-                                                <Trash2 className="w-4 h-4" />
-                                            </button>
+                                                <Trash2 />
+                                            </M3eIconButton>
                                         )}
                                     </div>
                                 </div>
