@@ -24,7 +24,7 @@ const Line = ({
     return (
         <motion.p
             style={{ opacity, x }}
-            className={`whitespace-nowrap text-[clamp(1.9rem,4.6vw,3.8rem)] font-semibold leading-[1.08] tracking-[-0.03em] ${
+            className={`whitespace-nowrap text-[clamp(2.2rem,6vw,5.2rem)] font-semibold leading-[1.08] tracking-[-0.03em] ${
                 ACCENT.has(index) ? 'text-[var(--m3e-primary)]' : 'text-[var(--m3e-on-surface)]'
             }`}
         >
@@ -50,13 +50,13 @@ export const TaglineReveal = () => {
                         Euphoria / 29-30 January 2027
                     </p>
 
-                    <div className="space-y-2">
+                    <div className="space-y-3">
                         {PHRASES.map((phrase, i) =>
                             reduceMotion ? (
                                 <p
                                     key={phrase}
                                     style={{ marginLeft: `${i * 9}%` }}
-                                    className={`whitespace-nowrap text-[clamp(1.9rem,4.6vw,3.8rem)] font-semibold leading-[1.08] tracking-[-0.03em] ${
+                                    className={`whitespace-nowrap text-[clamp(2.2rem,6vw,5.2rem)] font-semibold leading-[1.08] tracking-[-0.03em] ${
                                         ACCENT.has(i) ? 'text-[var(--m3e-primary)]' : 'text-[var(--m3e-on-surface)]'
                                     }`}
                                 >
