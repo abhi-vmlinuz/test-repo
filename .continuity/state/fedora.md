@@ -1,16 +1,15 @@
 # Auto state (machine-written; do not edit)
 - host: fedora
-- time: 2026-12-13T04:13:21Z
+- time: 2026-12-13T04:16:50Z
 - branch: feat/teams-ui
-- head: 3f12cfc feat(ui): cumulative scores chart and scoreboard freeze switch
+- head: 88d7922 feat(ui): M3E controls on feature flags, categories and nexus tabs
 ## Changed files (staged or unstaged)
-M  frontend/src/pages/admin/AdminCategories.tsx
-M  frontend/src/pages/admin/AdminFeatureFlags.tsx
-M  frontend/src/pages/admin/AdminNexus.tsx
+M  frontend/src/components/CumulativeScoresChart.tsx
 ?? .hermes/
 ?? frontend/AGENTS.md
 ?? inspire/
 ## Recent commits
+88d7922 feat(ui): M3E controls on feature flags, categories and nexus tabs
 3f12cfc feat(ui): cumulative scores chart and scoreboard freeze switch
 a9e5c67 feat(ui): move AdminChallenges and AdminNotifications controls to M3E
 0d0c2ab feat(ui): move the image registry onto M3E tonal surfaces
@@ -18,4 +17,3 @@ a9e5c67 feat(ui): move AdminChallenges and AdminNotifications controls to M3E
 5953003 feat(ui): finish M3E migration with Material Symbols icons and admin tokens
 12eda46 feat(ui): restyle deployments and replace the radar with a skill bar matrix
 a31e112 docs(continuity): record the self-hosted fonts and icons decision
-f870344 fix(ui): use the teams card setup on the admin dashboard

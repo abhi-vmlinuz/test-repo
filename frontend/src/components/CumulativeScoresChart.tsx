@@ -32,7 +32,33 @@ const CumulativeScoresChart = ({ isAdmin = false, className = '' }: Props) => {
         let alive = true;
         axios.get(`${API}/leaderboard/cumulative`)
             .then(res => { if (alive) setData(res.data); })
-            .catch(() => { if (alive) setData(null); })
+            .catch(() => {
+                // TEMP: the cumulative endpoint is not deployed yet - derive a
+                // two-point series from the existing leaderboard page data.
+                return axios.get(`${API}/leaderboard/teams`)
+                    .then(res => {
+                        if (!alive) return;
+                        const board = res.data;
+                        const now = new Date().toISOString();
+                        const solves = (board.teams ?? []).map((t: any) => t.last_solve).filter(Boolean).sort();
+                        const earliest = solves[0] ?? new Date(Date.now() - 60 * 60 * 1000).toISOString();
+                        setData({
+                            frozen: board.frozen,
+                            frozen_at: board.frozen_at,
+                            teams: (board.teams ?? []).map((t: any) => ({
+                                id: t.id,
+                                name: t.name,
+                                rank: t.rank,
+                                score: t.score,
+                                points: [
+                                    { t: earliest, score: 0 },
+                                    { t: t.last_solve ?? now, score: t.score },
+                                ].sort((a, b) => a.t.localeCompare(b.t)),
+                            })),
+                        });
+                    })
+                    .catch(() => { if (alive) setData(null); });
+            })
             .finally(() => { if (alive) setLoading(false); });
         return () => { alive = false; };
     }, []);
