@@ -4,6 +4,8 @@ _Rewrite this file each session. Don't let it grow forever._
 
 ## Last known state
 
+- 2026-12-13 (later): ChallengeDetail migrated to M3E surface tokens (browser audit 31 -> 0 legacy classes); sonner replaced by the M3E snackbar (`lib/toast.ts`, D-018); static legal pages removed. The admin challenge table now shows difficulty as a coloured dot + capitalised label, matching the detail page.
+
 - 2026-12-13: removed the unused static legal pages (Documentation, Terms, Privacy, Cookie) with their routes and nav/footer links (user confirmed). M3E migration is complete for every reachable page; the documented exceptions are the category colour swatches (M3E has no colour picker, D-019), the snackbar's lack of success/error variants (D-018), and AdminFeatureFlags being unrouted.
 
 - 2026-12-13: neutralized the `--m3e-surface*` aliases in `App.css` (the theme tinted every surface green); verified in the browser on `/admin/sessions`. Participant pages migrated to M3E surface/inverse tokens (Profile, Challenges, Leaderboard, Dashboard, VPNAccess): browser audit at desktop width now reports 0 legacy gray/zinc classes and 0 lucide SVGs on all five. The shared user pill moved to `UserMenu.tsx` and is being migrated by the other frontend agent - do not edit `Layout.tsx`/`UserMenu.tsx` concurrently.
