@@ -13,7 +13,7 @@ const features = [
     },
     {
         icon: Terminal,
-        color: "bg-gray-900",
+        color: "bg-[var(--m3e-inverse-surface)]",
         title: "Binary Exploitation",
         desc: "Buffer overflows, ROP chains, and heap exploitation. Analyze binaries in isolated sandboxes."
     },
@@ -65,10 +65,10 @@ export const Modules = () => {
                     <div className="flex flex-col gap-8 lg:gap-12">
                         {features.filter((_, i) => i % 2 === 0).map((feature, i) => (
                             <TiltCard key={i} className="relative group perspective-1000">
-                                <div className="absolute inset-0 bg-gradient-to-tr from-[var(--app-surface-1)] to-[var(--m3e-surface)] rounded-3xl border border-[var(--m3e-outline-variant)] shadow-2xl shadow-gray-200/50 transition-all duration-300 group-hover:shadow-blue-200/50"></div>
+                                <div className="absolute inset-0 bg-gradient-to-tr from-[var(--app-surface-1)] to-[var(--m3e-surface)] rounded-3xl border border-[var(--m3e-outline-variant)] shadow-2xl shadow-[var(--m3e-on-surface)]/5 transition-all duration-300 group-hover:shadow-blue-200/50"></div>
 
                                 <div className="relative p-10 h-full flex flex-col items-start transform-style-3d">
-                                    <div className={`w-14 h-14 rounded-2xl flex items-center justify-center mb-8 ${feature.color} text-white shadow-lg group-hover:scale-110 transition-transform duration-300`}>
+                                    <div className={`w-14 h-14 rounded-2xl flex items-center justify-center mb-8 ${feature.color} text-[var(--m3e-inverse-on-surface)] shadow-lg group-hover:scale-110 transition-transform duration-300`}>
                                         <feature.icon size={24} />
                                     </div>
                                     <h3 className="text-2xl font-bold text-[var(--m3e-on-surface)] mb-4 group-hover:text-blue-600 transition-colors">{feature.title}</h3>
@@ -84,10 +84,10 @@ export const Modules = () => {
                     <motion.div style={{ y }} className="flex flex-col gap-8 lg:gap-12 mt-0 md:mt-24">
                         {features.filter((_, i) => i % 2 !== 0).map((feature, i) => (
                             <TiltCard key={i} className="relative group perspective-1000">
-                                <div className="absolute inset-0 bg-gradient-to-tr from-[var(--app-surface-1)] to-[var(--m3e-surface)] rounded-3xl border border-[var(--m3e-outline-variant)] shadow-2xl shadow-gray-200/50 transition-all duration-300 group-hover:shadow-blue-200/50"></div>
+                                <div className="absolute inset-0 bg-gradient-to-tr from-[var(--app-surface-1)] to-[var(--m3e-surface)] rounded-3xl border border-[var(--m3e-outline-variant)] shadow-2xl shadow-[var(--m3e-on-surface)]/5 transition-all duration-300 group-hover:shadow-blue-200/50"></div>
 
                                 <div className="relative p-10 h-full flex flex-col items-start transform-style-3d">
-                                    <div className={`w-14 h-14 rounded-2xl flex items-center justify-center mb-8 ${feature.color} text-white shadow-lg group-hover:scale-110 transition-transform duration-300`}>
+                                    <div className={`w-14 h-14 rounded-2xl flex items-center justify-center mb-8 ${feature.color} text-[var(--m3e-inverse-on-surface)] shadow-lg group-hover:scale-110 transition-transform duration-300`}>
                                         <feature.icon size={24} />
                                     </div>
                                     <h3 className="text-2xl font-bold text-[var(--m3e-on-surface)] mb-4 group-hover:text-blue-600 transition-colors">{feature.title}</h3>

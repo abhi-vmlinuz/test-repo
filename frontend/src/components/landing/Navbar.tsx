@@ -22,10 +22,10 @@ export const Navbar = () => {
     const backdropBlur = useTransform(scrollY, [0, 100], ['0px', '12px']);
 
     // Colors based on page type
-    const textColor = isLandingPage ? 'text-gray-500 hover:text-zinc-900' : 'text-zinc-400 hover:text-white';
-    const logoColor = isLandingPage ? 'text-gray-900' : 'text-white';
-    const loginBtnColor = isLandingPage ? 'text-gray-900 hover:text-blue-600' : 'text-white hover:text-green-400';
-    const mobileMenuBtnColor = isLandingPage ? 'text-zinc-900' : 'text-white';
+    const textColor = isLandingPage ? 'text-[var(--m3e-on-surface-variant)] hover:text-[var(--m3e-on-surface)]' : 'text-[var(--m3e-on-surface-variant)] hover:text-[var(--m3e-inverse-on-surface)]';
+    const logoColor = isLandingPage ? 'text-[var(--m3e-on-surface)]' : 'text-[var(--m3e-inverse-on-surface)]';
+    const loginBtnColor = isLandingPage ? 'text-[var(--m3e-on-surface)] hover:text-blue-600' : 'text-[var(--m3e-inverse-on-surface)] hover:text-green-400';
+    const mobileMenuBtnColor = isLandingPage ? 'text-[var(--m3e-on-surface)]' : 'text-[var(--m3e-inverse-on-surface)]';
 
     useEffect(() => {
         return scrollY.onChange((latest) => {
@@ -77,7 +77,7 @@ export const Navbar = () => {
                         y: isHidden ? -100 : 0,
                     }}
                     transition={{ duration: 0.3, ease: 'easeInOut' }}
-                    className={`relative px-6 py-4 flex items-center justify-between pointer-events-auto border border-transparent ${isLandingPage ? 'data-[scrolled=true]:border-gray-200' : 'data-[scrolled=true]:border-zinc-800'} shadow-sm transition-all max-w-[90rem] mx-auto min-h-[80px]`}
+                    className={`relative px-6 py-4 flex items-center justify-between pointer-events-auto border border-transparent ${isLandingPage ? 'data-[scrolled=true]:border-[var(--m3e-outline-variant)]/40' : 'data-[scrolled=true]:border-[var(--m3e-inverse-on-surface)]/15'} shadow-sm transition-all max-w-[90rem] mx-auto min-h-[80px]`}
                 >
                     {/* Logo */}
                     <Link to="/" className="flex items-center gap-2 group z-50" onClick={() => window.scrollTo(0, 0)}>
@@ -127,7 +127,7 @@ export const Navbar = () => {
 
                     {/* Mobile Menu Toggle */}
                     <button
-                        className={`md:hidden z-50 p-2 rounded-full hover:bg-white/10 transition-colors`}
+                        className={`md:hidden z-50 p-2 rounded-full hover:bg-[var(--m3e-surface)]/10 transition-colors`}
                         onClick={() => setIsMobileOpen(!isMobileOpen)}
                     >
                         {isMobileOpen ? (
@@ -146,7 +146,7 @@ export const Navbar = () => {
                         initial={{ opacity: 0, y: -20 }}
                         animate={{ opacity: 1, y: 0 }}
                         exit={{ opacity: 0, y: -20 }}
-                        className="fixed inset-0 z-40 bg-white pt-28 px-6 pb-6 md:hidden flex flex-col gap-6"
+                        className="fixed inset-0 z-40 bg-[var(--m3e-surface)] pt-28 px-6 pb-6 md:hidden flex flex-col gap-6"
                     >
                         <nav className="flex flex-col gap-4">
                             {navItems.map((item) => (
@@ -155,7 +155,7 @@ export const Navbar = () => {
                                         key={item.name}
                                         to={item.link}
                                         onClick={() => setIsMobileOpen(false)}
-                                        className="text-2xl font-bold text-zinc-900 py-2 border-b border-gray-100"
+                                        className="text-2xl font-bold text-[var(--m3e-on-surface)] py-2 border-b border-[var(--m3e-outline-variant)]/30"
                                     >
                                         {item.name}
                                     </Link>
@@ -163,7 +163,7 @@ export const Navbar = () => {
                                     <button
                                         key={item.name}
                                         onClick={item.action}
-                                        className="text-left text-2xl font-bold text-zinc-900 py-2 border-b border-gray-100"
+                                        className="text-left text-2xl font-bold text-[var(--m3e-on-surface)] py-2 border-b border-[var(--m3e-outline-variant)]/30"
                                     >
                                         {item.name}
                                     </button>

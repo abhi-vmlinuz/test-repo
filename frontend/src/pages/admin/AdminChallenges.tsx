@@ -1692,7 +1692,7 @@ const AdminChallenges = () => {
 
                                         {/* GitHub Source - Redirects to Image Registry */}
                                         {formData.docker_source === 'github' && (
-                                            <div className="bg-gradient-to-r from-gray-50 to-slate-50 border border-[var(--m3e-outline-variant)]/40 rounded-xl p-6 text-center">
+                                            <div className="bg-gradient-to-r from-[var(--m3e-on-surface)]/0.05 to-[var(--m3e-on-surface)]/0.05 border border-[var(--m3e-outline-variant)]/40 rounded-xl p-6 text-center">
                                                 <div className="w-16 h-16 bg-[var(--m3e-surface)] rounded-xl flex items-center justify-center mx-auto mb-4 border border-[var(--m3e-outline-variant)]/40 shadow-sm">
                                                     <img src="/github-mark.svg" alt="GitHub" className="w-8 h-8" />
                                                 </div>
@@ -2304,7 +2304,7 @@ const AdminChallenges = () => {
                                             <p className="text-sm">No files in this folder</p>
                                         </div>
                                     ) : (
-                                        <div className="divide-y divide-gray-100 max-h-64 overflow-auto">
+                                        <div className="divide-y divide-[var(--m3e-on-surface)]/0.1 max-h-64 overflow-auto">
                                             {artifactRepoContents.map((item: any) => (
                                                 <div
                                                     key={item.path}

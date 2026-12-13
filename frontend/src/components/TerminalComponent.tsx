@@ -286,10 +286,10 @@ const TerminalComponent = ({
     };
 
     return (
-        <div className={`flex flex-col h-full bg-zinc-950 ${hideHeader ? 'border-0 rounded-none overflow-hidden' : 'border border-zinc-800 rounded-xl overflow-hidden shadow-lg'}`}>
+        <div className={`flex flex-col h-full bg-[var(--m3e-inverse-surface)] ${hideHeader ? 'border-0 rounded-none overflow-hidden' : 'border border-[var(--m3e-inverse-on-surface)]/15 rounded-xl overflow-hidden shadow-lg'}`}>
             {/* Terminal Header */}
             {!hideHeader && (
-                <div className="flex items-center justify-between gap-3 px-4 py-2 bg-gradient-to-r from-zinc-900 to-zinc-950 border-b border-zinc-800">
+                <div className="flex items-center justify-between gap-3 px-4 py-2 bg-gradient-to-r from-[var(--m3e-inverse-surface)] to-[var(--m3e-inverse-surface)] border-b border-[var(--m3e-inverse-on-surface)]/15">
                     <div className="flex items-center gap-2.5">
                         <div className={`w-2 h-2 rounded-full ring-2 ring-white/10 ${status === 'connected' ? 'bg-emerald-500 animate-pulse' :
                             status === 'connecting' ? 'bg-amber-500' : 'bg-red-500'

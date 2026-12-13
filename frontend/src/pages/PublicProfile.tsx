@@ -53,7 +53,7 @@ const PublicProfile = ({ user, logout }) => {
         }
 
         const getColor = (count) => {
-            if (!count) return 'bg-gray-100'; // 0
+            if (!count) return 'bg-[var(--app-surface-2)]'; // 0
             if (count === 1) return 'bg-emerald-200'; // 1
             if (count <= 3) return 'bg-emerald-300'; // 2-3
             if (count <= 6) return 'bg-emerald-400'; // 4-6
@@ -61,7 +61,7 @@ const PublicProfile = ({ user, logout }) => {
         };
 
         return (
-            <div className="w-full overflow-x-auto pb-2 border-t border-gray-50 pt-6 mt-4 scrollbar-hide touch-pan-x">
+            <div className="w-full overflow-x-auto pb-2 border-t border-[var(--m3e-outline-variant)]/30 pt-6 mt-4 scrollbar-hide touch-pan-x">
                     <div className="flex gap-1 min-w-max pb-4 px-1">
                         {Array.from({ length: 53 }).map((_, weekIndex) => (
                             <div key={weekIndex} className="grid grid-rows-7 gap-1">
@@ -89,9 +89,9 @@ const PublicProfile = ({ user, logout }) => {
                             </div>
                         ))}
                     </div>
-                    <div className="flex items-center gap-2 mt-4 text-[10px] text-gray-400 justify-end uppercase tracking-widest font-bold">
+                    <div className="flex items-center gap-2 mt-4 text-[10px] text-[var(--m3e-on-surface-variant)] justify-end uppercase tracking-widest font-bold">
                         <span>Less</span>
-                        <div className="w-3 h-3 bg-gray-100 rounded-[2px]"></div>
+                        <div className="w-3 h-3 bg-[var(--app-surface-2)] rounded-[2px]"></div>
                         <div className="w-3 h-3 bg-emerald-200 rounded-[2px]"></div>
                         <div className="w-3 h-3 bg-emerald-300 rounded-[2px]"></div>
                         <div className="w-3 h-3 bg-emerald-400 rounded-[2px]"></div>
@@ -112,12 +112,12 @@ const PublicProfile = ({ user, logout }) => {
         return (
             <Layout user={user} logout={logout}>
                 <div className="flex flex-col items-center justify-center min-h-[60vh] text-center max-w-md mx-auto">
-                    <SymbolIcon name="person" className="text-[64px] text-gray-200 mb-4" />
-                    <h2 className="text-xl font-bold text-zinc-900 mb-2">User Not Found</h2>
-                    <p className="text-gray-500 mb-6">The user profile you are looking for does not exist or may have been removed.</p>
+                    <SymbolIcon name="person" className="text-[64px] text-[var(--m3e-on-surface)]/0.2 mb-4" />
+                    <h2 className="text-xl font-bold text-[var(--m3e-on-surface)] mb-2">User Not Found</h2>
+                    <p className="text-[var(--m3e-on-surface-variant)] mb-6">The user profile you are looking for does not exist or may have been removed.</p>
                     <button
                         onClick={() => navigate('/leaderboard')}
-                        className="px-6 py-2 bg-zinc-900 text-white rounded-lg font-bold hover:bg-black transition-colors"
+                        className="px-6 py-2 bg-[var(--m3e-inverse-surface)] text-[var(--m3e-inverse-on-surface)] rounded-lg font-bold hover:bg-black transition-colors"
                     >
                         Back to Leaderboard
                     </button>
@@ -140,7 +140,7 @@ const PublicProfile = ({ user, logout }) => {
                 {/* Navigation */}
                 <button
                     onClick={() => navigate(-1)}
-                    className="flex items-center gap-2 text-sm font-medium text-gray-500 hover:text-zinc-900 transition-colors"
+                    className="flex items-center gap-2 text-sm font-medium text-[var(--m3e-on-surface-variant)] hover:text-[var(--m3e-on-surface)] transition-colors"
                 >
                     <SymbolIcon name="arrow_back" className="text-[16px]" />
                     Back
@@ -148,7 +148,7 @@ const PublicProfile = ({ user, logout }) => {
 
                 {/* Profile Header */}
                 <M3eCard variant="outlined" className="overflow-hidden p-4 sm:p-8 relative">
-                    <div className="absolute top-0 left-0 w-full h-24 sm:h-32 bg-gradient-to-r from-zinc-900 via-gray-800 to-zinc-900"></div>
+                    <div className="absolute top-0 left-0 w-full h-24 sm:h-32 bg-gradient-to-r from-[var(--m3e-inverse-on-surface)]/0.9 via-[var(--m3e-inverse-on-surface)]/0.8 to-[var(--m3e-inverse-on-surface)]/0.9"></div>
 
                     <div className="relative flex flex-col md:flex-row items-center md:items-end gap-4 sm:gap-6 pt-10 sm:pt-16 -mb-2">
                         {/* Avatar */}
@@ -157,10 +157,10 @@ const PublicProfile = ({ user, logout }) => {
                                 <img
                                     src={profile.avatar_url}
                                     alt={profile.username}
-                                    className="w-24 h-24 sm:w-32 sm:h-32 rounded-2xl border-4 border-white shadow-lg object-cover bg-white"
+                                    className="w-24 h-24 sm:w-32 sm:h-32 rounded-2xl border-4 border-white shadow-lg object-cover bg-[var(--m3e-surface)]"
                                 />
                             ) : (
-                                <div className="w-24 h-24 sm:w-32 sm:h-32 rounded-2xl border-4 border-white shadow-lg bg-zinc-900 flex items-center justify-center text-2xl sm:text-4xl font-bold text-white">
+                                <div className="w-24 h-24 sm:w-32 sm:h-32 rounded-2xl border-4 border-white shadow-lg bg-[var(--m3e-inverse-surface)] flex items-center justify-center text-2xl sm:text-4xl font-bold text-[var(--m3e-inverse-on-surface)]">
                                     {profile.username.substring(0, 2).toUpperCase()}
                                 </div>
                             )}
@@ -168,21 +168,21 @@ const PublicProfile = ({ user, logout }) => {
 
                         {/* Info */}
                         <div className="flex-1 mb-2 text-center md:text-left">
-                            <h1 className="text-2xl sm:text-3xl font-black text-zinc-900 tracking-tight truncate max-w-full px-2">{profile.username}</h1>
-                            <p className="text-gray-500 font-medium flex items-center justify-center md:justify-start gap-2 text-sm">
+                            <h1 className="text-2xl sm:text-3xl font-black text-[var(--m3e-on-surface)] tracking-tight truncate max-w-full px-2">{profile.username}</h1>
+                            <p className="text-[var(--m3e-on-surface-variant)] font-medium flex items-center justify-center md:justify-start gap-2 text-sm">
                                 User joined {profile.member_since}
                             </p>
                         </div>
 
                         {/* Stats Cards */}
                         <div className="flex gap-3 sm:gap-4 mb-2">
-                            <div className="text-center px-4 sm:px-6 py-2 sm:py-3 bg-gray-50 rounded-xl border border-gray-100 min-w-[80px]">
-                                <div className="text-[10px] sm:text-sm text-gray-500 font-bold uppercase tracking-wider mb-0.5 sm:mb-1">Rank</div>
-                                <div className="text-lg sm:text-2xl font-black text-zinc-900 font-mono">#{profile.rank}</div>
+                            <div className="text-center px-4 sm:px-6 py-2 sm:py-3 bg-[var(--app-surface-1)] rounded-xl border border-[var(--m3e-outline-variant)]/30 min-w-[80px]">
+                                <div className="text-[10px] sm:text-sm text-[var(--m3e-on-surface-variant)] font-bold uppercase tracking-wider mb-0.5 sm:mb-1">Rank</div>
+                                <div className="text-lg sm:text-2xl font-black text-[var(--m3e-on-surface)] font-mono">#{profile.rank}</div>
                             </div>
-                            <div className="text-center px-4 sm:px-6 py-2 sm:py-3 bg-gray-50 rounded-xl border border-gray-100 min-w-[80px]">
-                                <div className="text-[10px] sm:text-sm text-gray-500 font-bold uppercase tracking-wider mb-0.5 sm:mb-1">Score</div>
-                                <div className="text-lg sm:text-2xl font-black text-zinc-900 font-mono">{profile.score.toLocaleString()}</div>
+                            <div className="text-center px-4 sm:px-6 py-2 sm:py-3 bg-[var(--app-surface-1)] rounded-xl border border-[var(--m3e-outline-variant)]/30 min-w-[80px]">
+                                <div className="text-[10px] sm:text-sm text-[var(--m3e-on-surface-variant)] font-bold uppercase tracking-wider mb-0.5 sm:mb-1">Score</div>
+                                <div className="text-lg sm:text-2xl font-black text-[var(--m3e-on-surface)] font-mono">{profile.score.toLocaleString()}</div>
                             </div>
                         </div>
                     </div>
@@ -191,9 +191,9 @@ const PublicProfile = ({ user, logout }) => {
                     <div className="mt-8 grid md:grid-cols-3 gap-8">
                         <div className="md:col-span-2 space-y-4">
                             {profile.bio ? (
-                                <p className="text-gray-600 leading-relaxed text-lg">{profile.bio}</p>
+                                <p className="text-[var(--m3e-on-surface-variant)] leading-relaxed text-lg">{profile.bio}</p>
                             ) : (
-                                <p className="text-gray-400 italic">No bio available.</p>
+                                <p className="text-[var(--m3e-on-surface-variant)] italic">No bio available.</p>
                             )}
                         </div>
 
@@ -207,7 +207,7 @@ const PublicProfile = ({ user, logout }) => {
                                         href={url as string}
                                         target="_blank"
                                         rel="noopener noreferrer"
-                                        className="p-2 rounded-lg bg-gray-100 hover:bg-gray-200 transition-colors"
+                                        className="p-2 rounded-lg bg-[var(--app-surface-2)] hover:bg-[var(--app-surface-3)] transition-colors"
                                         title={platform.charAt(0).toUpperCase() + platform.slice(1)}
                                     >
                                         {platform === 'instagram' ? (
@@ -219,9 +219,9 @@ const PublicProfile = ({ user, logout }) => {
                                         ) : platform === 'twitter' ? (
                                             <img src="/x.svg" className="w-5 h-5 opacity-70" alt="X" />
                                         ) : Icon ? (
-                                            <Icon className="w-5 h-5 text-gray-600" />
+                                            <Icon className="w-5 h-5 text-[var(--m3e-on-surface-variant)]" />
                                         ) : (
-                                            <SymbolIcon name="public" className="text-[20px] text-gray-600" />
+                                            <SymbolIcon name="public" className="text-[20px] text-[var(--m3e-on-surface-variant)]" />
                                         )}
                                     </a>
                                 );
@@ -237,8 +237,8 @@ const PublicProfile = ({ user, logout }) => {
                     <div className="lg:col-span-2 space-y-6 sm:space-y-8 w-full overflow-hidden">
                         {/* Activity Calendar */}
                         <M3eCard variant="outlined" className="p-4 sm:p-6 w-full">
-                            <h3 className="text-lg font-bold text-zinc-900 mb-6 flex items-center gap-2">
-                                <SymbolIcon name="calendar_month" className="text-[20px] text-gray-500" />
+                            <h3 className="text-lg font-bold text-[var(--m3e-on-surface)] mb-6 flex items-center gap-2">
+                                <SymbolIcon name="calendar_month" className="text-[20px] text-[var(--m3e-on-surface-variant)]" />
                                 Activity Log
                             </h3>
                             <ActivityCalendar data={profile.activity} />
@@ -246,7 +246,7 @@ const PublicProfile = ({ user, logout }) => {
 
                         {/* Achievements */}
                         <M3eCard variant="outlined" className="p-4 sm:p-6 w-full max-w-full overflow-hidden">
-                            <h3 className="text-lg font-bold text-zinc-900 mb-6 flex items-center gap-2">
+                            <h3 className="text-lg font-bold text-[var(--m3e-on-surface)] mb-6 flex items-center gap-2">
                                 <SymbolIcon name="emoji_events" className="text-[20px] text-yellow-500" />
                                 Achievements
                             </h3>
@@ -255,11 +255,11 @@ const PublicProfile = ({ user, logout }) => {
                                     <div
                                         key={idx}
                                         className={`flex items-start gap-3 p-3 sm:p-4 rounded-xl border transition-all ${achievement.earned
-                                            ? 'bg-zinc-900 border-zinc-900 text-white'
-                                            : 'bg-gray-50 border-gray-100 text-gray-400 grayscale opacity-50'
+                                            ? 'bg-[var(--m3e-inverse-surface)] border-[var(--m3e-on-surface)]/0.9 text-[var(--m3e-inverse-on-surface)]'
+                                            : 'bg-[var(--app-surface-1)] border-[var(--m3e-outline-variant)]/30 text-[var(--m3e-on-surface-variant)] grayscale opacity-50'
                                             }`}
                                     >
-                                        <div className={`p-1.5 sm:p-2 rounded-lg ${achievement.earned ? 'bg-white/10' : 'bg-gray-200'}`}>
+                                        <div className={`p-1.5 sm:p-2 rounded-lg ${achievement.earned ? 'bg-[var(--m3e-surface)]/10' : 'bg-[var(--app-surface-3)]'}`}>
                                             <SymbolIcon name="military_tech" className="text-[16px]" />
                                         </div>
                                         <div className="min-w-0">
@@ -276,7 +276,7 @@ const PublicProfile = ({ user, logout }) => {
                     <div className="flex flex-col space-y-6 sm:space-y-8 w-full max-w-full overflow-hidden">
                         {/* Category Progress */}
                         <M3eCard variant="outlined" className="p-4 sm:p-6 w-full max-w-full">
-                            <h3 className="text-lg font-bold text-zinc-900 mb-6 flex items-center gap-2">
+                            <h3 className="text-lg font-bold text-[var(--m3e-on-surface)] mb-6 flex items-center gap-2">
                                 <SymbolIcon name="target" className="text-[20px] text-red-500" />
                                 Skill Breakdown
                             </h3>
@@ -286,8 +286,8 @@ const PublicProfile = ({ user, logout }) => {
                                     return (
                                         <div key={idx}>
                                             <div className="flex justify-between items-center mb-1.5">
-                                                <span className="text-sm font-bold text-gray-700">{cat.category}</span>
-                                                <span className="text-xs font-mono text-gray-500">{cat.solved}/{cat.total}</span>
+                                                <span className="text-sm font-bold text-[var(--m3e-on-surface)]">{cat.category}</span>
+                                                <span className="text-xs font-mono text-[var(--m3e-on-surface-variant)]">{cat.solved}/{cat.total}</span>
                                             </div>
                                             <M3eLinearProgressIndicator
                                                 value={percentage}
@@ -301,21 +301,21 @@ const PublicProfile = ({ user, logout }) => {
                         </M3eCard>
 
                         {/* Overall Completion */}
-                        <div className="bg-zinc-900 text-white rounded-2xl shadow-xl p-6 sm:p-8 text-center relative overflow-hidden w-full">
-                            <div className="absolute top-0 right-0 w-32 h-32 bg-white/5 rounded-full blur-3xl -translate-y-1/2 translate-x-1/2"></div>
+                        <div className="bg-[var(--m3e-inverse-surface)] text-[var(--m3e-inverse-on-surface)] rounded-2xl shadow-xl p-6 sm:p-8 text-center relative overflow-hidden w-full">
+                            <div className="absolute top-0 right-0 w-32 h-32 bg-[var(--m3e-surface)]/5 rounded-full blur-3xl -translate-y-1/2 translate-x-1/2"></div>
 
                             <div className="relative z-10">
                                 <div className="text-4xl sm:text-5xl font-black font-mono mb-2">{profile.completion_percentage}%</div>
-                                <div className="text-[10px] sm:text-xs font-bold text-gray-400 uppercase tracking-widest mb-4 sm:mb-6">Platform Completion</div>
+                                <div className="text-[10px] sm:text-xs font-bold text-[var(--m3e-on-surface-variant)] uppercase tracking-widest mb-4 sm:mb-6">Platform Completion</div>
 
-                                <div className="flex justify-center gap-3 sm:gap-4 text-xs sm:text-sm font-medium text-gray-300">
+                                <div className="flex justify-center gap-3 sm:gap-4 text-xs sm:text-sm font-medium text-[var(--m3e-on-surface-variant)]">
                                     <div>
-                                        <span className="text-white font-bold block text-lg">{profile.challenges_solved}</span>
+                                        <span className="text-[var(--m3e-inverse-on-surface)] font-bold block text-lg">{profile.challenges_solved}</span>
                                         Solved
                                     </div>
-                                    <div className="w-px bg-white/10"></div>
+                                    <div className="w-px bg-[var(--m3e-surface)]/10"></div>
                                     <div>
-                                        <span className="text-white font-bold block text-lg">{profile.score}</span>
+                                        <span className="text-[var(--m3e-inverse-on-surface)] font-bold block text-lg">{profile.score}</span>
                                         Points
                                     </div>
                                 </div>

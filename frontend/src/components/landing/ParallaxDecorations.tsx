@@ -16,7 +16,7 @@ export const ParallaxDecorations = () => {
                     <div className="w-24 h-24 bg-yellow-400 rounded-full flex items-center justify-center border-4 border-yellow-200 shadow-xl overflow-hidden relative">
                         <div className="absolute inset-0 bg-paper opacity-50 mix-blend-overlay"></div>
                         <Trophy className="w-12 h-12 text-yellow-900 drop-shadow-md" />
-                        <div className="absolute top-0 right-0 bg-red-500 text-white text-[10px] font-bold px-2 py-0.5 rounded-full border border-white">#1</div>
+                        <div className="absolute top-0 right-0 bg-red-500 text-[var(--m3e-inverse-on-surface)] text-[10px] font-bold px-2 py-0.5 rounded-full border border-white">#1</div>
                     </div>
                 </div>
             </FloatingElement>
@@ -29,19 +29,19 @@ export const ParallaxDecorations = () => {
                         {/* Container Lines */}
                         <div className="absolute inset-0 flex flex-col justify-between py-2 px-1 opacity-20">
                             {[...Array(6)].map((_, i) => (
-                                <div key={i} className="w-full h-[2px] bg-white"></div>
+                                <div key={i} className="w-full h-[2px] bg-[var(--m3e-inverse-on-surface)]"></div>
                             ))}
                         </div>
 
-                        <Box className="w-12 h-12 text-white relative z-10" />
-                        <div className="text-[8px] text-white font-mono mt-1 z-10 opacity-80">container_id</div>
+                        <Box className="w-12 h-12 text-[var(--m3e-inverse-on-surface)] relative z-10" />
+                        <div className="text-[8px] text-[var(--m3e-inverse-on-surface)] font-mono mt-1 z-10 opacity-80">container_id</div>
                     </div>
                 </div>
             </FloatingElement>
 
             {/* 3. Terminal/Instant Feedback Activity (Center BG) */}
             <FloatingElement depth={0.2} className="absolute left-[30%] top-[30%] opacity-30 block" floatY={10} floatDuration={4} hideOnScroll={false}>
-                <div className="bg-black/5 p-4 rounded-lg backdrop-blur-sm transform rotate-3 relative overflow-hidden">
+                <div className="bg-[var(--m3e-inverse-surface)]/5 p-4 rounded-lg backdrop-blur-sm transform rotate-3 relative overflow-hidden">
                     <div className="absolute inset-0 bg-paper opacity-40"></div>
                     <div className="flex gap-1 mb-2">
                         <div className="w-2 h-2 rounded-full bg-red-400"></div>
@@ -49,9 +49,9 @@ export const ParallaxDecorations = () => {
                         <div className="w-2 h-2 rounded-full bg-green-400"></div>
                     </div>
                     <div className="space-y-1">
-                        <div className="w-32 h-2 bg-gray-400/20 rounded"></div>
-                        <div className="w-24 h-2 bg-gray-400/20 rounded"></div>
-                        <div className="w-28 h-2 bg-gray-400/20 rounded"></div>
+                        <div className="w-32 h-2 bg-[var(--m3e-on-surface)]/20 rounded"></div>
+                        <div className="w-24 h-2 bg-[var(--m3e-on-surface)]/20 rounded"></div>
+                        <div className="w-28 h-2 bg-[var(--m3e-on-surface)]/20 rounded"></div>
                     </div>
                 </div>
             </FloatingElement>
@@ -65,7 +65,7 @@ export const ParallaxDecorations = () => {
                 <div className="relative group">
                     <div className="w-20 h-20 bg-red-500 rounded-full flex items-center justify-center shadow-lg border-2 border-red-400 relative overflow-hidden">
                         <div className="absolute inset-0 bg-paper opacity-40 mix-blend-overlay pointer-events-none"></div>
-                        <Bug className="w-10 h-10 text-white" />
+                        <Bug className="w-10 h-10 text-[var(--m3e-inverse-on-surface)]" />
                         <div className="absolute inset-0 bg-red-600 rounded-full animate-ping opacity-20"></div>
                     </div>
                 </div>
@@ -73,13 +73,13 @@ export const ParallaxDecorations = () => {
 
             {/* 5. WiFi Sniffer (Moved here for Network Defense - Right Center) */}
             <FloatingElement depth={0.8} className="absolute right-[12%] top-[55%] block" floatY={25} floatDuration={8} initialX={60} hideOnScroll={false}>
-                <div className="relative group p-3 bg-white rounded-2xl border border-gray-200 shadow-xl transform -rotate-12 overflow-hidden">
+                <div className="relative group p-3 bg-[var(--m3e-inverse-on-surface)] rounded-2xl border border-[var(--m3e-on-surface)]/0.2 shadow-xl transform -rotate-12 overflow-hidden">
                     <div className="absolute inset-0 bg-paper opacity-50 mix-blend-multiply pointer-events-none"></div>
                     <Wifi className="w-10 h-10 text-blue-600" />
-                    <div className="w-full bg-gray-100 h-1 mt-2 rounded-full overflow-hidden">
+                    <div className="w-full bg-[var(--m3e-on-surface)]/0.1 h-1 mt-2 rounded-full overflow-hidden">
                         <div className="bg-blue-500 h-full w-2/3 animate-pulse"></div>
                     </div>
-                    <div className="text-[8px] font-mono text-gray-500 mt-1 uppercase">Packets: 1024</div>
+                    <div className="text-[8px] font-mono text-[var(--m3e-inverse-on-surface)]/70 mt-1 uppercase">Packets: 1024</div>
                 </div>
             </FloatingElement>
 

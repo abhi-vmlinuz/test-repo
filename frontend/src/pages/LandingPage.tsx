@@ -31,8 +31,8 @@ const LandingPage = () => {
                  So here we just need to render it. 
                  Wait, if Footer has 'fixed' inside, it will cover the content if z-index is higher.
                  Footer has z-0? No, let's check. 
-                 My Footer redesign has: <div className="fixed bottom-0 ... bg-zinc-950">
-                 The wrapper above needs z-10 and bg-white to cover it.
+                 My Footer redesign has: <div className="fixed bottom-0 ... bg-[var(--m3e-inverse-surface)]">
+                 The wrapper above needs z-10 and bg-[var(--m3e-surface)] to cover it.
                  */}
           <div className="pointer-events-auto">
             <Footer />

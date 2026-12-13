@@ -263,7 +263,7 @@ const LoginPage = ({ setUser }) => {
     };
 
     return (
-        <div className="min-h-screen bg-white flex overflow-hidden relative selection:bg-zinc-900 selection:text-white">
+        <div className="min-h-screen bg-[var(--m3e-surface)] flex overflow-hidden relative selection:bg-[var(--m3e-inverse-surface)] selection:text-[var(--m3e-inverse-on-surface)]">
 
             {/* === SESSION CONFLICT MODAL === */}
             <AnimatePresence>
@@ -280,23 +280,23 @@ const LoginPage = ({ setUser }) => {
                             animate={{ scale: 1, opacity: 1 }}
                             exit={{ scale: 0.95, opacity: 0 }}
                             onClick={(e) => e.stopPropagation()}
-                            className="bg-white rounded-2xl shadow-2xl max-w-md w-full overflow-hidden"
+                            className="bg-[var(--m3e-surface)] rounded-2xl shadow-2xl max-w-md w-full overflow-hidden"
                         >
                             {/* Header */}
-                            <div className="bg-gradient-to-r from-zinc-50 to-gray-100 border-b border-zinc-200/50 px-6 py-5">
+                            <div className="bg-gradient-to-r from-[var(--m3e-on-surface)]/0.05 to-[var(--m3e-on-surface)]/0.1 border-b border-[var(--m3e-outline-variant)]/50 px-6 py-5">
                                 <div className="flex items-start gap-4">
-                                    <div className="w-12 h-12 rounded-xl bg-zinc-900 flex items-center justify-center flex-shrink-0">
-                                        <Shield className="w-6 h-6 text-white" />
+                                    <div className="w-12 h-12 rounded-xl bg-[var(--m3e-inverse-surface)] flex items-center justify-center flex-shrink-0">
+                                        <Shield className="w-6 h-6 text-[var(--m3e-inverse-on-surface)]" />
                                     </div>
                                     <div>
-                                        <h3 className="text-lg font-bold text-gray-900">Active Session Detected</h3>
-                                        <p className="text-sm text-gray-600 mt-0.5">This account is already logged in elsewhere</p>
+                                        <h3 className="text-lg font-bold text-[var(--m3e-on-surface)]">Active Session Detected</h3>
+                                        <p className="text-sm text-[var(--m3e-on-surface-variant)] mt-0.5">This account is already logged in elsewhere</p>
                                     </div>
                                     <button
                                         onClick={() => setSessionConflict({ show: false, step: 'confirm' })}
-                                        className="ml-auto p-1.5 hover:bg-zinc-100 rounded-lg transition-colors"
+                                        className="ml-auto p-1.5 hover:bg-[var(--app-surface-2)] rounded-lg transition-colors"
                                     >
-                                        <X className="w-5 h-5 text-gray-500" />
+                                        <X className="w-5 h-5 text-[var(--m3e-on-surface-variant)]" />
                                     </button>
                                 </div>
                             </div>
@@ -305,20 +305,20 @@ const LoginPage = ({ setUser }) => {
                             <div className="p-6">
                                 {sessionConflict.step === 'confirm' ? (
                                     <>
-                                        <div className="bg-gray-50 rounded-xl p-4 mb-6">
-                                            <div className="flex items-center gap-3 text-sm text-gray-600 mb-2">
-                                                <Shield className="w-4 h-4 text-gray-400" />
+                                        <div className="bg-[var(--app-surface-1)] rounded-xl p-4 mb-6">
+                                            <div className="flex items-center gap-3 text-sm text-[var(--m3e-on-surface-variant)] mb-2">
+                                                <Shield className="w-4 h-4 text-[var(--m3e-on-surface-variant)]" />
                                                 <span>Current active session:</span>
                                             </div>
                                             <div className="space-y-1.5 text-sm">
                                                 <div className="flex justify-between">
-                                                    <span className="text-gray-500">IP Address:</span>
-                                                    <span className="font-mono text-gray-900">{sessionConflict.sessionInfo?.ip_address || 'Unknown'}</span>
+                                                    <span className="text-[var(--m3e-on-surface-variant)]">IP Address:</span>
+                                                    <span className="font-mono text-[var(--m3e-on-surface)]">{sessionConflict.sessionInfo?.ip_address || 'Unknown'}</span>
                                                 </div>
                                                 {sessionConflict.sessionInfo?.created_at && (
                                                     <div className="flex justify-between">
-                                                        <span className="text-gray-500">Logged in:</span>
-                                                        <span className="text-gray-900">
+                                                        <span className="text-[var(--m3e-on-surface-variant)]">Logged in:</span>
+                                                        <span className="text-[var(--m3e-on-surface)]">
                                                             {new Date(sessionConflict.sessionInfo.created_at).toLocaleString()}
                                                         </span>
                                                     </div>
@@ -326,7 +326,7 @@ const LoginPage = ({ setUser }) => {
                                             </div>
                                         </div>
 
-                                        <p className="text-sm text-gray-600 mb-6">
+                                        <p className="text-sm text-[var(--m3e-on-surface-variant)] mb-6">
                                             To prevent data conflicts, only one session is allowed at a time.
                                             We'll send a verification code to your email to confirm it's you.
                                         </p>
@@ -342,7 +342,7 @@ const LoginPage = ({ setUser }) => {
                                             <Button
                                                 onClick={handleForceLogoutRequest}
                                                 disabled={loading}
-                                                className="flex-1 bg-zinc-900 hover:bg-zinc-800 text-white"
+                                                className="flex-1 bg-[var(--m3e-inverse-surface)] hover:bg-[var(--m3e-inverse-surface)]/90 text-[var(--m3e-inverse-on-surface)]"
                                             >
                                                 {loading ? <InlineLoading /> : 'Force Logout & Login'}
                                             </Button>
@@ -351,11 +351,11 @@ const LoginPage = ({ setUser }) => {
                                 ) : (
                                     <>
                                         <div className="text-center mb-6">
-                                            <div className="w-16 h-16 rounded-full bg-zinc-100 flex items-center justify-center mx-auto mb-4">
-                                                <Mail className="w-8 h-8 text-zinc-700" />
+                                            <div className="w-16 h-16 rounded-full bg-[var(--app-surface-2)] flex items-center justify-center mx-auto mb-4">
+                                                <Mail className="w-8 h-8 text-[var(--m3e-on-surface)]" />
                                             </div>
-                                            <h4 className="text-lg font-semibold text-gray-900">Check your email</h4>
-                                            <p className="text-sm text-gray-500 mt-1">
+                                            <h4 className="text-lg font-semibold text-[var(--m3e-on-surface)]">Check your email</h4>
+                                            <p className="text-sm text-[var(--m3e-on-surface-variant)] mt-1">
                                                 We sent a 6-digit code to {formData.email?.slice(0, 3)}***@{formData.email?.split('@')[1]}
                                             </p>
                                         </div>
@@ -372,29 +372,29 @@ const LoginPage = ({ setUser }) => {
                                                     value={digit}
                                                     onChange={(e) => handleOtpChange(index, e.target.value)}
                                                     onKeyDown={(e) => handleOtpKeyDown(index, e)}
-                                                    className="w-12 h-14 text-center text-xl font-bold border-2 border-gray-200 rounded-xl focus:border-zinc-900 focus:ring-2 focus:ring-zinc-900/20 outline-none transition-all"
+                                                    className="w-12 h-14 text-center text-xl font-bold border-2 border-[var(--m3e-outline-variant)]/40 rounded-xl focus:border-[var(--m3e-on-surface)]/0.9 focus:ring-2 focus:ring-[var(--m3e-primary)]/20 outline-none transition-all"
                                                 />
                                             ))}
                                         </div>
 
                                         {/* Timer */}
                                         {otpExpiry > 0 && (
-                                            <p className="text-center text-sm text-gray-500 mb-6">
-                                                Code expires in <span className="font-mono font-medium text-zinc-700">{formatTime(otpExpiry)}</span>
+                                            <p className="text-center text-sm text-[var(--m3e-on-surface-variant)] mb-6">
+                                                Code expires in <span className="font-mono font-medium text-[var(--m3e-on-surface)]">{formatTime(otpExpiry)}</span>
                                             </p>
                                         )}
 
                                         <Button
                                             onClick={handleVerifyOtp}
                                             disabled={loading || otpCode.join('').length !== 6}
-                                            className="w-full bg-zinc-900 hover:bg-zinc-800 text-white h-11"
+                                            className="w-full bg-[var(--m3e-inverse-surface)] hover:bg-[var(--m3e-inverse-surface)]/90 text-[var(--m3e-inverse-on-surface)] h-11"
                                         >
                                             {loading ? <InlineLoading /> : 'Verify & Login'}
                                         </Button>
 
                                         <button
                                             onClick={() => setSessionConflict(prev => ({ ...prev, step: 'confirm' }))}
-                                            className="w-full mt-3 text-sm text-gray-500 hover:text-gray-700"
+                                            className="w-full mt-3 text-sm text-[var(--m3e-on-surface-variant)] hover:text-[var(--m3e-on-surface)]"
                                         >
                                             ← Go back
                                         </button>
@@ -407,7 +407,7 @@ const LoginPage = ({ setUser }) => {
             </AnimatePresence>
 
             {/* === LEFT SIDE: HERO-STYLE CREATIVE === */}
-            <div className="hidden lg:flex w-1/2 relative bg-gray-50/50 overflow-hidden items-center justify-center p-16 border-r border-gray-100">
+            <div className="hidden lg:flex w-1/2 relative bg-[var(--app-surface-1)]/50 overflow-hidden items-center justify-center p-16 border-r border-[var(--m3e-outline-variant)]/30">
                 {/* Background Grid & Noise (Matches Landing Page) */}
                 <div className="absolute inset-0 bg-[linear-gradient(to_right,#8080800a_1px,transparent_1px),linear-gradient(to_bottom,#8080800a_1px,transparent_1px)] bg-[size:14px_24px]"></div>
                 <div className="absolute inset-0 bg-noise opacity-40 pointer-events-none mix-blend-overlay"></div>
@@ -415,7 +415,7 @@ const LoginPage = ({ setUser }) => {
                 <div className="relative z-10 w-full max-w-xl">
                     <Link
                         to="/"
-                        className="inline-flex items-center gap-2 px-4 py-2 bg-white border border-gray-200 shadow-sm hover:shadow-md text-gray-600 rounded-full mb-12 transition-all hover:pr-6 group"
+                        className="inline-flex items-center gap-2 px-4 py-2 bg-[var(--m3e-surface)] border border-[var(--m3e-outline-variant)]/40 shadow-sm hover:shadow-md text-[var(--m3e-on-surface-variant)] rounded-full mb-12 transition-all hover:pr-6 group"
                     >
                         <ArrowLeft className="w-4 h-4 group-hover:-translate-x-1 transition-transform" />
                         <span className="text-sm font-semibold">Back to Home</span>
@@ -426,13 +426,13 @@ const LoginPage = ({ setUser }) => {
                         animate={{ opacity: 1, y: 0 }}
                         transition={{ duration: 0.8 }}
                     >
-                        <h1 className="text-6xl font-black text-gray-950 mb-6 leading-none tracking-tight">
+                        <h1 className="text-6xl font-black text-[var(--m3e-on-surface)]/0.95 mb-6 leading-none tracking-tight">
                             SECURE <br />
-                            <span className="text-transparent bg-clip-text bg-gradient-to-r from-gray-400 to-gray-600">
+                            <span className="text-transparent bg-clip-text bg-gradient-to-r from-[var(--m3e-on-surface)]/0.4 to-[var(--m3e-on-surface)]/0.6">
                                 ACCESS
                             </span>
                         </h1>
-                        <p className="text-lg text-gray-500 leading-relaxed max-w-md font-medium">
+                        <p className="text-lg text-[var(--m3e-on-surface-variant)] leading-relaxed max-w-md font-medium">
                             Enter the RLabZ ecosystem. Advanced CTF simulations await.
                         </p>
                     </motion.div>
@@ -442,20 +442,20 @@ const LoginPage = ({ setUser }) => {
                         {/* Sticker 1: Terminal */}
                         <FloatingElement depth={1} floatDuration={6} initialX={-40} initialY={0} className="absolute left-0 top-0">
                             <div className="relative group transform -rotate-3 hover:rotate-0 transition-transform duration-300">
-                                <div className="absolute -inset-[3px] bg-white rounded-xl shadow-[0_8px_16px_rgba(0,0,0,0.15)]"></div>
-                                <div className="relative w-64 bg-[#0f0f0f] rounded-lg shadow-sm overflow-hidden border border-zinc-900/5">
-                                    <div className="flex px-4 py-3 bg-[#1a1a1a] items-center gap-2 border-b border-gray-800/50">
+                                <div className="absolute -inset-[3px] bg-[var(--m3e-surface)] rounded-xl shadow-[0_8px_16px_rgba(0,0,0,0.15)]"></div>
+                                <div className="relative w-64 bg-[#0f0f0f] rounded-lg shadow-sm overflow-hidden border border-[var(--m3e-on-surface)]/5">
+                                    <div className="flex px-4 py-3 bg-[#1a1a1a] items-center gap-2 border-b border-[var(--m3e-inverse-on-surface)]/50">
                                         <div className="w-2.5 h-2.5 rounded-full bg-red-500"></div>
                                         <div className="w-2.5 h-2.5 rounded-full bg-yellow-500"></div>
                                         <div className="w-2.5 h-2.5 rounded-full bg-green-500"></div>
                                     </div>
-                                    <div className="p-4 font-mono text-[10px] text-gray-400 space-y-2">
+                                    <div className="p-4 font-mono text-[10px] text-[var(--m3e-on-surface-variant)] space-y-2">
                                         <div className="flex gap-2">
                                             <span className="text-green-400">➜</span>
                                             <span className="text-blue-400">~</span>
                                             <span>./auth_sequence.sh</span>
                                         </div>
-                                        <div className="text-gray-500">Initializing handshake...</div>
+                                        <div className="text-[var(--m3e-on-surface-variant)]">Initializing handshake...</div>
                                         <div className="text-green-500">Connection established.</div>
                                     </div>
                                 </div>
@@ -465,10 +465,10 @@ const LoginPage = ({ setUser }) => {
                         {/* Sticker 2: High Voltage */}
                         <FloatingElement depth={2} floatDuration={8} initialX={140} initialY={-60} className="absolute right-10 -top-10">
                             <div className="relative group transform rotate-12 hover:rotate-6 transition-transform duration-300">
-                                <div className="absolute -inset-[3px] bg-white rounded-lg shadow-[0_8px_16px_rgba(0,0,0,0.15)]"></div>
-                                <div className="relative w-28 h-24 bg-yellow-400 rounded-md flex flex-col items-center justify-center p-2 border-4 border-zinc-900 shadow-sm overflow-hidden">
-                                    <div className="text-zinc-900 font-black text-2xl mb-1">⚠</div>
-                                    <div className="text-zinc-900 text-[9px] font-bold uppercase tracking-tighter leading-3 text-center border-t-2 border-zinc-900 pt-1 w-full">
+                                <div className="absolute -inset-[3px] bg-[var(--m3e-surface)] rounded-lg shadow-[0_8px_16px_rgba(0,0,0,0.15)]"></div>
+                                <div className="relative w-28 h-24 bg-yellow-400 rounded-md flex flex-col items-center justify-center p-2 border-4 border-[var(--m3e-on-surface)]/0.9 shadow-sm overflow-hidden">
+                                    <div className="text-[var(--m3e-on-surface)] font-black text-2xl mb-1">⚠</div>
+                                    <div className="text-[var(--m3e-on-surface)] text-[9px] font-bold uppercase tracking-tighter leading-3 text-center border-t-2 border-[var(--m3e-on-surface)]/0.9 pt-1 w-full">
                                         RESTRICTED<br />AREA
                                     </div>
                                 </div>
@@ -478,13 +478,13 @@ const LoginPage = ({ setUser }) => {
                         {/* Sticker 3: Chip */}
                         <FloatingElement depth={0.5} floatDuration={5} initialX={80} initialY={80} className="absolute right-20 bottom-0">
                             <div className="relative group transform -rotate-12 hover:rotate-0 transition-transform duration-300">
-                                <div className="absolute -inset-[3px] bg-white rounded-md shadow-[0_8px_16px_rgba(0,0,0,0.15)]"></div>
-                                <div className="relative w-20 h-20 bg-zinc-900 rounded-md flex items-center justify-center border border-gray-800">
+                                <div className="absolute -inset-[3px] bg-[var(--m3e-surface)] rounded-md shadow-[0_8px_16px_rgba(0,0,0,0.15)]"></div>
+                                <div className="relative w-20 h-20 bg-[var(--m3e-inverse-surface)] rounded-md flex items-center justify-center border border-[var(--m3e-on-surface)]/0.8">
                                     <div className="grid grid-cols-2 gap-1 opacity-50">
-                                        <div className="w-2 h-2 bg-gray-600 rounded-full"></div>
-                                        <div className="w-2 h-2 bg-gray-600 rounded-full"></div>
-                                        <div className="w-2 h-2 bg-gray-600 rounded-full"></div>
-                                        <div className="w-2 h-2 bg-gray-600 rounded-full"></div>
+                                        <div className="w-2 h-2 bg-[var(--m3e-on-surface)]/0.6 rounded-full"></div>
+                                        <div className="w-2 h-2 bg-[var(--m3e-on-surface)]/0.6 rounded-full"></div>
+                                        <div className="w-2 h-2 bg-[var(--m3e-on-surface)]/0.6 rounded-full"></div>
+                                        <div className="w-2 h-2 bg-[var(--m3e-on-surface)]/0.6 rounded-full"></div>
                                     </div>
                                 </div>
                             </div>
@@ -494,24 +494,24 @@ const LoginPage = ({ setUser }) => {
             </div>
 
             {/* === RIGHT SIDE: CLEAN FORM === */}
-            <div className="w-full lg:w-1/2 flex items-center justify-center p-6 sm:p-12 bg-white relative">
+            <div className="w-full lg:w-1/2 flex items-center justify-center p-6 sm:p-12 bg-[var(--m3e-surface)] relative">
                 <div className="w-full max-w-[400px]">
                     {/* Mobile Header */}
                     <div className="lg:hidden mb-10">
-                        <Link to="/" className="inline-flex items-center gap-2 text-gray-500 mb-6 font-medium text-sm">
+                        <Link to="/" className="inline-flex items-center gap-2 text-[var(--m3e-on-surface-variant)] mb-6 font-medium text-sm">
                             <ArrowLeft className="w-4 h-4" /> Back
                         </Link>
                         <div className="flex items-center gap-3">
                             <img src="/logo.png" alt="RLabZ" className="w-8 h-8" />
-                            <span className="text-xl font-bold tracking-tight text-gray-900">RLabZ</span>
+                            <span className="text-xl font-bold tracking-tight text-[var(--m3e-on-surface)]">RLabZ</span>
                         </div>
                     </div>
 
                     <div className="mb-8">
-                        <h2 className="text-2xl font-bold tracking-tight text-gray-900 mb-2">
+                        <h2 className="text-2xl font-bold tracking-tight text-[var(--m3e-on-surface)] mb-2">
                             {showForgotPassword ? 'Reset Password' : (isLogin ? 'Sign In' : 'Create Account')}
                         </h2>
-                        <p className="text-gray-500 text-sm">
+                        <p className="text-[var(--m3e-on-surface-variant)] text-sm">
                             {showForgotPassword
                                 ? 'Enter your email to receive instructions.'
                                 : (isLogin ? 'Enter your credentials to continue.' : 'Join the platform to start hacking.')}
@@ -519,16 +519,16 @@ const LoginPage = ({ setUser }) => {
                     </div>
 
                     {!showForgotPassword && (
-                        <div className="grid grid-cols-2 gap-1 p-1 bg-gray-100/50 rounded-xl mb-8 border border-gray-100">
+                        <div className="grid grid-cols-2 gap-1 p-1 bg-[var(--app-surface-2)]/50 rounded-xl mb-8 border border-[var(--m3e-outline-variant)]/30">
                             <button
                                 onClick={() => setIsLogin(true)}
-                                className={`py-2 text-sm font-semibold rounded-lg transition-all ${isLogin ? 'bg-white text-zinc-900 shadow-sm' : 'text-gray-500 hover:text-gray-900'}`}
+                                className={`py-2 text-sm font-semibold rounded-lg transition-all ${isLogin ? 'bg-[var(--m3e-surface)] text-[var(--m3e-on-surface)] shadow-sm' : 'text-[var(--m3e-on-surface-variant)] hover:text-[var(--m3e-on-surface)]'}`}
                             >
                                 Sign In
                             </button>
                             <button
                                 onClick={() => setIsLogin(false)}
-                                className={`py-2 text-sm font-semibold rounded-lg transition-all ${!isLogin ? 'bg-white text-zinc-900 shadow-sm' : 'text-gray-500 hover:text-gray-900'}`}
+                                className={`py-2 text-sm font-semibold rounded-lg transition-all ${!isLogin ? 'bg-[var(--m3e-surface)] text-[var(--m3e-on-surface)] shadow-sm' : 'text-[var(--m3e-on-surface-variant)] hover:text-[var(--m3e-on-surface)]'}`}
                             >
                                 Sign Up
                             </button>
@@ -555,15 +555,15 @@ const LoginPage = ({ setUser }) => {
                                             value={formData.email}
                                             onChange={e => setFormData({ ...formData, email: e.target.value })}
                                             required
-                                            className="bg-white"
+                                            className="bg-[var(--m3e-surface)]"
                                         />
                                     </div>
-                                    <p className="text-xs text-gray-400 bg-gray-50 p-2.5 rounded-lg border border-gray-100">
+                                    <p className="text-xs text-[var(--m3e-on-surface-variant)] bg-[var(--app-surface-1)] p-2.5 rounded-lg border border-[var(--m3e-outline-variant)]/30">
                                         🔒 For security, you'll see a success message whether or not an account exists with this email.
                                     </p>
                                     <div className="flex gap-3">
                                         <Button type="button" variant="outline" onClick={() => setShowForgotPassword(false)} className="flex-1">Cancel</Button>
-                                        <Button type="submit" disabled={loading} className="flex-1 bg-zinc-900 text-white hover:bg-gray-800">Send Link</Button>
+                                        <Button type="submit" disabled={loading} className="flex-1 bg-[var(--m3e-inverse-surface)] text-[var(--m3e-inverse-on-surface)] hover:bg-[var(--m3e-inverse-on-surface)]/0.8">Send Link</Button>
                                     </div>
                                 </div>
                             ) : (
@@ -576,7 +576,7 @@ const LoginPage = ({ setUser }) => {
                                                 value={formData.username}
                                                 onChange={e => setFormData({ ...formData, username: e.target.value })}
                                                 required
-                                                className="bg-white"
+                                                className="bg-[var(--m3e-surface)]"
                                             />
                                         </div>
                                     )}
@@ -588,14 +588,14 @@ const LoginPage = ({ setUser }) => {
                                             value={formData.email}
                                             onChange={e => setFormData({ ...formData, email: e.target.value })}
                                             required
-                                            className="bg-white"
+                                            className="bg-[var(--m3e-surface)]"
                                         />
                                     </div>
                                     <div className="space-y-2">
                                         <div className="flex justify-between items-center">
                                             <Label>Password</Label>
                                             {isLogin && (
-                                                <button type="button" onClick={() => setShowForgotPassword(true)} className="text-xs font-medium text-gray-500 hover:text-zinc-900">
+                                                <button type="button" onClick={() => setShowForgotPassword(true)} className="text-xs font-medium text-[var(--m3e-on-surface-variant)] hover:text-[var(--m3e-on-surface)]">
                                                     Forgot?
                                                 </button>
                                             )}
@@ -606,12 +606,12 @@ const LoginPage = ({ setUser }) => {
                                                 value={formData.password}
                                                 onChange={e => setFormData({ ...formData, password: e.target.value })}
                                                 required
-                                                className="bg-white pr-10"
+                                                className="bg-[var(--m3e-surface)] pr-10"
                                             />
                                             <button
                                                 type="button"
                                                 onClick={() => setShowPassword(!showPassword)}
-                                                className="absolute right-3 top-2.5 text-gray-400 hover:text-zinc-900"
+                                                className="absolute right-3 top-2.5 text-[var(--m3e-on-surface-variant)] hover:text-[var(--m3e-on-surface)]"
                                             >
                                                 {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
                                             </button>
@@ -621,7 +621,7 @@ const LoginPage = ({ setUser }) => {
                                     <Button
                                         type="submit"
                                         disabled={loading}
-                                        className="w-full h-11 bg-zinc-900 text-white hover:bg-gray-800 rounded-lg font-medium shadow-lg shadow-zinc-900/5"
+                                        className="w-full h-11 bg-[var(--m3e-inverse-surface)] text-[var(--m3e-inverse-on-surface)] hover:bg-[var(--m3e-inverse-on-surface)]/0.8 rounded-lg font-medium shadow-lg shadow-[var(--m3e-on-surface)]/5"
                                     >
                                         {loading ? <InlineLoading /> : (isLogin ? 'Sign In' : 'Create Account')}
                                     </Button>
@@ -634,20 +634,20 @@ const LoginPage = ({ setUser }) => {
                         <div className="mt-8">
                             <div className="relative">
                                 <div className="absolute inset-0 flex items-center">
-                                    <div className="w-full border-t border-gray-100"></div>
+                                    <div className="w-full border-t border-[var(--m3e-outline-variant)]/30"></div>
                                 </div>
                                 <div className="relative flex justify-center text-xs uppercase">
-                                    <span className="bg-white px-2 text-gray-400 font-medium">Continue with</span>
+                                    <span className="bg-[var(--m3e-surface)] px-2 text-[var(--m3e-on-surface-variant)] font-medium">Continue with</span>
                                 </div>
                             </div>
                             <div className="mt-6 grid grid-cols-2 gap-3">
-                                <button onClick={handleGoogleLogin} className="flex items-center justify-center gap-2 h-10 bg-white border border-gray-200 hover:border-gray-300 rounded-lg transition-all shadow-sm">
+                                <button onClick={handleGoogleLogin} className="flex items-center justify-center gap-2 h-10 bg-[var(--m3e-surface)] border border-[var(--m3e-outline-variant)]/40 hover:border-[var(--m3e-outline-variant)]/60 rounded-lg transition-all shadow-sm">
                                     <img src="/google-logo.svg" alt="Google" className="w-4 h-4" />
-                                    <span className="text-sm font-medium text-gray-700">Google</span>
+                                    <span className="text-sm font-medium text-[var(--m3e-on-surface)]">Google</span>
                                 </button>
-                                <button onClick={handleGithubLogin} className="flex items-center justify-center gap-2 h-10 bg-white border border-gray-200 hover:border-gray-300 rounded-lg transition-all shadow-sm">
+                                <button onClick={handleGithubLogin} className="flex items-center justify-center gap-2 h-10 bg-[var(--m3e-surface)] border border-[var(--m3e-outline-variant)]/40 hover:border-[var(--m3e-outline-variant)]/60 rounded-lg transition-all shadow-sm">
                                     <img src="/github-mark.svg" alt="GitHub" className="w-4 h-4" />
-                                    <span className="text-sm font-medium text-gray-700">GitHub</span>
+                                    <span className="text-sm font-medium text-[var(--m3e-on-surface)]">GitHub</span>
                                 </button>
                             </div>
                         </div>

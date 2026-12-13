@@ -157,7 +157,7 @@ const AdminFeatureFlags = ({ user }) => {
                                 value={newFlag.key}
                                 onChange={(e) => setNewFlag({ ...newFlag, key: e.target.value.toLowerCase().replace(/[^a-z0-9_]/g, '') })}
                                 placeholder="firecracker_terminal"
-                                className="w-full px-3 py-2 border border-[var(--m3e-outline-variant)]/40 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-zinc-900/10 focus:border-zinc-900"
+                                className="w-full px-3 py-2 border border-[var(--m3e-outline-variant)]/40 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-[var(--m3e-primary)]/10 focus:border-[var(--m3e-on-surface)]/0.9"
                             />
                         </div>
                         <div>
@@ -167,7 +167,7 @@ const AdminFeatureFlags = ({ user }) => {
                                 value={newFlag.name}
                                 onChange={(e) => setNewFlag({ ...newFlag, name: e.target.value })}
                                 placeholder="Firecracker VM Terminal"
-                                className="w-full px-3 py-2 border border-[var(--m3e-outline-variant)]/40 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-zinc-900/10 focus:border-zinc-900"
+                                className="w-full px-3 py-2 border border-[var(--m3e-outline-variant)]/40 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-[var(--m3e-primary)]/10 focus:border-[var(--m3e-on-surface)]/0.9"
                             />
                         </div>
                         <div className="md:col-span-2">
@@ -177,7 +177,7 @@ const AdminFeatureFlags = ({ user }) => {
                                 value={newFlag.description}
                                 onChange={(e) => setNewFlag({ ...newFlag, description: e.target.value })}
                                 placeholder="MicroVM-based terminals for challenge environments"
-                                className="w-full px-3 py-2 border border-[var(--m3e-outline-variant)]/40 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-zinc-900/10 focus:border-zinc-900"
+                                className="w-full px-3 py-2 border border-[var(--m3e-outline-variant)]/40 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-[var(--m3e-primary)]/10 focus:border-[var(--m3e-on-surface)]/0.9"
                             />
                         </div>
                         <div>
@@ -185,7 +185,7 @@ const AdminFeatureFlags = ({ user }) => {
                             <select
                                 value={newFlag.status}
                                 onChange={(e) => setNewFlag({ ...newFlag, status: e.target.value })}
-                                className="w-full px-3 py-2 border border-[var(--m3e-outline-variant)]/40 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-zinc-900/10 focus:border-zinc-900 bg-[var(--m3e-surface)]"
+                                className="w-full px-3 py-2 border border-[var(--m3e-outline-variant)]/40 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-[var(--m3e-primary)]/10 focus:border-[var(--m3e-on-surface)]/0.9 bg-[var(--m3e-surface)]"
                             >
                                 <option value="disabled">Disabled</option>
                                 <option value="beta">Beta (Superadmin only)</option>
@@ -226,7 +226,7 @@ const AdminFeatureFlags = ({ user }) => {
                     <p className="text-sm text-[var(--m3e-on-surface-variant)]">Create your first flag to control feature visibility</p>
                 </div>
             ) : (
-                <div className="bg-[var(--m3e-surface)] border border-[var(--m3e-outline-variant)]/40 rounded-2xl overflow-hidden divide-y divide-gray-100">
+                <div className="bg-[var(--m3e-surface)] border border-[var(--m3e-outline-variant)]/40 rounded-2xl overflow-hidden divide-y divide-[var(--m3e-on-surface)]/0.1">
                     {flags.map((flag: any) => {
                         const statusConfig = STATUS_CONFIG[flag.status] || STATUS_CONFIG.disabled;
 

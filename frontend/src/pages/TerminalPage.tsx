@@ -9,14 +9,14 @@ const TerminalPage = () => {
 
     if (!vmId) {
         return (
-            <div className="h-screen bg-zinc-950 flex items-center justify-center">
+            <div className="h-screen bg-[var(--m3e-inverse-surface)] flex items-center justify-center">
                 <p className="text-red-400 font-mono">No session ID specified.</p>
             </div>
         );
     }
 
     return (
-        <div className="h-screen bg-zinc-950 p-2">
+        <div className="h-screen bg-[var(--m3e-inverse-surface)] p-2">
             <TerminalComponent sessionId={vmId} />
         </div>
     );

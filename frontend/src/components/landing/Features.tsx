@@ -40,7 +40,7 @@ export const Features = () => {
     const containerRef = useRef(null);
 
     return (
-        <section id="features" ref={containerRef} className="py-32 bg-zinc-50 relative overflow-hidden">
+        <section id="features" ref={containerRef} className="py-32 bg-[var(--app-surface-1)] relative overflow-hidden">
             {/* Dot Pattern Background */}
             <div className="absolute inset-0 bg-[radial-gradient(#e5e7eb_1px,transparent_1px)] [background-size:16px_16px] [mask-image:radial-gradient(ellipse_50%_50%_at_50%_50%,#000_70%,transparent_100%)]"></div>
 

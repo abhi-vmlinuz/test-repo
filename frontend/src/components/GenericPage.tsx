@@ -22,7 +22,7 @@ const GenericPage: React.FC<GenericPageProps> = ({ title, subtitle, children, si
     const contentWidth = sizeClasses[size];
 
     return (
-        <div className="min-h-screen bg-zinc-950 text-white font-sans selection:bg-green-500/30">
+        <div className="min-h-screen bg-[var(--m3e-inverse-surface)] text-[var(--m3e-inverse-on-surface)] font-sans selection:bg-green-500/30">
             <Navbar />
 
             <main className="pt-32 pb-20">
@@ -33,11 +33,11 @@ const GenericPage: React.FC<GenericPageProps> = ({ title, subtitle, children, si
                         animate={{ opacity: 1, y: 0 }}
                         className={contentWidth}
                     >
-                        <h1 className="text-5xl md:text-7xl font-bold tracking-tighter mb-6 bg-clip-text text-transparent bg-gradient-to-r from-white via-zinc-200 to-zinc-500">
+                        <h1 className="text-5xl md:text-7xl font-bold tracking-tighter mb-6 bg-clip-text text-transparent bg-gradient-to-r from-white via-[var(--m3e-on-surface)]/0.2 to-[var(--m3e-on-surface)]/0.5">
                             {title}
                         </h1>
                         {subtitle && (
-                            <p className="text-xl text-zinc-400 max-w-2xl leading-relaxed border-l-2 border-green-500/50 pl-6">
+                            <p className="text-xl text-[var(--m3e-inverse-on-surface)]/70 max-w-2xl leading-relaxed border-l-2 border-green-500/50 pl-6">
                                 {subtitle}
                             </p>
                         )}
@@ -45,7 +45,7 @@ const GenericPage: React.FC<GenericPageProps> = ({ title, subtitle, children, si
                 </div>
 
                 {/* Divider */}
-                <div className="w-full h-px bg-gradient-to-r from-transparent via-zinc-800 to-transparent mb-16 opacity-50"></div>
+                <div className="w-full h-px bg-gradient-to-r from-transparent via-[var(--m3e-on-surface)]/0.8 to-transparent mb-16 opacity-50"></div>
 
                 {/* Main Content */}
                 <div className="container mx-auto px-6">
