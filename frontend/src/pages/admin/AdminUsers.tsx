@@ -2,8 +2,8 @@ import { useState, useEffect, useRef } from 'react';
 import type { CSSProperties } from 'react';
 import axios from 'axios';
 import { API, toast } from '../../App';
-import { Search } from '@/components/MaterialIcons';
-import { Input } from '@/components/M3eCompat';
+import { M3eSearchBar } from '@m3e/react/search';
+import { M3eIcon } from '@m3e/react/icon';
 import Icon from '@/components/Icon';
 import { M3eBadge } from '@m3e/react/badge';
 import { M3eButton } from '@m3e/react/button';
@@ -187,16 +187,21 @@ const AdminUsers = ({ user: currentAdmin }) => {
             </div>
 
             {/* Search */}
-            <div className="relative mb-6">
-                <Search className="absolute left-4 top-1/2 -translate-y-1/2 w-5 h-5 text-[var(--m3e-on-surface-variant)]" />
-                <Input
+            <M3eSearchBar
+                clearable
+                className="mb-6"
+                onClear={() => setSearchQuery('')}
+            >
+                <M3eIcon slot="leading" name="search" />
+                <input
+                    slot="input"
                     type="text"
                     placeholder="Search by username or email..."
                     value={searchQuery}
                     onChange={(e) => setSearchQuery(e.target.value)}
-                    className="pl-12"
+                    aria-label="Search users by username or email"
                 />
-            </div>
+            </M3eSearchBar>
 
             {/* Users Table */}
             <div className="overflow-visible rounded-2xl bg-[var(--app-surface-2)]">

@@ -1,20 +1,14 @@
 # Auto state (machine-written; do not edit)
 - host: fedora
-- time: 2026-12-14T18:24:00Z
+- time: 2026-12-14T18:29:36Z
 - branch: feat/teams-ui
-- head: 77a630f docs(continuity): session log - CTF-only event, VPN provisioning fix
+- head: 437a6cf feat(admin): retire the Nexus Engine page, merge orphan cleanup into Infrastructure
 ## Changed files (staged or unstaged)
-M  .continuity/PROGRESS.md
-M  frontend/src/App.tsx
-M  frontend/src/components/Layout.tsx
-M  frontend/src/pages/Leaderboard.tsx
-M  frontend/src/pages/admin/AdminInfra.tsx
-M  frontend/src/pages/admin/AdminLayout.tsx
-D  frontend/src/pages/admin/AdminNexus.tsx
-D  frontend/src/pages/admin/BillingTab.tsx
+M  frontend/src/pages/admin/AdminUsers.tsx
 ?? .hermes/
 ?? inspire/
 ## Recent commits
+437a6cf feat(admin): retire the Nexus Engine page, merge orphan cleanup into Infrastructure
 77a630f docs(continuity): session log - CTF-only event, VPN provisioning fix
 ecbe566 fix(backend): provision the VPN peer before spawning a Nexus session
 fc9a395 docs(continuity): D-022 - judge0 is not deployed on the event nodes either
@@ -22,4 +16,3 @@ c52d917 docs(continuity): D-022 follow-up - judge0 containers stopped on dev hos
 275d9a2 docs(continuity): record D-022 - Euphoria is CTF-only, Judge0 not deployed
 ba841e3 docs: document shared git hooks setup
 aad0741 docs(frontend): add the frontend AGENTS.md guide and record the logout cause
-5be6e3f docs(continuity): record the landing session and its decisions
