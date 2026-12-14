@@ -181,6 +181,7 @@ Append-only. Newest at the bottom. Don't edit old entries; supersede them with a
 
 - Date: 2026-12-14
 - Chose: run Euphoria without the Judge0 stack (server, workers, its PostgreSQL and Redis). The coding arena stays in the codebase but is not part of the event; `rlabz-judge0-redis` on the fedora dev host is unrelated to nexus.
+- Also: Judge0 must not be deployed on any of the event nodes either - the 4-node event cluster runs the CTF stack only, so the capacity math counts challenge and AttackBox pods, never judge workers.
 - Over: keeping Judge0 on the event hardware for a capability nobody uses.
 - Because: the event hosts no coding competition, only CTF (user decision, 2026-12-14). The backend already degrades correctly: with no judge reachable, `judge_service.py` returns 503 instead of recording a wrong answer.
 - Trade-off: the coding arena cannot be used during Euphoria, and bringing it back later means deploying the judge stack again.

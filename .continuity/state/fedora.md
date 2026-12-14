@@ -1,13 +1,14 @@
 # Auto state (machine-written; do not edit)
 - host: fedora
-- time: 2026-12-14T16:27:59Z
+- time: 2026-12-14T16:28:40Z
 - branch: feat/teams-ui
-- head: 275d9a2 docs(continuity): record D-022 - Euphoria is CTF-only, Judge0 not deployed
+- head: c52d917 docs(continuity): D-022 follow-up - judge0 containers stopped on dev host
 ## Changed files (staged or unstaged)
 M  .continuity/DECISIONS.md
 ?? .hermes/
 ?? inspire/
 ## Recent commits
+c52d917 docs(continuity): D-022 follow-up - judge0 containers stopped on dev host
 275d9a2 docs(continuity): record D-022 - Euphoria is CTF-only, Judge0 not deployed
 ba841e3 docs: document shared git hooks setup
 aad0741 docs(frontend): add the frontend AGENTS.md guide and record the logout cause
@@ -15,4 +16,3 @@ aad0741 docs(frontend): add the frontend AGENTS.md guide and record the logout c
 7521d7c fix(ui): widen the spacing between the centred meta items
 ca9f09f feat(ui): slide the hero headline down on first load
 ea4d0ae fix(ui): keep the cascade clear of the left edge
-596223a feat(ui): edge-to-edge cascade, seamless carousel loop, quiet buttons
