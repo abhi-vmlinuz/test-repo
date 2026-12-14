@@ -13,7 +13,7 @@ import { M3eIconButton } from '@m3e/react/icon-button';
 import { M3eDialog } from '@m3e/react/dialog';
 import { M3eBadge } from '@m3e/react/badge';
 import { M3eCard } from '@m3e/react/card';
-import { M3eCallout } from '@m3e/react/callout';
+import InlineNote from '@/components/InlineNote';
 import { motion } from 'framer-motion';
 import TerminalComponent from '@/components/TerminalComponent';
 import BetaFeature from '@/components/BetaFeature';
@@ -876,16 +876,17 @@ const ChallengeDetail = ({ user, logout }) => {
 
               <div className="space-y-4 p-6">
                 {!dockerInstance && !startingDocker && dockerStatus !== 'none' && (
-                  <M3eCallout variant="secondary">
-                    <SymbolIcon slot="icon" name="info" />
-                    Lab status: <span className="font-semibold">{getDockerStatusLabel()}</span>
-                  </M3eCallout>
+                  <InlineNote
+                    icon="info"
+                    tone={['expired', 'terminated', 'failed'].includes(dockerStatus) ? 'warning' : 'neutral'}
+                  >
+                    Lab status: <span className="font-semibold text-[var(--m3e-on-surface)]">{getDockerStatusLabel()}</span>
+                  </InlineNote>
                 )}
                 {startingDocker && (
-                  <M3eCallout variant="secondary">
-                    <SymbolIcon slot="icon" name="hourglass_top" />
-                    Lab status: <span className="font-semibold">Pending</span>
-                  </M3eCallout>
+                  <InlineNote icon="hourglass_top" tone="info">
+                    Lab status: <span className="font-semibold text-[var(--m3e-on-surface)]">Pending</span>
+                  </InlineNote>
                 )}
                 {!dockerInstance ? (
                   <div className="space-y-5">

@@ -8,7 +8,7 @@ import { M3eButton } from '@m3e/react/button';
 import { M3eBadge } from '@m3e/react/badge';
 import { M3eFilterChip, M3eFilterChipSet } from '@m3e/react/chips';
 import { M3eIconButton } from '@m3e/react/icon-button';
-import { M3eCallout } from '@m3e/react/callout';
+import InlineNote from '@/components/InlineNote';
 import { motion, AnimatePresence } from 'framer-motion';
 import SymbolIcon from '@/components/Icon';
 import QRCode from 'qrcode';
@@ -557,19 +557,16 @@ const VPNAccess = ({ user, logout }) => {
                     ))}
                   </div>
 
-                  <M3eCallout variant="secondary" className="mt-4">
-                    <SymbolIcon slot="icon" name="bolt" />
-                    <span className="leading-relaxed">
-                      Short on time? Run{' '}
-                      <code className="rounded bg-[var(--m3e-on-primary-container)]/10 px-1.5 py-0.5 font-mono text-[11px]">
-                        wg-quick up /full/path/to/{user?.username || 'you'}.conf
-                      </code>{' '}
-                      without copying the file into{' '}
-                      <code className="rounded bg-[var(--m3e-on-primary-container)]/10 px-1.5 py-0.5 font-mono text-[11px]">
-                        /etc/wireguard
-                      </code>
-                    </span>
-                  </M3eCallout>
+                  <InlineNote icon="bolt" tone="neutral" className="mt-4">
+                    Short on time? Run{' '}
+                    <code className="rounded bg-[var(--app-surface-2)] px-1.5 py-0.5 font-mono text-[11px]">
+                      wg-quick up /full/path/to/{user?.username || 'you'}.conf
+                    </code>{' '}
+                    without copying the file into{' '}
+                    <code className="rounded bg-[var(--app-surface-2)] px-1.5 py-0.5 font-mono text-[11px]">
+                      /etc/wireguard
+                    </code>
+                  </InlineNote>
                 </div>
               </M3eCard>
             </motion.div>
@@ -600,10 +597,9 @@ const VPNAccess = ({ user, logout }) => {
                 </div>
 
                 {!hasVpn && (
-                  <M3eCallout variant="secondary" className="mt-5">
-                    <SymbolIcon slot="icon" name="info" />
+                  <InlineNote icon="info" tone="neutral" className="mt-5">
                     No configuration has been issued to this account yet - download one to get started.
-                  </M3eCallout>
+                  </InlineNote>
                 )}
               </div>
             </M3eCard>
