@@ -59,9 +59,9 @@ const formatTime = (iso: string | null) => {
 };
 
 const RANK_STYLE = [
-  { border: '#F59E0B', bg: 'rgba(245, 158, 11, 0.10)' },
+  { border: '#D4AF37', bg: 'rgba(212, 175, 55, 0.14)' },
   { border: '#9CA3AF', bg: 'rgba(156, 163, 175, 0.10)' },
-  { border: '#D97706', bg: 'rgba(217, 119, 6, 0.08)' },
+  { border: '#B08D57', bg: 'rgba(176, 141, 87, 0.10)' },
 ];
 
 const StatTile = ({ label, value }: { label: string; value: string | number }) => (

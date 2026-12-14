@@ -213,6 +213,8 @@ const AdminInfra = () => {
     const [historyLoading, setHistoryLoading] = useState(false);
     const [historyPage, setHistoryPage] = useState(1);
     const [historyStatus, setHistoryStatus] = useState('');
+    const [orphanCount, setOrphanCount] = useState(0);
+    const [cleaningOrphans, setCleaningOrphans] = useState(false);
 
     const applyConfig = (data: EngineConfig) => {
         setConfig(data);
@@ -417,6 +419,39 @@ const AdminInfra = () => {
         }
     }, [historyPage, historyStatus]);
 
+    // Orphaned engine sessions (DB rows whose pod no longer exists) used to be
+    // cleaned from the Nexus Engine page; that page is gone, so the history
+    // card owns the cleanup now.
+    const fetchOrphans = useCallback(async () => {
+        try {
+            const res = await axios.get(`${API}/admin/nexus/sessions`);
+            const list = res.data?.sessions || [];
+            setOrphanCount(list.filter((s: any) => s.is_orphaned).length);
+        } catch {
+            setOrphanCount(0);
+        }
+    }, []);
+
+    const cleanupOrphans = async () => {
+        if (!orphanCount) return;
+        if (!confirm(`Clean up ${orphanCount} orphaned session(s)? This removes stale database records.`)) return;
+        setCleaningOrphans(true);
+        try {
+            const res = await axios.get(`${API}/admin/nexus/sessions`);
+            const orphans = (res.data?.sessions || []).filter((s: any) => s.is_orphaned);
+            for (const session of orphans) {
+                await axios.delete(`${API}/admin/nexus/sessions/${session.session_id}`);
+            }
+            toast.success(`Cleaned up ${orphans.length} orphaned session(s)`);
+            await fetchOrphans();
+            fetchHistory();
+        } catch {
+            toast.error('Failed to clean up orphaned sessions');
+        } finally {
+            setCleaningOrphans(false);
+        }
+    };
+
     const exportHistory = async () => {
         try {
             const res = await axios.get(`${API}/admin/nexus/session-history/export`, {
@@ -440,6 +475,10 @@ const AdminInfra = () => {
     useEffect(() => {
         fetchHistory();
     }, [fetchHistory]);
+
+    useEffect(() => {
+        fetchOrphans();
+    }, [fetchOrphans]);
 
     const spawnsPaused = Boolean(configDraft?.spawns_paused);
     const activePods = pods.filter((pod) => !isCompletedPod(pod));
@@ -871,6 +910,20 @@ const AdminInfra = () => {
                     description="Measured from engine telemetry · ended sessions keep their final duration" 
                     actions={
                         <div className="flex flex-nowrap items-center justify-end gap-2">
+                            {orphanCount > 0 && (
+                                <Button
+                                    variant="outline"
+                                    size="sm"
+                                    onClick={cleanupOrphans}
+                                    disabled={cleaningOrphans}
+                                    className="shrink-0 text-[var(--warning)]"
+                                    style={{ borderColor: 'var(--warning)' }}
+                                    title="Remove stale session records whose pod no longer exists"
+                                >
+                                    <AlertTriangle className="w-4 h-4 mr-2" />
+                                    {cleaningOrphans ? 'Cleaning...' : `Clean ${orphanCount} orphan${orphanCount > 1 ? 's' : ''}`}
+                                </Button>
+                            )}
                             <select
                                 value={historyStatus}
                                 onChange={(e) => {

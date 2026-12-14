@@ -34,7 +34,6 @@ const AdminChallenges = lazy(() => import('@/pages/admin/AdminChallenges'));
 const AdminCategories = lazy(() => import('@/pages/admin/AdminCategories'));
 const AdminUsers = lazy(() => import('@/pages/admin/AdminUsers'));
 const AdminSubmissions = lazy(() => import('@/pages/admin/AdminSubmissions'));
-const AdminNexus = lazy(() => import('@/pages/admin/AdminNexus'));
 const AdminInfra = lazy(() => import('@/pages/admin/AdminInfra'));
 const AdminImageRegistry = lazy(() => import('@/pages/admin/AdminImageRegistry'));
 const AdminTeams = lazy(() => import('@/pages/admin/AdminTeams'));
@@ -155,8 +154,8 @@ function App() {
               <Route path="users" element={<AdminUsers user={user} />} />
               <Route path="teams" element={<AdminTeams />} />
               <Route path="submissions" element={<AdminSubmissions />} />
-              <Route path="nexus" element={<AdminNexus user={user} logout={logout} />} />
               <Route path="infra" element={<AdminInfra />} />
+              <Route path="nexus" element={<Navigate to="/admin/infra" replace />} />
               <Route path="registry" element={<AdminImageRegistry />} />
               {user?.role === 'superadmin' && (
                 <>

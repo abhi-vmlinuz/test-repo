@@ -1,20 +1,21 @@
 # Auto state (machine-written; do not edit)
 - host: fedora
-- time: 2026-12-14T18:23:14Z
+- time: 2026-12-14T18:24:00Z
 - branch: feat/teams-ui
-- head: ecbe566 fix(backend): provision the VPN peer before spawning a Nexus session
+- head: 77a630f docs(continuity): session log - CTF-only event, VPN provisioning fix
 ## Changed files (staged or unstaged)
-A  .continuity/sessions/2026-12-14-1800-fedora.md
- M frontend/src/App.tsx
- M frontend/src/components/Layout.tsx
- M frontend/src/pages/Leaderboard.tsx
- M frontend/src/pages/admin/AdminInfra.tsx
- M frontend/src/pages/admin/AdminLayout.tsx
- D frontend/src/pages/admin/AdminNexus.tsx
- D frontend/src/pages/admin/BillingTab.tsx
+M  .continuity/PROGRESS.md
+M  frontend/src/App.tsx
+M  frontend/src/components/Layout.tsx
+M  frontend/src/pages/Leaderboard.tsx
+M  frontend/src/pages/admin/AdminInfra.tsx
+M  frontend/src/pages/admin/AdminLayout.tsx
+D  frontend/src/pages/admin/AdminNexus.tsx
+D  frontend/src/pages/admin/BillingTab.tsx
 ?? .hermes/
 ?? inspire/
 ## Recent commits
+77a630f docs(continuity): session log - CTF-only event, VPN provisioning fix
 ecbe566 fix(backend): provision the VPN peer before spawning a Nexus session
 fc9a395 docs(continuity): D-022 - judge0 is not deployed on the event nodes either
 c52d917 docs(continuity): D-022 follow-up - judge0 containers stopped on dev host
@@ -22,4 +23,3 @@ c52d917 docs(continuity): D-022 follow-up - judge0 containers stopped on dev hos
 ba841e3 docs: document shared git hooks setup
 aad0741 docs(frontend): add the frontend AGENTS.md guide and record the logout cause
 5be6e3f docs(continuity): record the landing session and its decisions
-7521d7c fix(ui): widen the spacing between the centred meta items

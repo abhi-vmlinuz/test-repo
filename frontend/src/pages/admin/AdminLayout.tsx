@@ -35,7 +35,6 @@ const AdminLayout = ({ user, logout }) => {
         { id: 'teams', icon: 'groups', label: 'Teams', path: '/admin/teams' },
         { id: 'submissions', icon: 'description', label: 'Submissions', path: '/admin/submissions' },
         { id: 'registry', icon: 'package_2', label: 'Image Registry', path: '/admin/registry' },
-        { id: 'nexus', icon: 'cloud', label: 'Nexus Engine', path: '/admin/nexus' },
         { id: 'infra', icon: 'dns', label: 'Infrastructure', path: '/admin/infra' },
         ...(user?.role === 'superadmin' ? [
             { id: 'active-sessions', icon: 'shield_person', label: 'Active Sessions', path: '/admin/sessions' },
@@ -157,7 +156,7 @@ const AdminLayout = ({ user, logout }) => {
                 style={{ '--rail': `${railWidth}px` } as CSSProperties}
             >
                 <div className="py-4 px-4 sm:px-6 lg:py-3 lg:pl-0">
-                    <div className="bg-[#FDF8FD] border border-[var(--m3e-outline-variant)] shadow-[0_10px_50px_rgba(22,29,22,0.08)] rounded-[2rem] lg:rounded-tl-[3rem] lg:rounded-bl-[3rem] min-h-[calc(100vh-1.5rem)] p-4 sm:p-6 lg:p-8">
+                    <div className="bg-[#FDF8FD] shadow-[0_1px_2px_rgba(22,29,22,0.05),0_12px_32px_rgba(22,29,22,0.08),0_32px_80px_rgba(22,29,22,0.12)] rounded-[2rem] lg:rounded-tl-[3rem] lg:rounded-bl-[3rem] min-h-[calc(100vh-1.5rem)] p-4 sm:p-6 lg:p-8">
                         <div className="p-2 lg:p-4 max-w-[1600px] mx-auto">
                             <Outlet />
                         </div>
