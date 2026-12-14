@@ -176,3 +176,12 @@ Append-only. Newest at the bottom. Don't edit old entries; supersede them with a
 - Over: the `m3e-carousel` web component (`multi-browse` / `hero`).
 - Because: the web component sizes its items internally (a skinny sliver of the next card, content clipped at the item height) and exposes no `next()` at runtime, so the auto-advance never worked and the layout could not match the sketch (three even cards).
 - Trade-off: we own the loop maths; the wrap is a silent `scrollLeft` normalisation by one full set, so it never jumps.
+
+## D-022: Euphoria is CTF-only - Judge0 is not deployed for the event
+
+- Date: 2026-12-14
+- Chose: run Euphoria without the Judge0 stack (server, workers, its PostgreSQL and Redis). The coding arena stays in the codebase but is not part of the event; `rlabz-judge0-redis` on the fedora dev host is unrelated to nexus.
+- Over: keeping Judge0 on the event hardware for a capability nobody uses.
+- Because: the event hosts no coding competition, only CTF (user decision, 2026-12-14). The backend already degrades correctly: with no judge reachable, `judge_service.py` returns 503 instead of recording a wrong answer.
+- Trade-off: the coding arena cannot be used during Euphoria, and bringing it back later means deploying the judge stack again.
+- Revisit if: a future event includes coding rounds.
