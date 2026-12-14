@@ -54,6 +54,8 @@ _Rewrite this file each session. Don't let it grow forever._
 - `TerminalPage` (`/terminal/:vmId`) is functional: it renders the AttackBox
   terminal full screen and inherits the backend proxy ownership check. Keep it.
 
+- 2026-12-14: backend now provisions the user's VPN peer before spawning a session (D-023); verified on nexus-vm: status has_vpn:false -> /vpn/config 200 -> status vpn_ip 10.8.0.4 -> admin revoke -> peer removed.
+
 ## Current task
 
 Euphoria prep (29-30 January 2027, 200+ participants): finish the M3E UI

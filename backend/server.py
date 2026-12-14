@@ -7701,22 +7701,35 @@ async def start_docker_instance(
                         detail=f"Failed to register challenge with Nexus: {create_resp.text}"
                     )
 
-                # Fetch the real VPN IP from Nexus Engine.
-                # This calls /api/v1/vpn/config which idempotently provisions
-                # or retrieves the user's WireGuard peer.
+                # Fetch the real VPN IP from Nexus Engine. /vpn/status only
+                # reports an existing peer, so a user who has never fetched
+                # their config has no VPN yet; /vpn/config provisions the
+                # WireGuard peer as a side effect (it returns a .conf file).
+                # Without this, the engine rejects the spawn in prod mode
+                # (400 VPN_IP_REQUIRED) and the challenge never starts.
                 vpn_ip = ""
                 try:
-                    vpn_status_resp = await client.get(
-                        f"{NEXUS_ENGINE_URL}/api/v1/vpn/status",
-                        headers=_get_nexus_headers(user_id),
-                        timeout=10.0,
-                    )
-                    if vpn_status_resp.status_code == 200:
-                        vpn_data = vpn_status_resp.json()
-                        if vpn_data.get("has_vpn"):
-                            vpn_ip = vpn_data.get("vpn_ip", "")
+                    for attempt in range(2):
+                        vpn_status_resp = await client.get(
+                            f"{NEXUS_ENGINE_URL}/api/v1/vpn/status",
+                            headers=_get_nexus_headers(user_id),
+                            timeout=10.0,
+                        )
+                        if vpn_status_resp.status_code == 200:
+                            vpn_data = vpn_status_resp.json()
+                            if vpn_data.get("has_vpn"):
+                                vpn_ip = vpn_data.get("vpn_ip", "")
+                                break
+                        if attempt == 0:
+                            await client.get(
+                                f"{NEXUS_ENGINE_URL}/api/v1/vpn/config",
+                                headers=_get_nexus_headers(user_id),
+                                timeout=30.0,
+                            )
+                    if not vpn_ip:
+                        logger.warning(f"[VPN] user {user_id} has no VPN IP after provisioning")
                 except Exception as e:
-                    logger.warning(f"[VPN] Could not fetch VPN status for user {user_id}: {e}")
+                    logger.warning(f"[VPN] Could not ensure VPN for user {user_id}: {e}")
 
                 spawn_resp = await client.post(
                     f"{NEXUS_ENGINE_URL}/api/v1/sessions",

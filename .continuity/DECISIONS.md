@@ -187,3 +187,13 @@ Append-only. Newest at the bottom. Don't edit old entries; supersede them with a
 - Trade-off: the coding arena cannot be used during Euphoria, and bringing it back later means deploying the judge stack again.
 - Follow-up (same day): the four `rlabz-judge0-*` containers on the fedora dev host were stopped and their `restart=always` policy set to `no`, so they stay down until someone starts them again.
 - Revisit if: a future event includes coding rounds.
+
+
+## D-023: The backend provisions the VPN peer before spawning a Nexus session
+
+- Date: 2026-12-14
+- Chose: `server.py` now reads `/api/v1/vpn/status` and, when the user has no VPN yet, calls `/api/v1/vpn/config` once (which creates the WireGuard peer as a side effect) and re-reads the status.
+- Over: sending `vpn_ip: ""` and letting the engine decide.
+- Because: the engine requires `vpn_ip` for challenge spawns in prod mode (`400 VPN_IP_REQUIRED`), and `/vpn/status` alone never provisions anything - a first-time user would get a failed spawn.
+- Trade-off: one extra engine call on the first spawn per user; `/vpn/config` returns a .conf download, so its body is ignored here.
+- Revisit if: the engine starts provisioning the peer itself on spawn.
