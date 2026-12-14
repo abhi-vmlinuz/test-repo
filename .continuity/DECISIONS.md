@@ -184,4 +184,5 @@ Append-only. Newest at the bottom. Don't edit old entries; supersede them with a
 - Over: keeping Judge0 on the event hardware for a capability nobody uses.
 - Because: the event hosts no coding competition, only CTF (user decision, 2026-12-14). The backend already degrades correctly: with no judge reachable, `judge_service.py` returns 503 instead of recording a wrong answer.
 - Trade-off: the coding arena cannot be used during Euphoria, and bringing it back later means deploying the judge stack again.
+- Follow-up (same day): the four `rlabz-judge0-*` containers on the fedora dev host were stopped and their `restart=always` policy set to `no`, so they stay down until someone starts them again.
 - Revisit if: a future event includes coding rounds.
