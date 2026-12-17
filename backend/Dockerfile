@@ -49,4 +49,7 @@ HEALTHCHECK --interval=30s --timeout=10s --start-period=10s --retries=3 \
     CMD python -c "import urllib.request; urllib.request.urlopen('http://localhost:4000/api/health')" || exit 1
 
 # Start with Uvicorn (production server)
-CMD ["python", "-m", "uvicorn", "server:app", "--host", "0.0.0.0", "--port", "4000"]
+# Multiple workers: one uvicorn process drops connections at high concurrency
+# (load test 2026-12-17: 200 failed at c=20, 0 at c=5). Keep DB_POOL_MAX per
+# worker in mind: workers * DB_POOL_MAX stays under postgres max_connections.
+CMD ["python", "-m", "uvicorn", "server:app", "--host", "0.0.0.0", "--port", "4000", "--workers", "4"]
