@@ -19,6 +19,7 @@ import TerminalComponent from '@/components/TerminalComponent';
 import BetaFeature from '@/components/BetaFeature';
 import CodingArenaView from '@/components/CodingArenaView';
 import { renderMarkdown } from '@/lib/markdown';
+import { copyText } from '@/lib/clipboard';
 
 const TERMINAL_SESSION_STATUSES = new Set(['none', 'expired', 'stopped', 'terminated']);
 // Extension only opens near the end of a session; mirrors the backend rule.
@@ -565,6 +566,13 @@ const ChallengeDetail = ({ user, logout }) => {
     }
   };
 
+  const copyTargetIp = async () => {
+    if (!dockerInstance.target_ip) return;
+    (await copyText(dockerInstance.target_ip))
+      ? toast.success('IP copied!')
+      : toast.error('Copy failed');
+  };
+
   const handleStartDocker = async () => {
     if (!challenge?.docker_image && !challenge?.has_docker && !challenge?.is_multi_container) return;
     if (startingDocker) return; // Prevent double-clicks
@@ -919,19 +927,13 @@ const ChallengeDetail = ({ user, logout }) => {
                                 <>
                                   <p
                                     className="cursor-pointer break-all font-mono text-lg font-bold text-[var(--m3e-on-surface)] transition-colors hover:text-[var(--m3e-on-surface-variant)]"
-                                    onClick={() => {
-                                      navigator.clipboard.writeText(dockerInstance.target_ip);
-                                      toast.success('IP copied!');
-                                    }}
+                                    onClick={copyTargetIp}
                                   >
                                     {dockerInstance.target_ip}
                                   </p>
                                   <M3eButton
                                     variant="text"
-                                    onClick={() => {
-                                      navigator.clipboard.writeText(dockerInstance.target_ip);
-                                      toast.success('IP copied!');
-                                    }}
+                                    onClick={copyTargetIp}
                                   >
                                     <SymbolIcon slot="icon" name="content_copy" className="text-[16px]" />
                                     Copy
