@@ -2,6 +2,11 @@
 
 _Rewrite this file each session. Don't let it grow forever._
 
+## Retest when back on the nodes
+
+- Rebuild backend container, double-click Start Instance -> exactly ONE session (I-001, commit 93acd0e).
+- `npm run build` frontend, then browser-check: copy button on plain http (I-003), terminal Ctrl+Shift+V paste (I-005), artifact shows original filename incl. the startup migration of old files (I-004).
+
 ## Last known state
 
 - 2026-12-18: double-spawn race fixed in the backend (I-001) - a nexus_usage claim row (unique partial index on user_id+challenge_id WHERE status IN ('running','starting')) is taken before the engine spawn, so two clicks on different uvicorn workers can no longer create two pods; stale claims expire after 4 minutes and pre-index duplicate rows are deduped on first claim. SQL verified against a scratch Postgres; live retest pending (nodes unreachable from the current location). The repo's open bugs now live in `.continuity/ISSUES.md` (I-001..I-006) - check it before starting work.
