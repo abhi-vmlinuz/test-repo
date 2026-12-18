@@ -4,6 +4,7 @@ import { Terminal } from '@xterm/xterm';
 import { FitAddon } from '@xterm/addon-fit';
 import { WebLinksAddon } from '@xterm/addon-web-links';
 import '@xterm/xterm/css/xterm.css';
+import { copyText } from '@/lib/clipboard';
 import { Maximize2, Minimize2, X, RefreshCw, ExternalLink } from '@/components/MaterialIcons';
 import { M3eBadge } from '@m3e/react/badge';
 import { M3eIconButton } from '@m3e/react/icon-button';
@@ -116,7 +117,7 @@ const TerminalComponent = ({
             // Ctrl+C: If text is selected, copy to clipboard. If no selection, let xterm send SIGINT (\x03).
             if (isCtrl && !event.shiftKey && key === 'c') {
                 if (term.hasSelection()) {
-                    navigator.clipboard.writeText(term.getSelection()).catch(() => {});
+                    copyText(term.getSelection());
                     return false;
                 }
                 return true;
@@ -125,15 +126,27 @@ const TerminalComponent = ({
             // Ctrl+Shift+C: Standard Linux terminal copy
             if (event.ctrlKey && event.shiftKey && key === 'c') {
                 if (term.hasSelection()) {
-                    navigator.clipboard.writeText(term.getSelection()).catch(() => {});
+                    copyText(term.getSelection());
                 }
                 return false;
             }
 
-            // Ctrl+V / Ctrl+Shift+V: let the browser paste into xterm's
-            // textarea. xterm forwards the paste through onData; returning
-            // false only stops xterm from also sending the ^V control
-            // character. Reading the clipboard here as well sent it twice.
+            // Ctrl+Shift+V / Shift+Insert: Linux terminal habits, but browsers
+            // only fire a paste event for Ctrl+V, so nothing pasted. Read the
+            // clipboard where the async API exists (https/localhost); on plain
+            // http it is undefined and only Ctrl+V / right-click Paste work.
+            if ((event.ctrlKey && event.shiftKey && key === 'v') || (event.shiftKey && key === 'insert')) {
+                navigator.clipboard?.readText?.()
+                    .then((text) => {
+                        if (text && wsRef.current?.readyState === WebSocket.OPEN) wsRef.current.send(text);
+                    })
+                    .catch(() => {});
+                return false;
+            }
+
+            // Ctrl+V: let the browser paste into xterm's textarea. xterm
+            // forwards the paste through onData; returning false only stops
+            // xterm from also sending the ^V control character.
             if (isCtrl && key === 'v') {
                 return false;
             }
