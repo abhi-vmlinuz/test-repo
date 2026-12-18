@@ -4577,17 +4577,19 @@ async def upload_challenge_artifact(
     # Pre-check size if possible (some clients don't send content-length)
     # So we'll check during read
 
-    # Security: Sanitize filename and use UUID for storage
-    original_filename = file.filename
+    # Keep the original filename on disk: uploads/artifacts/<challenge>/ is
+    # bind-mounted into participant pods, so the on-disk name is what they
+    # see. A legacy uuid prefix is stripped by the startup migration, and a
+    # re-upload of the same name replaces the previous file (below).
+    original_filename = os.path.basename(file.filename or "")
     clean_filename = "".join(
         c for c in original_filename if c.isalnum() or c in "._- "
-    ).strip()
+    ).strip().lstrip(".")
     if not clean_filename:
         clean_filename = "artifact_" + str(uuid.uuid4())[:8]
 
     artifact_id = uuid.uuid4()
-    # Store with UUID as filename to prevent traversal/overwrite
-    storage_name = f"{artifact_id}_{clean_filename}"
+    storage_name = clean_filename
     file_path = _artifact_file_path(challenge_id, storage_name)
 
     try:
@@ -4607,6 +4609,12 @@ async def upload_challenge_artifact(
 
         pool = await Database.get_pool()
         async with pool.acquire() as conn:
+            # Replace semantics: same challenge + filename overwrites.
+            await conn.execute(
+                "DELETE FROM ctf_challenge_artifacts WHERE challenge_id = $1 AND filename = $2",
+                challenge_id,
+                clean_filename,
+            )
             await conn.execute(
                 """
                 INSERT INTO ctf_challenge_artifacts (id, challenge_id, filename, file_path, file_size, mime_type)
@@ -9684,6 +9692,39 @@ async def startup():
                 )
             """)
             logger.info("Artifacts table verified")
+
+            # Migration: strip the legacy uuid prefix from artifact files.
+            # The artifact dir is mounted into participant pods, so the
+            # prefix leaked into the filenames they saw.
+            try:
+                import re
+
+                rows = await conn.fetch(
+                    "SELECT id, file_path FROM ctf_challenge_artifacts"
+                )
+                moved = 0
+                for row in rows:
+                    p = Path(row["file_path"])
+                    m = re.match(
+                        r"^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}_(.+)$",
+                        p.name,
+                    )
+                    if not m or not p.exists():
+                        continue
+                    target = p.with_name(m.group(1))
+                    if target.exists():
+                        continue
+                    p.rename(target)
+                    await conn.execute(
+                        "UPDATE ctf_challenge_artifacts SET file_path = $2 WHERE id = $1",
+                        row["id"],
+                        str(target),
+                    )
+                    moved += 1
+                if moved:
+                    logger.info(f"Artifact filename migration: {moved} files renamed")
+            except Exception as e:
+                logger.warning(f"Artifact filename migration skipped: {e}")
 
             # Migration: Add tags column to challenges table if not exists
             try:
