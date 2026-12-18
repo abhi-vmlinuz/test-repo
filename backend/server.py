@@ -7521,6 +7521,77 @@ async def get_current_attackbox(current_user: dict = Depends(get_current_user)):
     }
 
 
+async def _nexus_start_claim(conn, user_id: str, challenge_id: str) -> Optional[str]:
+    """Claim the (user, challenge) start slot across worker processes.
+
+    nexus_sessions and the start cooldown are in-memory and therefore
+    per-process: with several uvicorn workers, two clicks landing on two
+    workers both pass the "no running session" check and both spawn a pod.
+    A row in nexus_usage with status 'starting' (unique per slot via a
+    partial index) is the cross-process mutex. Returns the claim id, or
+    None when another request already holds the slot.
+
+    The claim self-heals: a request that dies mid-spawn leaves a
+    'starting' row which the next start expires after the engine's
+    180s spawn timeout.
+    """
+    await conn.execute(
+        """
+        CREATE TABLE IF NOT EXISTS nexus_usage (
+            id UUID PRIMARY KEY,
+            user_id TEXT NOT NULL,
+            challenge_id TEXT NOT NULL,
+            session_id TEXT NOT NULL,
+            started_at TIMESTAMP DEFAULT NOW(),
+            ended_at TIMESTAMP,
+            status TEXT DEFAULT 'running',
+            pod_seconds INTEGER,
+            estimated_cost DECIMAL(10, 4)
+        )
+    """
+    )
+    await conn.execute(
+        """
+        UPDATE nexus_usage SET status = 'failed', ended_at = NOW()
+        WHERE status = 'starting' AND started_at < NOW() - INTERVAL '4 minutes'
+    """
+    )
+    # Older duplicate running rows (written before the index existed) would
+    # make the unique index creation fail: keep the newest per slot.
+    await conn.execute(
+        """
+        UPDATE nexus_usage n SET status = 'superseded', ended_at = NOW()
+        WHERE status = 'running' AND EXISTS (
+            SELECT 1 FROM nexus_usage newer
+            WHERE newer.user_id = n.user_id
+              AND newer.challenge_id = n.challenge_id
+              AND newer.status = 'running'
+              AND newer.started_at > n.started_at
+        )
+    """
+    )
+    await conn.execute(
+        """
+        CREATE UNIQUE INDEX IF NOT EXISTS nexus_usage_one_active
+        ON nexus_usage (user_id, challenge_id)
+        WHERE status IN ('running', 'starting')
+    """
+    )
+    claim = await conn.fetchval(
+        """
+        INSERT INTO nexus_usage (id, user_id, challenge_id, session_id, started_at, status)
+        VALUES ($1, $2, $3, '', NOW(), 'starting')
+        ON CONFLICT (user_id, challenge_id) WHERE status IN ('running', 'starting')
+        DO NOTHING
+        RETURNING id
+    """,
+        generate_uuid(),
+        user_id,
+        challenge_id,
+    )
+    return str(claim) if claim else None
+
+
 @api_router.post("/docker/start/{challenge_id}")
 async def start_docker_instance(
     challenge_id: str, current_user: dict = Depends(get_current_user)
@@ -7604,6 +7675,60 @@ async def start_docker_instance(
                             }
             except:
                 pass
+
+        # Cross-worker dedupe: claim the (user, challenge) slot before the
+        # slow spawn so a double click cannot create two pods. See
+        # _nexus_start_claim for why the in-memory checks are not enough.
+        claim_id = await _nexus_start_claim(conn, user_id, challenge_id)
+        if claim_id is None:
+            row = await conn.fetchrow(
+                """
+                SELECT id, session_id, status FROM nexus_usage
+                WHERE user_id = $1 AND challenge_id = $2
+                  AND status IN ('running', 'starting')
+                ORDER BY started_at DESC LIMIT 1
+                """,
+                user_id,
+                challenge_id,
+            )
+            if row and row["status"] == "running" and row["session_id"]:
+                session_id = row["session_id"]
+                try:
+                    async with _nexus_client() as client:
+                        resp = await client.get(
+                            f"{NEXUS_ENGINE_URL}/api/v1/sessions/{session_id}",
+                            headers=_get_nexus_headers(),
+                            timeout=5.0,
+                        )
+                        if resp.status_code == 200:
+                            data = resp.json()
+                            if data.get("status") == "running":
+                                instance_ip = data.get("pod_ip") or data.get(
+                                    "target_ip"
+                                )
+                                return {
+                                    "session_id": session_id,
+                                    "target_ip": instance_ip,
+                                    "pod_ip": instance_ip,
+                                    "expires_at": data.get("expires_at"),
+                                    "status": "running",
+                                    "message": "Existing instance found",
+                                }
+                        # The engine no longer knows this session: close the
+                        # row so the next click can claim the slot.
+                        await conn.execute(
+                            """
+                            UPDATE nexus_usage SET status = 'failed', ended_at = NOW()
+                            WHERE id = $1 AND status = 'running'
+                            """,
+                            row["id"],
+                        )
+                except Exception:
+                    pass
+            raise HTTPException(
+                status_code=409,
+                detail="An instance for this challenge is already starting - retry in a moment",
+            )
 
         # Get challenge-specific ports or use defaults
         challenge_ports = []
@@ -7758,36 +7883,20 @@ async def start_docker_instance(
                     nexus_sessions[user_id] = {}
                 nexus_sessions[user_id][challenge_id] = session_data["session_id"]
 
-                # Track usage for billing (insert into nexus_usage table)
+                # The claim row becomes the running session record.
                 try:
-                    pool = await Database.get_pool()
-                    async with pool.acquire() as conn:
-                        # Ensure table exists
-                        await conn.execute("""
-                            CREATE TABLE IF NOT EXISTS nexus_usage (
-                                id UUID PRIMARY KEY,
-                                user_id TEXT NOT NULL,
-                                challenge_id TEXT NOT NULL,
-                                session_id TEXT NOT NULL,
-                                started_at TIMESTAMP DEFAULT NOW(),
-                                ended_at TIMESTAMP,
-                                status TEXT DEFAULT 'running',
-                                pod_seconds INTEGER,
-                                estimated_cost DECIMAL(10, 4)
-                            )
-                        """)
+                    pool2 = await Database.get_pool()
+                    async with pool2.acquire() as conn2:
                         logger.info(
                             f"[NEXUS-INSERT] Saving session: user_id='{user_id}', challenge_id='{challenge_id}', session_id='{session_data['session_id']}'"
                         )
-                        await conn.execute(
+                        await conn2.execute(
                             """
-                            INSERT INTO nexus_usage (
-                                id, user_id, challenge_id, session_id, started_at, status
-                            ) VALUES ($1, $2, $3, $4, NOW(), 'running')
+                            UPDATE nexus_usage
+                            SET session_id = $2, status = 'running'
+                            WHERE id = $1
                         """,
-                            generate_uuid(),
-                            user_id,
-                            challenge_id,
+                            claim_id,
                             session_data["session_id"],
                         )
                         logger.info(f"[NEXUS-INSERT] Session saved successfully")
