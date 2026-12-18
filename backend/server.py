@@ -3255,6 +3255,205 @@ async def get_leaderboard(limit: int = 100, period: str = "all"):
 
 
 # ===========================================
+# PUBLIC CTF: TEAM LEADERBOARD
+# ===========================================
+
+
+async def _leaderboard_frozen_at(conn) -> Optional[str]:
+    """The scoreboard freeze timestamp, or None when the board is live."""
+    val = await conn.fetchval(
+        "SELECT value FROM admin_settings WHERE key = 'leaderboard_frozen_at' LIMIT 1"
+    )
+    return val or None
+
+
+def _freeze_timestamp(frozen_at: Optional[str]) -> Optional[datetime]:
+    """Parse the stored freeze timestamp into a naive UTC datetime."""
+    if not frozen_at:
+        return None
+    try:
+        ts = datetime.fromisoformat(frozen_at)
+    except ValueError:
+        return None
+    if ts.tzinfo is not None:
+        ts = ts.astimezone(timezone.utc).replace(tzinfo=None)
+    return ts
+
+
+@api_router.get("/leaderboard/teams")
+async def get_team_leaderboard(limit: int = 100):
+    """Team ranking: sum of member scores, expandable member breakdown.
+
+    When the scoreboard is frozen (admin toggle), only solves before the
+    freeze timestamp count, so the public board cannot be used to copy
+    last-minute flags.
+    """
+    pool = await Database.get_pool()
+    async with pool.acquire() as conn:
+        frozen_at = await _leaderboard_frozen_at(conn)
+        freeze_ts = _freeze_timestamp(frozen_at)
+
+        rows = await conn.fetch(
+            """
+            SELECT t.id AS team_id, t.name AS team_name,
+                   u.id AS user_id, u.name AS user_name, u.email,
+                   COALESCE(SUM(p."scoreEarned") FILTER (WHERE p.solved), 0) AS score,
+                   COUNT(p.id) FILTER (WHERE p.solved) AS solved,
+                   MAX(p."solvedAt") FILTER (WHERE p.solved) AS last_solve
+            FROM ctf_teams t
+            JOIN users u ON u."teamId" = t.id
+            LEFT JOIN ctf_public_progress p ON p."userId" = u.id
+                AND ($1::timestamp IS NULL OR p."solvedAt" <= $1::timestamp)
+            GROUP BY t.id, t.name, u.id, u.name, u.email
+            """,
+            freeze_ts,
+        )
+
+    by_team: Dict[str, dict] = {}
+    for r in rows:
+        team = by_team.setdefault(
+            r["team_id"],
+            {
+                "id": r["team_id"],
+                "name": r["team_name"],
+                "score": 0,
+                "solved": 0,
+                "last_solve": None,
+                "members": [],
+            },
+        )
+        team["score"] += int(r["score"] or 0)
+        team["solved"] += int(r["solved"] or 0)
+        last = r["last_solve"]
+        if last and (team["last_solve"] is None or last > team["last_solve"]):
+            team["last_solve"] = last
+        team["members"].append(
+            {
+                "id": r["user_id"],
+                "name": r["user_name"] or (r["email"] or "").split("@")[0],
+                "score": int(r["score"] or 0),
+                "solved": int(r["solved"] or 0),
+            }
+        )
+
+    teams = sorted(
+        by_team.values(),
+        key=lambda t: (
+            -t["score"],
+            t["last_solve"] or datetime.max,
+            t["name"].lower(),
+        ),
+    )[:limit]
+
+    return {
+        "frozen": bool(frozen_at),
+        "frozen_at": frozen_at,
+        "teams": [
+            {
+                "rank": i + 1,
+                **t,
+                "last_solve": t["last_solve"].isoformat() if t["last_solve"] else None,
+                "members": sorted(t["members"], key=lambda m: -m["score"]),
+            }
+            for i, t in enumerate(teams)
+        ],
+    }
+
+
+@api_router.get("/leaderboard/stats")
+async def get_leaderboard_stats():
+    """Headline numbers for the scoreboard tiles.
+
+    Solve-based numbers respect the scoreboard freeze like the ranking does;
+    team membership is structural and stays live. Active pod count is not
+    exposed here: it comes from the engine's admin API, not participant data.
+    """
+    pool = await Database.get_pool()
+    async with pool.acquire() as conn:
+        frozen_at = await _leaderboard_frozen_at(conn)
+        freeze_ts = _freeze_timestamp(frozen_at)
+
+        active_teams = await conn.fetchval(
+            """
+            SELECT COUNT(*) FROM ctf_teams t
+            WHERE EXISTS (SELECT 1 FROM users u WHERE u."teamId" = t.id)
+            """
+        )
+        totals = await conn.fetchrow(
+            """
+            SELECT COUNT(*) AS total_solves,
+                   COUNT(DISTINCT p."challengeId") AS first_bloods
+            FROM ctf_public_progress p
+            WHERE p.solved
+              AND ($1::timestamp IS NULL OR p."solvedAt" <= $1::timestamp)
+            """,
+            freeze_ts,
+        )
+        by_category = await conn.fetch(
+            """
+            SELECT c.name AS category, COUNT(p.id) AS solves
+            FROM ctf_public_progress p
+            JOIN ctf_public_challenges ch ON ch.id = p."challengeId"
+            JOIN ctf_categories c ON c.id = ch."categoryId"
+            WHERE p.solved
+              AND ($1::timestamp IS NULL OR p."solvedAt" <= $1::timestamp)
+            GROUP BY c.name
+            ORDER BY solves DESC, c.name
+            """,
+            freeze_ts,
+        )
+
+    return {
+        "frozen": bool(frozen_at),
+        "frozen_at": frozen_at,
+        "active_teams": int(active_teams or 0),
+        "total_solves": int(totals["total_solves"] or 0),
+        "first_bloods": int(totals["first_bloods"] or 0),
+        "category_solves": [
+            {"category": r["category"], "solves": int(r["solves"])} for r in by_category
+        ],
+    }
+
+
+@api_router.get("/admin/leaderboard/freeze")
+async def admin_get_leaderboard_freeze(admin: dict = Depends(require_admin)):
+    pool = await Database.get_pool()
+    async with pool.acquire() as conn:
+        frozen_at = await _leaderboard_frozen_at(conn)
+    return {"frozen": bool(frozen_at), "frozen_at": frozen_at}
+
+
+@api_router.post("/admin/leaderboard/freeze")
+async def admin_set_leaderboard_freeze(
+    body: dict = Body(...), admin: dict = Depends(require_admin)
+):
+    """Freeze or unfreeze the public scoreboard (display only)."""
+    frozen = bool(body.get("frozen", True))
+    value = datetime.now(timezone.utc).isoformat() if frozen else ""
+    pool = await Database.get_pool()
+    async with pool.acquire() as conn:
+        existing = await conn.fetchrow(
+            "SELECT id FROM admin_settings WHERE key = 'leaderboard_frozen_at'"
+        )
+        if existing:
+            await conn.execute(
+                "UPDATE admin_settings SET value = $1, updated_at = NOW() WHERE key = 'leaderboard_frozen_at'",
+                value,
+            )
+        else:
+            await conn.execute(
+                "INSERT INTO admin_settings (id, key, value) VALUES ($1, 'leaderboard_frozen_at', $2)",
+                str(uuid.uuid4()),
+                value,
+            )
+        await _record_admin_audit(
+            conn, admin["id"], "leaderboard.freeze", "leaderboard", "global",
+            {"frozen": frozen, "frozen_at": value or None},
+        )
+    return {"frozen": frozen, "frozen_at": value or None}
+
+
+# ===========================================
 # PUBLIC CTF: USER STATS
 # ===========================================
 
@@ -7502,22 +7701,35 @@ async def start_docker_instance(
                         detail=f"Failed to register challenge with Nexus: {create_resp.text}"
                     )
 
-                # Fetch the real VPN IP from Nexus Engine.
-                # This calls /api/v1/vpn/config which idempotently provisions
-                # or retrieves the user's WireGuard peer.
+                # Fetch the real VPN IP from Nexus Engine. /vpn/status only
+                # reports an existing peer, so a user who has never fetched
+                # their config has no VPN yet; /vpn/config provisions the
+                # WireGuard peer as a side effect (it returns a .conf file).
+                # Without this, the engine rejects the spawn in prod mode
+                # (400 VPN_IP_REQUIRED) and the challenge never starts.
                 vpn_ip = ""
                 try:
-                    vpn_status_resp = await client.get(
-                        f"{NEXUS_ENGINE_URL}/api/v1/vpn/status",
-                        headers=_get_nexus_headers(user_id),
-                        timeout=10.0,
-                    )
-                    if vpn_status_resp.status_code == 200:
-                        vpn_data = vpn_status_resp.json()
-                        if vpn_data.get("has_vpn"):
-                            vpn_ip = vpn_data.get("vpn_ip", "")
+                    for attempt in range(2):
+                        vpn_status_resp = await client.get(
+                            f"{NEXUS_ENGINE_URL}/api/v1/vpn/status",
+                            headers=_get_nexus_headers(user_id),
+                            timeout=10.0,
+                        )
+                        if vpn_status_resp.status_code == 200:
+                            vpn_data = vpn_status_resp.json()
+                            if vpn_data.get("has_vpn"):
+                                vpn_ip = vpn_data.get("vpn_ip", "")
+                                break
+                        if attempt == 0:
+                            await client.get(
+                                f"{NEXUS_ENGINE_URL}/api/v1/vpn/config",
+                                headers=_get_nexus_headers(user_id),
+                                timeout=30.0,
+                            )
+                    if not vpn_ip:
+                        logger.warning(f"[VPN] user {user_id} has no VPN IP after provisioning")
                 except Exception as e:
-                    logger.warning(f"[VPN] Could not fetch VPN status for user {user_id}: {e}")
+                    logger.warning(f"[VPN] Could not ensure VPN for user {user_id}: {e}")
 
                 spawn_resp = await client.post(
                     f"{NEXUS_ENGINE_URL}/api/v1/sessions",
@@ -7900,7 +8112,8 @@ async def get_challenge_session(
                 # Try to get details from Nexus, but trust DB if Nexus fails
                 target_ip = None
                 expires_at = None
-                session_valid = True  # Assume valid unless Nexus explicitly says 404
+                session_valid = True  # Assume valid unless Nexus explicitly says the session is gone
+                terminal_status = None
 
                 try:
                     async with _nexus_client() as client:
@@ -7913,10 +8126,35 @@ async def get_challenge_session(
                             # Support both pod_ip (v3.0 VPN mode) and target_ip (legacy)
                             target_ip = data.get("pod_ip") or data.get("target_ip")
                             expires_at = data.get("expires_at")
-                            # Cache it
-                            if user_id not in nexus_sessions:
-                                nexus_sessions[user_id] = {}
-                            nexus_sessions[user_id][challenge_id] = session_id
+                            engine_status = (data.get("status") or "").lower()
+                            if engine_status in ("failed", "terminated", "expired", "stopped"):
+                                # The engine still knows the session but its pod is
+                                # gone: never report a running lab from a stale
+                                # nexus_usage row (the UI would show a countdown
+                                # and Stop/Extend for a pod that no longer exists).
+                                logger.info(
+                                    f"Session {session_id} is {engine_status} in Nexus - closing DB row"
+                                )
+                                await conn.execute(
+                                    """
+                                    UPDATE nexus_usage SET
+                                        status = $2,
+                                        ended_at = NOW(),
+                                        pod_seconds = GREATEST(60, EXTRACT(EPOCH FROM (NOW() - started_at))::INTEGER),
+                                        estimated_cost = GREATEST(0.0001, (EXTRACT(EPOCH FROM (NOW() - started_at)) / 3600.0) * 0.045)
+                                    WHERE session_id = $1 AND status = 'running'
+                                """,
+                                    session_id,
+                                    engine_status,
+                                )
+                                nexus_sessions.get(user_id, {}).pop(challenge_id, None)
+                                session_valid = False
+                                terminal_status = engine_status
+                            else:
+                                # Cache it
+                                if user_id not in nexus_sessions:
+                                    nexus_sessions[user_id] = {}
+                                nexus_sessions[user_id][challenge_id] = session_id
                         elif resp.status_code == 404:
                             # Nexus explicitly says session doesn't exist
                             logger.info(
@@ -7954,6 +8192,8 @@ async def get_challenge_session(
                         "expires_at": expires_at,
                         "status": "running",
                     }
+                if terminal_status:
+                    return {"status": terminal_status}
             else:
                 logger.info(
                     f"[NEXUS-SELECT] No running session found in DB for user {user_id}, challenge {challenge_id}"
@@ -8563,6 +8803,430 @@ async def admin_nexus_session_report(admin: dict = Depends(require_admin)):
             "source": "engine telemetry",
         },
     }
+
+
+# ── Accurate session history ─────────────────────────────────────────────────
+# The engine's telemetry is the only record of what actually happened: it is
+# written by the engine itself, while nexus_usage is only written when the web
+# app starts a session and therefore misses sessions it did not start. Every
+# read folds the telemetry into one row per session, persists it, and serves
+# from the persisted copy so history survives telemetry rotation.
+NEXUS_SESSION_COST_PER_HOUR = float(os.getenv("NEXUS_SESSION_COST_PER_HOUR", "0.0346"))
+
+
+async def _ensure_session_history_table(conn):
+    await conn.execute(
+        """
+        CREATE TABLE IF NOT EXISTS nexus_session_history (
+            session_id TEXT PRIMARY KEY,
+            user_id TEXT,
+            challenge_id TEXT,
+            session_type TEXT,
+            started_at TIMESTAMPTZ,
+            ended_at TIMESTAMPTZ,
+            last_event_at TIMESTAMPTZ,
+            status TEXT NOT NULL DEFAULT 'unknown',
+            duration_seconds BIGINT NOT NULL DEFAULT 0,
+            terminal_seconds BIGINT NOT NULL DEFAULT 0,
+            rx_bytes BIGINT NOT NULL DEFAULT 0,
+            tx_bytes BIGINT NOT NULL DEFAULT 0,
+            incomplete BOOLEAN NOT NULL DEFAULT FALSE,
+            updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+        )
+        """
+    )
+    await conn.execute(
+        "CREATE INDEX IF NOT EXISTS idx_nexus_session_history_started "
+        "ON nexus_session_history (started_at DESC)"
+    )
+
+
+def _aggregate_session_history(
+    events: List[Dict[str, Any]],
+    live_sessions: Optional[List[Dict[str, Any]]] = None,
+    now: Optional[datetime] = None,
+) -> List[Dict[str, Any]]:
+    """Fold telemetry into one accurate history row per session.
+
+    Durations are measured, never extrapolated: a session gets a growing
+    duration only while the engine still lists it as live. A session that
+    vanished without an end event keeps the duration up to its last event and
+    is flagged incomplete, so the number never grows every time the page is
+    opened. Pure, so it is testable without an engine or a database.
+    """
+    now = now or datetime.now(timezone.utc)
+    live = {
+        str(s.get("session_id")): s
+        for s in (live_sessions or [])
+        if s.get("session_id")
+    }
+    sessions: Dict[str, Dict[str, Any]] = {}
+
+    def row(sid: str) -> Dict[str, Any]:
+        if sid not in sessions:
+            sessions[sid] = {
+                "session_id": sid,
+                "user_id": None,
+                "challenge_id": None,
+                "session_type": None,
+                "started_at": None,
+                "ended_at": None,
+                "last_event_at": None,
+                "status": "unknown",
+                "duration_seconds": 0,
+                "terminal_seconds": 0,
+                "rx_bytes": 0,
+                "tx_bytes": 0,
+                "incomplete": False,
+            }
+        return sessions[sid]
+
+    for ev in events:
+        sid = ev.get("session_id")
+        if not sid:
+            continue
+        r = row(sid)
+        ts = _parse_ts(ev.get("ts"))
+        if ev.get("user_id") and not r["user_id"]:
+            r["user_id"] = str(ev["user_id"])
+        if ev.get("challenge_id") and not r["challenge_id"]:
+            r["challenge_id"] = ev["challenge_id"]
+        if ts is not None:
+            if r["started_at"] is None or ts < r["started_at"]:
+                r["started_at"] = ts
+            if r["last_event_at"] is None or ts > r["last_event_at"]:
+                r["last_event_at"] = ts
+        etype = ev.get("type")
+        if etype == "session_failed":
+            r["status"] = "failed"
+            if ts is not None and (r["ended_at"] is None or ts > r["ended_at"]):
+                r["ended_at"] = ts
+        elif etype == "session_expired":
+            if r["status"] != "failed":
+                r["status"] = "ended"
+            if ts is not None and (r["ended_at"] is None or ts > r["ended_at"]):
+                r["ended_at"] = ts
+        elif etype in ("session_created", "session_ready") and r["status"] == "unknown":
+            r["status"] = "running"
+        elif etype == "terminal_disconnected":
+            r["terminal_seconds"] += int(ev.get("duration_ms") or 0) // 1000
+            r["rx_bytes"] += int(ev.get("rx_bytes") or 0)
+            r["tx_bytes"] += int(ev.get("tx_bytes") or 0)
+
+    out: List[Dict[str, Any]] = []
+    for sid, r in sessions.items():
+        started = r["started_at"]
+        live_info = live.get(sid)
+        live_status = (live_info.get("status") or "running").lower() if live_info else None
+        if live_info is not None and r["ended_at"] is None and live_status not in (
+            "failed", "terminated", "expired", "stopped"
+        ):
+            # The engine owns liveness: only a session it still lists as live
+            # may accrue time, and its own created_at is the authoritative start.
+            created = _parse_ts(live_info.get("created_at"))
+            if created is not None and (started is None or created < started):
+                started = created
+            r["started_at"] = started
+            r["session_type"] = live_info.get("role") or r["session_type"]
+            r["status"] = "running"
+            if started is not None:
+                r["duration_seconds"] = max(0, int((now - started).total_seconds()))
+            r["incomplete"] = False
+        elif live_info is not None and r["ended_at"] is None:
+            # The engine lists it but says it is dead (no end event was
+            # written): keep the measured lower bound and the engine's verdict.
+            r["started_at"] = started
+            r["session_type"] = live_info.get("role") or r["session_type"]
+            r["status"] = "failed" if live_status == "failed" else "ended"
+            r["incomplete"] = True
+            if started is not None and r["last_event_at"] is not None:
+                r["duration_seconds"] = max(
+                    0, int((r["last_event_at"] - started).total_seconds())
+                )
+        elif r["ended_at"] is not None:
+            r["status"] = "failed" if r["status"] == "failed" else "ended"
+            if started is not None:
+                r["duration_seconds"] = max(0, int((r["ended_at"] - started).total_seconds()))
+            r["incomplete"] = False
+        else:
+            # Gone without an end event: keep the measured lower bound and
+            # say so instead of pretending the session is still running.
+            r["status"] = "unknown"
+            r["incomplete"] = True
+            if started is not None and r["last_event_at"] is not None:
+                r["duration_seconds"] = max(
+                    0, int((r["last_event_at"] - started).total_seconds())
+                )
+        if r["challenge_id"] and not r["session_type"]:
+            r["session_type"] = "challenge"
+        out.append(r)
+
+    out.sort(key=lambda r: r["started_at"] or datetime.min.replace(tzinfo=timezone.utc), reverse=True)
+    return out
+
+
+async def _refresh_session_history(conn) -> int:
+    """Rebuild the persisted history from engine telemetry. Returns rows seen."""
+    data = await _proxy_nexus_admin(
+        "GET", "/api/v1/admin/telemetry/export", params={"format": "json"}
+    )
+    events = data.get("events", []) if isinstance(data, dict) else []
+    live_sessions: Optional[List[Dict[str, Any]]] = None
+    try:
+        live = await _proxy_nexus_admin("GET", "/api/v1/sessions")
+        if isinstance(live, dict):
+            live_sessions = live.get("sessions") or []
+    except Exception as e:
+        # Without the live list, sessions without an end event are reported as
+        # incomplete rather than being grown up to "now".
+        logger.warning(f"[SESSION-HISTORY] live sessions unavailable: {e}")
+
+    rows = _aggregate_session_history(events, live_sessions)
+    await _ensure_session_history_table(conn)
+    for r in rows:
+        await conn.execute(
+            """
+            INSERT INTO nexus_session_history (
+                session_id, user_id, challenge_id, session_type, started_at,
+                ended_at, last_event_at, status, duration_seconds,
+                terminal_seconds, rx_bytes, tx_bytes, incomplete
+            ) VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13)
+            ON CONFLICT (session_id) DO UPDATE SET
+                user_id = COALESCE(EXCLUDED.user_id, nexus_session_history.user_id),
+                challenge_id = COALESCE(EXCLUDED.challenge_id, nexus_session_history.challenge_id),
+                session_type = COALESCE(EXCLUDED.session_type, nexus_session_history.session_type),
+                started_at = LEAST(nexus_session_history.started_at, EXCLUDED.started_at),
+                ended_at = GREATEST(nexus_session_history.ended_at, EXCLUDED.ended_at),
+                last_event_at = GREATEST(nexus_session_history.last_event_at, EXCLUDED.last_event_at),
+                status = CASE
+                    WHEN EXCLUDED.status = 'failed' THEN 'failed'
+                    WHEN nexus_session_history.status = 'failed' THEN 'failed'
+                    WHEN EXCLUDED.status = 'ended' THEN 'ended'
+                    WHEN nexus_session_history.status = 'ended' THEN 'ended'
+                    ELSE EXCLUDED.status
+                END,
+                duration_seconds = GREATEST(nexus_session_history.duration_seconds, EXCLUDED.duration_seconds),
+                terminal_seconds = GREATEST(nexus_session_history.terminal_seconds, EXCLUDED.terminal_seconds),
+                rx_bytes = GREATEST(nexus_session_history.rx_bytes, EXCLUDED.rx_bytes),
+                tx_bytes = GREATEST(nexus_session_history.tx_bytes, EXCLUDED.tx_bytes),
+                incomplete = CASE
+                    WHEN nexus_session_history.status IN ('ended', 'failed') THEN FALSE
+                    ELSE EXCLUDED.incomplete
+                END,
+                updated_at = NOW()
+            """,
+            r["session_id"],
+            r["user_id"],
+            r["challenge_id"],
+            r["session_type"],
+            r["started_at"],
+            r["ended_at"],
+            r["last_event_at"],
+            r["status"],
+            r["duration_seconds"],
+            r["terminal_seconds"],
+            r["rx_bytes"],
+            r["tx_bytes"],
+            r["incomplete"],
+        )
+    return len(rows)
+
+
+def _history_filters(
+    status: Optional[str], from_ts: Optional[str], to_ts: Optional[str], q: Optional[str]
+):
+    where: List[str] = []
+    args: List[Any] = []
+
+    def add(clause: str, value: Any):
+        args.append(value)
+        where.append(clause.format(n=len(args)))
+
+    if status:
+        add("h.status = ${n}", status)
+    if from_ts:
+        add("h.started_at >= ${n}", _parse_ts(from_ts))
+    if to_ts:
+        add("h.started_at <= ${n}", _parse_ts(to_ts))
+    if q:
+        add(
+            "(h.session_id ILIKE ${n} OR h.challenge_id ILIKE ${n} OR u.email ILIKE ${n} OR u.name ILIKE ${n})",
+            f"%{q}%",
+        )
+    return (" WHERE " + " AND ".join(where)) if where else "", args
+
+
+def _history_row(row) -> Dict[str, Any]:
+    seconds = int(row["duration_seconds"] or 0)
+    return {
+        "session_id": row["session_id"],
+        "user_id": row["user_id"],
+        "username": row["username"] or "Unknown",
+        "email": row["email"],
+        "challenge_id": row["challenge_id"],
+        "session_type": row["session_type"],
+        "started_at": row["started_at"].isoformat() if row["started_at"] else None,
+        "ended_at": row["ended_at"].isoformat() if row["ended_at"] else None,
+        "status": row["status"],
+        "duration_seconds": seconds,
+        "duration_mins": seconds // 60,
+        "terminal_seconds": int(row["terminal_seconds"] or 0),
+        "cost": round(seconds / 3600 * NEXUS_SESSION_COST_PER_HOUR, 4),
+        "incomplete": bool(row["incomplete"]),
+    }
+
+
+_HISTORY_SELECT = """
+    SELECT h.*, u.name AS username, u.email AS email
+    FROM nexus_session_history h
+    LEFT JOIN users u ON u.id::text = h.user_id
+"""
+
+
+@api_router.get("/admin/nexus/session-history")
+async def admin_nexus_session_history(
+    page: int = 1,
+    limit: int = 25,
+    status: Optional[str] = None,
+    from_ts: Optional[str] = None,
+    to_ts: Optional[str] = None,
+    q: Optional[str] = None,
+    admin: dict = Depends(require_admin),
+):
+    """Accurate, persisted session history (engine telemetry, reconciled)."""
+    page = max(1, page)
+    limit = min(max(1, limit), 200)
+    try:
+        pool = await Database.get_pool()
+        async with pool.acquire() as conn:
+            seen = await _refresh_session_history(conn)
+            where, args = _history_filters(status, from_ts, to_ts, q)
+            total = await conn.fetchval(
+                f"SELECT COUNT(*) FROM nexus_session_history h "
+                f"LEFT JOIN users u ON u.id::text = h.user_id{where}",
+                *args,
+            )
+            rows = await conn.fetch(
+                f"{_HISTORY_SELECT}{where} ORDER BY h.started_at DESC NULLS LAST "
+                f"LIMIT ${len(args) + 1} OFFSET ${len(args) + 2}",
+                *args,
+                limit,
+                (page - 1) * limit,
+            )
+            stats = await conn.fetchrow(
+                f"""
+                SELECT COUNT(*) AS total_sessions,
+                       COALESCE(SUM(h.duration_seconds), 0) AS seconds,
+                       COUNT(DISTINCT h.user_id) AS unique_users,
+                       COUNT(*) FILTER (WHERE h.status = 'running') AS running,
+                       COUNT(*) FILTER (WHERE h.status = 'failed') AS failed,
+                       COUNT(*) FILTER (WHERE h.incomplete) AS incomplete
+                FROM nexus_session_history h
+                LEFT JOIN users u ON u.id::text = h.user_id{where}
+                """,
+                *args,
+            )
+            daily = await conn.fetch(
+                f"""
+                SELECT DATE(h.started_at) AS date,
+                       COUNT(*) AS sessions,
+                       COALESCE(SUM(h.duration_seconds), 0) AS seconds
+                FROM nexus_session_history h
+                LEFT JOIN users u ON u.id::text = h.user_id{where}
+                GROUP BY DATE(h.started_at)
+                ORDER BY date DESC
+                LIMIT 7
+                """,
+                *args,
+            )
+    except HTTPException:
+        raise
+    except Exception as e:
+        logger.error(f"Failed to get session history: {e}")
+        raise HTTPException(status_code=500, detail="Failed to fetch session history")
+
+    seconds = int(stats["seconds"] or 0)
+    return {
+        "sessions": [_history_row(r) for r in rows],
+        "pagination": {
+            "page": page,
+            "limit": limit,
+            "total": int(total or 0),
+            "pages": ((int(total or 0) + limit - 1) // limit) if total else 0,
+        },
+        "summary": {
+            "total_sessions": int(stats["total_sessions"] or 0),
+            "total_hours": round(seconds / 3600, 2),
+            "total_cost": round(seconds / 3600 * NEXUS_SESSION_COST_PER_HOUR, 4),
+            "unique_users": int(stats["unique_users"] or 0),
+            "running": int(stats["running"] or 0),
+            "failed": int(stats["failed"] or 0),
+            "incomplete": int(stats["incomplete"] or 0),
+            "cost_per_hour": NEXUS_SESSION_COST_PER_HOUR,
+            "source": "engine telemetry (persisted)",
+            "refreshed_rows": seen,
+        },
+        "daily_breakdown": [
+            {
+                "date": row["date"].isoformat(),
+                "sessions": int(row["sessions"]),
+                "hours": round(float(row["seconds"] or 0) / 3600, 2),
+                "cost": round(float(row["seconds"] or 0) / 3600 * NEXUS_SESSION_COST_PER_HOUR, 4),
+            }
+            for row in daily
+        ],
+    }
+
+
+@api_router.get("/admin/nexus/session-history/export")
+async def admin_nexus_session_history_export(
+    status: Optional[str] = None,
+    from_ts: Optional[str] = None,
+    to_ts: Optional[str] = None,
+    q: Optional[str] = None,
+    admin: dict = Depends(require_admin),
+):
+    """CSV export of the accurate session history (same filters as the list)."""
+    import csv
+    import io
+
+    try:
+        pool = await Database.get_pool()
+        async with pool.acquire() as conn:
+            await _refresh_session_history(conn)
+            where, args = _history_filters(status, from_ts, to_ts, q)
+            rows = await conn.fetch(
+                f"{_HISTORY_SELECT}{where} ORDER BY h.started_at DESC NULLS LAST", *args
+            )
+    except HTTPException:
+        raise
+    except Exception as e:
+        logger.error(f"Failed to export session history: {e}")
+        raise HTTPException(status_code=500, detail="Failed to export session history")
+
+    buf = io.StringIO()
+    writer = csv.writer(buf)
+    writer.writerow(
+        [
+            "User", "Email", "Session ID", "Challenge ID", "Type", "Started At",
+            "Ended At", "Duration (mins)", "Status", "Incomplete", "Cost (USD)",
+        ]
+    )
+    for row in rows:
+        r = _history_row(row)
+        writer.writerow(
+            [
+                r["username"], r["email"] or "", r["session_id"], r["challenge_id"] or "",
+                r["session_type"] or "", r["started_at"] or "", r["ended_at"] or "",
+                r["duration_mins"], r["status"], r["incomplete"], r["cost"],
+            ]
+        )
+    filename = f"nexus_session_history_{datetime.now(timezone.utc).date().isoformat()}.csv"
+    return Response(
+        content=buf.getvalue(),
+        media_type="text/csv",
+        headers={"Content-Disposition": f'attachment; filename="{filename}"'},
+    )
 
 
 @api_router.get("/admin/nexus/pricing")
@@ -9466,6 +10130,40 @@ _USER_SELECT = """
            u."lastLoginAt" as last_login_at, r.type::text as role_type
     FROM users u LEFT JOIN "Role" r ON u."roleId" = r.id
 """
+
+
+@api_router.get("/admin/submissions")
+async def admin_list_submissions(
+    limit: int = 200, solved_only: bool = False, admin: dict = Depends(require_admin)
+):
+    """Every challenge submission for the admin submissions page.
+
+    The admin UI expects a flat array of snake_case records: the participant
+    name, the challenge title, solved/score/hints and the timestamp.
+    """
+    pool = await Database.get_pool()
+    async with pool.acquire() as conn:
+        rows = await conn.fetch(
+            """
+            SELECT p.id,
+                   COALESCE(u.name, u.email, 'unknown') AS username,
+                   COALESCE(c.title, 'Deleted challenge') AS challenge_title,
+                   p.solved,
+                   COALESCE(p."scoreEarned", 0) AS score_earned,
+                   COALESCE(p."hintsUsed", '{}') AS hints_used,
+                   p."solvedAt" AS solved_at,
+                   p."updatedAt" AS updated_at
+            FROM ctf_public_progress p
+            LEFT JOIN users u ON u.id::text = p."userId"::text
+            LEFT JOIN ctf_public_challenges c ON c.id::text = p."challengeId"::text
+            WHERE (NOT $1 OR p.solved = true)
+            ORDER BY COALESCE(p."solvedAt", p."updatedAt") DESC NULLS LAST
+            LIMIT $2
+            """,
+            solved_only,
+            min(max(limit, 1), 1000),
+        )
+    return [dict(r) for r in rows]
 
 
 @api_router.get("/admin/users")

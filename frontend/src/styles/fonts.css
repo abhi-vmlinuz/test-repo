@@ -1,16 +1,51 @@
 /* Self-hosted brand fonts (no CDN). */
 @font-face {
   font-family: 'Google Sans';
-  src: url('/fonts/GoogleSans-Variable.ttf') format('truetype');
+  src: url('/fonts/GoogleSans-Variable.woff2') format('woff2'),
+       url('/fonts/GoogleSans-Variable.ttf') format('truetype');
   font-weight: 100 900;
   font-style: normal;
   font-display: swap;
 }
 
+/* Google Sans Code - the code/monospace face. Static weights from the
+   upstream release; the proportional cuts are not used. */
 @font-face {
-  font-family: 'Source Code Pro';
-  src: url('/fonts/SourceCodePro-Variable.ttf') format('truetype');
-  font-weight: 200 900;
+  font-family: 'Google Sans Code';
+  src: url('/fonts/GoogleSansCode-Regular.ttf') format('truetype');
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'Google Sans Code';
+  src: url('/fonts/GoogleSansCode-Italic.ttf') format('truetype');
+  font-weight: 400;
+  font-style: italic;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'Google Sans Code';
+  src: url('/fonts/GoogleSansCode-Medium.ttf') format('truetype');
+  font-weight: 500;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'Google Sans Code';
+  src: url('/fonts/GoogleSansCode-SemiBold.ttf') format('truetype');
+  font-weight: 600;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'Google Sans Code';
+  src: url('/fonts/GoogleSansCode-Bold.ttf') format('truetype');
+  font-weight: 700;
   font-style: normal;
   font-display: swap;
 }

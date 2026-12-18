@@ -30,6 +30,13 @@ const iconMap: Record<string, string> = {
   'Fingerprint': 'fingerprint'
 };
 
+/** Categories may store a Material Symbols name or a legacy lucide/emoji icon. */
+const resolveCategoryIcon = (icon?: string) => {
+  if (!icon) return 'public';
+  if (/^[a-z0-9_]+$/.test(icon)) return icon;
+  return iconMap[icon] || 'public';
+};
+
 const Challenges = ({ user, logout }) => {
   const [categories, setCategories] = useState([]);
   const [challenges, setChallenges] = useState([]);
@@ -272,7 +279,7 @@ const Challenges = ({ user, logout }) => {
             </M3eFilterChip>
 
             {categories.map((cat) => {
-              const iconName = iconMap[cat.icon] || 'public';
+              const iconName = resolveCategoryIcon(cat.icon);
               return (
                 <M3eFilterChip
                   key={cat.id}
@@ -352,7 +359,7 @@ const Challenges = ({ user, logout }) => {
         <div className="grid md:grid-cols-2 xl:grid-cols-3 gap-6">
           {filteredChallenges.map((challenge, index) => {
             const category = categories.find(c => c.id === challenge.category_id);
-            const iconName = category ? iconMap[category.icon] || 'public' : 'public';
+            const iconName = resolveCategoryIcon(category?.icon);
             const isSolved = solvedChallenges.has(challenge.id);
 
             return (

@@ -30,14 +30,14 @@ const Blog = () => {
                         summary: "How ZK-SNARKs are reshaping secure identity verification without revealing secrets."
                     }
                 ].map((post, i) => (
-                    <Card key={i} className="bg-zinc-900 border-zinc-800 hover:border-zinc-600 transition-colors cursor-pointer group">
+                    <Card key={i} className="bg-[var(--m3e-inverse-surface)] border-[var(--m3e-inverse-on-surface)]/15 hover:border-[var(--m3e-on-surface)]/0.6 transition-colors cursor-pointer group">
                         <CardContent className="p-8">
                             <div className="flex items-center gap-4 mb-4">
                                 <Badge variant="outline" className="border-green-500/50 text-green-400">{post.category}</Badge>
-                                <span className="text-zinc-500 text-sm font-mono">{post.date}</span>
+                                <span className="text-[var(--m3e-inverse-on-surface)]/70 text-sm font-mono">{post.date}</span>
                             </div>
-                            <h3 className="text-2xl font-bold text-white mb-3 group-hover:text-green-400 transition-colors">{post.title}</h3>
-                            <p className="text-zinc-400 leading-relaxed">{post.summary}</p>
+                            <h3 className="text-2xl font-bold text-[var(--m3e-inverse-on-surface)] mb-3 group-hover:text-green-400 transition-colors">{post.title}</h3>
+                            <p className="text-[var(--m3e-inverse-on-surface)]/70 leading-relaxed">{post.summary}</p>
                         </CardContent>
                     </Card>
                 ))}

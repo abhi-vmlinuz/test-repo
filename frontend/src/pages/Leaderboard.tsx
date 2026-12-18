@@ -7,6 +7,7 @@ import { LoadingScreen } from '@/components/Loading';
 import SymbolIcon from '@/components/Icon';
 import { M3eBadge } from '@m3e/react/badge';
 import { M3eCard } from '@m3e/react/card';
+import CumulativeScoresChart from '@/components/CumulativeScoresChart';
 
 // Shapes from the teams API (backend/server.py, D-012).
 type Member = { id: string; name: string; score: number; solved: number };
@@ -58,9 +59,9 @@ const formatTime = (iso: string | null) => {
 };
 
 const RANK_STYLE = [
-  { border: '#F59E0B', bg: 'rgba(245, 158, 11, 0.10)' },
+  { border: '#D4AF37', bg: 'rgba(212, 175, 55, 0.14)' },
   { border: '#9CA3AF', bg: 'rgba(156, 163, 175, 0.10)' },
-  { border: '#D97706', bg: 'rgba(217, 119, 6, 0.08)' },
+  { border: '#B08D57', bg: 'rgba(176, 141, 87, 0.10)' },
 ];
 
 const StatTile = ({ label, value }: { label: string; value: string | number }) => (
@@ -149,7 +150,7 @@ const Leaderboard = ({ user, logout }) => {
         )}
 
         {/* Stats */}
-        {stats && (
+        {stats && !board.frozen && (
           <div className="space-y-3">
             <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
               <StatTile label="Active Teams" value={stats.active_teams} />
@@ -172,7 +173,11 @@ const Leaderboard = ({ user, logout }) => {
           </div>
         )}
 
-        {/* Search */}
+        {/* Cumulative team scores */}
+        {!board.frozen && <CumulativeScoresChart isAdmin={['admin', 'superadmin'].includes(user?.role)} />}
+
+        {/* Search is meaningless while everything is hidden */}
+        {!board.frozen && (
         <div className="relative">
           <SymbolIcon
             name="search"
@@ -185,6 +190,8 @@ const Leaderboard = ({ user, logout }) => {
             className="h-12 w-full rounded-full border border-[var(--m3e-outline-variant)]/40 bg-[var(--m3e-surface)] pl-12 pr-4 text-sm text-[var(--m3e-on-surface)] shadow-sm placeholder:text-[var(--m3e-on-surface-variant)] focus:border-[var(--m3e-outline-variant)] focus:outline-none"
           />
         </div>
+
+        )}
 
         {/* Standings */}
         <div className="overflow-hidden rounded-2xl border border-[var(--m3e-outline-variant)]/40 bg-[var(--m3e-surface)]">
@@ -207,7 +214,13 @@ const Leaderboard = ({ user, logout }) => {
                   </td>
                 </tr>
               )}
-              {filteredTeams.map((team) => {
+              {board.frozen ? (
+                <tr>
+                  <td colSpan={6} className="px-4 py-16 text-center text-[var(--m3e-on-surface-variant)]">
+                    Standings are hidden while the scoreboard is frozen.
+                  </td>
+                </tr>
+              ) : filteredTeams.map((team) => {
                 const isMine = user?.team_id && team.id === user.team_id;
                 const style = RANK_STYLE[team.rank - 1];
                 const color = teamColor(team.id);
@@ -225,7 +238,7 @@ const Leaderboard = ({ user, logout }) => {
                           {style && (
                             <span className="inline-block h-6 w-1 rounded-full" style={{ backgroundColor: style.border }} />
                           )}
-                          <span className="font-mono font-semibold text-[var(--m3e-on-surface-variant)]">{team.rank}</span>
+                          <span className="font-mono font-semibold text-[var(--m3e-on-surface-variant)]">{board.frozen ? '–' : team.rank}</span>
                         </span>
                       </td>
                       <td className="px-4 py-3">
@@ -234,7 +247,7 @@ const Leaderboard = ({ user, logout }) => {
                             className="rounded-md px-2 py-0.5 text-xs font-semibold"
                             style={{ backgroundColor: color.bg, color: color.fg }}
                           >
-                            Team #{team.rank}
+                            {team.name}
                           </span>
                           {isMine && (
                             <M3eBadge

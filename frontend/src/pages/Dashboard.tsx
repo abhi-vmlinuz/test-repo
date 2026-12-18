@@ -84,6 +84,7 @@ const Dashboard = ({ user, logout }) => {
   const animatedScore = useAnimatedNumber(stats?.total_score ?? 0);
   const animatedSolved = useAnimatedNumber(stats?.challenges_solved ?? 0);
   const [recentChallenges, setRecentChallenges] = useState([]);
+  const [categories, setCategories] = useState([]);
   const [loading, setLoading] = useState(true);
   const navigate = useNavigate();
 
@@ -99,6 +100,7 @@ const Dashboard = ({ user, logout }) => {
         axios.get(`${API}/challenges`)
       ]);
       setStats(statsRes.data);
+      setCategories(categoriesRes.data);
       setRecentChallenges(challengesRes.data.slice(0, 4));
     } catch (error) {
       toast.error('Failed to load dashboard data');
@@ -147,10 +149,10 @@ const Dashboard = ({ user, logout }) => {
 
   return (
     <Layout user={user} logout={logout}>
-      <div className="space-y-6 animate-in fade-in slide-in-from-bottom-4 duration-700">
+      <div className="flex flex-col gap-4 lg:h-[calc(100dvh-5rem)] lg:overflow-hidden animate-in fade-in slide-in-from-bottom-4 duration-700">
 
         {/* Header Section */}
-        <div className="flex flex-col md:flex-row justify-between items-end gap-4 border-b border-[var(--m3e-outline-variant)]/30 pb-6">
+        <div className="flex flex-col md:flex-row justify-between items-end gap-4 border-b border-[var(--m3e-outline-variant)]/30 pb-4">
           <div>
             <h1 className="text-2xl font-semibold text-[var(--m3e-on-surface)] tracking-tight">
               Welcome back, {user?.username}
@@ -161,76 +163,77 @@ const Dashboard = ({ user, logout }) => {
         </div>
 
         {/* content grid */}
-        <div className="grid grid-cols-1 lg:grid-cols-4 gap-6">
+        <div className="grid grid-cols-1 gap-6 lg:min-h-0 lg:flex-1 lg:grid-cols-4">
 
           {/* LEFT COLUMN (STATS & CONTENT) */}
-          <div className="lg:col-span-3 space-y-6">
+          <div className="space-y-6 lg:col-span-3 lg:flex lg:min-h-0 lg:flex-col">
 
             {/* Main Stats Row */}
             {stats && (
-              <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-                <M3eCard variant="outlined">
-                  <div className="p-4">
-                    <div className="flex justify-between items-start mb-3">
-                      <div className="p-2 rounded-lg" style={{ backgroundColor: 'var(--bg-tertiary)', border: '1px solid var(--border-light)' }}>
-                        <Icon name="emoji_events" className="text-[16px]" style={{ color: 'var(--accent)' }} />
-                      </div>
+              <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
+                <M3eCard variant="outlined" className="m3e-card-tonal h-full">
+                  <div className="flex h-full flex-col justify-between p-5">
+                    <div className="flex items-start justify-between gap-3">
+                      <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-[var(--app-surface-2)] text-[var(--accent)]">
+                        <Icon name="emoji_events" className="text-[20px]" />
+                      </span>
                       {stats.rank && (
-                        <M3eBadge style={{ '--m3e-badge-container-color': 'var(--warning-light)', '--m3e-badge-color': 'var(--warning)' } as React.CSSProperties}>
-                          <span className="flex items-center gap-1">
-                            <Icon name="military_tech" className="text-[13px]" /> Rank #{stats.rank}
-                          </span>
-                        </M3eBadge>
+                        <span className="flex items-center gap-1 rounded-full px-2.5 py-1 text-[10px] font-bold uppercase tracking-wide" style={{ backgroundColor: 'var(--warning-light)', color: 'var(--warning)' }}>
+                          <Icon name="military_tech" className="text-[13px]" /> Rank #{stats.rank}
+                        </span>
                       )}
                     </div>
-                    <div>
-                      <p className="text-xs font-medium uppercase tracking-widest mb-1" style={{ color: 'var(--text-muted)' }}>Total Score</p>
-                      <p className="text-2xl font-bold font-mono tracking-tight" style={{ color: 'var(--text-primary)' }}>{Math.round(animatedScore)}</p>
+                    <div className="mt-4">
+                      <p className="text-[11px] font-semibold uppercase tracking-widest text-[var(--m3e-on-surface-variant)]">Total Score</p>
+                      <p className="mt-1 font-mono text-3xl font-bold tracking-tight text-[var(--m3e-on-surface)]">{Math.round(animatedScore)}</p>
                     </div>
                   </div>
                 </M3eCard>
 
-                <M3eCard variant="outlined">
-                  <div className="p-4">
-                    <div className="flex justify-between items-start mb-3">
-                      <div className="p-2 rounded-lg" style={{ backgroundColor: 'var(--bg-tertiary)', border: '1px solid var(--border-light)' }}>
-                        <Icon name="flag" className="text-[16px]" style={{ color: 'var(--accent)' }} />
-                      </div>
-                      <div className="px-2 py-1 rounded text-[10px] font-bold uppercase tracking-wide" style={{ backgroundColor: 'var(--bg-tertiary)', border: '1px solid var(--border-light)', color: 'var(--text-secondary)' }}>
+                <M3eCard variant="outlined" className="m3e-card-tonal h-full">
+                  <div className="flex h-full flex-col justify-between p-5">
+                    <div className="flex items-start justify-between gap-3">
+                      <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-[var(--app-surface-2)] text-[var(--accent)]">
+                        <Icon name="flag" className="text-[20px]" />
+                      </span>
+                      <span className="rounded-full bg-[var(--app-surface-2)] px-2.5 py-1 text-[10px] font-bold uppercase tracking-wide text-[var(--m3e-on-surface-variant)]">
                         {stats.total_challenges} Total
-                      </div>
+                      </span>
                     </div>
-                    <div>
-                      <p className="text-xs font-medium uppercase tracking-widest mb-1" style={{ color: 'var(--text-muted)' }}>Solved Challenges</p>
-                      <p className="text-2xl font-bold font-mono tracking-tight" style={{ color: 'var(--text-primary)' }}>{Math.round(animatedSolved)}</p>
+                    <div className="mt-4">
+                      <p className="text-[11px] font-semibold uppercase tracking-widest text-[var(--m3e-on-surface-variant)]">Solved Challenges</p>
+                      <p className="mt-1 font-mono text-3xl font-bold tracking-tight text-[var(--m3e-on-surface)]">{Math.round(animatedSolved)}</p>
                     </div>
                   </div>
                 </M3eCard>
 
-                <M3eCard variant="elevated">
-                  <div className="p-4">
-                    <div className="flex justify-between items-start mb-3">
-                      <div className="p-2 rounded-lg" style={{ backgroundColor: 'var(--accent-subtle)', border: '1px solid var(--border-light)' }}>
-                        <Icon name="target" className="text-[16px]" style={{ color: 'var(--accent)' }} />
-                      </div>
+                <M3eCard variant="outlined" className="m3e-card-tonal h-full">
+                  <div className="flex h-full flex-col justify-between p-5">
+                    <div className="flex items-start justify-between gap-3">
+                      <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-[var(--app-surface-2)] text-[var(--accent)]">
+                        <Icon name="target" className="text-[20px]" />
+                      </span>
+                      <span className="font-mono text-xs font-semibold text-[var(--m3e-on-surface-variant)]">
+                        {stats.challenges_solved}/{stats.total_challenges}
+                      </span>
                     </div>
-                    <div className="flex flex-col items-center text-center">
-                      <div className="relative flex items-center justify-center">
+                    <div className="mt-4 flex items-center gap-4">
+                      <div className="relative flex shrink-0 items-center justify-center">
                         <M3eCircularProgressIndicator
                           value={animatedProgress}
                           max={100}
-                          style={{ '--m3e-circular-progress-indicator-size': '132px', width: '132px', height: '132px' } as React.CSSProperties}
+                          style={{ '--m3e-circular-progress-indicator-size': '72px', width: '72px', height: '72px' } as React.CSSProperties}
                         />
-                        <div className="absolute inset-0 flex flex-col items-center justify-center pointer-events-none">
-                          <span className="text-3xl font-bold font-mono tracking-tight" style={{ color: 'var(--text-primary)' }}>
-                            {Math.round(animatedProgress)}%
-                          </span>
-                          <span className="text-[10px] font-medium uppercase tracking-widest" style={{ color: 'var(--text-muted)' }}>Global Progress</span>
-                        </div>
+                        <span className="pointer-events-none absolute inset-0 flex items-center justify-center font-mono text-base font-bold text-[var(--m3e-on-surface)]">
+                          {Math.round(animatedProgress)}%
+                        </span>
                       </div>
-                      <p className="mt-3 text-xs" style={{ color: 'var(--text-muted)' }}>
-                        {stats.challenges_solved} of {stats.total_challenges} challenges completed
-                      </p>
+                      <div className="min-w-0">
+                        <p className="text-[11px] font-semibold uppercase tracking-widest text-[var(--m3e-on-surface-variant)]">Global Progress</p>
+                        <p className="mt-1 text-xs leading-snug text-[var(--m3e-on-surface-variant)]">
+                          {stats.challenges_solved} of {stats.total_challenges} challenges completed
+                        </p>
+                      </div>
                     </div>
                   </div>
                 </M3eCard>
@@ -238,9 +241,9 @@ const Dashboard = ({ user, logout }) => {
             )}
 
             {/* Performance & Challenges Grid */}
-            <div className="grid grid-cols-1 gap-6 lg:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]">
+            <div className="grid grid-cols-1 gap-6 lg:min-h-0 lg:flex-1 lg:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]">
               {/* Cumulative team scores */}
-              <CumulativeScoresChart isAdmin={isAdmin} className="h-full" linesHidden />
+              <CumulativeScoresChart isAdmin={isAdmin} className="h-full min-h-0" />
 
               {/* Available Deployments */}
               <M3eCard variant="outlined" className="m3e-card-tonal h-full">
@@ -257,7 +260,15 @@ const Dashboard = ({ user, logout }) => {
                     <div key={challenge.id} onClick={() => navigate(`/challenges/${challenge.id}`)} className="group flex cursor-pointer items-start justify-between gap-3 rounded-xl px-3 py-3 transition-colors hover:bg-[var(--app-surface-1)]">
                       <div className="flex min-w-0 gap-3">
                         <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-[var(--app-surface-2)]">
-                          <Icon name="shield" className="text-[16px] text-[var(--m3e-on-surface-variant)] transition-colors group-hover:text-[var(--m3e-primary)]" />
+                          {(() => {
+                            const category = categories.find((c) => c.id === challenge.category_id);
+                            const icon = category?.icon ?? 'shield';
+                            return /^[a-z0-9_]+$/.test(icon) ? (
+                              <Icon name={icon} className="text-[16px] text-[var(--m3e-on-surface-variant)] transition-colors group-hover:text-[var(--m3e-primary)]" />
+                            ) : (
+                              <span className="text-[15px] leading-none">{icon}</span>
+                            );
+                          })()}
                         </div>
                         <div className="min-w-0">
                           <h4 className="truncate text-sm font-semibold text-[var(--m3e-on-surface)] transition-colors group-hover:text-[var(--m3e-primary)]">{challenge.title}</h4>
@@ -281,7 +292,7 @@ const Dashboard = ({ user, logout }) => {
           </div>
 
           {/* RIGHT COLUMN (SIDEBAR WIDGETS) */}
-          <div className="flex flex-col gap-6">
+          <div className="flex flex-col gap-4 lg:min-h-0">
 
             {/* Skill Matrix */}
             <M3eCard variant="outlined" className="m3e-card-tonal flex-1">

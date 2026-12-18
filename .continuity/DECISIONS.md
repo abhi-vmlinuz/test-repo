@@ -162,3 +162,38 @@ Append-only. Newest at the bottom. Don't edit old entries; supersede them with a
 - Because: M3E has no colour-picker or colour-input element, and the selection list would turn a compact 5x2 swatch grid into a 10-row vertical list inside a form for no visual gain. D-013 already establishes that missing primitives keep their existing JSX API on M3E tokens.
 - Trade-off: these 10 buttons are the last raw `<button>`s in the app (the header account pill aside). Browser re-audit of `/admin/categories`: 10 swatch radios, radiogroup labelled, one checked, 0 legacy classes, 0 lucide SVGs.
 - Revisit if: M3E ships a colour picker, or the categories form is redesigned.
+
+## D-020: The landing page runs on Locomotive Scroll v5
+
+- Chose: drive the landing page with `locomotive-scroll` (v5), keeping its Lenis options identical to the old hand-rolled wrapper.
+- Over: keeping the custom `new Lenis(...)` wrapper in `SmoothScroll.tsx`.
+- Because: Locomotive v5 is Lenis plus the `data-scroll` detection/parallax layer, so we keep the exact smooth feel and gain declarative parallax (`data-scroll-speed`) for the shape field instead of bespoke framer-motion scroll hooks.
+- Trade-off: one more dependency (it bundles its own Lenis copy) and its stylesheet import in `index.css`.
+
+## D-021: The features carousel is a hand-built looping row, not `m3e-carousel`
+
+- Chose: a plain flex row of M3E-styled cards, three per view, auto-stepping every ~1.6s with the Lenis easing curve, wrapping seamlessly via a doubled list.
+- Over: the `m3e-carousel` web component (`multi-browse` / `hero`).
+- Because: the web component sizes its items internally (a skinny sliver of the next card, content clipped at the item height) and exposes no `next()` at runtime, so the auto-advance never worked and the layout could not match the sketch (three even cards).
+- Trade-off: we own the loop maths; the wrap is a silent `scrollLeft` normalisation by one full set, so it never jumps.
+
+## D-022: Euphoria is CTF-only - Judge0 is not deployed for the event
+
+- Date: 2026-12-14
+- Chose: run Euphoria without the Judge0 stack (server, workers, its PostgreSQL and Redis). The coding arena stays in the codebase but is not part of the event; `rlabz-judge0-redis` on the fedora dev host is unrelated to nexus.
+- Also: Judge0 must not be deployed on any of the event nodes either - the 4-node event cluster runs the CTF stack only, so the capacity math counts challenge and AttackBox pods, never judge workers.
+- Over: keeping Judge0 on the event hardware for a capability nobody uses.
+- Because: the event hosts no coding competition, only CTF (user decision, 2026-12-14). The backend already degrades correctly: with no judge reachable, `judge_service.py` returns 503 instead of recording a wrong answer.
+- Trade-off: the coding arena cannot be used during Euphoria, and bringing it back later means deploying the judge stack again.
+- Follow-up (same day): the four `rlabz-judge0-*` containers on the fedora dev host were stopped and their `restart=always` policy set to `no`, so they stay down until someone starts them again.
+- Revisit if: a future event includes coding rounds.
+
+
+## D-023: The backend provisions the VPN peer before spawning a Nexus session
+
+- Date: 2026-12-14
+- Chose: `server.py` now reads `/api/v1/vpn/status` and, when the user has no VPN yet, calls `/api/v1/vpn/config` once (which creates the WireGuard peer as a side effect) and re-reads the status.
+- Over: sending `vpn_ip: ""` and letting the engine decide.
+- Because: the engine requires `vpn_ip` for challenge spawns in prod mode (`400 VPN_IP_REQUIRED`), and `/vpn/status` alone never provisions anything - a first-time user would get a failed spawn.
+- Trade-off: one extra engine call on the first spawn per user; `/vpn/config` returns a .conf download, so its body is ignored here.
+- Revisit if: the engine starts provisioning the peer itself on spawn.

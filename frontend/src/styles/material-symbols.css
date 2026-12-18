@@ -3,7 +3,8 @@
   font-style: normal;
   font-weight: 100 700;
   font-display: block;
-  src: url('/fonts/MaterialSymbolsOutlined-Variable.ttf') format('truetype');
+  src: url('/fonts/MaterialSymbolsOutlined-Variable.woff2') format('woff2'),
+       url('/fonts/MaterialSymbolsOutlined-Variable.ttf') format('truetype');
 }
 
 .material-symbols-outlined {

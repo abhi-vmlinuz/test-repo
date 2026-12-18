@@ -19,6 +19,32 @@ interface TerminalComponentProps {
     isActive?: boolean;
 }
 
+/**
+ * m3e-icon-button paints its icon inside the shadow root, so the colour has to
+ * come from its CSS custom properties - an inline `color` on the host never
+ * reaches the glyph (that is why the header icons were barely visible).
+ */
+const terminalControlStyle = {
+    '--m3e-standard-icon-button-icon-color': '#e4e4e7',
+    '--m3e-standard-icon-button-hover-icon-color': '#ffffff',
+    '--m3e-standard-icon-button-focus-icon-color': '#ffffff',
+    '--m3e-standard-icon-button-pressed-icon-color': '#ffffff',
+    '--m3e-standard-icon-button-hover-state-layer-color': '#ffffff',
+    '--m3e-standard-icon-button-focus-state-layer-color': '#ffffff',
+    '--m3e-standard-icon-button-pressed-state-layer-color': '#ffffff',
+} as CSSProperties;
+
+const terminalDestroyStyle = {
+    ...terminalControlStyle,
+    '--m3e-standard-icon-button-icon-color': '#fca5a5',
+    '--m3e-standard-icon-button-hover-icon-color': '#fecaca',
+    '--m3e-standard-icon-button-focus-icon-color': '#fecaca',
+    '--m3e-standard-icon-button-pressed-icon-color': '#fecaca',
+    '--m3e-standard-icon-button-hover-state-layer-color': '#fca5a5',
+    '--m3e-standard-icon-button-focus-state-layer-color': '#fca5a5',
+    '--m3e-standard-icon-button-pressed-state-layer-color': '#fca5a5',
+} as CSSProperties;
+
 const TerminalComponent = ({
     vmId,
     sessionId,
@@ -260,12 +286,12 @@ const TerminalComponent = ({
     };
 
     return (
-        <div className={`flex flex-col h-full bg-zinc-950 ${hideHeader ? 'border-0 rounded-none overflow-hidden' : 'border border-zinc-800 rounded-lg overflow-hidden shadow-sm'}`}>
+        <div className={`flex flex-col h-full bg-[#09090b] ${hideHeader ? 'border-0 rounded-none overflow-hidden' : 'border border-white/10 rounded-xl overflow-hidden shadow-lg'}`}>
             {/* Terminal Header */}
             {!hideHeader && (
-                <div className="flex items-center justify-between px-4 py-2 bg-zinc-900 border-b border-zinc-800">
-                    <div className="flex items-center gap-2">
-                        <div className={`w-2 h-2 rounded-full ${status === 'connected' ? 'bg-emerald-500 animate-pulse' :
+                <div className="flex items-center justify-between gap-3 px-4 py-2 bg-[#09090b] border-b border-white/10">
+                    <div className="flex items-center gap-2.5">
+                        <div className={`w-2 h-2 rounded-full ring-2 ring-white/10 ${status === 'connected' ? 'bg-emerald-500 animate-pulse' :
                             status === 'connecting' ? 'bg-amber-500' : 'bg-red-500'
                             }`} />
                         <M3eBadge
@@ -275,18 +301,18 @@ const TerminalComponent = ({
                             } as CSSProperties}
                         >
                             <span className="font-mono">
-                                {status === 'connected' ? 'kali@nexus:~' : `Status: ${status}`}
+                                {status === 'connected' ? 'euphoria-webshell:~' : `Status: ${status}`}
                             </span>
                         </M3eBadge>
                     </div>
-                    <div className="flex items-center gap-1">
+                    <div className="flex items-center gap-0.5">
                         <M3eIconButton
                             variant="standard"
                             onClick={handleReload}
                             aria-label="Reload connection"
-                            style={{ color: '#e4e4e7' }}
+                            style={terminalControlStyle}
                         >
-                            <RefreshCw className="w-3.5 h-3.5" />
+                            <RefreshCw className="text-[16px] leading-none" />
                         </M3eIconButton>
 
                         {vmId && (
@@ -294,9 +320,9 @@ const TerminalComponent = ({
                                 variant="standard"
                                 onClick={() => window.open(`/terminal/${vmId}`, '_blank')}
                                 aria-label="Open in new tab"
-                                style={{ color: '#e4e4e7' }}
+                                style={terminalControlStyle}
                             >
-                                <ExternalLink className="w-3.5 h-3.5" />
+                                <ExternalLink className="text-[16px] leading-none" />
                             </M3eIconButton>
                         )}
 
@@ -305,9 +331,9 @@ const TerminalComponent = ({
                                 variant="standard"
                                 onClick={onToggleFullscreen}
                                 aria-label={isFullscreen ? "Exit fullscreen" : "Fullscreen"}
-                                style={{ color: '#e4e4e7' }}
+                                style={terminalControlStyle}
                             >
-                                {isFullscreen ? <Minimize2 className="w-3.5 h-3.5" /> : <Maximize2 className="w-3.5 h-3.5" />}
+                                {isFullscreen ? <Minimize2 className="text-[16px] leading-none" /> : <Maximize2 className="text-[16px] leading-none" />}
                             </M3eIconButton>
                         )}
 
@@ -316,9 +342,9 @@ const TerminalComponent = ({
                                 variant="standard"
                                 onClick={onClose}
                                 aria-label="Destroy pod and close terminal"
-                                style={{ color: '#fca5a5' }}
+                                style={terminalDestroyStyle}
                             >
-                                <X className="w-3.5 h-3.5" />
+                                <X className="text-[16px] leading-none" />
                             </M3eIconButton>
                         )}
                     </div>
@@ -326,7 +352,7 @@ const TerminalComponent = ({
             )}
 
             {/* Terminal Body */}
-            <div className={`flex-1 min-h-0 relative ${hideHeader ? 'p-1' : 'p-1'}`}>
+            <div className={`flex-1 min-h-0 relative ${hideHeader ? 'p-1' : 'px-3 py-2'}`}>
                 <div ref={terminalRef} className="w-full h-full" />
             </div>
         </div>

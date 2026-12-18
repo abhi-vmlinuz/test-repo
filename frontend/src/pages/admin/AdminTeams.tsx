@@ -9,6 +9,7 @@ import { M3eBadge } from '@m3e/react/badge';
 import { M3eDialog } from '@m3e/react/dialog';
 import { M3eIconButton } from '@m3e/react/icon-button';
 import SymbolIcon from '@/components/Icon';
+import TeamCsvImport from '@/components/TeamCsvImport';
 
 const inputClass =
   'w-full rounded-xl border border-[var(--m3e-outline)] bg-[var(--m3e-surface-container-low)] px-3 py-2 text-sm text-[var(--m3e-on-surface)] focus:outline-none focus:ring-2 focus:ring-[var(--m3e-primary)]';
@@ -21,6 +22,7 @@ const AdminTeams = () => {
   const [data, setData] = useState({ teams: [], unassigned_users: [] });
   const [loading, setLoading] = useState(true);
   const [busy, setBusy] = useState(false);
+  const [search, setSearch] = useState('');
 
   const [createOpen, setCreateOpen] = useState(false);
   const [createName, setCreateName] = useState('');
@@ -122,18 +124,45 @@ const AdminTeams = () => {
     }
   };
 
+  const query = search.trim().toLowerCase();
+  const filteredTeams = query
+    ? data.teams.filter((team) => team.name.toLowerCase().includes(query))
+    : data.teams;
+
   if (loading) return <LoadingScreen label="Loading teams..." />;
 
   return (
     <div className="space-y-6">
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+      <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <div>
           <h1 className="text-2xl font-black tracking-tight">Teams</h1>
           <p className="text-sm text-muted-foreground">
             {data.teams.length} team{data.teams.length === 1 ? '' : 's'} · {data.unassigned_users.length} unassigned
+            {search.trim() && ` · ${filteredTeams.length} matching`}
           </p>
         </div>
-        <div className="flex gap-2">
+        <div className="flex flex-col gap-2 sm:flex-row sm:items-center">
+          <div className="relative w-full sm:w-64">
+            <SymbolIcon name="search" className="pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 text-[18px] text-[var(--m3e-on-surface-variant)]" />
+            <input
+              type="text"
+              placeholder="Search teams..."
+              value={search}
+              onChange={(e) => setSearch(e.target.value)}
+              className="h-11 w-full rounded-full border border-[var(--m3e-outline-variant)]/40 bg-[var(--m3e-surface)] pl-11 pr-10 text-sm text-[var(--m3e-on-surface)] outline-none transition-colors placeholder:text-[var(--m3e-on-surface-variant)] focus:border-[var(--m3e-primary)] focus:ring-2 focus:ring-[var(--m3e-primary)]/20"
+            />
+            {search && (
+              <button
+                type="button"
+                onClick={() => setSearch('')}
+                aria-label="Clear search"
+                className="absolute right-3 top-1/2 -translate-y-1/2 rounded-full p-1 text-[var(--m3e-on-surface-variant)] transition-colors hover:bg-[var(--app-surface-2)] hover:text-[var(--m3e-on-surface)]"
+              >
+                <SymbolIcon name="close" className="text-[16px]" />
+              </button>
+            )}
+          </div>
+          <TeamCsvImport teams={data.teams} onImported={load} />
           <M3eButton variant="outlined" onClick={() => setAssignOpen(true)}>
             <SymbolIcon name="person_add" slot="icon" className="text-[16px]" />
             Assign user
@@ -149,9 +178,13 @@ const AdminTeams = () => {
         <M3eCard variant="outlined" className="p-10 text-center text-sm text-muted-foreground">
           No teams yet. Create the first one.
         </M3eCard>
+      ) : filteredTeams.length === 0 ? (
+        <M3eCard variant="outlined" className="p-10 text-center text-sm text-muted-foreground">
+          No teams match "{search.trim()}".
+        </M3eCard>
       ) : (
         <div className="grid gap-4 lg:grid-cols-2">
-          {data.teams.map((team) => (
+          {filteredTeams.map((team) => (
             <M3eCard key={team.id} variant="outlined" className="m3e-card-tonal">
               <div className="p-6">
               <div className="flex items-start justify-between gap-3">

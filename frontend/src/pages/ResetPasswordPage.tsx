@@ -75,7 +75,7 @@ const ResetPasswordPage = () => {
     // Loading state
     if (loading && !success) {
         return (
-            <div className="min-h-screen bg-white flex items-center justify-center">
+            <div className="min-h-screen bg-[var(--m3e-surface)] flex items-center justify-center">
                 <Loading label="Verifying reset link..." size={32} />
             </div>
         );
@@ -84,7 +84,7 @@ const ResetPasswordPage = () => {
     // Success state
     if (success) {
         return (
-            <div className="min-h-screen bg-white flex items-center justify-center p-6">
+            <div className="min-h-screen bg-[var(--m3e-surface)] flex items-center justify-center p-6">
                 <motion.div
                     initial={{ opacity: 0, scale: 0.95 }}
                     animate={{ opacity: 1, scale: 1 }}
@@ -93,13 +93,13 @@ const ResetPasswordPage = () => {
                     <div className="w-20 h-20 rounded-full bg-emerald-100 flex items-center justify-center mx-auto mb-6">
                         <CheckCircle className="w-10 h-10 text-emerald-600" />
                     </div>
-                    <h1 className="text-2xl font-bold text-gray-900 mb-2">Password Reset Complete</h1>
-                    <p className="text-gray-500 mb-8">
+                    <h1 className="text-2xl font-bold text-[var(--m3e-on-surface)] mb-2">Password Reset Complete</h1>
+                    <p className="text-[var(--m3e-on-surface-variant)] mb-8">
                         Your password has been successfully reset. You can now log in with your new password.
                     </p>
                     <Button
                         onClick={() => navigate('/login')}
-                        className="w-full bg-zinc-900 hover:bg-zinc-800 text-white h-11"
+                        className="w-full bg-[var(--m3e-inverse-surface)] hover:bg-[var(--m3e-inverse-surface)]/90 text-[var(--m3e-inverse-on-surface)] h-11"
                     >
                         Go to Login
                     </Button>
@@ -111,7 +111,7 @@ const ResetPasswordPage = () => {
     // No token or invalid token
     if (!token || !tokenValid) {
         return (
-            <div className="min-h-screen bg-white flex items-center justify-center p-6">
+            <div className="min-h-screen bg-[var(--m3e-surface)] flex items-center justify-center p-6">
                 <motion.div
                     initial={{ opacity: 0, scale: 0.95 }}
                     animate={{ opacity: 1, scale: 1 }}
@@ -120,18 +120,18 @@ const ResetPasswordPage = () => {
                     <div className="w-20 h-20 rounded-full bg-red-100 flex items-center justify-center mx-auto mb-6">
                         <XCircle className="w-10 h-10 text-red-600" />
                     </div>
-                    <h1 className="text-2xl font-bold text-gray-900 mb-2">Invalid or Expired Link</h1>
-                    <p className="text-gray-500 mb-8">
+                    <h1 className="text-2xl font-bold text-[var(--m3e-on-surface)] mb-2">Invalid or Expired Link</h1>
+                    <p className="text-[var(--m3e-on-surface-variant)] mb-8">
                         This password reset link is invalid or has expired. Please request a new one.
                     </p>
                     <div className="flex flex-col gap-3">
                         <Button
                             onClick={() => navigate('/login')}
-                            className="w-full bg-zinc-900 hover:bg-zinc-800 text-white h-11"
+                            className="w-full bg-[var(--m3e-inverse-surface)] hover:bg-[var(--m3e-inverse-surface)]/90 text-[var(--m3e-inverse-on-surface)] h-11"
                         >
                             Back to Login
                         </Button>
-                        <p className="text-sm text-gray-400">
+                        <p className="text-sm text-[var(--m3e-on-surface-variant)]">
                             Click "Forgot?" on the login page to request a new reset link.
                         </p>
                     </div>
@@ -142,7 +142,7 @@ const ResetPasswordPage = () => {
 
     // Valid token - show reset form
     return (
-        <div className="min-h-screen bg-white flex items-center justify-center p-6">
+        <div className="min-h-screen bg-[var(--m3e-surface)] flex items-center justify-center p-6">
             <motion.div
                 initial={{ opacity: 0, y: 20 }}
                 animate={{ opacity: 1, y: 0 }}
@@ -150,18 +150,18 @@ const ResetPasswordPage = () => {
             >
                 <Link
                     to="/login"
-                    className="inline-flex items-center gap-2 text-gray-500 mb-8 font-medium text-sm hover:text-gray-700"
+                    className="inline-flex items-center gap-2 text-[var(--m3e-on-surface-variant)] mb-8 font-medium text-sm hover:text-[var(--m3e-on-surface)]"
                 >
                     <ArrowLeft className="w-4 h-4" /> Back to Login
                 </Link>
 
                 <div className="mb-8">
-                    <div className="w-14 h-14 rounded-xl bg-zinc-900 flex items-center justify-center mb-6">
-                        <Lock className="w-7 h-7 text-white" />
+                    <div className="w-14 h-14 rounded-xl bg-[var(--m3e-inverse-surface)] flex items-center justify-center mb-6">
+                        <Lock className="w-7 h-7 text-[var(--m3e-inverse-on-surface)]" />
                     </div>
-                    <h1 className="text-2xl font-bold text-gray-900 mb-2">Create New Password</h1>
-                    <p className="text-gray-500">
-                        Enter a new password for <span className="font-medium text-gray-700">{maskedEmail}</span>
+                    <h1 className="text-2xl font-bold text-[var(--m3e-on-surface)] mb-2">Create New Password</h1>
+                    <p className="text-[var(--m3e-on-surface-variant)]">
+                        Enter a new password for <span className="font-medium text-[var(--m3e-on-surface)]">{maskedEmail}</span>
                     </p>
                 </div>
 
@@ -176,17 +176,17 @@ const ResetPasswordPage = () => {
                                 placeholder="Enter new password"
                                 required
                                 minLength={8}
-                                className="bg-white pr-10"
+                                className="bg-[var(--m3e-surface)] pr-10"
                             />
                             <button
                                 type="button"
                                 onClick={() => setShowPassword(!showPassword)}
-                                className="absolute right-3 top-2.5 text-gray-400 hover:text-zinc-900"
+                                className="absolute right-3 top-2.5 text-[var(--m3e-on-surface-variant)] hover:text-[var(--m3e-on-surface)]"
                             >
                                 {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
                             </button>
                         </div>
-                        <p className="text-xs text-gray-400">Must be at least 8 characters</p>
+                        <p className="text-xs text-[var(--m3e-on-surface-variant)]">Must be at least 8 characters</p>
                     </div>
 
                     <div className="space-y-2">
@@ -197,14 +197,14 @@ const ResetPasswordPage = () => {
                             onChange={(e) => setConfirmPassword(e.target.value)}
                             placeholder="Confirm new password"
                             required
-                            className="bg-white"
+                            className="bg-[var(--m3e-surface)]"
                         />
                     </div>
 
                     <Button
                         type="submit"
                         disabled={loading || !newPassword || !confirmPassword}
-                        className="w-full h-11 bg-zinc-900 hover:bg-zinc-800 text-white"
+                        className="w-full h-11 bg-[var(--m3e-inverse-surface)] hover:bg-[var(--m3e-inverse-surface)]/90 text-[var(--m3e-inverse-on-surface)]"
                     >
                         {loading ? (
                             <InlineLoading />

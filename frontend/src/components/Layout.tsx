@@ -31,7 +31,6 @@ const Layout = ({ user, children, logout, fullWidth = false }: LayoutProps) => {
         { id: 'access', label: 'VPN Access', icon: 'wifi', path: '/access' },
         { id: 'leaderboard', label: 'Leaderboard', icon: 'emoji_events', path: '/leaderboard' },
         { id: 'profile', label: 'Profile', icon: 'person', path: '/profile' },
-        { id: 'student', label: 'Student Portal', icon: 'school', path: '/student' },
         ...(isAdmin
             ? [{ id: 'admin', label: 'Admin Panel', icon: 'admin_panel_settings', path: '/admin' }]
             : [])
@@ -101,7 +100,7 @@ const Layout = ({ user, children, logout, fullWidth = false }: LayoutProps) => {
             </aside>
 
             {/* Profile - top right */}
-            <header className="fixed top-0 right-0 z-50 p-4 flex justify-end pointer-events-none">
+            <header className="pointer-events-none fixed right-0 top-0 z-50 flex justify-end pb-6 pl-6 pt-20 pr-4 sm:pr-6 lg:pt-[56px] lg:pr-[68px]">
                 <div className="pointer-events-auto"><UserMenu user={user} logout={logout} withNotifications /></div>
             </header>
 
@@ -147,7 +146,7 @@ const Layout = ({ user, children, logout, fullWidth = false }: LayoutProps) => {
                 style={{ '--rail': `${railWidth}px` } as CSSProperties}
             >
                 <div className={fullWidth ? 'p-0 sm:p-2' : 'py-4 px-4 sm:px-6 lg:py-3 lg:pl-0'}>
-                    <div className={`bg-[#FDF8FD] border border-[var(--m3e-outline-variant)] shadow-[0_10px_50px_rgba(22,29,22,0.08)] rounded-[2rem] lg:rounded-tl-[3rem] lg:rounded-bl-[3rem] min-h-[calc(100vh-1.5rem)] ${fullWidth ? 'p-0' : 'p-4 sm:p-6 lg:p-8'}`}>
+                    <div className={`bg-[#FDF8FD] shadow-[0_1px_2px_rgba(22,29,22,0.05),0_12px_32px_rgba(22,29,22,0.08),0_32px_80px_rgba(22,29,22,0.12)] rounded-[2rem] lg:rounded-tl-[3rem] lg:rounded-bl-[3rem] min-h-[calc(100vh-1.5rem)] ${fullWidth ? 'p-0' : 'p-4 sm:p-6 lg:p-8'}`}>
                         {children}
                     </div>
                 </div>

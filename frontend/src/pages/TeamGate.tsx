@@ -1,14 +1,19 @@
 import { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import axios from 'axios';
+import { motion, useReducedMotion } from 'framer-motion';
 import { API, toast } from '../App';
 import { Loading } from '@/components/Loading';
+import CreativeBackground from '@/components/CreativeBackground';
 import { M3eCard } from '@m3e/react/card';
 import { M3eButton } from '@m3e/react/button';
 import { M3eBadge } from '@m3e/react/badge';
+import { M3eIconButton } from '@m3e/react/icon-button';
 import { M3eLinearProgressIndicator } from '@m3e/react/progress-indicator';
 import type { CSSProperties } from 'react';
 import SymbolIcon from '@/components/Icon';
+
+const CODE_LENGTH = 6;
 
 /**
  * Participant team gate.
@@ -19,6 +24,7 @@ import SymbolIcon from '@/components/Icon';
  */
 const TeamGate = ({ user, setUser, logout }) => {
   const navigate = useNavigate();
+  const reduce = useReducedMotion();
   const [team, setTeam] = useState(null);
   const [members, setMembers] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -45,12 +51,12 @@ const TeamGate = ({ user, setUser, logout }) => {
 
   const handleCodeChange = (value: string) => {
     // Codes are 6 chars from a no-ambiguity alphabet; keep the field forgiving.
-    setCode(value.toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 6));
+    setCode(value.toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, CODE_LENGTH));
     setError('');
   };
 
   const handleJoin = async () => {
-    if (code.length < 6) {
+    if (code.length < CODE_LENGTH) {
       setError('Enter the 6-character team code.');
       return;
     }
@@ -70,100 +76,143 @@ const TeamGate = ({ user, setUser, logout }) => {
     }
   };
 
+  const copyCode = async (value: string) => {
+    try {
+      await navigator.clipboard.writeText(value);
+      toast.success('Team code copied');
+    } catch {
+      toast.error('Could not copy');
+    }
+  };
+
   if (loading) {
     return (
-      <div className="min-h-screen flex items-center justify-center p-4">
+      <div className="relative min-h-screen flex items-center justify-center p-4">
+        <CreativeBackground />
         <Loading label="Loading your team..." size={40} />
       </div>
     );
   }
 
+  const entrance = reduce
+    ? {}
+    : {
+        initial: { opacity: 0, y: 24 },
+        animate: { opacity: 1, y: 0 },
+        transition: { duration: 0.45, ease: 'easeOut' as const },
+      };
+
   return (
-    <div className="min-h-screen flex flex-col items-center justify-center p-4 gap-6">
-      <div className="w-full max-w-md">
-        <div className="mb-6 text-center">
-          <h1 className="text-2xl sm:text-3xl font-black tracking-tight">{team ? 'Your team' : 'Join your team'}</h1>
-          <p className="text-sm text-muted-foreground mt-1">
-            {team ? `Signed in as ${user?.name || user?.email}` : 'Enter the team code you received at check-in.'}
-          </p>
-        </div>
+    <div className="relative min-h-screen flex flex-col items-center justify-center p-4 gap-6 overflow-hidden">
+      <CreativeBackground />
 
-        {team ? (
-          <M3eCard variant="outlined" className="p-6 sm:p-8">
-            <div className="flex items-start justify-between gap-4">
-              <div>
-                <h2 className="text-xl font-bold">{team.name}</h2>
-                <div className="flex items-center gap-2 mt-1">
-                  <SymbolIcon name="key" className="text-[14px] text-muted-foreground" />
-                  <span className="font-mono text-sm tracking-widest">{team.code}</span>
-                </div>
-              </div>
-              <M3eBadge>{members.length}/{team.max_members}</M3eBadge>
-            </div>
-
-            <div className="mt-5">
-              <M3eLinearProgressIndicator
-                value={members.length}
-                max={team.max_members || 4}
-                style={{ '--m3e-linear-progress-indicator-thickness': '8px' } as CSSProperties}
-              />
-            </div>
-
-            <div className="mt-5 space-y-2">
-              <div className="text-xs font-bold uppercase tracking-wider text-muted-foreground flex items-center gap-2">
-                <SymbolIcon name="group" className="text-[14px]" /> Members
-              </div>
-              {members.map((member) => (
-                <div key={member.id} className="flex items-center justify-between text-sm border-b border-border/60 py-1.5 last:border-0">
-                  <span className="font-medium">{member.name}</span>
-                  <span className="text-xs text-muted-foreground truncate max-w-[50%]">{member.email}</span>
-                </div>
-              ))}
-            </div>
-
-            <div className="mt-6 flex flex-col gap-2">
-              <M3eButton variant="filled" onClick={() => navigate('/dashboard')}>
-                Continue to dashboard
-                <SymbolIcon name="arrow_forward" slot="icon" className="text-[16px]" />
-              </M3eButton>
-            </div>
-          </M3eCard>
-        ) : (
-          <M3eCard variant="outlined" className="p-6 sm:p-8">
-            <label htmlFor="team-code" className="text-xs font-bold uppercase tracking-wider text-muted-foreground">
-              Team code
-            </label>
-            <input
-              id="team-code"
-              value={code}
-              onChange={(event) => handleCodeChange(event.target.value)}
-              onKeyDown={(event) => event.key === 'Enter' && handleJoin()}
-              placeholder="K7MQ2X"
-              autoFocus
-              autoComplete="off"
-              spellCheck={false}
-              className="mt-2 w-full rounded-xl border border-border bg-transparent px-4 py-3 text-center font-mono text-2xl tracking-[0.35em] uppercase placeholder:text-muted-foreground/40 focus:outline-none focus:ring-2 focus:ring-primary"
-            />
-
-            {error && <p className="mt-3 text-sm font-medium text-destructive">{error}</p>}
-
-            <div className="mt-5">
-              <M3eButton variant="filled" onClick={handleJoin} disabled={joining} className="w-full">
-                {joining ? 'Joining...' : 'Join team'}
-              </M3eButton>
-            </div>
-            <p className="mt-4 text-xs text-muted-foreground text-center">
-              No team yet? Ask an organizer to assign you to one.
+      <div className="relative z-10 w-full max-w-md">
+        <motion.div {...entrance}>
+          <div className="mb-6 text-center">
+            <motion.div
+              className="mx-auto mb-4 flex h-16 w-16 items-center justify-center rounded-3xl bg-[var(--m3e-primary-container)] text-[var(--m3e-on-primary-container)] shadow-lg"
+              animate={reduce ? undefined : { y: [0, -4, 0] }}
+              transition={{ duration: 4, repeat: Infinity, ease: 'easeInOut' }}
+            >
+              <SymbolIcon name={team ? 'groups' : 'group_add'} className="text-[32px]" />
+            </motion.div>
+            <h1 className="text-3xl font-black tracking-tight text-[var(--m3e-on-surface)]">
+              {team ? 'Your team' : 'Join your team'}
+            </h1>
+            <p className="mt-1 text-sm text-[var(--m3e-on-surface-variant)]">
+              {team ? `Signed in as ${user?.name || user?.email}` : 'Enter the team code you received at check-in.'}
             </p>
-          </M3eCard>
-        )}
+          </div>
 
-        <div className="mt-4 flex justify-center">
-          <M3eButton variant="text" onClick={logout}>
-            <SymbolIcon name="logout" slot="icon" className="text-[16px]" />
-            Log out
-          </M3eButton>
-        </div>
+          {team ? (
+            <M3eCard variant="filled" className="m3e-card-tonal backdrop-blur-xl" style={{ '--m3e-card-shape': '28px' } as CSSProperties}>
+              <div className="p-6 sm:p-8">
+                <div className="flex items-start justify-between gap-4">
+                  <div className="min-w-0">
+                    <h2 className="truncate text-xl font-bold text-[var(--m3e-on-surface)]">{team.name}</h2>
+                    <div className="mt-1 flex items-center gap-1">
+                      <SymbolIcon name="key" className="text-[14px] text-[var(--m3e-on-surface-variant)]" />
+                      <span className="font-mono text-sm tracking-widest text-[var(--m3e-on-surface-variant)]">{team.code}</span>
+                      <M3eIconButton size="small" variant="standard" onClick={() => copyCode(team.code)} aria-label="Copy team code">
+                        <SymbolIcon name="content_copy" />
+                      </M3eIconButton>
+                    </div>
+                  </div>
+                  <M3eBadge>{members.length}/{team.max_members}</M3eBadge>
+                </div>
+
+                <div className="mt-5">
+                  <M3eLinearProgressIndicator
+                    value={members.length}
+                    max={team.max_members || 4}
+                    style={{ '--m3e-linear-progress-indicator-thickness': '8px' } as CSSProperties}
+                  />
+                </div>
+
+                <div className="mt-5 space-y-1">
+                  <div className="mb-1 flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-[var(--m3e-on-surface-variant)]">
+                    <SymbolIcon name="group" className="text-[14px]" /> Members
+                  </div>
+                  {members.map((member) => (
+                    <div key={member.id} className="flex items-center justify-between gap-3 rounded-xl bg-[var(--app-surface-1)] px-3 py-2 text-sm">
+                      <span className="font-medium text-[var(--m3e-on-surface)]">{member.name}</span>
+                      <span className="truncate text-xs text-[var(--m3e-on-surface-variant)]">{member.email}</span>
+                    </div>
+                  ))}
+                </div>
+
+                <div className="mt-6">
+                  <M3eButton variant="filled" onClick={() => navigate('/dashboard')}>
+                    Continue to dashboard
+                    <SymbolIcon name="arrow_forward" slot="icon" className="text-[16px]" />
+                  </M3eButton>
+                </div>
+              </div>
+            </M3eCard>
+          ) : (
+            <M3eCard
+              variant="filled"
+              className="backdrop-blur-xl shadow-2xl"
+              style={{ '--m3e-card-shape': '28px', '--m3e-filled-card-container-color': 'color-mix(in srgb, var(--m3e-surface) 90%, transparent)' } as CSSProperties}
+            >
+              <div className="p-6 sm:p-8">
+                <label htmlFor="team-code" className="text-xs font-bold uppercase tracking-wider text-[var(--m3e-on-surface-variant)]">
+                  Team code
+                </label>
+
+                <div className="m3e-form-fields mt-2">
+                  <input
+                    id="team-code"
+                    value={code}
+                    onChange={(event) => handleCodeChange(event.target.value)}
+                    onKeyDown={(event) => event.key === 'Enter' && handleJoin()}
+                    placeholder="K7MQ2X"
+                    autoFocus
+                    autoComplete="off"
+                    spellCheck={false}
+                    aria-label="Team code"
+                    className="w-full text-center font-mono text-2xl uppercase tracking-[0.35em] placeholder:text-[var(--m3e-on-surface-variant)]/40"
+                  />
+                </div>
+
+                {error && <p className="mt-3 text-sm font-medium text-[var(--m3e-error)]">{error}</p>}
+
+                <div className="mt-5">
+                  <M3eButton variant="filled" onClick={handleJoin} disabled={joining}>
+                    {joining ? 'Joining...' : 'Join team'}
+                  </M3eButton>
+                </div>
+              </div>
+            </M3eCard>
+          )}
+
+          <div className="mt-4 flex justify-center">
+            <M3eButton variant="text" onClick={logout}>
+              <SymbolIcon name="logout" slot="icon" className="text-[16px]" />
+              Log out
+            </M3eButton>
+          </div>
+        </motion.div>
       </div>
     </div>
   );

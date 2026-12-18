@@ -1,26 +1,43 @@
 import { motion } from 'framer-motion';
 
-export const SectionHeader = ({ title, subtitle, className }) => {
+const ease = [0.22, 1, 0.36, 1] as const;
+
+export const SectionHeader = ({
+    title,
+    subtitle,
+    description,
+    align = 'center',
+    className = '',
+}: {
+    title: string;
+    subtitle?: string;
+    description?: string;
+    align?: 'left' | 'center';
+    className?: string;
+}) => {
+    const centered = align === 'center';
+
     return (
-        <div className={`relative z-10 mb-20 ${className}`}>
-            <motion.div
-                initial={{ opacity: 0, y: 50 }}
-                whileInView={{ opacity: 1, y: 0 }}
-                transition={{ duration: 0.8 }}
-                viewport={{ once: true }}
-            >
-                <div className="flex items-center gap-4 mb-6">
-                    <div className="h-[2px] w-12 bg-gray-900"></div>
-                    <span className="text-sm font-mono uppercase tracking-widest text-gray-500">{subtitle}</span>
-                </div>
-                <h2 className="text-[5vw] leading-[0.9] font-bold text-gray-900 tracking-tighter uppercase relative">
-                    {title}
-                    <span className="absolute -z-10 top-0 left-1 text-transparent stroke-text opacity-20"
-                        style={{ WebkitTextStroke: '1px #000' }}>
-                        {title}
-                    </span>
-                </h2>
-            </motion.div>
-        </div>
+        <motion.div
+            initial={{ opacity: 0, y: 32 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true, margin: '-80px' }}
+            transition={{ duration: 0.7, ease }}
+            className={`relative z-10 ${centered ? 'text-center' : ''} ${className}`}
+        >
+            {subtitle && (
+                <span className="inline-flex items-center gap-2 rounded-full border border-[var(--m3e-outline-variant)] bg-[var(--m3e-surface)] px-3.5 py-1 text-[11px] font-bold uppercase tracking-[0.18em] text-[var(--m3e-primary)]">
+                    {subtitle}
+                </span>
+            )}
+            <h2 className="mt-4 text-3xl font-black leading-tight tracking-tight text-[var(--m3e-on-surface)] sm:text-4xl">
+                {title}
+            </h2>
+            {description && (
+                <p className={`mt-3 max-w-xl text-sm leading-relaxed text-[var(--m3e-on-surface-variant)] sm:text-base ${centered ? 'mx-auto' : ''}`}>
+                    {description}
+                </p>
+            )}
+        </motion.div>
     );
 };

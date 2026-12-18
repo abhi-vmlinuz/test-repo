@@ -4,14 +4,10 @@ import axios from 'axios';
 import { motion, AnimatePresence } from 'framer-motion';
 import { API, toast } from '../App';
 import { InlineLoading } from '@/components/Loading';
-import { Button } from '@/components/M3eCompat';
-import { Input } from '@/components/M3eCompat';
-import { Label } from '@/components/M3eCompat';
-import {
-    ArrowLeft, Eye, EyeOff, Mail, Lock, User,
-    ArrowRight, Globe, Github, AlertTriangle, Shield, X, Loader2
-} from '@/components/MaterialIcons';
-import { FloatingElement } from '@/components/landing/FloatingElement';
+import { M3eButton } from '@m3e/react/button';
+import { M3eIconButton } from '@m3e/react/icon-button';
+import { M3eFormField } from '@m3e/react/form-field';
+import SymbolIcon from '@/components/Icon';
 
 const getErrorMessage = (error: any, defaultMsg: string): string => {
     if (error.response?.data?.detail) {
@@ -29,6 +25,12 @@ const getErrorMessage = (error: any, defaultMsg: string): string => {
     }
     return defaultMsg;
 };
+
+const FEATURES = [
+    { icon: 'terminal', title: 'Isolated challenge labs', text: 'Every challenge runs in its own sandboxed instance.' },
+    { icon: 'groups', title: 'Team-based scoring', text: 'Solve together, climb the board together.' },
+    { icon: 'leaderboard', title: 'Live scoreboard', text: 'Scores update the moment a flag lands.' },
+];
 
 const LoginPage = ({ setUser }) => {
     const navigate = useNavigate();
@@ -262,63 +264,71 @@ const LoginPage = ({ setUser }) => {
         return `${mins}:${secs.toString().padStart(2, '0')}`;
     };
 
-    return (
-        <div className="min-h-screen bg-white flex overflow-hidden relative selection:bg-zinc-900 selection:text-white">
+    const fieldInputClass = "w-full bg-transparent px-3 py-3.5 text-sm text-[var(--m3e-on-surface)] outline-none placeholder:text-[var(--m3e-on-surface-variant)]";
+    // m3e-form-field does not stretch by default; match the width of the
+    // segmented control and buttons above and below it.
+    const fieldProps = {
+        variant: 'outlined' as const,
+        className: 'w-full',
+        style: {
+            '--m3e-form-field-width': '100%',
+            '--m3e-outlined-form-field-container-shape': '16px',
+        } as React.CSSProperties,
+    };
 
-            {/* === SESSION CONFLICT MODAL === */}
+    return (
+        <div className="min-h-screen bg-[var(--m3e-surface)] selection:bg-[var(--m3e-primary)] selection:text-[var(--m3e-on-primary)]">
+{/* === SESSION CONFLICT MODAL === */}
             <AnimatePresence>
                 {sessionConflict.show && (
                     <motion.div
                         initial={{ opacity: 0 }}
                         animate={{ opacity: 1 }}
                         exit={{ opacity: 0 }}
-                        className="fixed inset-0 bg-black/60 backdrop-blur-sm z-50 flex items-center justify-center p-4"
+                        className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4 backdrop-blur-sm"
                         onClick={() => setSessionConflict({ show: false, step: 'confirm' })}
                     >
                         <motion.div
-                            initial={{ scale: 0.95, opacity: 0 }}
+                            initial={{ scale: 0.96, opacity: 0 }}
                             animate={{ scale: 1, opacity: 1 }}
-                            exit={{ scale: 0.95, opacity: 0 }}
+                            exit={{ scale: 0.96, opacity: 0 }}
                             onClick={(e) => e.stopPropagation()}
-                            className="bg-white rounded-2xl shadow-2xl max-w-md w-full overflow-hidden"
+                            className="w-full max-w-md overflow-hidden rounded-[28px] bg-[#F4F2F5] shadow-2xl"
                         >
-                            {/* Header */}
-                            <div className="bg-gradient-to-r from-zinc-50 to-gray-100 border-b border-zinc-200/50 px-6 py-5">
-                                <div className="flex items-start gap-4">
-                                    <div className="w-12 h-12 rounded-xl bg-zinc-900 flex items-center justify-center flex-shrink-0">
-                                        <Shield className="w-6 h-6 text-white" />
-                                    </div>
-                                    <div>
-                                        <h3 className="text-lg font-bold text-gray-900">Active Session Detected</h3>
-                                        <p className="text-sm text-gray-600 mt-0.5">This account is already logged in elsewhere</p>
-                                    </div>
-                                    <button
-                                        onClick={() => setSessionConflict({ show: false, step: 'confirm' })}
-                                        className="ml-auto p-1.5 hover:bg-zinc-100 rounded-lg transition-colors"
-                                    >
-                                        <X className="w-5 h-5 text-gray-500" />
-                                    </button>
+                            <div className="flex items-start gap-4 px-6 pt-6">
+                                <div className="flex h-11 w-11 flex-shrink-0 items-center justify-center rounded-2xl bg-[var(--m3e-primary-container)] text-[var(--m3e-on-primary-container)]">
+                                    <SymbolIcon name="shield_person" className="text-[22px]" />
                                 </div>
+                                <div className="min-w-0">
+                                    <h3 className="text-lg font-bold text-[var(--m3e-on-surface)]">Active session detected</h3>
+                                    <p className="mt-0.5 text-sm text-[var(--m3e-on-surface-variant)]">This account is already logged in elsewhere.</p>
+                                </div>
+                                <button
+                                    onClick={() => setSessionConflict({ show: false, step: 'confirm' })}
+                                    className="ml-auto rounded-full p-1.5 text-[var(--m3e-on-surface-variant)] transition-colors hover:bg-[var(--app-surface-2)]"
+                                    aria-label="Close"
+                                >
+                                    <SymbolIcon name="close" className="text-[20px]" />
+                                </button>
                             </div>
 
-                            {/* Content */}
                             <div className="p-6">
                                 {sessionConflict.step === 'confirm' ? (
                                     <>
-                                        <div className="bg-gray-50 rounded-xl p-4 mb-6">
-                                            <div className="flex items-center gap-3 text-sm text-gray-600 mb-2">
-                                                <Shield className="w-4 h-4 text-gray-400" />
-                                                <span>Current active session:</span>
+                                        <div className="mb-6 rounded-2xl border border-[var(--m3e-outline-variant)]/40 bg-[var(--m3e-surface)] p-4">
+                                            <div className="mb-2 flex items-center gap-2 text-xs font-bold uppercase tracking-wide text-[var(--m3e-on-surface-variant)]">
+                                                <SymbolIcon name="devices" className="text-[16px]" />
+                                                Current active session
                                             </div>
                                             <div className="space-y-1.5 text-sm">
-                                                <div className="flex justify-between">
-                                                    <span className="text-gray-500">IP Address:</span>
-                                                    <span className="font-mono text-gray-900">{sessionConflict.sessionInfo?.ip_address || 'Unknown'}</span>
+                                                <div className="flex justify-between gap-4">
+                                                    <span className="text-[var(--m3e-on-surface-variant)]">IP address</span>
+                                                    <span className="font-mono text-[var(--m3e-on-surface)]">{sessionConflict.sessionInfo?.ip_address || 'Unknown'}</span>
                                                 </div>
                                                 {sessionConflict.sessionInfo?.created_at && (
-                                                    <div className="flex justify-between">
-                                                        <span className="text-gray-500">Logged in:</span>
-                                                        <span className="text-gray-900">
+                                                    <div className="flex justify-between gap-4">
+                                                        <span className="text-[var(--m3e-on-surface-variant)]">Logged in</span>
+                                                        <span className="text-[var(--m3e-on-surface)]">
                                                             {new Date(sessionConflict.sessionInfo.created_at).toLocaleString()}
                                                         </span>
                                                     </div>
@@ -326,77 +336,76 @@ const LoginPage = ({ setUser }) => {
                                             </div>
                                         </div>
 
-                                        <p className="text-sm text-gray-600 mb-6">
-                                            To prevent data conflicts, only one session is allowed at a time.
-                                            We'll send a verification code to your email to confirm it's you.
+                                        <p className="mb-6 text-sm text-[var(--m3e-on-surface-variant)]">
+                                            Only one session is allowed at a time. We'll email a verification code to confirm it's you.
                                         </p>
 
                                         <div className="flex gap-3">
-                                            <Button
-                                                variant="outline"
+                                            <M3eButton
+                                                variant="outlined"
                                                 onClick={() => setSessionConflict({ show: false, step: 'confirm' })}
                                                 className="flex-1"
                                             >
                                                 Cancel
-                                            </Button>
-                                            <Button
+                                            </M3eButton>
+                                            <M3eButton
+                                                variant="filled"
                                                 onClick={handleForceLogoutRequest}
                                                 disabled={loading}
-                                                className="flex-1 bg-zinc-900 hover:bg-zinc-800 text-white"
+                                                className="flex-1"
                                             >
-                                                {loading ? <InlineLoading /> : 'Force Logout & Login'}
-                                            </Button>
+                                                {loading ? <InlineLoading /> : 'Force logout'}
+                                            </M3eButton>
                                         </div>
                                     </>
                                 ) : (
                                     <>
-                                        <div className="text-center mb-6">
-                                            <div className="w-16 h-16 rounded-full bg-zinc-100 flex items-center justify-center mx-auto mb-4">
-                                                <Mail className="w-8 h-8 text-zinc-700" />
+                                        <div className="mb-6 text-center">
+                                            <div className="mx-auto mb-4 flex h-14 w-14 items-center justify-center rounded-full bg-[var(--app-surface-2)]">
+                                                <SymbolIcon name="mark_email_unread" className="text-[26px] text-[var(--m3e-on-surface)]" />
                                             </div>
-                                            <h4 className="text-lg font-semibold text-gray-900">Check your email</h4>
-                                            <p className="text-sm text-gray-500 mt-1">
+                                            <h4 className="text-lg font-semibold text-[var(--m3e-on-surface)]">Check your email</h4>
+                                            <p className="mt-1 text-sm text-[var(--m3e-on-surface-variant)]">
                                                 We sent a 6-digit code to {formData.email?.slice(0, 3)}***@{formData.email?.split('@')[1]}
                                             </p>
                                         </div>
 
-                                        {/* OTP Input */}
-                                        <div className="flex justify-center gap-2 mb-4" onPaste={handleOtpPaste}>
+                                        <div className="mb-4 flex justify-center gap-2" onPaste={handleOtpPaste}>
                                             {otpCode.map((digit, index) => (
                                                 <input
                                                     key={index}
-                                                    ref={(el) => otpInputRefs.current[index] = el}
+                                                    ref={(el) => { otpInputRefs.current[index] = el; }}
                                                     type="text"
                                                     inputMode="numeric"
                                                     maxLength={1}
                                                     value={digit}
                                                     onChange={(e) => handleOtpChange(index, e.target.value)}
                                                     onKeyDown={(e) => handleOtpKeyDown(index, e)}
-                                                    className="w-12 h-14 text-center text-xl font-bold border-2 border-gray-200 rounded-xl focus:border-zinc-900 focus:ring-2 focus:ring-zinc-900/20 outline-none transition-all"
+                                                    className="h-14 w-12 rounded-xl border-2 border-[var(--m3e-outline-variant)]/40 bg-[var(--m3e-surface)] text-center text-xl font-bold text-[var(--m3e-on-surface)] outline-none transition-all focus:border-[var(--m3e-primary)] focus:ring-2 focus:ring-[var(--m3e-primary)]/20"
                                                 />
                                             ))}
                                         </div>
 
-                                        {/* Timer */}
                                         {otpExpiry > 0 && (
-                                            <p className="text-center text-sm text-gray-500 mb-6">
-                                                Code expires in <span className="font-mono font-medium text-zinc-700">{formatTime(otpExpiry)}</span>
+                                            <p className="mb-6 text-center text-sm text-[var(--m3e-on-surface-variant)]">
+                                                Code expires in <span className="font-mono font-medium text-[var(--m3e-on-surface)]">{formatTime(otpExpiry)}</span>
                                             </p>
                                         )}
 
-                                        <Button
+                                        <M3eButton
+                                            variant="filled"
                                             onClick={handleVerifyOtp}
                                             disabled={loading || otpCode.join('').length !== 6}
-                                            className="w-full bg-zinc-900 hover:bg-zinc-800 text-white h-11"
+                                            className="w-full"
                                         >
-                                            {loading ? <InlineLoading /> : 'Verify & Login'}
-                                        </Button>
+                                            {loading ? <InlineLoading /> : 'Verify & sign in'}
+                                        </M3eButton>
 
                                         <button
                                             onClick={() => setSessionConflict(prev => ({ ...prev, step: 'confirm' }))}
-                                            className="w-full mt-3 text-sm text-gray-500 hover:text-gray-700"
+                                            className="mt-3 w-full text-sm text-[var(--m3e-on-surface-variant)] hover:text-[var(--m3e-on-surface)]"
                                         >
-                                            ← Go back
+                                            Back
                                         </button>
                                     </>
                                 )}
@@ -406,252 +415,257 @@ const LoginPage = ({ setUser }) => {
                 )}
             </AnimatePresence>
 
-            {/* === LEFT SIDE: HERO-STYLE CREATIVE === */}
-            <div className="hidden lg:flex w-1/2 relative bg-gray-50/50 overflow-hidden items-center justify-center p-16 border-r border-gray-100">
-                {/* Background Grid & Noise (Matches Landing Page) */}
-                <div className="absolute inset-0 bg-[linear-gradient(to_right,#8080800a_1px,transparent_1px),linear-gradient(to_bottom,#8080800a_1px,transparent_1px)] bg-[size:14px_24px]"></div>
-                <div className="absolute inset-0 bg-noise opacity-40 pointer-events-none mix-blend-overlay"></div>
+            <div className="flex min-h-screen w-full flex-col lg:flex-row">
+                {/* === LEFT: FORM === */}
+                <div className="flex w-full items-center justify-center px-6 py-10 sm:px-10 lg:w-[46%] lg:px-14">
+                    <div className="w-full max-w-[380px]">
+                        <div className="mb-10 flex items-center justify-between">
+                            <Link to="/" className="flex items-center gap-2.5">
+                                <img src="/logo.png" alt="RLabZ" className="h-9 w-9 rounded-xl" />
+                                <span className="text-lg font-bold tracking-tight text-[var(--m3e-on-surface)]">RLabZ</span>
+                            </Link>
+                            <Link
+                                to="/"
+                                className="inline-flex items-center gap-1 rounded-full border border-[var(--m3e-outline-variant)]/50 px-3 py-1.5 text-xs font-semibold text-[var(--m3e-on-surface-variant)] transition-colors hover:text-[var(--m3e-on-surface)] lg:hidden"
+                            >
+                                <SymbolIcon name="arrow_back" className="text-[14px]" />
+                                Home
+                            </Link>
+                        </div>
 
-                <div className="relative z-10 w-full max-w-xl">
-                    <Link
-                        to="/"
-                        className="inline-flex items-center gap-2 px-4 py-2 bg-white border border-gray-200 shadow-sm hover:shadow-md text-gray-600 rounded-full mb-12 transition-all hover:pr-6 group"
-                    >
-                        <ArrowLeft className="w-4 h-4 group-hover:-translate-x-1 transition-transform" />
-                        <span className="text-sm font-semibold">Back to Home</span>
-                    </Link>
-
-                    <motion.div
-                        initial={{ opacity: 0, y: 20 }}
-                        animate={{ opacity: 1, y: 0 }}
-                        transition={{ duration: 0.8 }}
-                    >
-                        <h1 className="text-6xl font-black text-gray-950 mb-6 leading-none tracking-tight">
-                            SECURE <br />
-                            <span className="text-transparent bg-clip-text bg-gradient-to-r from-gray-400 to-gray-600">
-                                ACCESS
-                            </span>
+                        <h1 className="text-[32px] font-bold leading-tight tracking-tight text-[var(--m3e-on-surface)]">
+                            {showForgotPassword ? 'Reset password' : (isLogin ? 'Log in' : 'Create account')}
                         </h1>
-                        <p className="text-lg text-gray-500 leading-relaxed max-w-md font-medium">
-                            Enter the RLabZ ecosystem. Advanced CTF simulations await.
-                        </p>
-                    </motion.div>
-
-                    {/* Floating Vinyl Stickers (Reused from Hero) */}
-                    <div className="relative h-64 w-full perspective-1000 mt-10">
-                        {/* Sticker 1: Terminal */}
-                        <FloatingElement depth={1} floatDuration={6} initialX={-40} initialY={0} className="absolute left-0 top-0">
-                            <div className="relative group transform -rotate-3 hover:rotate-0 transition-transform duration-300">
-                                <div className="absolute -inset-[3px] bg-white rounded-xl shadow-[0_8px_16px_rgba(0,0,0,0.15)]"></div>
-                                <div className="relative w-64 bg-[#0f0f0f] rounded-lg shadow-sm overflow-hidden border border-zinc-900/5">
-                                    <div className="flex px-4 py-3 bg-[#1a1a1a] items-center gap-2 border-b border-gray-800/50">
-                                        <div className="w-2.5 h-2.5 rounded-full bg-red-500"></div>
-                                        <div className="w-2.5 h-2.5 rounded-full bg-yellow-500"></div>
-                                        <div className="w-2.5 h-2.5 rounded-full bg-green-500"></div>
-                                    </div>
-                                    <div className="p-4 font-mono text-[10px] text-gray-400 space-y-2">
-                                        <div className="flex gap-2">
-                                            <span className="text-green-400">➜</span>
-                                            <span className="text-blue-400">~</span>
-                                            <span>./auth_sequence.sh</span>
-                                        </div>
-                                        <div className="text-gray-500">Initializing handshake...</div>
-                                        <div className="text-green-500">Connection established.</div>
-                                    </div>
-                                </div>
-                            </div>
-                        </FloatingElement>
-
-                        {/* Sticker 2: High Voltage */}
-                        <FloatingElement depth={2} floatDuration={8} initialX={140} initialY={-60} className="absolute right-10 -top-10">
-                            <div className="relative group transform rotate-12 hover:rotate-6 transition-transform duration-300">
-                                <div className="absolute -inset-[3px] bg-white rounded-lg shadow-[0_8px_16px_rgba(0,0,0,0.15)]"></div>
-                                <div className="relative w-28 h-24 bg-yellow-400 rounded-md flex flex-col items-center justify-center p-2 border-4 border-zinc-900 shadow-sm overflow-hidden">
-                                    <div className="text-zinc-900 font-black text-2xl mb-1">⚠</div>
-                                    <div className="text-zinc-900 text-[9px] font-bold uppercase tracking-tighter leading-3 text-center border-t-2 border-zinc-900 pt-1 w-full">
-                                        RESTRICTED<br />AREA
-                                    </div>
-                                </div>
-                            </div>
-                        </FloatingElement>
-
-                        {/* Sticker 3: Chip */}
-                        <FloatingElement depth={0.5} floatDuration={5} initialX={80} initialY={80} className="absolute right-20 bottom-0">
-                            <div className="relative group transform -rotate-12 hover:rotate-0 transition-transform duration-300">
-                                <div className="absolute -inset-[3px] bg-white rounded-md shadow-[0_8px_16px_rgba(0,0,0,0.15)]"></div>
-                                <div className="relative w-20 h-20 bg-zinc-900 rounded-md flex items-center justify-center border border-gray-800">
-                                    <div className="grid grid-cols-2 gap-1 opacity-50">
-                                        <div className="w-2 h-2 bg-gray-600 rounded-full"></div>
-                                        <div className="w-2 h-2 bg-gray-600 rounded-full"></div>
-                                        <div className="w-2 h-2 bg-gray-600 rounded-full"></div>
-                                        <div className="w-2 h-2 bg-gray-600 rounded-full"></div>
-                                    </div>
-                                </div>
-                            </div>
-                        </FloatingElement>
-                    </div>
-                </div>
-            </div>
-
-            {/* === RIGHT SIDE: CLEAN FORM === */}
-            <div className="w-full lg:w-1/2 flex items-center justify-center p-6 sm:p-12 bg-white relative">
-                <div className="w-full max-w-[400px]">
-                    {/* Mobile Header */}
-                    <div className="lg:hidden mb-10">
-                        <Link to="/" className="inline-flex items-center gap-2 text-gray-500 mb-6 font-medium text-sm">
-                            <ArrowLeft className="w-4 h-4" /> Back
-                        </Link>
-                        <div className="flex items-center gap-3">
-                            <img src="/logo.png" alt="RLabZ" className="w-8 h-8" />
-                            <span className="text-xl font-bold tracking-tight text-gray-900">RLabZ</span>
-                        </div>
-                    </div>
-
-                    <div className="mb-8">
-                        <h2 className="text-2xl font-bold tracking-tight text-gray-900 mb-2">
-                            {showForgotPassword ? 'Reset Password' : (isLogin ? 'Sign In' : 'Create Account')}
-                        </h2>
-                        <p className="text-gray-500 text-sm">
+                        <p className="mt-2 text-sm text-[var(--m3e-on-surface-variant)]">
                             {showForgotPassword
-                                ? 'Enter your email to receive instructions.'
-                                : (isLogin ? 'Enter your credentials to continue.' : 'Join the platform to start hacking.')}
+                                ? 'Enter your email and we will send reset instructions.'
+                                : (isLogin ? 'Welcome back. Pick up where you left off.' : 'Join the platform and start solving.')}
                         </p>
-                    </div>
 
-                    {!showForgotPassword && (
-                        <div className="grid grid-cols-2 gap-1 p-1 bg-gray-100/50 rounded-xl mb-8 border border-gray-100">
-                            <button
-                                onClick={() => setIsLogin(true)}
-                                className={`py-2 text-sm font-semibold rounded-lg transition-all ${isLogin ? 'bg-white text-zinc-900 shadow-sm' : 'text-gray-500 hover:text-gray-900'}`}
-                            >
-                                Sign In
-                            </button>
-                            <button
-                                onClick={() => setIsLogin(false)}
-                                className={`py-2 text-sm font-semibold rounded-lg transition-all ${!isLogin ? 'bg-white text-zinc-900 shadow-sm' : 'text-gray-500 hover:text-gray-900'}`}
-                            >
-                                Sign Up
-                            </button>
-                        </div>
-                    )}
+                        {!showForgotPassword && (
+                            <div className="mt-8 space-y-3">
+                                <M3eButton
+                                    variant="outlined"
+                                    onClick={handleGoogleLogin}
+                                    className="w-full"
+                                    style={{ '--m3e-button-container-height': '48px' } as React.CSSProperties}
+                                >
+                                    <img slot="icon" src="/google-logo.svg" alt="" className="h-4 w-4" />
+                                    Continue with Google
+                                </M3eButton>
+                                <M3eButton
+                                    variant="outlined"
+                                    onClick={handleGithubLogin}
+                                    className="w-full"
+                                    style={{ '--m3e-button-container-height': '48px' } as React.CSSProperties}
+                                >
+                                    <img slot="icon" src="/github-mark.svg" alt="" className="h-4 w-4" />
+                                    Continue with GitHub
+                                </M3eButton>
 
-                    <AnimatePresence mode="wait">
+                                <div className="flex items-center gap-4 py-2">
+                                    <div className="h-px flex-1 bg-[var(--m3e-outline-variant)]" />
+                                    <span className="text-[11px] font-bold uppercase tracking-wider text-[var(--m3e-on-surface)]">Or</span>
+                                    <div className="h-px flex-1 bg-[var(--m3e-outline-variant)]" />
+                                </div>
+                            </div>
+                        )}
+
+<AnimatePresence mode="wait">
                         <motion.form
                             key={showForgotPassword ? 'forgot' : (isLogin ? 'login' : 'register')}
-                            initial={{ opacity: 0, y: 10 }}
+                            initial={{ opacity: 0, y: 8 }}
                             animate={{ opacity: 1, y: 0 }}
-                            exit={{ opacity: 0, y: -10 }}
-                            transition={{ duration: 0.2 }}
+                            exit={{ opacity: 0, y: -8 }}
+                            transition={{ duration: 0.18 }}
                             onSubmit={showForgotPassword ? handleForgotPassword : handleSubmit}
-                            className="m3e-form-fields space-y-5"
+                            className="space-y-4"
                         >
-                            {/* Form Fields */}
                             {showForgotPassword ? (
-                                <div className="space-y-4">
-                                    <div className="space-y-2">
-                                        <Label>Email Address</Label>
-                                        <Input
-                                            placeholder="name@example.com"
-                                            value={formData.email}
-                                            onChange={e => setFormData({ ...formData, email: e.target.value })}
-                                            required
-                                            className="bg-white"
-                                        />
-                                    </div>
-                                    <p className="text-xs text-gray-400 bg-gray-50 p-2.5 rounded-lg border border-gray-100">
-                                        🔒 For security, you'll see a success message whether or not an account exists with this email.
-                                    </p>
-                                    <div className="flex gap-3">
-                                        <Button type="button" variant="outline" onClick={() => setShowForgotPassword(false)} className="flex-1">Cancel</Button>
-                                        <Button type="submit" disabled={loading} className="flex-1 bg-zinc-900 text-white hover:bg-gray-800">Send Link</Button>
-                                    </div>
-                                </div>
-                            ) : (
                                 <>
-                                    {!isLogin && (
-                                        <div className="space-y-2">
-                                            <Label>Username</Label>
-                                            <Input
-                                                placeholder="Pick a username"
-                                                value={formData.username}
-                                                onChange={e => setFormData({ ...formData, username: e.target.value })}
-                                                required
-                                                className="bg-white"
-                                            />
-                                        </div>
-                                    )}
-                                    <div className="space-y-2">
-                                        <Label>Email</Label>
-                                        <Input
+                                    <M3eFormField {...fieldProps}>
+                                        <label slot="label" htmlFor="reset-email">Email</label>
+                                        <SymbolIcon slot="prefix" name="mail" className="text-[18px] text-[var(--m3e-on-surface-variant)]" />
+                                        <input
+                                            id="reset-email"
                                             type="email"
                                             placeholder="name@example.com"
                                             value={formData.email}
                                             onChange={e => setFormData({ ...formData, email: e.target.value })}
                                             required
-                                            className="bg-white"
+                                            className={fieldInputClass}
                                         />
+                                    </M3eFormField>
+                                    <p className="flex items-start gap-2 rounded-2xl bg-[var(--app-surface-1)] p-3 text-xs text-[var(--m3e-on-surface-variant)]">
+                                        <SymbolIcon name="lock" className="mt-0.5 text-[14px]" />
+                                        For security you'll see the same success message whether or not an account exists for that email.
+                                    </p>
+                                    <div className="flex gap-3 pt-1">
+                                        <M3eButton type="button" variant="outlined" onClick={() => setShowForgotPassword(false)} className="flex-1">
+                                            Cancel
+                                        </M3eButton>
+                                        <M3eButton type="submit" variant="filled" disabled={loading} className="flex-1">
+                                            {loading ? <InlineLoading /> : 'Send link'}
+                                        </M3eButton>
                                     </div>
-                                    <div className="space-y-2">
-                                        <div className="flex justify-between items-center">
-                                            <Label>Password</Label>
-                                            {isLogin && (
-                                                <button type="button" onClick={() => setShowForgotPassword(true)} className="text-xs font-medium text-gray-500 hover:text-zinc-900">
-                                                    Forgot?
-                                                </button>
-                                            )}
-                                        </div>
-                                        <div className="relative">
-                                            <Input
+                                </>
+                            ) : (
+                                <>
+                                    {!isLogin && (
+                                        <M3eFormField {...fieldProps}>
+                                            <label slot="label" htmlFor="username">Username</label>
+                                            <SymbolIcon slot="prefix" name="person" className="text-[18px] text-[var(--m3e-on-surface-variant)]" />
+                                            <input
+                                                id="username"
+                                                placeholder="Pick a username"
+                                                value={formData.username}
+                                                onChange={e => setFormData({ ...formData, username: e.target.value })}
+                                                required
+                                                className={fieldInputClass}
+                                            />
+                                        </M3eFormField>
+                                    )}
+
+                                    <M3eFormField {...fieldProps}>
+                                        <label slot="label" htmlFor="email">Email</label>
+                                        <SymbolIcon slot="prefix" name="mail" className="text-[18px] text-[var(--m3e-on-surface-variant)]" />
+                                        <input
+                                            id="email"
+                                            type="email"
+                                            placeholder="name@example.com"
+                                            value={formData.email}
+                                            onChange={e => setFormData({ ...formData, email: e.target.value })}
+                                            required
+                                            className={fieldInputClass}
+                                        />
+                                    </M3eFormField>
+
+                                    <div>
+                                        <M3eFormField {...fieldProps}>
+                                            <label slot="label" htmlFor="password">Password</label>
+                                            <SymbolIcon slot="prefix" name="lock" className="text-[18px] text-[var(--m3e-on-surface-variant)]" />
+                                            <input
+                                                id="password"
                                                 type={showPassword ? "text" : "password"}
                                                 value={formData.password}
                                                 onChange={e => setFormData({ ...formData, password: e.target.value })}
                                                 required
-                                                className="bg-white pr-10"
+                                                className={fieldInputClass}
                                             />
-                                            <button
-                                                type="button"
+                                            <M3eIconButton
+                                                slot="suffix"
+                                                variant="standard"
                                                 onClick={() => setShowPassword(!showPassword)}
-                                                className="absolute right-3 top-2.5 text-gray-400 hover:text-zinc-900"
+                                                aria-label={showPassword ? 'Hide password' : 'Show password'}
                                             >
-                                                {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
-                                            </button>
-                                        </div>
+                                                <SymbolIcon name={showPassword ? 'visibility_off' : 'visibility'} className="text-[18px]" />
+                                            </M3eIconButton>
+                                        </M3eFormField>
+                                        {isLogin && (
+                                            <div className="mt-0.5 flex justify-end">
+                                                <button
+                                                    type="button"
+                                                    onClick={() => setShowForgotPassword(true)}
+                                                    className="rounded-full px-2 py-1 text-xs font-semibold text-[var(--m3e-primary)] hover:underline"
+                                                >
+                                                    Forgot password?
+                                                </button>
+                                            </div>
+                                        )}
                                     </div>
 
-                                    <Button
+                                    <M3eButton
                                         type="submit"
+                                        variant="filled"
                                         disabled={loading}
-                                        className="w-full h-11 bg-zinc-900 text-white hover:bg-gray-800 rounded-lg font-medium shadow-lg shadow-zinc-900/5"
+                                        className="mt-3 w-full"
+                                        style={{ '--m3e-button-container-height': '48px' } as React.CSSProperties}
                                     >
-                                        {loading ? <InlineLoading /> : (isLogin ? 'Sign In' : 'Create Account')}
-                                    </Button>
+                                        {loading ? <InlineLoading /> : (isLogin ? 'Sign in' : 'Create account')}
+                                    </M3eButton>
                                 </>
                             )}
                         </motion.form>
                     </AnimatePresence>
 
-                    {!showForgotPassword && (
-                        <div className="mt-8">
-                            <div className="relative">
-                                <div className="absolute inset-0 flex items-center">
-                                    <div className="w-full border-t border-gray-100"></div>
-                                </div>
-                                <div className="relative flex justify-center text-xs uppercase">
-                                    <span className="bg-white px-2 text-gray-400 font-medium">Continue with</span>
-                                </div>
-                            </div>
-                            <div className="mt-6 grid grid-cols-2 gap-3">
-                                <button onClick={handleGoogleLogin} className="flex items-center justify-center gap-2 h-10 bg-white border border-gray-200 hover:border-gray-300 rounded-lg transition-all shadow-sm">
-                                    <img src="/google-logo.svg" alt="Google" className="w-4 h-4" />
-                                    <span className="text-sm font-medium text-gray-700">Google</span>
+                        {!showForgotPassword && (
+                            <p className="mt-8 text-sm text-[var(--m3e-on-surface-variant)]">
+                                {isLogin ? "Don't have an account? " : 'Already have an account? '}
+                                <button
+                                    onClick={() => setIsLogin(!isLogin)}
+                                    className="font-semibold text-[var(--m3e-primary)] hover:underline"
+                                >
+                                    {isLogin ? 'Create your account' : 'Log in'}
                                 </button>
-                                <button onClick={handleGithubLogin} className="flex items-center justify-center gap-2 h-10 bg-white border border-gray-200 hover:border-gray-300 rounded-lg transition-all shadow-sm">
-                                    <img src="/github-mark.svg" alt="GitHub" className="w-4 h-4" />
-                                    <span className="text-sm font-medium text-gray-700">GitHub</span>
-                                </button>
+                            </p>
+                        )}
+
+                        <p className="mt-10 text-xs text-[var(--m3e-on-surface-variant)]">
+                            By continuing you agree to the platform's fair-play rules.
+                        </p>
+                    </div>
+                </div>
+
+                {/* === RIGHT: GRADIENT PANEL === */}
+                <div className="hidden flex-1 p-3 pl-0 lg:flex">
+                    <div className="relative flex w-full flex-col justify-between overflow-hidden rounded-[28px] bg-[linear-gradient(135deg,#E8F6CB_0%,#D9EFF8_48%,#FBEBC2_100%)] p-12 text-[#1C1B1F]">
+                        <div className="relative flex items-center justify-between">
+                            <p className="text-[11px] font-bold uppercase tracking-[0.2em] text-[#5F7D00]">Euphoria · CTF</p>
+                            <Link
+                                to="/"
+                                className="inline-flex items-center gap-1.5 rounded-full border border-[#1C1B1F]/10 bg-white/40 px-4 py-2 text-xs font-semibold text-[#1C1B1F]/70 backdrop-blur transition-colors hover:text-[#1C1B1F]"
+                            >
+                                <SymbolIcon name="arrow_back" className="text-[14px]" />
+                                Back to home
+                            </Link>
+                        </div>
+
+                        <div className="relative max-w-md">
+                            <h2 className="text-[44px] font-black leading-[1.05] tracking-tight text-[#1C1B1F]">
+                                Enter the arena.
+                            </h2>
+                            <p className="mt-4 text-base leading-relaxed text-[#1C1B1F]/70">
+                                Hands-on CTF challenges, isolated labs and a live scoreboard built for students.
+                            </p>
+
+                            {/* terminal card */}
+                            <div className="mt-8 w-full max-w-sm overflow-hidden rounded-2xl bg-[#0f0f0f] shadow-xl">
+                                <div className="flex items-center gap-2 border-b border-white/10 bg-[#1a1a1a] px-4 py-2.5">
+                                    <span className="h-2.5 w-2.5 rounded-full bg-[#FF5F57]" />
+                                    <span className="h-2.5 w-2.5 rounded-full bg-[#FEBC2E]" />
+                                    <span className="h-2.5 w-2.5 rounded-full bg-[#28C840]" />
+                                    <span className="ml-2 font-mono text-[10px] text-white/40">rlabz@euphoria</span>
+                                </div>
+                                <div className="space-y-1.5 p-4 font-mono text-[11px]">
+                                    <div className="flex gap-2 text-white/60">
+                                        <span className="text-[#C9F27A]">➜</span>
+                                        <span className="text-[#8FD3F4]">~</span>
+                                        <span>./auth_sequence.sh</span>
+                                    </div>
+                                    <div className="text-white/40">Initializing handshake...</div>
+                                    <div className="text-[#C9F27A]">Connection established.</div>
+                                    <div className="flex items-center gap-1 text-white/60">
+                                        <span>awaiting credentials</span>
+                                        <span className="inline-block h-3 w-1.5 animate-pulse bg-white/60" />
+                                    </div>
+                                </div>
                             </div>
                         </div>
-                    )}
+
+                        <div className="relative space-y-3">
+                            {FEATURES.map((f) => (
+                                <div key={f.icon} className="flex items-center gap-3">
+                                    <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-white/50 text-[#1C1B1F] shadow-sm backdrop-blur">
+                                        <SymbolIcon name={f.icon} className="text-[18px]" />
+                                    </span>
+                                    <p className="text-sm text-[#1C1B1F]">
+                                        <span className="font-semibold">{f.title}</span>
+                                        <span className="text-[#1C1B1F]/70"> - {f.text}</span>
+                                    </p>
+                                </div>
+                            ))}
+                        </div>
+                    </div>
                 </div>
             </div>
         </div>

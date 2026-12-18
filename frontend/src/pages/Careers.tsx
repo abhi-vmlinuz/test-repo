@@ -20,21 +20,21 @@ const Careers = () => {
                     { title: "Frontend Engineer (React/WebGL)", location: "Remote", type: "Full-time" },
                     { title: "DevSecOps Engineer", location: "London", type: "Contract" },
                 ].map((job, i) => (
-                    <div key={i} className="bg-zinc-900 border border-zinc-800 p-6 rounded-xl flex items-center justify-between group hover:border-zinc-700 transition-colors">
+                    <div key={i} className="bg-[var(--m3e-inverse-surface)] border border-[var(--m3e-inverse-on-surface)]/15 p-6 rounded-xl flex items-center justify-between group hover:border-[var(--m3e-inverse-on-surface)]/20 transition-colors">
                         <div>
-                            <h4 className="text-xl font-bold text-white mb-1 group-hover:text-green-400 transition-colors">{job.title}</h4>
-                            <p className="text-zinc-500 text-sm">{job.location} • {job.type}</p>
+                            <h4 className="text-xl font-bold text-[var(--m3e-inverse-on-surface)] mb-1 group-hover:text-green-400 transition-colors">{job.title}</h4>
+                            <p className="text-[var(--m3e-inverse-on-surface)]/70 text-sm">{job.location} • {job.type}</p>
                         </div>
-                        <Button variant="outline" className="border-zinc-700 text-white hover:bg-zinc-800">
+                        <Button variant="outline" className="border-[var(--m3e-inverse-on-surface)]/20 text-[var(--m3e-inverse-on-surface)] hover:bg-[var(--m3e-inverse-on-surface)]/10">
                             Apply Now
                         </Button>
                     </div>
                 ))}
             </div>
 
-            <div className="mt-12 p-6 bg-zinc-900/50 border border-zinc-800 rounded-xl">
-                <p className="mb-0 text-zinc-400 text-sm">
-                    Don't see a role that fits? We are always looking for exceptional talent. Send your resume and GitHub profile to <span className="text-white font-mono">careers@rlabz.edu</span>.
+            <div className="mt-12 p-6 bg-[var(--m3e-inverse-surface)]/50 border border-[var(--m3e-inverse-on-surface)]/15 rounded-xl">
+                <p className="mb-0 text-[var(--m3e-inverse-on-surface)]/70 text-sm">
+                    Don't see a role that fits? We are always looking for exceptional talent. Send your resume and GitHub profile to <span className="text-[var(--m3e-inverse-on-surface)] font-mono">careers@rlabz.edu</span>.
                 </p>
             </div>
         </GenericPage>
