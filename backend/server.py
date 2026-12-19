@@ -9726,6 +9726,21 @@ async def startup():
             except Exception as e:
                 logger.warning(f"Artifact filename migration skipped: {e}")
 
+            # Performance: indexes for the hot participant queries (the
+            # challenges page calls /stats/me, whose rank and progress
+            # aggregates scanned these tables fully).
+            try:
+                for stmt in (
+                    'CREATE INDEX IF NOT EXISTS idx_ctf_progress_user ON ctf_public_progress ("userId")',
+                    'CREATE INDEX IF NOT EXISTS idx_users_ctf_score ON users ("ctfScore")',
+                    'CREATE INDEX IF NOT EXISTS idx_ctf_challenges_category ON ctf_public_challenges ("categoryId")',
+                    "CREATE INDEX IF NOT EXISTS idx_nexus_usage_user_challenge ON nexus_usage (user_id, challenge_id)",
+                ):
+                    await conn.execute(stmt)
+                logger.info("Hot-path indexes ensured")
+            except Exception as e:
+                logger.warning(f"Index migration skipped: {e}")
+
             # Migration: Add tags column to challenges table if not exists
             try:
                 await conn.execute("""
